@@ -100,7 +100,8 @@ header.bar{
 
 /* ===== TABLA DE RESULTADOS (densa, como LegiScan) ===== */
 main{max-width:1200px;margin:0 auto;padding:0 18px 60px}
-table.res{width:100%;border-collapse:collapse;background:var(--panel);box-shadow:var(--shadow);border-radius:10px;overflow:hidden}
+.res-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
+table.res{width:100%;border-collapse:collapse;background:var(--panel);box-shadow:var(--shadow);border-radius:10px;overflow:hidden;min-width:840px}
 table.res thead th{
   text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--tinta2);
   border-bottom:1px solid var(--line);padding:9px 12px;background:var(--bg);font-weight:600;white-space:nowrap;
@@ -147,6 +148,8 @@ table.res .date{white-space:nowrap;font-size:12.5px;color:var(--tinta2);font-var
   .fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);font-size:13px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:40px}
   .fbtn .n{background:var(--acento);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
   table.res{font-size:13px}
+  .res-wrap{overflow-x:auto;max-width:100%}
+  .res-wrap table.res{box-shadow:none}
   main{padding:0 10px 60px}
   .t-aut,.pname{white-space:normal}
 }
@@ -228,7 +231,7 @@ body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
       <span class="chip-hint">Prueba:</span>
       <button class="chip" data-q="IEPS">IEPS</button>
       <button class="chip" data-q="salud mental">salud mental</button>
-      <button class="chip" data-q="Ley de Ingresos 2027">Paquete 2027</button>
+      <button class="chip" data-q="Paquete 2027">Paquete 2027</button>
       <button class="chip" data-q="feminicidio">feminicidio</button>
       <button class="chip" data-q="ciberseguridad">ciberseguridad</button>
     </div>
@@ -258,10 +261,12 @@ body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
     <div class="cntlo" id="stats"></div>
     <button class="csvbtn" id="csvBtn"><span>⬇ Exportar CSV</span> <span class="n" id="csvN">0</span></button>
   </div>
-  <table class="res" id="res">
-    <thead><tr><th>Iniciativa</th><th>Partido / origen</th><th>Comisión</th><th>Estatus</th><th>Presentada</th><th>Expediente</th><th>Documento</th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <div class="res-wrap">
+    <table class="res" id="res">
+      <thead><tr><th>Iniciativa</th><th>Partido / origen</th><th>Comisión</th><th>Estatus</th><th>Presentada</th><th>Expediente</th><th>Documento</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
   <div class="empty" id="empty" style="display:none">
     <div><b>Sin resultados.</b></div>
     <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
@@ -323,17 +328,29 @@ function periodo(iso){
   if(!iso)return '';
   var parts=iso.split('-'); if(parts.length<2)return '';
   var mes=parseInt(parts[1],10), anio=parseInt(parts[0],10);
+  // anio legislativo de la LXVI (inicio sep-2024) -> 1,2,3
+  var ini = (mes>=9) ? anio : anio-1; // anio del congreso en curso
+  var nLeg = ini - 2024 + 1; if(nLeg<1)nLeg=1;
+  var num = {1:'primer',2:'segundo',3:'tercer'}[nLeg]||nLeg;
   var label;
   if(mes>=2&&mes<=6)label='1er periodo ordinario';
   else if(mes===1)label='periodo de receso (enero)';
   else if(mes>=7&&mes<=8)label='periodo de receso';
   else if(mes>=9&&mes<=12)label='2do periodo ordinario';
   else label='';
-  // sesion del Congreso: a partir de 2024 es LXVI
-  return ' · '+label+' · '+anio+'';
+  // sesion del Congreso: LXVI
+  return ' · '+label+' del '+num+' año de la LXVI · '+anio+'';
 }
 
 function fiOk(r){
+  // Paquete 2027: paquete econòmico presentado por el Ejecutivo los dias 8-9 sep 2026
+  if(F.q==='paquete 2027'){
+    if(r.or!=='Ejecutivo')return false;
+    if(!(r.f==='2026-09-08'||r.f==='2026-09-09'))return false;
+    if(F.c && r.c!==F.c)return false;
+    if(F.s && r.s!==F.s)return false;
+    return true;
+  }
   if(F.p && r.p!==F.p)return false;
   if(F.q){
     var q=F.q, w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
@@ -360,8 +377,11 @@ var cacheQ=null,cacheTerms=[],cacheHits=[];
 function src(){
   getF();
   var q=F.q, terms=q?q.split(/\s+/).filter(Boolean):[];
+  // Paquete 2027: filtro completo por origen y fecha; no aplicar filtro de texto termino-a-termino
+  var esPaquete = (q==='paquete 2027');
+  if(esPaquete)terms=[];
   var res;
-  if(q && q===cacheQ){ res=cacheHits; }
+  if(q && !esPaquete && q===cacheQ){ res=cacheHits; }
   else{
     res=DATOS.filter(function(r){ return fiOk(r); });
     if(terms.length){
@@ -402,13 +422,16 @@ function renderRows(res,terms){
   if(!res.length){
     tb.innerHTML=''; st.textContent='0 resultados de '+DATOS.length.toLocaleString('es-MX');
     empty.style.display='block';
-    var estorba='';
-    if(F.d1||F.d2){estorba=' el rango de fechas';}
-    else if(F.s&&F.s!==''){estorba=' el estatus "'+F.s+'"';}
-    else if(F.p){estorba=' el partido "'+F.p+'"';}
-    else if(F.c){estorba=' la comisión "'+F.c+'"';}
-    else if(F.q){estorba=' "búsqueda '+F.q+'"';}
-    emptyHint.textContent=estorba?('Quita '+estorba+': hay más resultados sin él.'):'Ajusta la búsqueda o los filtros.';
+    var activos=[];
+    if(F.p)activos.push('el partido "'+F.p+'"');
+    if(F.s&&F.s!=='')activos.push('el estatus "'+F.s+'"');
+    if(F.c)activos.push('la comisión "'+F.c+'"');
+    if(F.q)activos.push('la búsqueda "'+(F.q==='paquete 2027'?'Paquete 2027':F.q)+'"');
+    if(F.d1)activos.push('fecha desde '+fmtFecha(F.d1));
+    if(F.d2)activos.push('fecha hasta '+fmtFecha(F.d2));
+    emptyHint.textContent=activos.length
+      ? ('Quita '+activos.join(', ')+': hay más resultados sin esos filtros.')
+      : 'Ajusta la búsqueda o los filtros.';
     setCsv(0,true);
     return;
   }
@@ -438,8 +461,8 @@ function openFicha(r){
   var autor=r.a||'';
   var part=label(r.p,r.or);
   var fechas=r.f?fmtFecha(r.f):'—';
-  var cita='"Iniciativa de '+autor+', presentada el '+fechas+' para '+ (r.td||r.t||'').toLowerCase().replace(/\.$/,'')+'. '+(part)+'. '+r.c+' (expediente '+(r.nseq||expCorto(r.n))+' del SITL de la Cámara de Diputados)."';
-  cita=cita.replace(/\s+/g,' ');
+  var cita='"Iniciativa de '+autor+' ('+part+'), presentada el '+fechas+' ('+periodo(r.f).trim()+'), con turno a '+(r.c||'comisión')+'. '+(r.t||r.td||'').replace(/\s+/g,' ').replace(/\.$/,'')+'. Expediente '+(r.n||expCorto(r.n))+' del SITL de la Cámara de Diputados."';
+    cita=cita.replace(/\s+/g,' ');
   var tit=(r.td||r.t||'').trim();
   var etiqueta=label(r.p,r.or);
   var st=r.s||'Pendiente';
@@ -543,7 +566,9 @@ function setCsv(n,disabled){
 var panData=null;
 function renderPan(res,terms){
   var pan=document.getElementById('pan');
-  if(!res.length){pan.classList.remove('visible');pan.innerHTML='';panData=null;return;}
+  var grid=document.getElementById('panGrid');
+  if(!res.length){pan.classList.remove('visible');if(grid)grid.innerHTML='';panData=null;return;}
+  grid=grid||document.createElement('div');
   pan.classList.add('visible');
   // conteos
   var byOrigen={},byMonth={},byMonthOrigen={},stCont={Pendiente:0,Aprobada:0,Desechada:0,Retirada:0},autores={};
@@ -560,33 +585,46 @@ function renderPan(res,terms){
   });
   var pares=Object.keys(byOrigen).map(k=>[k,byOrigen[k]]).sort((a,b)=>b[1]-a[1]);
   var max=Math.max(...pares.map(p=>p[1]),1);
-  var grid=document.getElementById('panGrid'); grid.innerHTML='';
+  if(grid)grid.innerHTML='';
 
-  // quien propone (barras con data-origen para resaltar abajo)
+  // quien propone (barras con data-origen para resaltar abajo) — TODOS los origenes para que sumen el total
   var div=document.createElement('div');
-  div.innerHTML='<h3>Quién lo propone</h3><div class="bars">'+pares.slice(0,7).map(function(p0){
+  div.innerHTML='<h3>Quién lo propone</h3><div class="bars">'+pares.map(function(p0){
     var col=PARTYCOL[p0[0]]||ORIGCOL[p0[0]]||"#9a9a94";
     return '<div class="barrow" data-o="'+esc(p0[0])+'" data-n="'+p0[1]+'"><span class="lab" title="'+esc(p0[0])+'">'+esc(p0[0])+'</span><span class="bar" style="width:'+Math.round(p0[1]/max*100)+'%;background:'+col+'" data-o="'+esc(p0[0])+'" data-n="'+p0[1]+'"></span><span class="n">'+p0[1]+'</span></div>';
-  }).join('')+'</div><div class="note">pasa el cursor o toca una barra para resaltar sus meses</div>';
+  }).join('')+'<div class="barrow tot"><span class="lab">Total</span><span class="bar" style="width:100%;background:var(--tinta)"></span><span class="n">'+res.length+'</span></div></div><div class="note">pasa el cursor o toca una barra para resaltar sus meses</div>';
   grid.appendChild(div);
 
   // cuándo: puntos por mes apilados por origen (columna = mes, segmentos de color = origen)
-  var meses=Object.keys(byMonth).sort();
-  var mmax=Math.max(...meses.map(m=>byMonth[m]),1);
+  // meses vacios entre el primer y el ultimo mes tambien se dibujan en el eje
+  var mkeys=Object.keys(byMonth).sort();
+  var todos=[];  // meses continuos entre min y max
+  if(mkeys.length){
+    var lo=mkeys[0], hi=mkeys[mkeys.length-1];
+    var d=new Date(lo+'-01T00:00:00Z');
+    while(d.toISOString().slice(0,7)<=hi){
+      todos.push(d.toISOString().slice(0,7));
+      d.setUTCMonth(d.getUTCMonth()+1);
+    }
+  }
+  var meses=todos;
+  var mmax=Math.max(...meses.map(m=>byMonth[m]||0),1);
   // altura total reservada por mes
   var div2=document.createElement('div');
   div2.innerHTML='<h3>Cuándo se presentaron</h3><div class="dots">'+meses.map(function(m){
-    var tot=byMonth[m], hh=Math.max(6,Math.round(tot/mmax*90));
+    var tot=byMonth[m]||0;
+    var hh= tot? Math.max(6,Math.round(tot/mmax*90)) : 4;
     // segmentos apilados
-    var segs=Object.keys(byMonthOrigen[m]).map(function(o){
+    var segs=(byMonthOrigen[m]?Object.keys(byMonthOrigen[m]):[]).map(function(o){
       var n=byMonthOrigen[m][o];
       var segH=Math.max(3,Math.round(n/tot*hh));
       var col=PARTYCOL[o]||ORIGCOL[o]||"#9a9a94";
       return '<div class="seg" data-o="'+esc(o)+'" style="background:'+col+';height:'+segH+'px;flex:'+n+'" title="'+esc(o)+' · '+n+'"></div>';
     }).join('');
-    return '<div class="month" style="height:'+hh+'px" data-m="'+m+'" title="'+fmtFecha(m+'-01')+' · '+tot+'"><div class="segs">'+segs+'</div></div>';
+    var vacio = tot? '' : ' style="border-bottom:1px dashed var(--line2);opacity:.5"';
+    return '<div class="month" style="height:'+hh+'px" data-m="'+m+'" title="'+fmtFecha(m+'-01')+(tot?' · '+tot:' · sin datos')+'"><div class="segs"'+vacio+'>'+segs+'</div></div>';
   }).join('')+'</div>'+
-  '<div class="ax">'+Object.keys(byMonth).reduce(function(acc,m){var y=m.slice(0,4);if(acc.indexOf(y)<0)acc.push(y);return acc;},[]).map(function(y){return '<span>'+y+'</span>';}).join('')+'</div>'+
+  '<div class="ax">'+(lo?'<span>'+lo.slice(0,4)+'</span>':'')+(hi&&hi!==lo?'<span>'+hi.slice(0,4)+'</span>':'')+'</div>'+
   '<div class="note">por mes de presentación · cada segmento de color es un partido/origen</div>';
   grid.appendChild(div2);
 
