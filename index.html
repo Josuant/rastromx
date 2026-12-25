@@ -67,10 +67,16 @@ body{padding-top:12px}
 .tag .x{font-weight:700;opacity:.75}
 .clear{background:none;border:0;color:var(--acento);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
 .clear:disabled{color:var(--muted);cursor:default;text-decoration:none}
-/* a 1440px+ los filtros y 'Limpiar todo' quedan en una sola línea */
-@media(min-width:1440px){
-  .filters{flex-wrap:nowrap}
-}
+/* Los 5 filtros (Partido, Estatus, Comisión, Desde, Hasta) quedan SIEMPRE en
+   una sola línea propia: el grupo no se parte entre sí. Si con los filtros
+   activos (tags + 'Limpiar todo') no cabe todo en el ancho disponible, esos
+   chips pasan a su propia línea debajo; cada chip/etiqueta va sin partir su
+   texto (white-space:nowrap). Ya no se fuerza nowrap en TODO el contendor
+   (eso era lo que partía 'Hasta' y los chips a 1440px). */
+.filters .fgroup{flex-wrap:nowrap}
+.filters .fgroup .ffilter{white-space:nowrap}
+.tags .tag{white-space:nowrap}
+.clear{white-space:nowrap}
 
 /* ===== PANORAMA (franja de dato arriba de resultados) ===== */
 .pan{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 18px;margin:0 0 14px;display:none}
@@ -206,16 +212,20 @@ table.res .date{white-space:nowrap;font-size:12.5px;color:var(--tinta2);font-var
      Grilla determinista: las dos líneas de meta SIEMPRE en una sola fila,
      y los separadores van como ::before (ningún '·' cuelga al final). */
   table.res{tbody{}}  /* no-op */
-  table.res tbody tr{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:2px 6px}
-  table.res td{display:inline;border:0;padding:0;font-size:12px;line-height:1.25}
-  table.res td:nth-child(1){grid-column:1/-1;display:flex;flex-direction:column;gap:1px;margin-bottom:1px;line-height:1.2}
+  table.res tbody tr{display:grid;grid-template-columns:auto auto auto auto;align-items:start;gap:2px 6px}
+  table.res td{display:inline;border:0;padding:0;font-size:12px;line-height:1.25;min-width:0}
+  table.res td:nth-child(1){grid-column:1/-1;display:flex;flex-direction:column;gap:1px;margin-bottom:2px;line-height:1.2}
   table.res td:nth-child(1) div{display:block}
+  /* línea 2 -> partido (col 1) · comisión (col 2-4). La col 1 solo la usa el
+     partido, así no queda un hueco ancho entre "MORENA" y "· Comisión". */
   table.res td:nth-child(2){grid-column:1;grid-row:2;white-space:nowrap}
-  table.res td:nth-child(3){grid-column:2/4;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  table.res td:nth-child(5){grid-column:1;grid-row:3;white-space:nowrap}
-  table.res td:nth-child(6){grid-column:2;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  table.res td:nth-child(4){grid-column:3;grid-row:3;white-space:nowrap;justify-self:end}
-  table.res td:nth-child(7){grid-column:1/-1;grid-row:4;margin-top:1px}
+  table.res td:nth-child(3){grid-column:2/5;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* línea 3 -> fecha · expediente · estatus pegados (sin punto suelto): la
+     columna 4 (estatus) va justo después del expediente, no al fondo. */
+  table.res td:nth-child(5){grid-column:2;grid-row:3;white-space:nowrap}
+  table.res td:nth-child(6){grid-column:3;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.res td:nth-child(4){grid-column:4;grid-row:3;white-space:nowrap;justify-self:start}
+  table.res td:nth-child(7){grid-column:1/-1;grid-row:4;margin-top:2px}
   /* separadores ::before entre elementos de cada línea (nunca al final) */
   table.res td:nth-child(3)::before{content:' · ';color:var(--muted)}
   table.res td:nth-child(6)::before{content:' · ';color:var(--muted)}
@@ -357,11 +367,11 @@ body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
 
 <footer>
   <nav class="menu">
-    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), extraídos el 25-dic-2026, corte 9-dic-2026. Los resultados se ordenan por relevancia de la consulta y fecha de presentación; sin búsqueda, los más recientes van primero. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
+    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), extraídos el 25-dic-2026, corte 9-dic-2026. Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
     <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
   </nav>
-  <div>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Los resultados se ordenan por relevancia de la consulta y fecha de presentación; no se ordenan por bancada. Sin texto generado: tú decides qué se publica. · Revisión de diseño: 25-dic-2026.</div>
+  <div>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica. · Revisión de diseño: 25-dic-2026.</div>
 </footer>
 
 <!-- FICHA DEL LIBRO MAYOR LEGISLATIVO (off-canvas / panel lateral) -->
@@ -460,6 +470,12 @@ function getF(){
 }
 function fmtFecha(iso){ if(!iso)return ''; var d=iso.split('-'); return d[2]+'/'+d[1]+'/'+d[0]; }
 function expCorto(n){ if(!n)return ''; var b=n.replace(/\.pdf$/i,''); var p=b.split('/'); return p[p.length-1]; }
+// Clave numérica del expediente para desempate: "0375-1PO1-26" -> 375.
+function expNumKey(n){ var m=(expCorto(n)||'').match(/^(\d+)/); return m?parseInt(m[1],10):0; }
+// Si dos resultados empatan (misma relevancia en búsqueda, o misma fecha en
+// portada), el más bajo número de expediente va primero (0374 antes que 0375).
+function tieExp(a,b){ return expNumKey(a.n)-expNumKey(b.n) || ((a.n||'')<(b.n||'')?-1:(a.n||'')>(b.n||'')?1:0); }
+function tieFecha(a,b){ var f=(a.f||'')>(b.f||'')?-1:(a.f||'')<(b.f||'')?1:0; return f||tieExp(a,b); }
 // Periodo/sesión desde el código del expediente: 1PO1/0488-1PO2-25.pdf -> [1|2]PO[1|2|3] o [1|2]CP[1|2|3]
 // 1PO = primer periodo ordinario, 2PO = segundo, CP = Comisión Permanente; último dígito = año de la LXVI
 function parsePeriodo(n){
@@ -521,15 +537,20 @@ function src(){
   if(q && !esPaquete && q===cacheQ){ res=cacheHits; }
   else{
     res=DATOS.filter(function(r){ return fiOk(r); });
-    if(terms.length){
-      res=res.filter(function(r){
-        var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
-        return terms.every(t=>w.indexOf(t)>=0);
-      });
-      res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || ((a.f||'')>(b.f||'')? -1:(a.f||'')<(b.f||'')?1:0); });
+    if(F.q){
+      // CON búsqueda: por relevancia (aplica también a 'Paquete 2027', donde
+      // todas comparten relevancia => desempate por número de expediente).
+      if(terms.length){
+        res=res.filter(function(r){
+          var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
+          return terms.every(t=>w.indexOf(t)>=0);
+        });
+      }
+      res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || tieExp(a,b); });
     } else {
-      // sin búsqueda (portada): los más recientes primero (fecha descendente).
-      res.sort(function(a,b){ return (a.f||'')>(b.f||'')? -1:(a.f||'')<(b.f||'')?1:0; });
+      // SIN búsqueda (portada): los más recientes primero (fecha descendente);
+      // misma fecha => desempate por número de expediente (0374 antes que 0375).
+      res.sort(tieFecha);
     }
     if(q){cacheQ=q;cacheTerms=terms;cacheHits=res;}
   }
@@ -631,7 +652,11 @@ function openFicha(r){
   var esEjec=(r.or==='Ejecutivo');
   // La cita usa el nombre en orden natural (nombres primero) y una cláusula
   // de acción ("que reforma el artículo 4o…") en lugar de "sobre el artículo".
-  var nombreCita = esEjec ? 'Ejecutivo Federal' : (nombreNatural(autor)||autor);
+  // Nombre en orden natural (nombres primero) para la cita, el encabezado de
+  // la ficha y el rótulo de "Otras iniciativas de…" (el emparejado de la
+  // historia se sigue haciendo con `autor` tal cual lo guarda el SITL).
+  var nn = nombreNatural(autor)||autor;
+  var nombreCita = esEjec ? 'Ejecutivo Federal' : nn;
   var prefijo = esEjec ? 'Iniciativa del Ejecutivo Federal' : ('Iniciativa de '+nombreCita+(part?' ('+part+')':''));
   var accion = citaAccion(r);
   var cita='"'+(accion? prefijo+', '+accion : prefijo)+', presentada el '+fechas+' en el '+perTexto+', turnada a '+(r.c||'comisión')+'. Expediente '+exp+', SITL, Cámara de Diputados."';
@@ -645,7 +670,7 @@ function openFicha(r){
     '<div class="ficha-head">'+
       '<button class="ficha-close" id="fichaClose" aria-label="Cerrar">×</button>'+
       '<div class="ficha-tit">'+esc(tit)+'</div>'+
-      '<div class="ficha-sub">'+esc(autor)+' · <span style="color:'+colp(r.p,r.or)+';font-weight:600">'+esc(etiqueta)+'</span></div>'+
+      '<div class="ficha-sub">'+esc(nn)+' · <span style="color:'+colp(r.p,r.or)+';font-weight:600">'+esc(etiqueta)+'</span></div>'+
     '</div>'+
     '<div class="ficha-body">'+
       '<div class="ficha-meta">'+
@@ -675,7 +700,7 @@ function openFicha(r){
             ((gd&&gd!==r.f)?' <span class="ono" style="display:block;margin-top:6px">fecha de Gaceta por verificar</span>':'');
         })()+
       '</div>'+
-      '<div class="ficha-onta"><h3>'+esc(esBusquedaAutor(autor)?'Otras iniciativas de '+autor:'Historia de '+autor+' en este tema')+'</h3>'+
+      '<div class="ficha-onta"><h3>'+esc(esBusquedaAutor(autor)?'Otras iniciativas de '+nn:'Historia de '+nn+' en este tema')+'</h3>'+
         historia(autor, r.id, r.tc)+
       '</div>'+
       '<div class="ficha-cita">'+
@@ -743,7 +768,7 @@ function closeFicha(){
 function qv(){ var terms=F.q?F.q.split(/\s+/).filter(Boolean):[]; return terms; }
 
 function renderStats(res,terms){
-  var orden = terms.length ? 'por relevancia' : 'los más recientes primero';
+  var orden = F.q ? 'por relevancia' : 'los más recientes primero';
   document.getElementById('stats').innerHTML=
     '<b>'+res.length.toLocaleString('es-MX')+'</b> resultados de '+DATOS.length.toLocaleString('es-MX')+
     '<span style="color:var(--tinta2)"> · ordenado '+orden+'</span>';
@@ -763,6 +788,8 @@ function setCsv(n,disabled){
 */
 // variable global para resaltado interactivo del panorama
 var panData=null;
+// color de la franja de "qué tan lejos llegan" para el resumen "N de M"
+function bgSt(s){ return {'Pendiente':'#9a6a00','Aprobada':'#1a7f37','Desechada':'#b3622b','Retirada':'#8a8a84'}[s]||'#8a8a84'; }
 function renderPan(res,terms){
   var pan=document.getElementById('pan');
   var grid=document.getElementById('panGrid');
@@ -843,22 +870,34 @@ function renderPan(res,terms){
 
   // qué tan lejos: barras que suman TODOS los estatus = total
   var stOrd=[['Pendiente','#9a6a00'],['Aprobada','#1a7f37'],['Desechada','#b3622b'],['Retirada','#8a8a84']];
-  var div3=document.createElement('div');
-  div3.innerHTML='<h3>Qué tan lejos llegan · '+res.length+'</h3><div class="funnel">'+
-    stOrd.map(function(par){
-      var s=par[0],col=par[1],n=stCont[s]||0;
-      var pct=res.length?Math.round(n/res.length*100):0;
-      return '<div class="fstep" data-s="'+s+'"><span><span class="sw" style="background:'+col+'"></span>'+s+'</span><b>'+n+' · '+pct+'%</b></div>'+
-        '<div class="fb"><div class="fbar" data-s="'+s+'" style="width:'+pct+'%;background:'+col+'"></div></div>';
-    }).join('')+
-    '<div class="fstep tot"><span>Total</span><b>'+res.length+'</b></div>'+
-    '</div>';
-  grid.appendChild(div3);
-  // cuando filtramos por un solo estatus, esta gráfica siempre marca 100%:
-  // se oculta para no repetir dato obvio. También se oculta si todos los
-  // resultados comparten un único estatus.
   var estatusUnicos={}; res.forEach(function(r){estatusUnicos[r.s||'Pendiente']=1;});
-  if(Object.keys(estatusUnicos).length<=1)div3.style.display='none';
+  var div3=document.createElement('div');
+  if(Object.keys(estatusUnicos).length<=1){
+    // un solo estatus en TODOS los resultados: la gráfica sería un 100% obvio,
+    // así que en su lugar se muestra una de resumen a todo el ancho ("7 de 7
+    // aprobadas") y los dos bloques restantes no dejan un hueco vacío.
+    var su=Object.keys(estatusUnicos)[0]||'Pendiente';
+    var sn=stCont[su]||0;
+    var sv=su.charAt(0).toLowerCase()+su.slice(1);
+    div3.style.gridColumn='1/-1';
+    div3.innerHTML='<h3>Qué tan lejos llegan</h3>'+
+      '<div style="display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px">'+
+      '<span style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tinta)">'+sn+'<span style="color:var(--muted);font-size:16px"> / '+res.length+'</span></span>'+
+      '<span style="font-size:13px;color:var(--tinta2)"><b style="color:var(--tinta)">'+sn+' de '+res.length+'</b> '+(sn===1?'iniciativa':'iniciativas')+' '+sv+(sn===1?'':'s')+'.</span>'+
+      '<span class="sw" style="margin-left:auto;width:14px;height:14px;border-radius:3px;background:'+bgSt(su)+'"></span>'+
+      '</div>';
+  } else {
+    div3.innerHTML='<h3>Qué tan lejos llegan · '+res.length+'</h3><div class="funnel">'+
+      stOrd.map(function(par){
+        var s=par[0],col=par[1],n=stCont[s]||0;
+        var pct=res.length?Math.round(n/res.length*100):0;
+        return '<div class="fstep" data-s="'+s+'"><span><span class="sw" style="background:'+col+'"></span>'+s+'</span><b>'+n+' · '+pct+'%</b></div>'+
+          '<div class="fb"><div class="fbar" data-s="'+s+'" style="width:'+pct+'%;background:'+col+'"></div></div>';
+      }).join('')+
+      '<div class="fstep tot"><span>Total</span><b>'+res.length+'</b></div>'+
+      '</div>';
+  }
+  grid.appendChild(div3);
 
   // quiénes insisten: autores con >1 iniciativa. Se oculta cuando la búsqueda
   // es el nombre de una persona (ahí el dato carece de sentido).
