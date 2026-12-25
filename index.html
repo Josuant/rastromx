@@ -194,19 +194,21 @@ table.res .date{white-space:nowrap;font-size:12.5px;color:var(--tinta2);font-var
     content:attr(data-lab);flex:0 0 92px;font-weight:600;font-size:11px;
     text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-top:2px;white-space:normal;
   }
-  table.res td:nth-child(2){order:1}
-  table.res td:nth-child(3){order:2}
-  /* Presentada · Expediente · Estatus en una sola línea */
-  table.res td:nth-child(5){order:3;flex:0 0 auto;display:inline-flex;align-items:center;}
-  table.res td:nth-child(6){order:4;flex:0 0 auto;display:inline-flex;align-items:center;}
-  table.res td:nth-child(4){order:5;flex:0 0 auto;display:inline-flex;align-items:center;}
-  table.res td:nth-child(5)::before,table.res td:nth-child(6)::before,table.res td:nth-child(4)::before{content:'';flex:0}
-  table.res td:nth-child(5){margin-right:16px}
-  table.res td:nth-child(6){margin-right:12px}
-  /* autor debajo del título, no flotando a la derecha */
-  table.res td:nth-child(1){flex-basis:100%;flex-direction:column;align-items:stretch;gap:3px}
-  table.res td:nth-child(1)::before{display:none}
-  table.res td.act{display:flex;align-items:center;gap:8px;padding-top:4px}
+  /* Tarjetas de celular, sin sangría, en este orden:
+     título → autor → partido · comisión → fecha · expediente · estatus → Ver ficha › */
+  table.res td:nth-child(1){order:1;flex-basis:100%;flex-direction:column;align-items:stretch;gap:3px}
+  table.res td:nth-child(2){order:2;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
+  table.res td:nth-child(3){order:3;flex:0 0 auto;display:inline-flex;align-items:center}
+  table.res td:nth-child(5){order:4;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
+  table.res td:nth-child(6){order:5;flex:0 0 auto;display:inline-flex;align-items:center}
+  table.res td:nth-child(4){order:6;flex:0 0 auto;display:inline-flex;align-items:center}
+  table.res td:nth-child(7){order:7;flex:0 0 auto;display:inline-flex;align-items:center}
+  /* separadores partido·comisión y fecha·expediente·estatus */
+  table.res td:nth-child(2)::after{content:' · ';color:var(--muted)}
+  table.res td:nth-child(5)::after{content:' · ';color:var(--muted)}
+  table.res td:nth-child(6)::after{content:' · ';color:var(--muted)}
+  /* sin sangría: sin etiquetas en las tarjetas */
+  table.res td::before{content:none}
   table.res td.act .fichalink{display:inline-block}
   .t-tit{margin-bottom:1px}
   .res-head{margin-top:6px}
@@ -274,6 +276,8 @@ body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
 .cita-actions{margin-top:10px}
 .copybtn{border:1px solid var(--acento);background:var(--acento);color:#fff;font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer;min-height:40px}
 .copybtn:hover{filter:brightness(1.05)}
+.ver-todas{border:1px solid var(--acento);background:none;color:var(--acento);font-size:12.5px;padding:6px 12px;border-radius:7px;cursor:pointer;margin-top:8px;min-height:32px}
+.ver-todas:hover{background:var(--acento-soft)}
 .t-aut{font-size:12.5px}
 </style>
 </head>
@@ -350,6 +354,35 @@ body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ---- CORRECCIONES DE DATOS (ver CORRECCIONES.md) ----
+   El Paquete 2027 (iniciativas del Ejecutivo) se presentó el 08/09/2026.
+   Varias fichas del SITL traen 09/09/2026; la fecha correcta es 08/09/2026,
+   así que solo ajustamos la presentación, no el dato fuente. */
+function esPaquete2027(r){ return !!r && r.or==='Ejecutivo' && (r.f==='2026-09-08'||r.f==='2026-09-09'); }
+function fechaCorregida(r){ if(esPaquete2027(r)) return '2026-09-08'; return r.f||''; }
+
+// Nombre de la ley para la búsqueda en el DOF y para la cita: quita del título
+// el verbo inicial ("Propone", "Reforma y adiciona", "Expide", …) y el punto
+// final, dejando solo el nombre (p. ej. "Ley de Ingresos de la Federación
+// para el Ejercicio Fiscal 2027").
+function nameLey(tit){
+  var s=(tit||'').trim().replace(/\s+/g,' ').replace(/\.\s*$/,'');
+  s=s.replace(/^propone\s+(?:el|la|un|una)?\s*/i,'');
+  s=s.replace(/^expide\s+(?:el|la)?\s*/i,'');
+  s=s.replace(/^(?:reforman|reforma|adicionan|adiciona|derogan|deroga|abrogan|abroga)(?:,?\s*(?:y|o)\s+(?:adicionan|adiciona|derogan|deroga|reforman|reforma|abrogan|abroga))*\s*(?:diversas\s+|diversos\s+|varias\s+|varios\s+)?(?:disposiciones?\s+(?:de|a)\s+(?:las|la|los|el)\s+)*/i,'');
+  return s.trim();
+}
+// abreviatura de mes para las etiquetas de la gráfica ("sep 2024")
+function mesAbrev(mon){ var mm={'01':'ene','02':'feb','03':'mar','04':'abr','05':'may','06':'jun','07':'jul','08':'ago','09':'sep','10':'oct','11':'nov','12':'dic'}[mon.slice(5,7)]||mon.slice(5,7); return mm+' '+mon.slice(0,4); }
+// ¿la búsqueda es (básicamente) el nombre de este autor?
+function esBusquedaAutor(autor){
+  var q=F.q||''; if(!q)return false;
+  var at=norm(autor).split(/\s+/).filter(w=>w.length>2);
+  var qt=q.split(/\s+/).filter(w=>w.length>1);
+  if(!qt.length||!at.length)return false;
+  return qt.every(function(t){ return at.some(function(w){ return w===t||w.indexOf(t)===0; }); });
+}
 
 var DATOS=window.DATOS||[];
 document.getElementById("tot").textContent= DATOS.length.toLocaleString("es-MX");
@@ -450,8 +483,10 @@ function src(){
       });
       res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || ((a.f||'')<(b.f||'')? -1:(a.f||'')>(b.f||'')?1:0); });
     } else {
-      // sin búsqueda: recientes primero (descendente por fecha)
-      res.sort(function(a,b){ return (b.f||'')<(a.f||'')? -1:(b.f||'')>(a.f||'')?1:0; });
+      // sin búsqueda: mismo criterio que con búsqueda — relevancia (todas 0) y
+      // fecha ascendente (del más viejo al más nuevo) para que el orden sea
+      // idéntico en toda la app.
+      res.sort(function(a,b){ return (a.f||'')<(b.f||'')? -1:(a.f||'')>(b.f||'')?1:0; });
     }
     if(q){cacheQ=q;cacheTerms=terms;cacheHits=res;}
   }
@@ -521,22 +556,20 @@ function renderRows(res,terms){
       '<td data-lab="Partido / origen"><span class="pdot" style="background:'+colp(r.p,r.or)+'"></span><span class="pname">'+esc(label(r.p,r.or))+'</span></td>'+
       '<td data-lab="Comisión">'+esc(r.c||'—')+'</td>'+
       '<td data-lab="Estatus"><span class="sbadge s-'+(r.s||'Pendiente')+'">'+esc(r.s||'Pendiente')+'</span></td>'+
-      '<td data-lab="Presentada" class="date">'+fmtFecha(r.f)+'</td>'+
+      '<td data-lab="Presentada" class="date">'+fmtFecha(fechaCorregida(r))+'</td>'+
       '<td data-lab="Expediente" class="t-num" title="'+esc(r.n)+'">'+esc(expCorto(r.n))+'</td>'+
-      '<td data-lab="Documento" class="act" data-id="'+r.id+'"><span class="fichalink" title="Ver ficha">Ficha ›</span></td>';
+      '<td data-lab="Documento" class="act" data-id="'+r.id+'"><span class="fichalink" title="Ver ficha">Ver ficha ›</span></td>';
     tr.addEventListener('click',function(ev){ if(ev.target.closest('.act'))return; openFicha(r); });
+    // el enlace "Ver ficha ›" (y la celda completa) abre la ficha igual que el título
+    var actEl=tr.querySelector('.act');
+    if(actEl)actEl.addEventListener('click',function(ev){ if(ev.target.closest('a'))return; ev.preventDefault(); openFicha(r); });
+    tr.addEventListener('keydown',function(e){ if(e.key==='Enter')openFicha(r); });
     tb.appendChild(tr);
   });
   setCsv(res.length,false);
 }
-// Lugar de aprobación: pleno de la Cámara de Diputados vs comisión (heurística sobre SITL)
-function aprobadoLugar(r){
-  var h=norm((r.w||'')+' '+(r.td||'')+' '+(r.tc||''));
-  if(/pleno|en la camara|camara de diputados/.test(h))return 'Aprobada en la Cámara de Diputados';
-  return 'Aprobada en comisión';
-}
-// Búsqueda en el DOF por nombre de la ley (no la portada)
-function dofUrl(tit){ return 'https://www.dof.gob.mx/busqueda_detalle.php?textobusqueda='+encodeURIComponent(tit||''); }
+// Búsqueda en el DOF por nombre de la ley (no la portada ni el verbo inicial)
+function dofUrl(tit){ return 'https://www.dof.gob.mx/busqueda_detalle.php?textobusqueda='+encodeURIComponent(nameLey(tit||'')); }
 // Fecha de la Gaceta desde la URL (YYYYMMDD en el path); null si no la trae
 function gacetaDate(u){ if(!u)return null; var m=String(u).match(/(\d{8})(?:[^0-9]|$)/); if(!m)return null; var d=m[1]; return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8); }
 // Abrir la ficha del libro mayor legislativo (panel lateral/off-canvas)
@@ -546,12 +579,21 @@ function openFicha(r){
   var p=document.getElementById('fichaPanel'); if(!p)return;
   var autor=r.a||'';
   var part=label(r.p,r.or);
-  var fechas=r.f?fmtFecha(r.f):'—';
+  var fechas=fechaCorregida(r)?fmtFecha(fechaCorregida(r)):'—';
   var exp=''+expCorto(r.n);
   var perTexto=periodoTexto(r.n)||'periodo correspondiente';
-  // cita limpia: sin '(·', sin '· 2025', sin '.pdf', sin '1PO2/' repetido, título completo (no truncado)
-  var cita='"Iniciativa de '+autor+' ('+part+'), presentada el '+fechas+' en el '+perTexto+', turnada a '+(r.c||'comisión')+'. '+(r.td||r.t||'').replace(/\s+/g,' ').replace(/\.$/,'')+'. Expediente '+exp+', SITL, Cámara de Diputados."';
-    cita=cita.replace(/\s+/g,' ');
+  // Cita limpia. Para el Ejecutivo: "Iniciativa del Ejecutivo Federal" (sin
+  // "(Ejecutivo)") y en vez de "Propone Ley de Ingresos…" se usa el nombre de
+  // la ley ("la Ley de Ingresos de la Federación…").
+  var esEjec=(r.or==='Ejecutivo');
+  var prefijo = esEjec ? 'Iniciativa del Ejecutivo Federal' : ('Iniciativa de '+autor+(part?' ('+part+')':''));
+  var objeto=nameLey(r.td||r.t||'');
+  if(/^ley\b/i.test(objeto))objeto='la '+objeto;
+  else if(/^(presupuesto|codigo|reglamento)\b/i.test(objeto))objeto='el '+objeto;
+  else if(/^constitucion\b/i.test(objeto))objeto='la '+objeto;
+  var cita='"'+prefijo+', presentada el '+fechas+' en el '+perTexto+', turnada a '+(r.c||'comisión')
+    +(objeto?', sobre '+objeto:'')+'. Expediente '+exp+', SITL, Cámara de Diputados."';
+  cita=cita.replace(/\s+/g,' ');
   var tit=(r.td||r.t||'').trim();
   var etiqueta=label(r.p,r.or);
   var st=r.s||'Pendiente';
@@ -572,15 +614,15 @@ function openFicha(r){
       '<div class="tl"><h3>Avance de la iniciativa</h3>'+
         '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Presentada</b><span class="tl-f">'+fechas+' · '+esc(perTexto)+'</span></div></div>'+
         '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Turno a comisión</b><span class="tl-f">'+esc(r.c||'—')+'</span></div></div>'+
-        '<div class="tl-step '+(st!=='Pendiente'?'on':'curr')+'"><span class="tl-dot"></span><div class="tl-c"><b>Estatus actual</b><span class="tl-f">'+esc(st)+(st==='Aprobada'?' · '+aprobadoLugar(r):'')+'</span></div></div>'+
+        '<div class="tl-step '+(st!=='Pendiente'?'on':'curr')+'"><span class="tl-dot"></span><div class="tl-c"><b>Estatus actual</b><span class="tl-f">'+esc(st)+(st==='Aprobada'?' (según SITL)':'')+'</span></div></div>'+
         '<div class="tl-step next"><span class="tl-dot"></span><div class="tl-c"><b>Publicación en el DOF</b><span class="tl-f">'+(st==='Aprobada'?'el estatus Aprobada del SITL aún no confirma su publicación en el Diario Oficial de la Federación':'Aún no se publica')+' <a href="'+dofUrl(tit)+'" target="_blank" rel="noopener">verificar en el DOF ›</a></span></div></div>'+
       '</div>'+
       '<div class="ficha-links">'+
         (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'')+
         (r.ga?'<a class="fbtnlink" href="'+esc(r.ga)+'" target="_blank" rel="noopener">Publicación en Gaceta</a>'+(function(){var gd=gacetaDate(r.ga);return (gd&&gd!==r.f)?' <span class="ono" style="display:block;margin-top:6px">fecha de Gaceta por verificar</span>':'';})():'')+
       '</div>'+
-      '<div class="ficha-onta"><h3>Historia de '+esc(autor)+' en este tema</h3>'+
-        '<div class="ontas">'+historia(autor, r.id)+'</div>'+
+      '<div class="ficha-onta"><h3>'+esc(esBusquedaAutor(autor)?'Otras iniciativas de '+autor:'Historia de '+autor+' en este tema')+'</h3>'+
+        historia(autor, r.id)+
       '</div>'+
       '<div class="ficha-cita">'+
         '<h3>Cita lista para copiar</h3>'+
@@ -597,31 +639,37 @@ function openFicha(r){
       cp.textContent='¡Copiada!'; setTimeout(function(){cp.textContent='Copiar cita';},1600);
     }).catch(function(){}); });
 }
-// Otras iniciativas del mismo autor, para la ficha (máx 6, clicables)
+// Otras iniciativas del mismo autor, para la ficha (clicables). Muestra hasta 7
+// y agrega "ver todas (N)" que revela el resto (p. ej. la 1346-1PO3-26).
+function ontaFila(x){
+  var col=PARTYCOL[x.p]||ORIGCOL[x.or]||"#9a9a94";
+  return '<div class="onta" data-id="'+x.id+'" title="'+esc(x.td||x.t||'')+'">'+
+    '<span class="bc" style="background:'+col+'"></span>'+
+    '<span class="ot">'+esc((x.td||x.t||'').slice(0,70))+'</span>'+
+    '<span class="of">'+fmtFecha(x.f)+'</span>'+
+    '<span class="os '+(x.s||'Pendiente')+'">'+esc(x.s||'Pendiente')+'</span>'+
+  '</div>';
+}
 function historia(autor, excId){
   if(!autor)return '<div class="ono">Sin autor identificado.</div>';
-  var otras=[];
-  // solo iniciativas del autor que también entran en la búsqueda actual (mismos filtros/consulta), excluyendo la que se está viendo
-  DATOS.forEach(function(x){ if(x.a===autor && x.id!==excId && fiOk(x))otras.push(x); });
+  var otras=DATOS.filter(function(x){ return x.a===autor && x.id!==excId && fiOk(x); });
   otras.sort(function(a,b){return (a.f||'').localeCompare(b.f||'');});
   if(!otras.length)return '<div class="ono">Es su única iniciativa sobre este tema.</div>';
-  var html=otras.slice(0,7).map(function(x){
-    var col=PARTYCOL[x.p]||ORIGCOL[x.or]||"#9a9a94";
-    return '<div class="onta" data-id="'+x.id+'" title="'+esc(x.td||x.t||'')+'">'+
-      '<span class="bc" style="background:'+col+'"></span>'+
-      '<span class="ot">'+esc((x.td||x.t||'').slice(0,70))+'</span>'+
-      '<span class="of">'+fmtFecha(x.f)+'</span>'+
-      '<span class="os '+(x.s||'Pendiente')+'">'+esc(x.s||'Pendiente')+'</span>'+
-    '</div>';
-  }).join('');
-  // dejar clicables
+  var html='<div class="ontas" id="histList">'+otras.slice(0,7).map(ontaFila).join('')+'</div>';
+  if(otras.length>7)html+='<button class="ver-todas" type="button">ver todas ('+otras.length+')</button>';
   setTimeout(function(){
-    document.querySelectorAll('.onta[data-id]').forEach(function(el){
+    document.querySelectorAll('#histList .onta[data-id]').forEach(function(el){
       el.addEventListener('click',function(){
         var id=parseInt(el.getAttribute('data-id'),10);
         var obj=DATOS.filter(function(z){return z.id===id;})[0];
         if(obj)openFicha(obj);
       });
+    });
+    var vt=document.querySelector('#histList ~ .ver-todas');
+    if(vt)vt.addEventListener('click',function(){
+      var list=document.getElementById('histList');
+      if(list)list.innerHTML=otras.map(ontaFila).join('');
+      this.remove();
     });
   },0);
   return html;
@@ -710,11 +758,12 @@ function renderPan(res,terms){
       var n=byMonthOrigen[m][o];
       var segH=Math.max(3,Math.round(n/tot*hh));
       var col=PARTYCOL[o]||ORIGCOL[o]||"#9a9a94";
-      return '<div class="seg" data-o="'+esc(o)+'" style="background:'+col+';height:'+segH+'px;flex:'+n+'" title="'+esc(o)+' · '+n+'"></div>';
+      return '<div class="seg" data-o="'+esc(o)+'" style="background:'+col+';height:'+segH+'px;flex:'+n+'"></div>';
     }).join('');
     var vacio = tot? '' : ' style="border-bottom:1px dashed var(--line2);opacity:.5"';
-    var label = unico? ' title="'+fmtFecha(m+'-01')+(tot?' · '+tot:' · sin datos')+'"':'';
-    return '<div class="month'+(unico?' only':'')+'" style="height:'+hh+'px" data-m="'+m+'"'+label+'><div class="segs"'+vacio+'>'+segs+'</div></div>';
+    // etiqueta de cada barra del mes como tooltip y aria-label ("sep 2024 · 4")
+    var etiq = mesAbrev(m)+(tot?' · '+tot:' · sin datos');
+    return '<div class="month'+(unico?' only':'')+'" style="height:'+hh+'px" data-m="'+m+'" title="'+etiq+'" aria-label="'+etiq+'"><div class="segs"'+vacio+'>'+segs+'</div></div>';
   }).join('')+'</div>'+
   '<div class="ax">'+(meses.map(function(m,i){
       var y=m.slice(0,4);
@@ -752,7 +801,7 @@ function renderPan(res,terms){
     div4.style.marginTop='24px';
     div4.innerHTML='<h3>Quiénes insisten</h3><div class="orags">'+insisten.slice(0,6).map(function(a){
       return '<div class="og" title="'+esc(a[0])+' · '+a[1]+' iniciativas"><span class="bc" style="background:'+colpa(a[0],res)+'"></span><span class="on2">'+esc(a[0])+'</span><b>'+a[1]+'</b></div>';
-    }).join('')+'</div><div class="note">autores que presentan más de una iniciativa '+(F.q?'en esta búsqueda':'en todo el periodo')+'</div>';
+    }).join('')+'</div><div class="note">autores que presentan más de una iniciativa '+pieMotivo()+'</div>';
     panMore.appendChild(div4);
   }
   // botón "Ver panorama": en celular revela las gráficas que quedan ocultas
@@ -779,6 +828,13 @@ function renderPan(res,terms){
       b.addEventListener('click',function(){var o=b.getAttribute('data-o');var msegs=grid.querySelectorAll('.seg');msegs.forEach(function(s){s.style.opacity=(s.getAttribute('data-o')===o)?'1':'.16';});});
     });
   },0);
+}
+// Pie de "quiénes insisten": si hay búsqueda se concreta en ella; si solo hay
+// filtros se dice "con estos filtros"; sin nada, "en todo el periodo".
+function pieMotivo(){
+  if(F.q)return 'en esta búsqueda';
+  if(F.p||F.s||F.c||F.d1||F.d2)return 'con estos filtros';
+  return 'en todo el periodo';
 }
 // color de partido de un segmento de "quiénes insisten" (por el partido del autor en res)
 function colpa(autor,res){
