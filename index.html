@@ -144,6 +144,47 @@ footer a:hover{text-decoration:underline}
 .menu{display:flex;gap:18px;margin-bottom:12px}
 .menu a{color:var(--tinta2);text-decoration:none;font-size:13px}
 .menu a:hover{color:var(--acento)}
+
+/* ===== FICHA LIBRO MAYOR LEGISLATIVO ===== */
+table.res tbody tr.row-click{cursor:pointer}
+table.res tbody tr.row-click:hover{background:#f4f4f0}
+.fichalink{color:var(--acento);font-weight:600;font-size:12.5px;white-space:nowrap}
+.fichalink:hover{text-decoration:underline}
+.ficha-backdrop{position:fixed;inset:0;background:rgba(20,20,16,.38);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
+.ficha-panel{
+  position:fixed;top:0;right:0;bottom:0;width:min(520px,94vw);z-index:100;
+  background:var(--panel);box-shadow:-8px 0 30px rgba(20,20,16,.18);
+  transform:translateX(102%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.ficha-panel.open{transform:translateX(0)}
+body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
+.ficha-head{padding:20px 22px;border-bottom:1px solid var(--line);position:relative;flex:none}
+.ficha-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid var(--line2);background:var(--bg);border-radius:8px;font-size:22px;line-height:1;cursor:pointer;color:var(--tinta)}
+.ficha-tit{font-size:17px;font-weight:700;line-height:1.35;padding-right:36px}
+.ficha-sub{margin-top:6px;font-size:13.5px;color:var(--tinta2)}
+.ficha-body{padding:18px 22px 30px;overflow-y:auto}
+.ficha-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.fm{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.fm span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.fm b{font-size:12.5px;line-height:1.3}
+.tl h3,.ficha-cita h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta2);margin:0 0 12px}
+.tl{border-left:2px solid var(--line2);margin-left:6px;padding-left:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
+.tl-step{position:relative}
+.tl-dot{position:absolute;left:-23px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
+.tl-step.on .tl-dot{background:var(--acento);border-color:var(--acento)}
+.tl-step.curr .tl-dot{background:#fff;border-color:var(--acento);box-shadow:0 0 0 3px var(--acento-soft)}
+.tl-step.next .tl-dot{border-style:dashed}
+.tl-c b{display:block;font-size:13.5px}
+.tl-f{font-size:12.5px;color:var(--tinta2)}
+.ficha-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.fbtnlink{display:inline-block;border:1px solid var(--line2);background:var(--bg);color:var(--tinta);font-size:12.5px;padding:7px 13px;border-radius:8px;text-decoration:none;min-height:38px}
+.fbtnlink:hover{border-color:var(--muted)}
+.ficha-cita .citabox{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--acento);border-radius:8px;padding:12px 13px;font-size:13px;line-height:1.55;color:var(--tinta)}
+.cita-actions{margin-top:10px}
+.copybtn{border:1px solid var(--acento);background:var(--acento);color:#fff;font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer;min-height:40px}
+.copybtn:hover{filter:brightness(1.05)}
+.t-aut{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -200,7 +241,11 @@ footer a:hover{text-decoration:underline}
   <div>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Los resultados se ordenan por relevancia de la consulta y fecha de presentación; no se ordenan por bancada. Sin texto generado: tú decides qué se publica. · Revisión de diseño: 25-dic-2026.</div>
 </footer>
 
-<script src="datos.js?v=rmx14"></script>
+<!-- FICHA DEL LIBRO MAYOR LEGISLATIVO (off-canvas / panel lateral) -->
+<div id="fichaPanel" class="ficha-panel" role="dialog" aria-label="Ficha de la iniciativa"></div>
+<div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
+
+<script src="datos.js?v=rmx15"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -309,7 +354,7 @@ function renderRows(res,terms){
     empty.style.display='block';
     var estorba='';
     if(F.d1||F.d2){estorba=' el rango de fechas';}
-    else if(F.s&&F.s!==''){estorba=' el estatus "'+F.s+'"'; var tot=S0=(DATOS.filter(r=>r.s!==F.s)).length;}
+    else if(F.s&&F.s!==''){estorba=' el estatus "'+F.s+'"';}
     else if(F.p){estorba=' el partido "'+F.p+'"';}
     else if(F.c){estorba=' la comisión "'+F.c+'"';}
     else if(F.q){estorba=' "búsqueda '+F.q+'"';}
@@ -320,6 +365,8 @@ function renderRows(res,terms){
   empty.style.display='none';
   res.slice(0,200).forEach(function(r){
     var tr=document.createElement('tr');
+    tr.className='row-click';
+    tr.tabIndex=0;
     tr.innerHTML=
       '<td><div class="t-tit">'+hl(r.td,qv())+'</div><div class="t-aut">'+esc(r.a||'')+'</div></td>'+
       '<td><span class="pdot" style="background:'+colp(r.p,r.or)+'"></span><span class="pname">'+esc(label(r.p,r.or))+'</span></td>'+
@@ -327,10 +374,68 @@ function renderRows(res,terms){
       '<td><span class="sbadge s-'+(r.s||'Pendiente')+'">'+esc(r.s||'Pendiente')+'</span></td>'+
       '<td class="date">'+fmtFecha(r.f)+'</td>'+
       '<td class="t-num" title="'+esc(r.n)+'">'+esc(expCorto(r.n))+'</td>'+
-      (r.u?'<td><a class="doc" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF oficial</a></td>':'<td>—</td>');
+      '<td class="act" data-id="'+r.id+'"><span class="fichalink" title="Ver ficha">Ficha ›</span></td>';
+    tr.addEventListener('click',function(ev){ if(ev.target.closest('.act'))return; openFicha(r); });
     tb.appendChild(tr);
   });
   setCsv(res.length,false);
+}
+// Abrir la ficha del libro mayor legislativo (panel lateral/off-canvas)
+var fichaAbierta=null;
+function openFicha(r){
+  fichaAbierta=r;
+  var p=document.getElementById('fichaPanel'); if(!p)return;
+  var autor=r.a||'';
+  var part=label(r.p,r.or);
+  var fechas=r.f?fmtFecha(r.f):'—';
+  var cita='"Iniciativa de '+autor+', presentada el '+fechas+' para '+ (r.td||r.t||'').toLowerCase().replace(/\.$/,'')+'. '+(part)+'. '+r.c+' (expediente '+(r.nseq||expCorto(r.n))+' del SITL de la Cámara de Diputados)."';
+  cita=cita.replace(/\s+/g,' ');
+  var tit=(r.td||r.t||'').trim();
+  var etiqueta=label(r.p,r.or);
+  var st=r.s||'Pendiente';
+  var stcol=(st==='Aprobada')?'#1a7f37':(st==='Pendiente')?'#9a6a00':(st==='Desechada')?'#b3622b':'#8a8a84';
+  // Línea de tiempo honesta: solo etapas verificables
+  p.innerHTML=''+
+    '<div class="ficha-head">'+
+      '<button class="ficha-close" id="fichaClose" aria-label="Cerrar">×</button>'+
+      '<div class="ficha-tit">'+esc(tit)+'</div>'+
+      '<div class="ficha-sub">'+esc(autor)+' · <span style="color:'+colp(r.p,r.or)+';font-weight:600">'+esc(etiqueta)+'</span></div>'+
+    '</div>'+
+    '<div class="ficha-body">'+
+      '<div class="ficha-meta">'+
+        '<div class="fm"><span>Expediente SITL</span><b>'+esc(r.nseq||expCorto(r.n))+ '</b></div>'+
+        '<div class="fm"><span>Comisión</span><b>'+esc(r.c||'—')+'</b></div>'+
+        '<div class="fm"><span>Estatus</span><b style="color:'+stcol+'">'+esc(st)+'</b></div>'+
+      '</div>'+
+      '<div class="tl"><h3>Avance de la iniciativa</h3>'+
+        '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Presentada</b><span class="tl-f">'+fechas+'</span></div></div>'+
+        '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Turno a comisión</b><span class="tl-f">'+esc(r.c||'—')+'</span></div></div>'+
+        '<div class="tl-step '+(st!=='Pendiente'?'on':'curr')+'"><span class="tl-dot"></span><div class="tl-c"><b>Estatus actual</b><span class="tl-f">'+esc(st)+'</span></div></div>'+
+        '<div class="tl-step next"><span class="tl-dot"></span><div class="tl-c"><b>Publicación en el DOF</b><span class="tl-f">'+(st==='Aprobada'?'pendiente de verificar en el Diario Oficial':'no alcanzado')+'</span></div></div>'+
+      '</div>'+
+      '<div class="ficha-links">'+
+        (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'')+
+        (r.ga?'<a class="fbtnlink" href="'+esc(r.ga)+'" target="_blank" rel="noopener">Publicación en Gaceta</a>':'')+
+      '</div>'+
+      '<div class="ficha-cita">'+
+        '<h3>Cita lista para copiar</h3>'+
+        '<div class="citabox">'+esc(cita)+'</div>'+
+        '<div class="cita-actions"><button class="copybtn" id="copyCita">Copiar cita</button></div>'+
+      '</div>'+
+    '</div>';
+  p.classList.add('open');
+  document.body.classList.add('ficha-open');
+  document.getElementById('fichaClose').addEventListener('click',closeFicha);
+  var cp=document.getElementById('copyCita');
+  if(cp)cp.addEventListener('click',function(){
+    navigator.clipboard.writeText(cita).then(function(){
+      cp.textContent='¡Copiada!'; setTimeout(function(){cp.textContent='Copiar cita';},1600);
+    }).catch(function(){}); });
+}
+function closeFicha(){
+  var p=document.getElementById('fichaPanel');
+  if(p){p.classList.remove('open');}
+  document.body.classList.remove('ficha-open');
 }
 
 function qv(){ var terms=F.q?F.q.split(/\s+/).filter(Boolean):[]; return terms; }
@@ -460,6 +565,8 @@ function renderActiveFilters(){
 }
 // tecla enter en el buscador no recarga la pagina
 document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault();});
+// tecla Escape cierra la ficha
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFicha();});
 
 src();
 </script>
