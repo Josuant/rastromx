@@ -4,200 +4,421 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RastroMX — investiga el Congreso con datos verificables</title>
+<meta name="description" content="Buscador de 8,394 iniciativas de la Cámara de Diputados de México (LXVI), Ley de Ingresos, IEPS, IEPS. Datos del SITL, cada resultado enlaza al PDF oficial.">
 <style>
-:root{--violet:#7c5cfc;--dark:#12121a;--card:#1c1c28;--muted:#a0a0b5;}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--dark);color:#eaeaf2;line-height:1.5;}
-.wrap{max-width:1080px;margin:0 auto;padding:32px 18px;}
-h1{text-align:center;font-size:1.8rem;font-weight:800;margin-bottom:4px;}
-h1 span{color:var(--violet);}
-.sub{text-align:center;color:var(--muted);margin-bottom:18px;font-size:.95rem;}
-.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
-.big-badge{background:var(--card);border:1px solid #2a2a3a;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.85rem;}
-.big-badge b{color:var(--violet);font-size:1.1rem;display:block;}
-.searchbar{background:var(--card);border:1px solid #2f2f45;border-radius:11px;padding:3px 15px;display:flex;align-items:center;gap:9px;}
-.searchbar input{background:transparent;border:none;outline:none;color:#fff;font-size:1.02rem;padding:12px 0;width:100%;}
-.searchbar .ico{color:var(--muted);}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
-.filters select,.filters button{background:var(--card);border:1px solid #2f2f45;color:#eaeaf2;border-radius:8px;padding:7px 11px;font-size:.8rem;cursor:pointer;}
-.filters label{color:var(--muted);font-size:.8rem;}
-.toolbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap;}
-.stats{font-size:.8rem;color:var(--muted);}
-.csvbtn{background:var(--violet);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:.8rem;font-weight:700;cursor:pointer;}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px;margin-top:14px;}
-.card{background:var(--card);border:1px solid #2a2a3a;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:6px;}
-.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
-.badge{background:var(--violet);color:#fff;padding:2px 9px;border-radius:20px;font-size:.7rem;font-weight:700;white-space:nowrap;}
-.date{color:var(--muted);font-size:.76rem;white-space:nowrap;}
-.title{font-weight:600;font-size:.9rem;line-height:1.3;}
-.sin{color:#cfcfdd;font-size:.8rem;}
-.meta{color:var(--muted);font-size:.78rem;display:flex;justify-content:space-between;gap:8px;}
-.status{font-weight:700;}
-.st-ok{color:#4ade80;}.st-x{color:#f87171;}.st-w{color:#fbbf24;}
-.footer-line{color:var(--violet);font-size:.78rem;margin-top:auto;text-decoration:none;font-weight:600;display:block;}
-.empty{color:var(--muted);text-align:center;margin:30px 0;}
-.foot{margin-top:24px;border-top:1px solid #2a2a3a;padding-top:14px;color:var(--muted);font-size:.8rem;text-align:center;line-height:1.6;}
+:root{
+  --bg:#f7f7f4; --panel:#ffffff; --tinta:#1a1a18; --tinta2:#5a5a55;
+  --line:#e3e3dd; --line2:#d3d3cc;
+  --acento:#b34700; --acento-soft:#f5e9e0;      /* acento propio: naranja terracota, no el morado generico */
+  --ok:#1a7f37; --warn:#9a6a00; --muted:#8a8a84;
+  --shadow:0 1px 2px rgba(20,20,16,.05),0 4px 14px rgba(20,20,16,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--tinta);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ===== BARRA SUPERIOR COMPACTA (56px) ===== */
+header.bar{
+  position:sticky;top:0;z-index:50;
+  background:var(--panel);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;padding:8px 18px;height:56px;
+}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.brand b{font-size:19px;letter-spacing:-.01em}
+.brand .tag{font-size:12.5px;color:var(--tinta2)}
+.bar-search{flex:1;max-width:560px}
+.bar-search .wrap{display:flex;align-items:center;border:1px solid var(--line2);border-radius:9px;background:var(--bg);overflow:hidden}
+.bar-search input{flex:1;border:0;outline:0;background:transparent;padding:9px 6px 9px 12px;font-size:14.5px;color:var(--tinta)}
+.bar-search svg{width:16px;height:16px;margin:0 9px;fill:var(--muted);flex:none}
+.bar-meta{font-size:12px;color:var(--tinta2);white-space:nowrap}
+.bar-meta .cnt{font-variant-numeric:tabular-nums;font-weight:600;color:var(--tinta)}
+
+@media(max-width:900px){
+  header.bar{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
+  .brand{width:100%}
+  .bar-search{max-width:none;flex-basis:100%;order:3}
+}
+
+/* ===== FILTROS COMO BOTONES EN UNA FILA ===== */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px;background:var(--bg)}
+.filters .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ffilter{
+  font-size:13px;border:1px solid var(--line2);background:var(--panel);color:var(--tinta);
+  border-radius:999px;padding:6px 13px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  min-height:34px;
+}
+.ffilter:hover{border-color:var(--muted)}
+.ffilter select{border:0;outline:0;background:transparent;font:inherit;color:var(--tinta);cursor:pointer}
+.ffilter input[type=date]{border:0;outline:0;background:transparent;font:inherit;color:var(--tinta)}
+/* tags activos */
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--acento-soft);color:var(--acento);border:1px solid #e5cbb8;border-radius:999px;font-size:12.5px;padding:4px 10px;cursor:pointer}
+.tag .x{font-weight:700;opacity:.75}
+.clear{background:none;border:0;color:var(--acento);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
+.clear:disabled{color:var(--muted);cursor:default;text-decoration:none}
+
+/* ===== PANORAMA (franja de dato arriba de resultados) ===== */
+.pan{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 18px;margin:0 0 14px;display:none}
+.pan.visible{display:block}
+.pan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 26px;max-width:1200px;margin:0 auto}
+.pan h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta2)}
+.pan .bars{display:flex;flex-direction:column;gap:5px}
+.pan .barrow{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.pan .barrow .lab{flex:0 0 92px;text-align:right;color:var(--tinta2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pan .bar{height:10px;border-radius:3px;min-width:2px;transition:width .3s}
+.pan .barrow .n{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:12px}
+.pan .dots{display:flex;align-items:flex-end;gap:2px;height:64px;padding-top:4px}
+.pan .dot{flex:1;background:var(--tinta);border-radius:2px;min-height:3px;opacity:.5}
+.pan .dot.fill{opacity:1;background:var(--acento)}
+.pan .funnel{display:flex;flex-direction:column;gap:6px}
+.pan .fstep{display:flex;justify-content:space-between;font-size:12.5px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.pan .fstep b{font-variant-numeric:tabular-nums}
+.pan .note{font-size:12px;color:var(--tinta2);margin-top:8px}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--tinta2);flex-wrap:wrap;margin-top:8px}
+.legend .sw{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:-1px}
+
+/* ===== TABLA DE RESULTADOS (densa, como LegiScan) ===== */
+main{max-width:1200px;margin:0 auto;padding:0 18px 60px}
+table.res{width:100%;border-collapse:collapse;background:var(--panel);box-shadow:var(--shadow);border-radius:10px;overflow:hidden}
+table.res thead th{
+  text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--tinta2);
+  border-bottom:1px solid var(--line);padding:9px 12px;background:var(--bg);font-weight:600;white-space:nowrap;
+}
+table.res td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+table.res tbody tr:last-child td{border-bottom:0}
+table.res tbody tr:hover{background:#fafaf7}
+.t-tit{font-weight:600;color:var(--tinta);line-height:1.35}
+.t-tit .hl{background:#ffe9cf;color:var(--acento);border-radius:2px}
+.t-aut{color:var(--tinta2);font-size:12.5px;margin-top:3px}
+.t-orig{font-size:11px;color:var(--muted)}
+.t-num{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--tinta2);white-space:nowrap}
+.sbadge{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.s-Aprobada{background:#e3f5e7;color:var(--ok)}
+.s-Pendiente{background:#fff4e0;color:var(--warn)}
+.s-Desechada,.s-Retirada{background:#eee9e4;color:var(--muted)}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pname{font-size:12.5px;color:var(--tinta2);white-space:nowrap}
+a.doc{color:var(--acento);text-decoration:none;font-size:12.5px;white-space:nowrap}
+a.doc:hover{text-decoration:underline}
+table.res .date{white-space:nowrap;font-size:12.5px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+
+.res-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;flex-wrap:wrap}
+.res-head .cntlo{font-size:14px;color:var(--tinta)}
+.res-head .cntlo b{font-variant-numeric:tabular-nums}
+.csvbtn{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--tinta);
+  font-size:13px;padding:7px 13px;border-radius:8px;cursor:pointer;min-height:38px;box-shadow:var(--shadow);
+}
+.csvbtn:disabled{opacity:.45;cursor:not-allowed}
+.csvbtn .n{font-variant-numeric:tabular-nums;font-weight:600}
+
+.empty{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:30px 22px;text-align:center;color:var(--tinta2)}
+.empty b{color:var(--tinta)}
+.empty .hint{font-size:14px;margin-top:6px}
+
+/* celular: boton filtros empaquetado, resultados arriba */
+@media(max-width:600px){
+  .bar{border-bottom:0}
+  .filters{position:sticky;top:56px;z-index:40;border-bottom:1px solid var(--line);padding:8px 12px;background:var(--bg)}
+  .filters .fgroup{display:none}
+  .filters.open .fgroup{display:flex;flex-direction:column;width:100%;align-items:stretch}
+  .ffilter{justify-content:space-between;border-radius:9px;width:100%}
+  .fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);font-size:13px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:40px}
+  .fbtn .n{background:var(--acento);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+  table.res{font-size:13px}
+  main{padding:0 10px 60px}
+  .t-aut,.pname{white-space:normal}
+}
+.fbtn{display:none}
+@media(max-width:600px){ .fbtn{display:inline-flex} }
+
+footer{max-width:1200px;margin:30px auto 0;padding:0 18px 26px;color:var(--muted);font-size:12px;line-height:1.6}
+footer a{color:var(--acento);text-decoration:none}
+footer a:hover{text-decoration:underline}
+.menu{display:flex;gap:18px;margin-bottom:12px}
+.menu a{color:var(--tinta2);text-decoration:none;font-size:13px}
+.menu a:hover{color:var(--acento)}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>Rastro<span>MX</span></h1>
-<div class="sub">Investiga el Congreso con datos verificables · 8,394 iniciativas de la Cámara de Diputados (LXVI) + PDF oficial</div>
-<div class="badges">
-<div class="big-badge"><b id="tot">Cargando…</b>Iniciativas</div>
-<div class="big-badge"><b>500</b>Diputados</div>
-<div class="big-badge"><b>Multi-partido</b></div>
-<div class="big-badge"><b>&lt;1 seg</b>por búsqueda</div>
-</div>
-<div class="searchbar"><span class="ico">🔍</span><input id="q" type="text" placeholder="Ej: IEPS, feminicidio, salud mental, Ley de Ingresos, un nombre…" autofocus></div>
-<div class="filters">
-  <label>Partido:</label>
-  <select id="fPartido"><option value="">Todos</option></select>
-  <label>Estatus:</label>
-  <select id="fStatus"><option value="">Todos</option><option>Aprobada</option><option>Pendiente</option><option>Desechada</option><option>Retirada</option></select>
-  <label>Comisión:</label>
-  <select id="fCom"><option value="">Todas</option></select>
-  <label>Desde:</label>
-  <input type="date" id="fDesde" style="background:var(--card);border:1px solid #2f2f45;color:#eaeaf2;border-radius:8px;padding:6px 8px;font-size:.8rem">
-  <label>Hasta:</label>
-  <input type="date" id="fHasta" style="background:var(--card);border:1px solid #2f2f45;color:#eaeaf2;border-radius:8px;padding:6px 8px;font-size:.8rem">
-</div>
-<div class="toolbar">
-  <div class="stats" id="stats"></div>
-  <button class="csvbtn" id="csvBtn" onclick="exportCSV()">⬇ Exportar CSV</button>
-</div>
-<div class="grid" id="res"><div class="empty">Cargando 8,394 iniciativas…</div></div>
-<div class="empty" id="empty" style="display:none">Sin resultados. Ajusta la búsqueda o los filtros.</div>
-<div class="foot">
-Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación.
-Metodología: los resultados se ordenan por relevancia de la consulta y fecha de presentación. Sin texto generado: tú decides qué se publica. ·
-Contacto: alvarez.nava.antonio@gmail.com
-</div>
-</div>
-<script src="datos.js?v=rmx13"></script>
+
+<header class="bar">
+  <div class="brand"><b>Rastro<span style="color:var(--acento)">MX</span></b><span class="tag">Cámara de Diputados · LXVI</span></div>
+  <div class="bar-search">
+    <div class="wrap">
+      <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.3 14l4.35 4.35a1 1 0 001.4-1.4L16.7 14.6A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
+      <input id="q" type="search" placeholder="Ej: IEPS, feminicidio, salud mental, Ley de Ingresos, un nombre…" autocomplete="off">
+    </div>
+  </div>
+  <div class="bar-meta"><span class="cnt" id="tot">…</span> iniciativas · <span>Fuente: SITL · corte 9-dic-2026</span></div>
+</header>
+
+<nav class="filters" id="filters">
+  <button class="fbtn" id="fbtn">Filtros <span class="n" id="fbtnN">0</span></button>
+  <div class="fgroup" id="fgroup">
+    <span class="ffilter">Partido <select id="fPartido"></select></span>
+    <span class="ffilter">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></span>
+    <span class="ffilter">Comisión <select id="fCom"><option value="">Todas</option></select></span>
+    <span class="ffilter">Desde <input type="date" id="fDesde"></span>
+    <span class="ffilter">Hasta <input type="date" id="fHasta"></span>
+  </div>
+  <div class="tags" id="tags"></div>
+  <button class="clear" id="clearBtn" disabled>Limpiar todo</button>
+</nav>
+
+<main>
+  <div class="pan" id="pan">
+    <div class="pan-grid" id="panGrid"></div>
+  </div>
+
+  <div class="res-head">
+    <div class="cntlo" id="stats"></div>
+    <button class="csvbtn" id="csvBtn"><span>⬇ Exportar CSV</span> <span class="n" id="csvN">0</span></button>
+  </div>
+  <table class="res" id="res">
+    <thead><tr><th>Iniciativa</th><th>Partido / origen</th><th>Comisión</th><th>Estatus</th><th>Presentada</th><th>Expediente</th><th>Documento</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">
+    <div><b>Sin resultados.</b></div>
+    <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
+  </div>
+</main>
+
+<footer>
+  <nav class="menu">
+    <a href="#metodologia" onclick="return alert('Metodología en el repositorio: codigo y base completos. Los resultados se ordenan por relevancia de la consulta y fecha de presentación. El estatus viene del SITL: aprobada no implica publicada en el DOF.')">Metodología</a>
+    <a href="#" onclick="return alert('Repositorio y base: https://github.com/Josuant/rastromx')">Datos</a>
+    <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
+  </nav>
+  <div>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Los resultados se ordenan por relevancia de la consulta y fecha de presentación; no se ordenan por bancada. Sin texto generado: tú decides qué se publica. · Revisión de diseño: 25-dic-2026.</div>
+</footer>
+
+<script src="datos.js?v=rmx14"></script>
 <script>
+"use strict";
+function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
 var DATOS=window.DATOS||[];
+document.getElementById("tot").textContent= DATOS.length.toLocaleString("es-MX");
+
+var PARTYCOL={MORENA:"#b13e3e",PAN:"#0b4d92",PRI:"#0f6b3a",PVEM:"#3a7d3a",PT:"#6b1f7a",MC:"#e67500"};
+var ORIGCOL={"Senador":"#8a8a84","Ejecutivo":"#44443f","Congreso Local":"#a99b7a","Diversos Grupos":"#9a8f00","Origen no partidista":"#c0bfba"};
+function colp(p,origen){ return PARTYCOL[p]||ORIGCOL[origen]||"#9a9a94"; }
+function label(p,origen){ return p||origen||"Origen"; }
+
+/* ---- init filtros (solo 6 partidos) ---- */
+var ps={},cs={},ptype={};
+DATOS.forEach(function(r){ if(r.p&&!ptype[r.p])ptype[r.p]=1; if(r.c)cs[r.c]=1; });
+document.querySelector('#fPartido').appendChild(Object.assign(document.createElement('option'),{value:'',textContent:'Todos'}));
+Object.keys(PARTYCOL).forEach(function(k){
+  var o=document.createElement('option');o.value=k;o.textContent=k;document.getElementById('fPartido').appendChild(o);
+});
+Object.keys(cs).sort().slice(0,45).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;document.getElementById('fCom').appendChild(o);});
+
+/* ---- estado de filtros ---- */
+var F={p:'',s:'',c:'',d1:'',d2:'',q:''};
 var lisT=[];
-var PARTIDOS={},COMIS={};
-var bad=new Map([["Aprobada","st-ok"],["Pendiente","st-w"],["Retirada","st-x"],["Desechada","st-x"]]);
-// colores por partido (para ver de un vistazo quien propone)
-var PARTYCOL={MORENA:"#b13e3e",PAN:"#1f5fa8",PRI:"#2e7d32",PVEM:"#2e8b57",MC:"#e0762a",
-              PT:"#7b1fa2",Ejecutivo:"#5c6bc0",Senadores:"#8d6e63",Congresos:"#546e7a",
-              "Congresos Locales":"#546e7a","Diversos Grupos":"#78909c",s:"#607d8b",default:"#455a64"};
 
-function norm(s){return(String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase())}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-
-function init(){
-  document.getElementById('tot').textContent=DATOS.length.toLocaleString('es-MX');
-  // llenar filtros
-  var ps={},cs={};
-  DATOS.forEach(function(r){if(r.p&&r.p!=='?'&&r.p!=='LICENCIA')ps[r.p]=1; if(r.c)cs[r.c]=1;});
-  var fp=document.getElementById('fPartido');
-  Object.keys(ps).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;fp.appendChild(o);});
-  var fc=document.getElementById('fCom');
-  Object.keys(cs).sort().slice(0,40).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;fc.appendChild(o);});
-  src();
+function getF(){
+  F.p=document.getElementById('fPartido').value;
+  F.s=document.getElementById('fStatus').value;
+  F.c=document.getElementById('fCom').value;
+  F.d1=document.getElementById('fDesde').value;
+  F.d2=document.getElementById('fHasta').value;
+  F.q=norm(document.getElementById('q').value).trim();
 }
+function fmtFecha(iso){ if(!iso)return ''; var d=iso.split('-'); return d[2]+'/'+d[1]+'/'+d[0]; }
 
-function getFilters(){
-  return {p:document.getElementById('fPartido').value,
-          s:document.getElementById('fStatus').value,
-          c:document.getElementById('fCom').value,
-          d1:document.getElementById('fDesde').value,
-          d2:document.getElementById('fHasta').value};
-}
-document.querySelectorAll('.filters select').forEach(function(sl){sl.addEventListener('change',src);});
-document.querySelectorAll('.filters input[type=date]').forEach(function(inp){inp.addEventListener('change',src);});
-
-function score(r,terms){
-  var w=norm(r.w||""), ws=norm(r.ws||"");
-  var sc=0;
-  terms.forEach(function(t){
-    if(w.indexOf(t)>=0) sc+=3;
-    if(ws.indexOf(t)>=0) sc+=1;
-  });
-  // relevancia + fecha (recientes primero) vía id correlativo no garantizado; usar fecha string
-  var f=(r.f||"");
-  var y=+f.slice(0,4)||0, mo=+f.slice(5,7)||0, d=+f.slice(8,10)||0;
-  var fechascore=(y-2024)*365+(mo-1)*30+d; // mas reciente = mas alto
-  sc+=fechascore*0.001;
-  return sc;
-}
-
-function filtroFecha(r,d1,d2){
-  var rf=(r.f||"");
-  if(!d1&&!d2)return true;
-  if(d1&&rf<d1)return false;
-  if(d2&&rf>d2)return false;
+function fiOk(r){
+  if(F.p && r.p!==F.p)return false;
+  if(F.q){
+    var q=F.q, w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
+    var terms=q.split(/\s+/).filter(Boolean);
+    if(!terms.every(t=>w.indexOf(t)>=0))return false;
+  }
+  if(F.c && r.c!==F.c)return false;
+  if(F.s && r.s!==F.s)return false;
+  if(F.d1 && (r.f||'')<F.d1)return false;
+  if(F.d2 && (r.f||'')>F.d2)return false;
   return true;
 }
+function score(r,terms){
+  var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||''), s=0;
+  terms.forEach(function(t){
+    if(norm(r.td||'').indexOf(t)>=0)s+=8;
+    if(norm(r.t||'').indexOf(t)>=0)s+=5;
+    if((norm(r.w||'')).indexOf(t)>=0)s+=3;
+    if(r.tc&&norm(r.tc).indexOf(t)>=0)s+=3;
+  });
+  return s;
+}
+var cacheQ=null,cacheTerms=[],cacheHits=[];
 function src(){
-  var q=norm(document.getElementById('q').value).trim();
-  var f=getFilters();
-  var res=document.getElementById('res'),emp=document.getElementById('empty');
-  var stats=document.getElementById('stats');
-  var terms=q.length>=2?q.split(/\s+/):[];
-  var hits;
-  if(terms.length){
-    hits=DATOS.filter(function(r){
-      var w=norm(r.w||""),ws=norm(r.ws||"");
-      var ok=terms.every(function(t){return w.indexOf(t)>=0 || ws.indexOf(t)>=0});
-      if(!ok)return false;
-      if(f.p&&r.p!==f.p)return false;
-      if(f.s&&r.s!==f.s)return false;
-      if(f.c&&r.c!==f.c)return false;
-      if(!filtroFecha(r,f.d1,f.d2))return false;
-      return true;
-    });
-    hits.sort(function(a,b){return score(b,terms)-score(a,terms)});
-  } else {
-    // sin busqueda: filtros aplicados, orden por fecha desc
-    hits=DATOS.filter(function(r){
-      if(f.p&&r.p!==f.p)return false;
-      if(f.s&&r.s!==f.s)return false;
-      if(f.c&&r.c!==f.c)return false;
-      if(!filtroFecha(r,f.d1,f.d2))return false;
-      return true;
-    }).sort(function(a,b){return (b.f||"")<(a.f||"")?-1:(b.f||"")>(a.f||"")?1:0});
-    hits=hits.slice(0,60);
+  getF();
+  var q=F.q, terms=q?q.split(/\s+/).filter(Boolean):[];
+  var res;
+  if(q && q===cacheQ){ res=cacheHits; }
+  else{
+    res=DATOS.filter(function(r){ return fiOk(r); });
+    if(terms.length){
+      res=res.filter(function(r){
+        var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
+        return terms.every(t=>w.indexOf(t)>=0);
+      });
+      res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || ((b.f||'')<(a.f||'')? -1:(b.f||'')>(a.f||'')?1:0); });
+    }
+    if(q){cacheQ=q;cacheTerms=terms;cacheHits=res;}
   }
-  lisT=hits;
-  stats.textContent=(terms.length?" "+hits.length+" resultado"+(hits.length!=1?"s":"")+" de "+DATOS.length.toLocaleString('es-MX')+" · ordenado por relevancia y fecha":
-    " Muestra de "+hits.length+" (aplica filtros o escribe para buscar) · ordenado por fecha");
-  if(!hits.length){res.innerHTML="";emp.style.display="block";return;}
-  emp.style.display="none";
-  res.innerHTML=hits.map(cardHtml).join('');
+  res=res.filter(fiOk);
+  lisT=res;
+  renderStats(res,terms);
+  renderPan(res,terms);
+  renderRows(res,terms);
 }
 
-function pc(partido){
-  if(!partido) return "#6b7280";                  // origen/sin partido = gris
-  var c=PARTYCOL[partido]; return c||PARTYCOL.default;
+function hl(t,terms){
+  var out=esc(t||'');
+  if(!terms.length)return out;
+  var escTerms=terms.filter(w=>w.length>2);
+  if(!escTerms.length)return out;
+  var re=new RegExp('('+escTerms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  return out.replace(re,'<span class="hl">$1</span>');
 }
-function cardHtml(r){
-  var cls=bad.get(r.s)||"st-w";
-  var u=r.u||"#";
-  var etiqueta=r.p || r.or || "—";               // partido si es partido; si no, el origen
-  var col=pc(r.p);
-  return '<div class="card"><div class="card-top"><span class="badge" style="background:'+col+'">'+esc(etiqueta)+'</span><span class="date">'+esc(r.f)+'</span></div>'+
-    '<div class="title">'+(r.tc?esc(r.tc):esc(r.t))+'</div>'+
-    (r.ts?'<div class="sin">'+esc(r.ts)+'</div>':'')+
-    '<div class="meta"><span>'+esc(r.a)+'</span><span>'+esc(r.c)+'</span></div>'+
-    '<div class="meta"><span class="status '+cls+'">'+esc(r.s)+'</span><span>Exp. '+esc(r.n)+'</span></div>'+
-    '<a class="footer-line" href="'+esc(u)+'" target="_blank" rel="noopener">Ver documento oficial &rarr;</a></div>';
+
+function renderRows(res,terms){
+  var tb=document.querySelector('#res tbody');
+  tb.innerHTML='';
+  var st=document.getElementById('stats');
+  var empty=document.getElementById('empty');
+  var emptyHint=document.getElementById('emptyHint');
+  if(!res.length){
+    tb.innerHTML=''; st.textContent='0 resultados de '+DATOS.length.toLocaleString('es-MX');
+    empty.style.display='block';
+    var estorba='';
+    if(F.d1||F.d2){estorba=' el rango de fechas';}
+    else if(F.s&&F.s!==''){estorba=' el estatus "'+F.s+'"'; var tot=S0=(DATOS.filter(r=>r.s!==F.s)).length;}
+    else if(F.p){estorba=' el partido "'+F.p+'"';}
+    else if(F.c){estorba=' la comisión "'+F.c+'"';}
+    else if(F.q){estorba=' "búsqueda '+F.q+'"';}
+    emptyHint.textContent=estorba?('Quita '+estorba+': hay más resultados sin él.'):'Ajusta la búsqueda o los filtros.';
+    setCsv(0,true);
+    return;
+  }
+  empty.style.display='none';
+  res.slice(0,200).forEach(function(r){
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td><div class="t-tit">'+hl(r.td,qv())+'</div><div class="t-aut">'+esc(r.a||'')+'</div></td>'+
+      '<td><span class="pdot" style="background:'+colp(r.p,r.or)+'"></span><span class="pname">'+esc(label(r.p,r.or))+'</span></td>'+
+      '<td>'+esc(r.c||'—')+'</td>'+
+      '<td><span class="sbadge s-'+(r.s||'Pendiente')+'">'+esc(r.s||'Pendiente')+'</span></td>'+
+      '<td class="date">'+fmtFecha(r.f)+'</td>'+
+      '<td class="t-num">'+esc(r.n||'')+'</td>'+
+      (r.u?'<td><a class="doc" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF oficial</a></td>':'<td>—</td>');
+    tb.appendChild(tr);
+  });
+  setCsv(res.length,false);
+}
+
+function qv(){ var terms=F.q?F.q.split(/\s+/).filter(Boolean):[]; return terms; }
+
+function renderStats(res,terms){
+  document.getElementById('stats').innerHTML=
+    '<b>'+res.length.toLocaleString('es-MX')+'</b> resultados de '+DATOS.length.toLocaleString('es-MX')+
+    '<span style="color:var(--tinta2)"> · ordenado por relevancia y fecha</span>';
+  document.getElementById('csvN').textContent=res.length;
+}
+
+function setCsv(n,disabled){
+  var b=document.getElementById('csvBtn');
+  b.disabled=disabled;
+  document.getElementById('csvN').textContent=n.toLocaleString('es-MX');
+}
+
+/* ---- PANORAMA ----
+  bars: quien propone (partido + origen) — barras horizontales
+  dots: puntos por mes de presentacion
+  funnel: presentadas -> pendientes en comision -> aprobadas
+*/
+function renderPan(res,terms){
+  var pan=document.getElementById('pan');
+  if(!res.length){pan.classList.remove('visible');pan.innerHTML='';return;}
+  pan.classList.add('visible');
+  // conteos
+  var byOrigen={},byMonth={},aprob=0;
+  res.forEach(function(r){
+    var k=label(r.p,r.or); byOrigen[k]=(byOrigen[k]||0)+1;
+    var f=r.f; if(f&&f.length>=7){byMonth[f.slice(0,7)]=(byMonth[f.slice(0,7)]||0)+1;}
+    if(r.s==='Aprobada')aprob++;
+  });
+  var pares=Object.keys(byOrigen).map(k=>[k,byOrigen[k]]).sort((a,b)=>b[1]-a[1]);
+  var max=Math.max(...pares.map(p=>p[1]),1);
+  // funnel
+  var pendCom=res.filter(r=>r.s==='Pendiente'&&r.c).length;
+  var grid=document.getElementById('panGrid'); grid.innerHTML='';
+  // quien propone
+  var div=document.createElement('div');
+  div.innerHTML='<h3>Quién lo propone</h3><div class="bars">'+pares.slice(0,6).map(function(p0){
+    var col=PARTYCOL[p0[0]]||ORIGCOL[p0[0]]||"#9a9a94";
+    return '<div class="barrow"><span class="lab">'+esc(p0[0])+'</span><span class="bar" style="width:'+Math.round(p0[1]/max*100)+'%;background:'+col+'"></span><span class="n">'+p0[1]+'</span></div>';
+  }).join('')+'</div>';
+  grid.appendChild(div);
+  // por mes
+  var meses=Object.keys(byMonth).sort(); var mmax=Math.max(...Object.values(byMonth),1);
+  var div2=document.createElement('div');
+  div2.innerHTML='<h3>Cuándo se presentaron</h3><div class="dots">'+meses.map(function(m){
+    var hh=Math.max(3,Math.round(byMonth[m]/mmax*60));
+    return '<div class="dot '+(byMonth[m]>0?'fill':'')+'" style="height:'+hh+'px" title="'+fmtFecha(m+'-01')+' · '+byMonth[m]+'"></div>';
+  }).join('')+'</div><div class="note">meses de presentación</div>';
+  grid.appendChild(div2);
+  // funnel
+  var div3=document.createElement('div');
+  div3.innerHTML='<h3>Qué tan lejos llegan</h3><div class="funnel">'+
+    '<div class="fstep"><span>Presentadas</span><b>'+res.length+'</b></div>'+
+    '<div class="fstep"><span>Pendientes en comisión</span><b>'+pendCom+'</b></div>'+
+    '<div class="fstep"><span>Aprobadas</span><b>'+aprob+'</b></div>'+
+    '</div>'+
+    '<div class="legend"><span><span class="sw" style="background:#1a7f37"></span>Aprobada</span><span><span class="sw" style="background:#9a6a00"></span>Pendiente</span></div>';
+  grid.appendChild(div3);
 }
 
 function exportCSV(){
-  if(!lisT.length){alert("No hay resultados para exportar.");return;}
-  var corte="9-dic-2026";
-  var rows=[["expediente","titulo","partido","autor","fecha","comision","estatus","fecha_corte","enlace_oficial"]];
-  lisT.forEach(function(r){rows.push([r.n,'"'+String(r.t).replace(/"/g,'""')+'"',r.p,r.a,r.f,r.c,r.s,corte,r.u]);});
-  var csv=rows.map(function(r){return r.join(",")}).join("\n");
-  var b=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rastromx_resultados.csv";a.click();
+  if(!lisT.length)return;
+  var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte"]];
+  lisT.forEach(function(r){
+    rows.push([r.n||'',(r.td||r.t).replace(/"/g,'""'),r.p||'',r.or||'',(r.a||'').replace(/"/g,'""'),
+      r.f||'',(r.c||'').replace(/"/g,'""'),r.s||'',r.u||'','9-dic-2026']);
+  });
+  var csv=rows.map(row=>row.map(c=>'"'+c+'"').join(',')).join('\n');
+  var blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='rastromx_resultados.csv';a.click();URL.revokeObjectURL(a.href);
 }
-document.getElementById('q').addEventListener('input',src);
-init();
+
+/* events */
+['q','fPartido','fStatus','fCom','fDesde','fHasta'].forEach(function(id){
+  var el=document.getElementById(id);
+  var ev=(id==='q')?'input':'change';
+  el.addEventListener(ev,function(){src();});
+});
+document.querySelector('#fbtn').addEventListener('click',function(){document.getElementById('filters').classList.toggle('open');});
+document.getElementById('csvBtn').addEventListener('click',exportCSV);
+document.getElementById('clearBtn').addEventListener('click',function(){
+  document.getElementById('q').value='';
+  document.getElementById('fPartido').value='';
+  document.getElementById('fStatus').value='';
+  document.getElementById('fCom').value='';
+  document.getElementById('fDesde').value='';
+  document.getElementById('fHasta').value='';
+  src();
+});
+// tecla enter en el buscador no recarga la pagina
+document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault();});
+
+src();
 </script>
 </body>
 </html>
