@@ -223,13 +223,15 @@ table.res .date{white-space:nowrap;font-size:12.5px;color:var(--tinta2);font-var
   /* línea 3 -> fecha · expediente · estatus pegados (sin punto suelto): la
      columna 4 (estatus) va justo después del expediente, no al fondo. */
   table.res td:nth-child(5){grid-column:1;grid-row:3;white-space:nowrap}
-  table.res td:nth-child(6){grid-column:2;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.res td:nth-child(6){grid-column:2;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   table.res td:nth-child(4){grid-column:3;grid-row:3;white-space:nowrap;justify-self:start}
   table.res td:nth-child(7){grid-column:1/-1;grid-row:4;margin-top:2px}
-  /* separadores ::before entre elementos de cada línea (nunca al final) */
-  table.res td:nth-child(3)::before{content:' · ';color:var(--muted)}
-  table.res td:nth-child(6)::before{content:' · ';color:var(--muted)}
-  table.res td:nth-child(4)::before{content:' · ';color:var(--muted)}
+  /* separadores COLA (::after del elemento anterior): pegan a su contenido,
+     así el corte de línea NUNCA deja un '·' suelto al inicio. Líneas 2 y 3
+     fluyen como "partido · comisión" y "fecha · expediente · estatus". */
+  table.res td:nth-child(2)::after{content:' · ';color:var(--muted)}
+  table.res td:nth-child(5)::after{content:' · ';color:var(--muted)}
+  table.res td:nth-child(6)::after{content:' · ';color:var(--muted)}
   /* tarjeta compacta ~140px */
   table.res tbody tr{padding:6px 10px}
   .t-tit{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:0;white-space:normal}
@@ -729,6 +731,9 @@ function ontaFila(x){
     '<span class="os '+(x.s||'Pendiente')+'">'+esc(x.s||'Pendiente')+'</span>'+
   '</div>';
 }
+// Valor numérico de la fecha de fuente (YYYY-MM-DD) para ordenar por fecha
+// REAL, no por la cadena mostrada (dd/mm/aaaa). -1 si falta/es inválida.
+function fkv(f){ var m=String(f||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?((+m[1])*10000+(+m[2])*100+(+m[3])):-1; }
 function historia(autor, excId, tema){
   if(!autor)return '<div class="ono">Sin autor identificado.</div>';
   var otras=DATOS.filter(function(x){ return x.a===autor && x.id!==excId && fiOk(x); });
@@ -737,7 +742,7 @@ function historia(autor, excId, tema){
     var at = (a.tc&&tema && a.tc===tema)?0:1;
     var bt = (b.tc&&tema && b.tc===tema)?0:1;
     if(at!==bt)return at-bt;
-    return (b.f||'').localeCompare(a.f||'');
+    return fkv(b.f)-fkv(a.f);  // comparación por fecha real, descendente
   });
   if(!otras.length)return '<div class="ono">Es su única iniciativa sobre este tema.</div>';
   var html='<div class="ontas" id="histList">'+otras.slice(0,7).map(ontaFila).join('')+'</div>';
