@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RastroMX — investiga el Congreso con datos verificables</title>
+<style>
+:root{--violet:#7c5cfc;--dark:#12121a;--card:#1c1c28;--muted:#a0a0b5;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--dark);color:#eaeaf2;line-height:1.5;}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 18px;}
+h1{text-align:center;font-size:1.8rem;font-weight:800;margin-bottom:4px;}
+h1 span{color:var(--violet);}
+.sub{text-align:center;color:var(--muted);margin-bottom:18px;font-size:.95rem;}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+.big-badge{background:var(--card);border:1px solid #2a2a3a;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.85rem;}
+.big-badge b{color:var(--violet);font-size:1.1rem;display:block;}
+.searchbar{background:var(--card);border:1px solid #2f2f45;border-radius:11px;padding:3px 15px;display:flex;align-items:center;gap:9px;}
+.searchbar input{background:transparent;border:none;outline:none;color:#fff;font-size:1.02rem;padding:12px 0;width:100%;}
+.searchbar .ico{color:var(--muted);}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+.filters select,.filters button{background:var(--card);border:1px solid #2f2f45;color:#eaeaf2;border-radius:8px;padding:7px 11px;font-size:.8rem;cursor:pointer;}
+.filters label{color:var(--muted);font-size:.8rem;}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap;}
+.stats{font-size:.8rem;color:var(--muted);}
+.csvbtn{background:var(--violet);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:.8rem;font-weight:700;cursor:pointer;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px;margin-top:14px;}
+.card{background:var(--card);border:1px solid #2a2a3a;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:6px;}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.badge{background:var(--violet);color:#fff;padding:2px 9px;border-radius:20px;font-size:.7rem;font-weight:700;white-space:nowrap;}
+.date{color:var(--muted);font-size:.76rem;white-space:nowrap;}
+.title{font-weight:600;font-size:.9rem;line-height:1.3;}
+.sin{color:#cfcfdd;font-size:.8rem;}
+.meta{color:var(--muted);font-size:.78rem;display:flex;justify-content:space-between;gap:8px;}
+.status{font-weight:700;}
+.st-ok{color:#4ade80;}.st-x{color:#f87171;}.st-w{color:#fbbf24;}
+.footer-line{color:var(--violet);font-size:.78rem;margin-top:auto;text-decoration:none;font-weight:600;display:block;}
+.empty{color:var(--muted);text-align:center;margin:30px 0;}
+.foot{margin-top:24px;border-top:1px solid #2a2a3a;padding-top:14px;color:var(--muted);font-size:.8rem;text-align:center;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Rastro<span>MX</span></h1>
+<div class="sub">Investiga el Congreso con datos verificables · 8,394 iniciativas de la Cámara de Diputados (LXVI) + PDF oficial</div>
+<div class="badges">
+<div class="big-badge"><b id="tot">Cargando…</b>Iniciativas</div>
+<div class="big-badge"><b>500</b>Diputados</div>
+<div class="big-badge"><b>Multi-partido</b></div>
+<div class="big-badge"><b>&lt;1 seg</b>por búsqueda</div>
+</div>
+<div class="searchbar"><span class="ico">🔍</span><input id="q" type="text" placeholder="Ej: IEPS, feminicidio, salud mental, Ley de Ingresos, un nombre…" autofocus></div>
+<div class="filters">
+  <label>Partido:</label>
+  <select id="fPartido"><option value="">Todos</option></select>
+  <label>Estatus:</label>
+  <select id="fStatus"><option value="">Todos</option><option>Aprobada</option><option>Pendiente</option><option>Desechada</option><option>Retirada</option></select>
+  <label>Comisión:</label>
+  <select id="fCom"><option value="">Todas</option></select>
+  <label>Desde:</label>
+  <input type="date" id="fDesde" style="background:var(--card);border:1px solid #2f2f45;color:#eaeaf2;border-radius:8px;padding:6px 8px;font-size:.8rem">
+  <label>Hasta:</label>
+  <input type="date" id="fHasta" style="background:var(--card);border:1px solid #2f2f45;color:#eaeaf2;border-radius:8px;padding:6px 8px;font-size:.8rem">
+</div>
+<div class="toolbar">
+  <div class="stats" id="stats"></div>
+  <button class="csvbtn" id="csvBtn" onclick="exportCSV()">⬇ Exportar CSV</button>
+</div>
+<div class="grid" id="res"><div class="empty">Cargando 8,394 iniciativas…</div></div>
+<div class="empty" id="empty" style="display:none">Sin resultados. Ajusta la búsqueda o los filtros.</div>
+<div class="foot">
+Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación.
+Metodología: los resultados se ordenan por relevancia de la consulta y fecha de presentación. Sin texto generado: tú decides qué se publica. ·
+Contacto: alvarez.nava.antonio@gmail.com
+</div>
+</div>
+<script src="datos.js?v=rastromx11"></script>
+<script>
+var DATOS=window.DATOS||[];
+var lisT=[];
+var PARTIDOS={},COMIS={};
+var bad=new Map([["Aprobada","st-ok"],["Pendiente","st-w"],["Retirada","st-x"],["Desechada","st-x"]]);
+// colores por partido (para ver de un vistazo quien propone)
+var PARTYCOL={MORENA:"#b13e3e",PAN:"#1f5fa8",PRI:"#2e7d32",PVEM:"#2e8b57",MC:"#e0762a",
+              PT:"#7b1fa2",Ejecutivo:"#5c6bc0",Senadores:"#8d6e63",Congresos:"#546e7a",
+              "Congresos Locales":"#546e7a","Diversos Grupos":"#78909c",s:"#607d8b",default:"#455a64"};
+
+function norm(s){return(String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase())}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function init(){
+  document.getElementById('tot').textContent=DATOS.length.toLocaleString('es-MX');
+  // llenar filtros
+  var ps={},cs={};
+  DATOS.forEach(function(r){if(r.p&&r.p!=='?'&&r.p!=='LICENCIA')ps[r.p]=1; if(r.c)cs[r.c]=1;});
+  var fp=document.getElementById('fPartido');
+  Object.keys(ps).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;fp.appendChild(o);});
+  var fc=document.getElementById('fCom');
+  Object.keys(cs).sort().slice(0,40).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;fc.appendChild(o);});
+  src();
+}
+
+function getFilters(){
+  return {p:document.getElementById('fPartido').value,
+          s:document.getElementById('fStatus').value,
+          c:document.getElementById('fCom').value,
+          d1:document.getElementById('fDesde').value,
+          d2:document.getElementById('fHasta').value};
+}
+document.querySelectorAll('.filters select').forEach(function(sl){sl.addEventListener('change',src);});
+document.querySelectorAll('.filters input[type=date]').forEach(function(inp){inp.addEventListener('change',src);});
+
+function score(r,terms){
+  var w=norm(r.w||""), ws=norm(r.ws||"");
+  var sc=0;
+  terms.forEach(function(t){
+    if(w.indexOf(t)>=0) sc+=3;
+    if(ws.indexOf(t)>=0) sc+=1;
+  });
+  // relevancia + fecha (recientes primero) vía id correlativo no garantizado; usar fecha string
+  var f=(r.f||"");
+  var y=+f.slice(0,4)||0, mo=+f.slice(5,7)||0, d=+f.slice(8,10)||0;
+  var fechascore=(y-2024)*365+(mo-1)*30+d; // mas reciente = mas alto
+  sc+=fechascore*0.001;
+  return sc;
+}
+
+function filtroFecha(r,d1,d2){
+  var rf=(r.f||"");
+  if(!d1&&!d2)return true;
+  if(d1&&rf<d1)return false;
+  if(d2&&rf>d2)return false;
+  return true;
+}
+function src(){
+  var q=norm(document.getElementById('q').value).trim();
+  var f=getFilters();
+  var res=document.getElementById('res'),emp=document.getElementById('empty');
+  var stats=document.getElementById('stats');
+  var terms=q.length>=2?q.split(/\s+/):[];
+  var hits;
+  if(terms.length){
+    hits=DATOS.filter(function(r){
+      var w=norm(r.w||""),ws=norm(r.ws||"");
+      var ok=terms.every(function(t){return w.indexOf(t)>=0 || ws.indexOf(t)>=0});
+      if(!ok)return false;
+      if(f.p&&r.p!==f.p)return false;
+      if(f.s&&r.s!==f.s)return false;
+      if(f.c&&r.c!==f.c)return false;
+      if(!filtroFecha(r,f.d1,f.d2))return false;
+      return true;
+    });
+    hits.sort(function(a,b){return score(b,terms)-score(a,terms)});
+  } else {
+    // sin busqueda: filtros aplicados, orden por fecha desc
+    hits=DATOS.filter(function(r){
+      if(f.p&&r.p!==f.p)return false;
+      if(f.s&&r.s!==f.s)return false;
+      if(f.c&&r.c!==f.c)return false;
+      if(!filtroFecha(r,f.d1,f.d2))return false;
+      return true;
+    }).sort(function(a,b){return (b.f||"")<(a.f||"")?-1:(b.f||"")>(a.f||"")?1:0});
+    hits=hits.slice(0,60);
+  }
+  lisT=hits;
+  stats.textContent=(terms.length?" "+hits.length+" resultado"+(hits.length!=1?"s":"")+" de "+DATOS.length.toLocaleString('es-MX')+" · ordenado por relevancia y fecha":
+    " Muestra de "+hits.length+" (aplica filtros o escribe para buscar) · ordenado por fecha");
+  if(!hits.length){res.innerHTML="";emp.style.display="block";return;}
+  emp.style.display="none";
+  res.innerHTML=hits.map(cardHtml).join('');
+}
+
+function pc(partido){
+  var c=PARTYCOL[partido]; return c||PARTYCOL.default;
+}
+function cardHtml(r){
+  var cls=bad.get(r.s)||"st-w";
+  var u=r.u||"#";
+  var col=pc(r.p);
+  return '<div class="card"><div class="card-top"><span class="badge" style="background:'+col+'">'+esc(r.p)+'</span><span class="date">'+esc(r.f)+'</span></div>'+
+    '<div class="title">'+(r.tc?esc(r.tc):esc(r.t))+'</div>'+
+    (r.ts?'<div class="sin">'+esc(r.ts)+'</div>':'')+
+    '<div class="meta"><span>'+esc(r.a)+'</span><span>'+esc(r.c)+'</span></div>'+
+    '<div class="meta"><span class="status '+cls+'">'+esc(r.s)+'</span><span>Exp. '+esc(r.n)+'</span></div>'+
+    '<a class="footer-line" href="'+esc(u)+'" target="_blank" rel="noopener">Ver documento oficial &rarr;</a></div>';
+}
+
+function exportCSV(){
+  if(!lisT.length){alert("No hay resultados para exportar.");return;}
+  var corte="9-dic-2026";
+  var rows=[["expediente","titulo","partido","autor","fecha","comision","estatus","fecha_corte","enlace_oficial"]];
+  lisT.forEach(function(r){rows.push([r.n,'"'+String(r.t).replace(/"/g,'""')+'"',r.p,r.a,r.f,r.c,r.s,corte,r.u]);});
+  var csv=rows.map(function(r){return r.join(",")}).join("\n");
+  var b=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rastromx_resultados.csv";a.click();
+}
+document.getElementById('q').addEventListener('input',src);
+init();
+</script>
+</body>
+</html>
