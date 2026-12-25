@@ -33,6 +33,14 @@ header.bar{
 .bar-search svg{width:16px;height:16px;margin:0 9px;fill:var(--muted);flex:none}
 .bar-meta{font-size:12px;color:var(--tinta2);white-space:nowrap}
 .bar-meta .cnt{font-variant-numeric:tabular-nums;font-weight:600;color:var(--tinta)}
+.chips{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.chips .chip-hint{font-size:11.5px;color:var(--muted)}
+.chips .chip{
+  font-size:12px;border:1px solid var(--line2);background:var(--panel);color:var(--tinta2);
+  border-radius:999px;padding:4px 11px;cursor:pointer;min-height:30px;
+}
+.chips .chip:hover{border-color:var(--acento);color:var(--acento);background:var(--acento-soft)}
+.chips .chip.act{border-color:var(--acento);background:var(--acento);color:#fff}
 
 @media(max-width:900px){
   header.bar{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
@@ -68,9 +76,16 @@ header.bar{
 .pan .barrow .lab{flex:0 0 92px;text-align:right;color:var(--tinta2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pan .bar{height:10px;border-radius:3px;min-width:2px;transition:width .3s}
 .pan .barrow .n{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:12px}
-.pan .dots{display:flex;align-items:flex-end;gap:2px;height:64px;padding-top:4px}
-.pan .dot{flex:1;background:var(--tinta);border-radius:2px;min-height:3px;opacity:.5}
-.pan .dot.fill{opacity:1;background:var(--acento)}
+.pan .dots{display:flex;align-items:flex-end;gap:2px;height:96px;padding-top:4px}
+.pan .month{flex:1;display:flex;align-items:flex-end}
+.pan .segs{display:flex;flex-direction:column;justify-content:flex-end;width:100%;align-items:center;height:100%}
+.pan .seg{width:92%;min-height:3px;border-radius:2px 2px 0 0;margin:0;transition:opacity .15s}
+.pan .ax{display:flex;gap:10px;font-size:11px;color:var(--tinta2);justify-content:space-between;margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+.pan .orags{display:flex;flex-direction:column;gap:6px}
+.pan .og{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.pan .og .bc{width:9px;height:9px;border-radius:2px;flex:none}
+.pan .og .on2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pan .og b{font-variant-numeric:tabular-nums}
 .pan .funnel{display:flex;flex-direction:column;gap:6px}
 .pan .fstep{display:flex;justify-content:space-between;font-size:12.5px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .pan .fstep b{font-variant-numeric:tabular-nums}
@@ -178,6 +193,19 @@ body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
 .tl-c b{display:block;font-size:13.5px}
 .tl-f{font-size:12.5px;color:var(--tinta2)}
 .ficha-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.ficha-onta{margin-bottom:22px}
+.ficha-onta h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta2);margin:0 0 10px}
+.ontas{display:flex;flex-direction:column;gap:6px}
+.onta{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.onta:hover{border-color:var(--acento)}
+.onta .bc{width:8px;height:8px;border-radius:2px;flex:none}
+.onta .ot{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tinta)}
+.onta .of{font-variant-numeric:tabular-nums;color:var(--tinta2);white-space:nowrap}
+.onta .os{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:999px;white-space:nowrap}
+.onta .os.Aprobada{background:#e3f5e7;color:var(--ok)}
+.onta .os.Pendiente{background:#fff4e0;color:var(--warn)}
+.onta .os.Desechada,.onta .os.Retirada{background:#eee9e4;color:var(--muted)}
+.ono{font-size:12.5px;color:var(--muted)}
 .fbtnlink{display:inline-block;border:1px solid var(--line2);background:var(--bg);color:var(--tinta);font-size:12.5px;padding:7px 13px;border-radius:8px;text-decoration:none;min-height:38px}
 .fbtnlink:hover{border-color:var(--muted)}
 .ficha-cita .citabox{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--acento);border-radius:8px;padding:12px 13px;font-size:13px;line-height:1.55;color:var(--tinta)}
@@ -195,6 +223,14 @@ body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
     <div class="wrap">
       <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.3 14l4.35 4.35a1 1 0 001.4-1.4L16.7 14.6A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
       <input id="q" type="search" placeholder="Ej: IEPS, feminicidio, salud mental, Ley de Ingresos, un nombre…" autocomplete="off">
+    </div>
+    <div class="chips" id="chips">
+      <span class="chip-hint">Prueba:</span>
+      <button class="chip" data-q="IEPS">IEPS</button>
+      <button class="chip" data-q="salud mental">salud mental</button>
+      <button class="chip" data-q="Ley de Ingresos 2027">Paquete 2027</button>
+      <button class="chip" data-q="feminicidio">feminicidio</button>
+      <button class="chip" data-q="ciberseguridad">ciberseguridad</button>
     </div>
   </div>
   <div class="bar-meta"><span class="cnt" id="tot">…</span> iniciativas · <span>Fuente: SITL · corte 9-dic-2026</span></div>
@@ -282,6 +318,20 @@ function getF(){
 }
 function fmtFecha(iso){ if(!iso)return ''; var d=iso.split('-'); return d[2]+'/'+d[1]+'/'+d[0]; }
 function expCorto(n){ if(!n)return ''; var b=n.replace(/\.pdf$/i,''); var p=b.split('/'); return p[p.length-1]; }
+// periodo de sesiones de la Camara de Diputados: 1-feb..30-jun y 1-sep..14-dic aprox
+function periodo(iso){
+  if(!iso)return '';
+  var parts=iso.split('-'); if(parts.length<2)return '';
+  var mes=parseInt(parts[1],10), anio=parseInt(parts[0],10);
+  var label;
+  if(mes>=2&&mes<=6)label='1er periodo ordinario';
+  else if(mes===1)label='periodo de receso (enero)';
+  else if(mes>=7&&mes<=8)label='periodo de receso';
+  else if(mes>=9&&mes<=12)label='2do periodo ordinario';
+  else label='';
+  // sesion del Congreso: a partir de 2024 es LXVI
+  return ' · '+label+' · '+anio+'';
+}
 
 function fiOk(r){
   if(F.p && r.p!==F.p)return false;
@@ -408,7 +458,7 @@ function openFicha(r){
         '<div class="fm"><span>Estatus</span><b style="color:'+stcol+'">'+esc(st)+'</b></div>'+
       '</div>'+
       '<div class="tl"><h3>Avance de la iniciativa</h3>'+
-        '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Presentada</b><span class="tl-f">'+fechas+'</span></div></div>'+
+        '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Presentada</b><span class="tl-f">'+fechas+(r.f?periodo(r.f):'')+'</span></div></div>'+
         '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Turno a comisión</b><span class="tl-f">'+esc(r.c||'—')+'</span></div></div>'+
         '<div class="tl-step '+(st!=='Pendiente'?'on':'curr')+'"><span class="tl-dot"></span><div class="tl-c"><b>Estatus actual</b><span class="tl-f">'+esc(st)+'</span></div></div>'+
         '<div class="tl-step next"><span class="tl-dot"></span><div class="tl-c"><b>Publicación en el DOF</b><span class="tl-f">'+(st==='Aprobada'?'pendiente de verificar en el Diario Oficial':'no alcanzado')+'</span></div></div>'+
@@ -416,6 +466,9 @@ function openFicha(r){
       '<div class="ficha-links">'+
         (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'')+
         (r.ga?'<a class="fbtnlink" href="'+esc(r.ga)+'" target="_blank" rel="noopener">Publicación en Gaceta</a>':'')+
+      '</div>'+
+      '<div class="ficha-onta"><h3>Historia de '+esc(autor)+' en este tema</h3>'+
+        '<div class="ontas">'+historia(autor)+'</div>'+
       '</div>'+
       '<div class="ficha-cita">'+
         '<h3>Cita lista para copiar</h3>'+
@@ -431,6 +484,34 @@ function openFicha(r){
     navigator.clipboard.writeText(cita).then(function(){
       cp.textContent='¡Copiada!'; setTimeout(function(){cp.textContent='Copiar cita';},1600);
     }).catch(function(){}); });
+}
+// Otras iniciativas del mismo autor, para la ficha (máx 6, clicables)
+function historia(autor){
+  if(!autor)return '<div class="ono">Sin autor identificado.</div>';
+  var otras=[];
+  DATOS.forEach(function(x){ if(x.a===autor)otras.push(x); });
+  otras.sort(function(a,b){return (a.f||'').localeCompare(b.f||'');});
+  if(!otras.length)return '<div class="ono">No se encontraron más iniciativas de este autor.</div>';
+  var html=otras.slice(0,7).map(function(x){
+    var col=PARTYCOL[x.p]||ORIGCOL[x.or]||"#9a9a94";
+    return '<div class="onta" data-id="'+x.id+'" title="'+esc(x.td||x.t||'')+'">'+
+      '<span class="bc" style="background:'+col+'"></span>'+
+      '<span class="ot">'+esc((x.td||x.t||'').slice(0,70))+'</span>'+
+      '<span class="of">'+fmtFecha(x.f)+'</span>'+
+      '<span class="os '+(x.s||'Pendiente')+'">'+esc(x.s||'Pendiente')+'</span>'+
+    '</div>';
+  }).join('');
+  // dejar clicables
+  setTimeout(function(){
+    document.querySelectorAll('.onta[data-id]').forEach(function(el){
+      el.addEventListener('click',function(){
+        var id=parseInt(el.getAttribute('data-id'),10);
+        var obj=DATOS.filter(function(z){return z.id===id;})[0];
+        if(obj)openFicha(obj);
+      });
+    });
+  },0);
+  return html;
 }
 function closeFicha(){
   var p=document.getElementById('fichaPanel');
@@ -458,57 +539,99 @@ function setCsv(n,disabled){
   dots: puntos por mes de presentacion
   funnel: presentadas -> pendientes en comision -> aprobadas
 */
+// variable global para resaltado interactivo del panorama
+var panData=null;
 function renderPan(res,terms){
   var pan=document.getElementById('pan');
-  if(!res.length){pan.classList.remove('visible');pan.innerHTML='';return;}
+  if(!res.length){pan.classList.remove('visible');pan.innerHTML='';panData=null;return;}
   pan.classList.add('visible');
   // conteos
-  var byOrigen={},byMonth={};
-  var stCont={Pendiente:0,Aprobada:0,Desechada:0,Retirada:0};
+  var byOrigen={},byMonth={},byMonthOrigen={},stCont={Pendiente:0,Aprobada:0,Desechada:0,Retirada:0},autores={};
   res.forEach(function(r){
     var k=label(r.p,r.or); byOrigen[k]=(byOrigen[k]||0)+1;
-    var f=r.f; if(f&&f.length>=7){byMonth[f.slice(0,7)]=(byMonth[f.slice(0,7)]||0)+1;}
+    var f=r.f; if(f&&f.length>=7){
+      var mon=f.slice(0,7);
+      byMonth[mon]=(byMonth[mon]||0)+1;
+      byMonthOrigen[mon]=byMonthOrigen[mon]||{};
+      byMonthOrigen[mon][k]=(byMonthOrigen[mon][k]||0)+1;
+    }
     var s=r.s||'Pendiente'; if(s in stCont)stCont[s]++; else stCont.Pendiente++;
+    if(r.a)autores[r.a]=(autores[r.a]||0)+1;
   });
   var pares=Object.keys(byOrigen).map(k=>[k,byOrigen[k]]).sort((a,b)=>b[1]-a[1]);
   var max=Math.max(...pares.map(p=>p[1]),1);
   var grid=document.getElementById('panGrid'); grid.innerHTML='';
 
-  // quien propone (barras con orden desc y valores)
+  // quien propone (barras con data-origen para resaltar abajo)
   var div=document.createElement('div');
   div.innerHTML='<h3>Quién lo propone</h3><div class="bars">'+pares.slice(0,7).map(function(p0){
     var col=PARTYCOL[p0[0]]||ORIGCOL[p0[0]]||"#9a9a94";
-    return '<div class="barrow"><span class="lab" title="'+esc(p0[0])+'">'+esc(p0[0])+'</span><span class="bar" style="width:'+Math.round(p0[1]/max*100)+'%;background:'+col+'"></span><span class="n">'+p0[1]+'</span></div>';
-  }).join('')+'</div>';
+    return '<div class="barrow" data-o="'+esc(p0[0])+'" data-n="'+p0[1]+'"><span class="lab" title="'+esc(p0[0])+'">'+esc(p0[0])+'</span><span class="bar" style="width:'+Math.round(p0[1]/max*100)+'%;background:'+col+'" data-o="'+esc(p0[0])+'" data-n="'+p0[1]+'"></span><span class="n">'+p0[1]+'</span></div>';
+  }).join('')+'</div><div class="note">pasa el cursor o toca una barra para resaltar sus meses</div>';
   grid.appendChild(div);
 
-  // cuándo: con eje de años (agrupa por año con etiqueta)
-  var anios={};
-  Object.keys(byMonth).sort().forEach(function(m){
-    var y=m.slice(0,4); anios[y]=(anios[y]||0)+byMonth[m]; });
-  var mmax=Math.max(...Object.keys(byMonth).map(m=>byMonth[m]),1);
+  // cuándo: puntos por mes apilados por origen (columna = mes, segmentos de color = origen)
+  var meses=Object.keys(byMonth).sort();
+  var mmax=Math.max(...meses.map(m=>byMonth[m]),1);
+  // altura total reservada por mes
   var div2=document.createElement('div');
-  div2.innerHTML='<h3>Cuándo se presentaron</h3><div class="dots">'+Object.keys(byMonth).sort().map(function(m){
-    var hh=Math.max(4,Math.round(byMonth[m]/mmax*70));
-    return '<div class="dot fill" style="height:'+hh+'px" title="'+fmtFecha(m+'-01')+' · '+byMonth[m]+'"></div>';
+  div2.innerHTML='<h3>Cuándo se presentaron</h3><div class="dots">'+meses.map(function(m){
+    var tot=byMonth[m], hh=Math.max(6,Math.round(tot/mmax*90));
+    // segmentos apilados
+    var segs=Object.keys(byMonthOrigen[m]).map(function(o){
+      var n=byMonthOrigen[m][o];
+      var segH=Math.max(3,Math.round(n/tot*hh));
+      var col=PARTYCOL[o]||ORIGCOL[o]||"#9a9a94";
+      return '<div class="seg" data-o="'+esc(o)+'" style="background:'+col+';height:'+segH+'px;flex:'+n+'" title="'+esc(o)+' · '+n+'"></div>';
+    }).join('');
+    return '<div class="month" style="height:'+hh+'px" data-m="'+m+'" title="'+fmtFecha(m+'-01')+' · '+tot+'"><div class="segs">'+segs+'</div></div>';
   }).join('')+'</div>'+
-  '<div class="ax">'+Object.keys(anios).map(function(y){return '<span>'+y+' ('+anios[y]+')</span>';}).join('')+'</div>'+
-  '<div class="note">por mes de presentación · la etiqueta inferior suma por año</div>';
+  '<div class="ax">'+Object.keys(byMonth).reduce(function(acc,m){var y=m.slice(0,4);if(acc.indexOf(y)<0)acc.push(y);return acc;},[]).map(function(y){return '<span>'+y+'</span>';}).join('')+'</div>'+
+  '<div class="note">por mes de presentación · cada segmento de color es un partido/origen</div>';
   grid.appendChild(div2);
 
   // qué tan lejos: barras que suman TODOS los estatus = total
   var stOrd=[['Pendiente','#9a6a00'],['Aprobada','#1a7f37'],['Desechada','#b3622b'],['Retirada','#8a8a84']];
   var div3=document.createElement('div');
-  div3.innerHTML='<h3>Qué tan lejos llegan · '+res.length+' iniciativas</h3><div class="funnel">'+
+  div3.innerHTML='<h3>Qué tan lejos llegan · '+res.length+'</h3><div class="funnel">'+
     stOrd.map(function(par){
       var s=par[0],col=par[1],n=stCont[s]||0;
       var pct=res.length?Math.round(n/res.length*100):0;
-      return '<div class="fstep"><span><span class="sw" style="background:'+col+'"></span>'+s+'</span><b>'+n+' · '+pct+'%</b></div>'+
-        '<div class="fb"><div class="fbar" style="width:'+pct+'%;background:'+col+'"></div></div>';
+      return '<div class="fstep" data-s="'+s+'"><span><span class="sw" style="background:'+col+'"></span>'+s+'</span><b>'+n+' · '+pct+'%</b></div>'+
+        '<div class="fb"><div class="fbar" data-s="'+s+'" style="width:'+pct+'%;background:'+col+'"></div></div>';
     }).join('')+
     '<div class="fstep tot"><span>Total</span><b>'+res.length+'</b></div>'+
     '</div>';
   grid.appendChild(div3);
+
+  // quiénes insisten: autores con >1 iniciativa
+  var insisten=Object.keys(autores).map(function(a){return [a,autores[a]];}).filter(function(x){return x[1]>1;}).sort(function(a,b){return b[1]-a[1];});
+  if(insisten.length){
+    var div4=document.createElement('div');
+    div4.innerHTML='<h3>Quiénes insisten</h3><div class="orags">'+insisten.slice(0,6).map(function(a){
+      return '<div class="og" title="'+esc(a[0])+' · '+a[1]+' iniciativas"><span class="bc" style="background:'+colpa(a[0],res)+'"></span><span class="on2">'+esc(a[0])+'</span><b>'+a[1]+'</b></div>';
+    }).join('')+'</div><div class="note">autores que presentan más de una iniciativa en esta búsqueda</div>';
+    grid.appendChild(div4);
+  }
+
+  panData={byMonthOrigen:byMonthOrigen,meses:meses};
+  // resaltado interactivo
+  setTimeout(function(){
+    var segs=grid.querySelectorAll('.seg');
+    var bars=grid.querySelectorAll('.barrow[data-o]');
+    function clear(){segs.forEach(function(s){s.style.opacity='1';});}
+    bars.forEach(function(b){
+      b.addEventListener('mouseenter',function(){var o=b.getAttribute('data-o');segs.forEach(function(s){s.style.opacity=(s.getAttribute('data-o')===o)?'1':'.16';});});
+      b.addEventListener('mouseleave',clear);
+      b.addEventListener('click',function(){var o=b.getAttribute('data-o');var msegs=grid.querySelectorAll('.seg');msegs.forEach(function(s){s.style.opacity=(s.getAttribute('data-o')===o)?'1':'.16';});});
+    });
+  },0);
+}
+// color de partido de un segmento de "quiénes insisten" (por el partido del autor en res)
+function colpa(autor,res){
+  var r=null; for(var i=0;i<res.length;i++){if(res[i].a===autor){r=res[i];break;}}
+  if(r)return PARTYCOL[r.p]||ORIGCOL[r.or]||"#9a9a94";
+  return "#9a9a94";
 }
 
 function exportCSV(){
@@ -562,9 +685,25 @@ function renderActiveFilters(){
   if(F.d2)add('Hasta',fmtFecha(F.d2),function(){document.getElementById('fHasta').value='';});
   var btn=document.getElementById('clearBtn'); btn.disabled=(n===0);
   var fb=document.getElementById('fbtnN'); if(fb)fb.textContent=n;
+  if(typeof syncChips==='function')syncChips();
 }
-// tecla enter en el buscador no recarga la pagina
+// tecla Enter en el buscador no recarga la pagina
 document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault();});
+// chips de busqueda de ejemplo
+document.querySelectorAll('.chip').forEach(function(ch){
+  ch.addEventListener('click',function(){
+    var q=ch.getAttribute('data-q');
+    document.getElementById('q').value=q;
+    src();
+  });
+});
+// resaltar chip activo segun la busqueda
+function syncChips(){
+  document.querySelectorAll('.chip').forEach(function(ch){
+    var eq=norm(ch.getAttribute('data-q'));
+    ch.classList.toggle('act', eq===F.q || (F.q&&eq.indexOf(F.q)>=0));
+  });
+}
 // tecla Escape cierra la ficha
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFicha();});
 
