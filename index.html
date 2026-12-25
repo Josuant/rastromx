@@ -736,7 +736,13 @@ function ontaFila(x){
 function fkv(f){ var m=String(f||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?((+m[1])*10000+(+m[2])*100+(+m[3])):-1; }
 function historia(autor, excId, tema){
   if(!autor)return '<div class="ono">Sin autor identificado.</div>';
-  var otras=DATOS.filter(function(x){ return x.a===autor && x.id!==excId && fiOk(x); });
+  // Toda la historia del autor (mismo tema primero, luego el resto). NO se
+  // reaplica el filtro de búsqueda (fiOk) aquí: la ficha ya viene del filter
+  // activo, y la sección "Historia de X en este tema" debe mostrar el historial
+  // completo del autor por tema, no sólo las iniciativas que repiten el término
+  // buscado (si no, se pierden las del mismo tema cuyo texto no menciona la
+  // palabra, p. ej. otras iniciativas de Salud en una búsqueda "salud mental").
+  var otras=DATOS.filter(function(x){ return x.a===autor && x.id!==excId; });
   // primero las del mismo tema (tc), luego el resto; dentro de cada bloque, las más recientes primero.
   otras.sort(function(a,b){
     var at = (a.tc&&tema && a.tc===tema)?0:1;
