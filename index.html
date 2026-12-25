@@ -74,6 +74,11 @@ header.bar{
 .pan .funnel{display:flex;flex-direction:column;gap:6px}
 .pan .fstep{display:flex;justify-content:space-between;font-size:12.5px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .pan .fstep b{font-variant-numeric:tabular-nums}
+.pan .fstep .sw{margin-right:5px}
+.pan .fb{height:7px;background:#eee;border-radius:3px;margin:3px 0 8px;overflow:hidden}
+.pan .fbar{height:100%;border-radius:3px}
+.pan .fstep.tot{font-weight:600;border-bottom:2px solid var(--tinta)}
+.pan .ax{display:flex;gap:10px;font-size:11px;color:var(--tinta2);justify-content:space-between;margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
 .pan .note{font-size:12px;color:var(--tinta2);margin-top:8px}
 .legend{display:flex;gap:12px;font-size:11.5px;color:var(--tinta2);flex-wrap:wrap;margin-top:8px}
 .legend .sw{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:-1px}
@@ -188,8 +193,8 @@ footer a:hover{text-decoration:underline}
 
 <footer>
   <nav class="menu">
-    <a href="#metodologia" onclick="return alert('Metodología en el repositorio: codigo y base completos. Los resultados se ordenan por relevancia de la consulta y fecha de presentación. El estatus viene del SITL: aprobada no implica publicada en el DOF.')">Metodología</a>
-    <a href="#" onclick="return alert('Repositorio y base: https://github.com/Josuant/rastromx')">Datos</a>
+    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), extraídos el 25-dic-2026, corte 9-dic-2026. Los resultados se ordenan por relevancia de la consulta y fecha de presentación; sin búsqueda, los más recientes van primero. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
+    <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
   </nav>
   <div>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Los resultados se ordenan por relevancia de la consulta y fecha de presentación; no se ordenan por bancada. Sin texto generado: tú decides qué se publica. · Revisión de diseño: 25-dic-2026.</div>
@@ -231,6 +236,7 @@ function getF(){
   F.q=norm(document.getElementById('q').value).trim();
 }
 function fmtFecha(iso){ if(!iso)return ''; var d=iso.split('-'); return d[2]+'/'+d[1]+'/'+d[0]; }
+function expCorto(n){ if(!n)return ''; var b=n.replace(/\.pdf$/i,''); var p=b.split('/'); return p[p.length-1]; }
 
 function fiOk(r){
   if(F.p && r.p!==F.p)return false;
@@ -268,7 +274,10 @@ function src(){
         var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
         return terms.every(t=>w.indexOf(t)>=0);
       });
-      res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || ((b.f||'')<(a.f||'')? -1:(b.f||'')>(a.f||'')?1:0); });
+      res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || ((a.f||'')<(b.f||'')? -1:(a.f||'')>(b.f||'')?1:0); });
+    } else {
+      // sin búsqueda: recientes primero (descendente por fecha)
+      res.sort(function(a,b){ return (b.f||'')<(a.f||'')? -1:(b.f||'')>(a.f||'')?1:0; });
     }
     if(q){cacheQ=q;cacheTerms=terms;cacheHits=res;}
   }
@@ -277,6 +286,7 @@ function src(){
   renderStats(res,terms);
   renderPan(res,terms);
   renderRows(res,terms);
+  renderActiveFilters();
 }
 
 function hl(t,terms){
@@ -316,7 +326,7 @@ function renderRows(res,terms){
       '<td>'+esc(r.c||'—')+'</td>'+
       '<td><span class="sbadge s-'+(r.s||'Pendiente')+'">'+esc(r.s||'Pendiente')+'</span></td>'+
       '<td class="date">'+fmtFecha(r.f)+'</td>'+
-      '<td class="t-num">'+esc(r.n||'')+'</td>'+
+      '<td class="t-num" title="'+esc(r.n)+'">'+esc(expCorto(r.n))+'</td>'+
       (r.u?'<td><a class="doc" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF oficial</a></td>':'<td>—</td>');
     tb.appendChild(tr);
   });
@@ -348,40 +358,51 @@ function renderPan(res,terms){
   if(!res.length){pan.classList.remove('visible');pan.innerHTML='';return;}
   pan.classList.add('visible');
   // conteos
-  var byOrigen={},byMonth={},aprob=0;
+  var byOrigen={},byMonth={};
+  var stCont={Pendiente:0,Aprobada:0,Desechada:0,Retirada:0};
   res.forEach(function(r){
     var k=label(r.p,r.or); byOrigen[k]=(byOrigen[k]||0)+1;
     var f=r.f; if(f&&f.length>=7){byMonth[f.slice(0,7)]=(byMonth[f.slice(0,7)]||0)+1;}
-    if(r.s==='Aprobada')aprob++;
+    var s=r.s||'Pendiente'; if(s in stCont)stCont[s]++; else stCont.Pendiente++;
   });
   var pares=Object.keys(byOrigen).map(k=>[k,byOrigen[k]]).sort((a,b)=>b[1]-a[1]);
   var max=Math.max(...pares.map(p=>p[1]),1);
-  // funnel
-  var pendCom=res.filter(r=>r.s==='Pendiente'&&r.c).length;
   var grid=document.getElementById('panGrid'); grid.innerHTML='';
-  // quien propone
+
+  // quien propone (barras con orden desc y valores)
   var div=document.createElement('div');
-  div.innerHTML='<h3>Quién lo propone</h3><div class="bars">'+pares.slice(0,6).map(function(p0){
+  div.innerHTML='<h3>Quién lo propone</h3><div class="bars">'+pares.slice(0,7).map(function(p0){
     var col=PARTYCOL[p0[0]]||ORIGCOL[p0[0]]||"#9a9a94";
-    return '<div class="barrow"><span class="lab">'+esc(p0[0])+'</span><span class="bar" style="width:'+Math.round(p0[1]/max*100)+'%;background:'+col+'"></span><span class="n">'+p0[1]+'</span></div>';
+    return '<div class="barrow"><span class="lab" title="'+esc(p0[0])+'">'+esc(p0[0])+'</span><span class="bar" style="width:'+Math.round(p0[1]/max*100)+'%;background:'+col+'"></span><span class="n">'+p0[1]+'</span></div>';
   }).join('')+'</div>';
   grid.appendChild(div);
-  // por mes
-  var meses=Object.keys(byMonth).sort(); var mmax=Math.max(...Object.values(byMonth),1);
+
+  // cuándo: con eje de años (agrupa por año con etiqueta)
+  var anios={};
+  Object.keys(byMonth).sort().forEach(function(m){
+    var y=m.slice(0,4); anios[y]=(anios[y]||0)+byMonth[m]; });
+  var mmax=Math.max(...Object.keys(byMonth).map(m=>byMonth[m]),1);
   var div2=document.createElement('div');
-  div2.innerHTML='<h3>Cuándo se presentaron</h3><div class="dots">'+meses.map(function(m){
-    var hh=Math.max(3,Math.round(byMonth[m]/mmax*60));
-    return '<div class="dot '+(byMonth[m]>0?'fill':'')+'" style="height:'+hh+'px" title="'+fmtFecha(m+'-01')+' · '+byMonth[m]+'"></div>';
-  }).join('')+'</div><div class="note">meses de presentación</div>';
+  div2.innerHTML='<h3>Cuándo se presentaron</h3><div class="dots">'+Object.keys(byMonth).sort().map(function(m){
+    var hh=Math.max(4,Math.round(byMonth[m]/mmax*70));
+    return '<div class="dot fill" style="height:'+hh+'px" title="'+fmtFecha(m+'-01')+' · '+byMonth[m]+'"></div>';
+  }).join('')+'</div>'+
+  '<div class="ax">'+Object.keys(anios).map(function(y){return '<span>'+y+' ('+anios[y]+')</span>';}).join('')+'</div>'+
+  '<div class="note">por mes de presentación · la etiqueta inferior suma por año</div>';
   grid.appendChild(div2);
-  // funnel
+
+  // qué tan lejos: barras que suman TODOS los estatus = total
+  var stOrd=[['Pendiente','#9a6a00'],['Aprobada','#1a7f37'],['Desechada','#b3622b'],['Retirada','#8a8a84']];
   var div3=document.createElement('div');
-  div3.innerHTML='<h3>Qué tan lejos llegan</h3><div class="funnel">'+
-    '<div class="fstep"><span>Presentadas</span><b>'+res.length+'</b></div>'+
-    '<div class="fstep"><span>Pendientes en comisión</span><b>'+pendCom+'</b></div>'+
-    '<div class="fstep"><span>Aprobadas</span><b>'+aprob+'</b></div>'+
-    '</div>'+
-    '<div class="legend"><span><span class="sw" style="background:#1a7f37"></span>Aprobada</span><span><span class="sw" style="background:#9a6a00"></span>Pendiente</span></div>';
+  div3.innerHTML='<h3>Qué tan lejos llegan · '+res.length+' iniciativas</h3><div class="funnel">'+
+    stOrd.map(function(par){
+      var s=par[0],col=par[1],n=stCont[s]||0;
+      var pct=res.length?Math.round(n/res.length*100):0;
+      return '<div class="fstep"><span><span class="sw" style="background:'+col+'"></span>'+s+'</span><b>'+n+' · '+pct+'%</b></div>'+
+        '<div class="fb"><div class="fbar" style="width:'+pct+'%;background:'+col+'"></div></div>';
+    }).join('')+
+    '<div class="fstep tot"><span>Total</span><b>'+res.length+'</b></div>'+
+    '</div>';
   grid.appendChild(div3);
 }
 
@@ -415,6 +436,28 @@ document.getElementById('clearBtn').addEventListener('click',function(){
   document.getElementById('fHasta').value='';
   src();
 });
+// render filtros activos (tags) + estado del boton Limpiar todo / Filtros (n)
+function renderActiveFilters(){
+  getF();
+  var tags=document.getElementById('tags'); tags.innerHTML='';
+  var n=0;
+  function add(label,val,clearFn){
+    if(val==='')return;
+    n++;
+    var t=document.createElement('span'); t.className='tag';
+    t.innerHTML=esc(label)+': <b>'+esc(val)+'</b> <span class="x" title="quitar">×</span>';
+    t.onclick=function(){clearFn(); src();};
+    tags.appendChild(t);
+  }
+  if(F.q){add('Búsqueda',F.q,function(){document.getElementById('q').value='';});}
+  add('Partido',F.p,function(){document.getElementById('fPartido').value='';});
+  add('Estatus',F.s,function(){document.getElementById('fStatus').value='';});
+  add('Comisión',F.c,function(){document.getElementById('fCom').value='';});
+  if(F.d1)add('Desde',fmtFecha(F.d1),function(){document.getElementById('fDesde').value='';});
+  if(F.d2)add('Hasta',fmtFecha(F.d2),function(){document.getElementById('fHasta').value='';});
+  var btn=document.getElementById('clearBtn'); btn.disabled=(n===0);
+  var fb=document.getElementById('fbtnN'); if(fb)fb.textContent=n;
+}
 // tecla enter en el buscador no recarga la pagina
 document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault();});
 
