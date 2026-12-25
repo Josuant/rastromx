@@ -1,20 +1,18 @@
 # Correcciones de datos (RastroMX)
 
-Ajustes aplicados en la interfaz porque el dato fuente (SITL) está incompleto o
-tiene un error. El dato sin tocar vive en `datos.js`; aquí se documenta cómo la
-app lo corrige para mostrarlo.
+Ajustes aplicados porque el dato fuente (SITL) está incompleto o tiene un error.
+Aquí se documenta cómo la app lo corrige para mostrarlo.
 
 ## 1. Fecha de presentación del Paquete 2027 — 08/09/2026
 
 Las 7 iniciativas del Paquete Económico 2027 presentadas por el Ejecutivo
 (Ley de Ingresos, Presupuesto de Egresos, misceláneas fiscal y aduanera, etc.)
-traen en `datos.js` la fecha `2026-09-09`. La fecha correcta es **08/09/2026**
+traían en `datos.js` la fecha `2026-09-09`. La fecha correcta es **08/09/2026**
 (el Ejecutivo entregó el paquete la noche del 8 de septiembre).
 
-Cómo se corrige la presentación (sin tocar el dato fuente):
-`index.html` → `esPaquete2027(r)` y `fechaCorregida(r)`: para cualquier
-iniciativa con `or === "Ejecutivo"` y `f === "2026-09-08|2026-09-09"` se muestra
-`08/09/2026` en la tabla, la ficha, la línea de tiempo y la cita.
+El dato ya fue **corregido directamente en la fuente** (`datos.js`, campo `f`
+= `2026-09-08` para las 7), por lo que tabla, ficha, cita, historia, CSV y
+filtros leen siempre una sola fecha, la de la fuente.
 
 ## 2. Nombre de la ley para la búsqueda en el DOF y la cita
 
@@ -24,6 +22,12 @@ Aduanera". Para la búsqueda en el DOF y para la cita se elimina el verbo
 inicial ("Propone", "Reforma y adiciona", "Expide", …) y el punto final,
 buscando/ citando solo el nombre de la ley. → `nameLey(tit)`.
 
+La cita usa una cláusula de acción ("que reforma el artículo 4o…") en lugar de
+"sobre el artículo 4o", y el nombre del autor en orden natural (nombres
+primero) cuando el SITL lo guarda como "APELLIDO APELLIDO NOMBRE NOMBRE"
+(4-5 palabras de persona); las entidades/colectivos y apellidos compuestos se
+dejan tal cual. → `citaAccion(r)` y `nombreNatural(a)`.
+
 ## 3. Estatus "Aprobada (según SITL)"
 
 El SITL no distingue si la aprobación fue en comisión o en el Pleno. Para no
@@ -32,5 +36,21 @@ sin suponer el lugar de aprobación.
 
 ## 4. Orden de resultados
 
-Todas las búsquedas ordenan por relevancia y después por fecha **ascendente**
-(del más viejo al más nuevo), incluida la portada (sin búsqueda).
+- Sin búsqueda (portada): los más recientes primero (fecha descendente).
+- Con búsqueda: por relevancia (y desempate por fecha más reciente).
+- El texto del contador ("ordenado …") y la metodología dicen siempre el
+  orden real aplicado: "los más recientes primero" o "por relevancia".
+
+## 5. Enlace a la Gaceta
+
+Solo se muestra el botón "Publicación en Gaceta" cuando `ga` apunta a un PDF
+real de `gaceta.diputados.gob.mx`. Si apunta a la portada del SITL (u otro
+enlace sin PDF de Gaceta), se escribe "sin liga a Gaceta" sin enlazar. La
+nota "fecha de Gaceta por verificar" solo aparece cuando la fecha del PDF de
+la Gaceta no coincide con la fecha de presentación.
+
+## 6. Expediente con año de 4 dígitos
+
+Dos registros traían el año con 4 dígitos (`0259-1PO1-2024`, `0258-1PO1-2024`).
+Se corrigen en la fuente a `0259-1PO1-24` / `0258-1PO1-24` (mismo formato que
+el resto de la base, año de 2 dígitos).
