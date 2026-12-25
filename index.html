@@ -74,7 +74,7 @@ Metodología: los resultados se ordenan por relevancia de la consulta y fecha de
 Contacto: alvarez.nava.antonio@gmail.com
 </div>
 </div>
-<script src="datos.js?v=rmx12"></script>
+<script src="datos.js?v=rmx13"></script>
 <script>
 var DATOS=window.DATOS||[];
 var lisT=[];
@@ -171,13 +171,15 @@ function src(){
 }
 
 function pc(partido){
+  if(!partido) return "#6b7280";                  // origen/sin partido = gris
   var c=PARTYCOL[partido]; return c||PARTYCOL.default;
 }
 function cardHtml(r){
   var cls=bad.get(r.s)||"st-w";
   var u=r.u||"#";
+  var etiqueta=r.p || r.or || "—";               // partido si es partido; si no, el origen
   var col=pc(r.p);
-  return '<div class="card"><div class="card-top"><span class="badge" style="background:'+col+'">'+esc(r.p)+'</span><span class="date">'+esc(r.f)+'</span></div>'+
+  return '<div class="card"><div class="card-top"><span class="badge" style="background:'+col+'">'+esc(etiqueta)+'</span><span class="date">'+esc(r.f)+'</span></div>'+
     '<div class="title">'+(r.tc?esc(r.tc):esc(r.t))+'</div>'+
     (r.ts?'<div class="sin">'+esc(r.ts)+'</div>':'')+
     '<div class="meta"><span>'+esc(r.a)+'</span><span>'+esc(r.c)+'</span></div>'+
