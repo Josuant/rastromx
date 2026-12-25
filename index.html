@@ -222,9 +222,9 @@ table.res .date{white-space:nowrap;font-size:12.5px;color:var(--tinta2);font-var
   table.res td:nth-child(3){grid-column:2/5;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* línea 3 -> fecha · expediente · estatus pegados (sin punto suelto): la
      columna 4 (estatus) va justo después del expediente, no al fondo. */
-  table.res td:nth-child(5){grid-column:2;grid-row:3;white-space:nowrap}
-  table.res td:nth-child(6){grid-column:3;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  table.res td:nth-child(4){grid-column:4;grid-row:3;white-space:nowrap;justify-self:start}
+  table.res td:nth-child(5){grid-column:1;grid-row:3;white-space:nowrap}
+  table.res td:nth-child(6){grid-column:2;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.res td:nth-child(4){grid-column:3;grid-row:3;white-space:nowrap;justify-self:start}
   table.res td:nth-child(7){grid-column:1/-1;grid-row:4;margin-top:2px}
   /* separadores ::before entre elementos de cada línea (nunca al final) */
   table.res td:nth-child(3)::before{content:' · ';color:var(--muted)}
@@ -879,7 +879,11 @@ function renderPan(res,terms){
     var su=Object.keys(estatusUnicos)[0]||'Pendiente';
     var sn=stCont[su]||0;
     var sv=su.charAt(0).toLowerCase()+su.slice(1);
-    div3.style.gridColumn='1/-1';
+    // sin grid-column:1/-1: el resumen corre como tercera columna junto a
+    // "Quién lo propone" y "Cuándo se presentaron", igual que con varios
+    // estatus (p. ej. 'salud mental'). Forzar ese span era lo que mantenía
+    // vivas las 5 pistas de 205px del grid y encogía los dos bloques a dos
+    // columnas angostas dejando vacía la mitad derecha de la tarjeta.
     div3.innerHTML='<h3>Qué tan lejos llegan</h3>'+
       '<div style="display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px">'+
       '<span style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tinta)">'+sn+'<span style="color:var(--muted);font-size:16px"> / '+res.length+'</span></span>'+
