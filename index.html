@@ -528,33 +528,29 @@ function score(r,terms){
   });
   return s;
 }
-var cacheQ=null,cacheTerms=[],cacheHits=[];
 function src(){
   getF();
   var q=F.q, terms=q?q.split(/\s+/).filter(Boolean):[];
   // Paquete 2027: filtro completo por origen y fecha; no aplicar filtro de texto termino-a-termino
   var esPaquete = (q==='paquete 2027');
   if(esPaquete)terms=[];
-  var res;
-  if(q && !esPaquete && q===cacheQ){ res=cacheHits; }
-  else{
-    res=DATOS.filter(function(r){ return fiOk(r); });
-    if(F.q){
-      // CON búsqueda: por relevancia (aplica también a 'Paquete 2027', donde
-      // todas comparten relevancia => desempate por número de expediente).
-      if(terms.length){
-        res=res.filter(function(r){
-          var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
-          return terms.every(t=>w.indexOf(t)>=0);
-        });
-      }
-      res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || tieExp(a,b); });
-    } else {
-      // SIN búsqueda (portada): los más recientes primero (fecha descendente);
-      // misma fecha => desempate por número de expediente (0374 antes que 0375).
-      res.sort(tieFecha);
+  // Siempre se parte de la base completa: guardar aquí el resultado de la última
+  // búsqueda hacía que, al quitar un filtro, el conteo se quedara corto.
+  var res=DATOS.filter(function(r){ return fiOk(r); });
+  if(F.q){
+    // CON búsqueda: por relevancia (aplica también a 'Paquete 2027', donde
+    // todas comparten relevancia => desempate por número de expediente).
+    if(terms.length){
+      res=res.filter(function(r){
+        var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
+        return terms.every(t=>w.indexOf(t)>=0);
+      });
     }
-    if(q){cacheQ=q;cacheTerms=terms;cacheHits=res;}
+    res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || tieExp(a,b); });
+  } else {
+    // SIN búsqueda (portada): los más recientes primero (fecha descendente);
+    // misma fecha => desempate por número de expediente (0374 antes que 0375).
+    res.sort(tieFecha);
   }
   res=res.filter(fiOk);
   lisT=res;
