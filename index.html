@@ -79,8 +79,9 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .paso{width:44px;height:44px;flex:none;border:3px solid var(--tinta);border-radius:50%;background:#fff;display:grid;place-items:center;padding:0}
 .paso:hover:not(:disabled){background:var(--tinta);color:#fff}
 .paso:disabled{opacity:.3;cursor:not-allowed}
-.semanas{display:flex;align-items:flex-end;gap:4px;height:112px;margin-top:14px;border-bottom:3px solid var(--tinta)}
+.semanas{display:flex;align-items:flex-end;gap:4px;height:128px;margin-top:10px;border-bottom:3px solid var(--tinta)}
 .semanas button{position:relative;flex:1;height:100%;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end}
+.semanas button{padding-top:19px}.sn{font:600 12px/1 var(--texto);color:var(--tinta2);text-align:center;margin:0 -4px 4px;white-space:nowrap}.semanas .on .sn{color:var(--tinta);font-weight:700}
 .semanas i{display:block;background:var(--via);min-height:0}
 .semanas i.ap{background:var(--aprobada)}
 .semanas button:hover i:not(.ap){background:#7d7d78}
@@ -99,7 +100,7 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .hielo h2{font-size:16px;margin-bottom:6px}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px 48px;gap:14px;align-items:center;width:100%;min-height:32px;border:0;background:none;padding:0;text-align:left;font-size:14.5px}
 .hb.enc{min-height:22px;font-size:13px;color:var(--tinta2)}
-.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb span:first-child{line-height:1.25;padding:4px 0}
 button.hb:hover span:first-child{text-decoration:underline;text-underline-offset:3px}
 .hb i{display:block;height:11px;background:var(--b,var(--tinta))}
 .hb b,.hb em,.hb.enc span:nth-child(n+3){text-align:right;font-style:normal}
@@ -350,7 +351,7 @@ button.pers:hover{background:#f7f7f5}
 .oscuro .rot{font-family:var(--rotulo);font-weight:700}
 .og{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) 34px;gap:14px;align-items:center;height:26px;font-size:14.5px}
 .og span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.og b{text-align:right}
+.og b{text-align:right}.og em{font-style:normal;color:#b9b9b3;font-size:13px}
 .panmore-btn{display:none}
 
 /* ----- resultados ----- */
@@ -503,7 +504,7 @@ button.fbtnlink{background:#fff}
   .vis{padding:14px 0 16px}
   .vis h1{font-size:20px;flex:1}
   .vis-nota{font-size:14px}
-  .semanas{height:84px}
+  .semanas{height:100px}
   .movs{grid-template-columns:1fr 1fr;gap:8px}
   .movs button{padding:7px 13px 8px}
   .movs b{font-size:21px}
@@ -604,7 +605,7 @@ button.fbtnlink{background:#fff}
   .vistas.hay-der{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
   .vistas.hay-izq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
   .vistas.hay-izq.hay-der{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
-  .semanas{gap:0}.semanas button{padding:0 2px}
+  .semanas{gap:0}.semanas button{padding:19px 2px 0}
 }
 .tfe{display:none}
 @media(max-width:767px){.v-cambios .tfe{display:inline}}
@@ -684,7 +685,7 @@ button.fbtnlink{background:#fff}
     <div class="oscuro"><div class="ancho oscuro-in" id="oscuro">
       <div><h2>Qué tan lejos llegan</h2><div id="flujo"></div></div>
       <div class="insisten" id="insisten"></div>
-      <button class="panmore-btn" id="panMoreBtn" type="button" aria-expanded="false" aria-controls="insisten">Quiénes insisten</button>
+      <button class="panmore-btn" id="panMoreBtn" type="button" aria-expanded="false" aria-controls="insisten">Quiénes presentan más</button>
     </div></div>
   </section>
 
@@ -697,7 +698,7 @@ button.fbtnlink{background:#fff}
       <button class="csvbtn" id="csvBtn" type="button">Exportar CSV (<span id="csvN">0</span>)</button>
     </div>
     <div class="empty" id="empty" style="display:none">
-      <h1>Sin resultados</h1>
+      <h1 id="emptyTit">Sin resultados</h1>
       <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
       <button type="button" class="mas" id="limpiaVacio">Limpiar búsqueda y filtros</button>
     </div>
@@ -728,8 +729,8 @@ button.fbtnlink{background:#fff}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx27"></script>
-<script src="votaciones.js?v=rmx27"></script>
+<script src="datos.js?v=rmx28"></script>
+<script src="votaciones.js?v=rmx28"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -1537,17 +1538,17 @@ function dibujaInsisten(){
   document.getElementById('panMoreBtn').hidden=!l.length;
   if(!l.length){ el.innerHTML=''; el.hidden=true; return; }
   el.hidden=false;
-  el.innerHTML='<h2>Quiénes insisten '+pieMotivo()+'</h2>'+l.map(function(a){
-    var c=linea(label(a[1][0].p,a[1][0].or)).v;
+  el.innerHTML='<h2>Quiénes presentan más '+pieMotivo()+'</h2>'+l.map(function(a){
+    var o=label(a[1][0].p,a[1][0].or), c=linea(o).v;
     var fs=a[1].map(function(r){return posFecha(r.f)*100;}).sort(function(x,y){return x-y;});
-    return '<div class="og" title="'+esc(a[0])+': '+a[1].length+' iniciativas"><span>'+esc(a[0])+'</span>'+
+    return '<div class="og" title="'+esc(a[0])+', '+esc(o)+': '+a[1].length+' iniciativas"><span><em>'+esc(o)+'</em> '+esc(a[0])+'</span>'+
       '<svg height="14" aria-hidden="true"><line x1="0" x2="100%" y1="7" y2="7" stroke="#4a4a47"/><line x1="'+fs[0]+'%" x2="'+fs[fs.length-1]+'%" y1="7" y2="7" stroke="'+c+'" stroke-width="5"/>'+
       fs.map(function(x){return '<circle cx="'+x+'%" cy="7" r="4" fill="#fff" stroke="#111" stroke-width="1.5"/>';}).join('')+'</svg><b>'+a[1].length+'</b></div>';
   }).join('');
 }
 document.getElementById('panMoreBtn').addEventListener('click',function(){
   var ab=document.getElementById('oscuro').classList.toggle('pan-open');
-  this.setAttribute('aria-expanded',ab); this.textContent=ab?'Ocultar quiénes insisten':'Quiénes insisten';
+  this.setAttribute('aria-expanded',ab); this.textContent=ab?'Ocultar quiénes presentan más':'Quiénes presentan más';
 });
 // Los mapas se dibujan al ancho real: se rehacen si cambia (giro del celular)
 var anchoPan=0;
@@ -1664,10 +1665,10 @@ function pintaCambios(){
     '<div class="vis-head"><button class="paso" type="button" data-s="'+dia(s,-7)+'" aria-label="Semana anterior"'+(s<=primeraSem?' disabled':'')+'><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2L4.5 8l6 6"/></svg></button>'+
     '<h1>Del '+semTexto(s)+'</h1>'+
     '<button class="paso" type="button" data-s="'+dia(s,7)+'" aria-label="Semana siguiente"'+(s>=ultimaSem?' disabled':'')+'><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2l6 6-6 6"/></svg></button></div>'+
-    '<p class="vis-nota">Qué se presentó y qué se resolvió'+esc(conQue())+'. La parte rosa de cada barra son las aprobadas. El SITL puede registrar movimientos días después.'+(s>=ultimaSem?' Esta es la semana más reciente con movimientos.':'')+'</p>'+
+    '<p class="vis-nota">Qué se presentó y qué se resolvió'+esc(conQue())+'. Cada barra es una semana, con su número de movimientos; la parte rosa son las aprobadas. El SITL puede registrar movimientos días después.'+(s>=ultimaSem?' Esta es la semana más reciente con movimientos.':'')+'</p>'+
     '<div class="semanas">'+lista.map(function(x,i){
       var ap=cuenta(x,'Aprobada'), et=semTexto(x)+': '+mil(tot[i])+(tot[i]===1?' movimiento':' movimientos')+(ap?', '+mil(ap)+(ap===1?' aprobada':' aprobadas'):'');
-      return '<button type="button" data-s="'+x+'" title="'+et+'" aria-label="Semana del '+et+'"'+(x===s?' class="on" aria-current="date"':'')+'>'+
+      return '<button type="button" data-s="'+x+'" title="'+et+'" aria-label="Semana del '+et+'"'+(x===s?' class="on" aria-current="date"':'')+'>'+(tot[i]?'<span class="sn" aria-hidden="true">'+mil(tot[i])+'</span>':'')+
         (ap?'<i class="ap" style="height:max(3px,'+ap/max*100+'%)"></i>':'')+'<i style="height:'+(tot[i]-ap?'max(2px,'+(tot[i]-ap)/max*100+'%)':'0')+'"></i></button>';
     }).join('')+'</div>'+
     '<div class="sem-eje" aria-hidden="true">'+lista.map(function(x,i){ var ant=lista[i-1]; return '<span>'+(ant&&ant.slice(0,7)!==x.slice(0,7)&&i<lista.length-1?SVGMES[+x.slice(5,7)-1]+(x.slice(5,7)==='01'?' '+x.slice(0,4):''):'')+'</span>'; }).join('')+'</div>'+
@@ -1706,10 +1707,10 @@ document.getElementById('visIn').addEventListener('click',function(ev){
   var f=this.querySelector(sel)||this.querySelector('button:not(:disabled)'); if(f)f.focus({preventScroll:true});   // se redibujó: el foco no se pierde
 });
 var BUSCA_NOMBRE={temas:1,diputados:1,comisiones:1,leyes:1};
-var QUE_BUSCA={temas:['Buscar temas','Nombre del tema'],diputados:['Buscar diputaciones','Nombre, estado, distrito o partido'],comisiones:['Buscar comisiones','Comisión o nombre de quien la integra'],leyes:['Buscar leyes','Nombre de la ley'],
+var QUE_BUSCA={balance:['Buscar en el balance','Nombre, estado, distrito o partido'],temas:['Buscar temas','Nombre del tema'],diputados:['Buscar diputaciones','Nombre, estado, distrito o partido'],comisiones:['Buscar comisiones','Comisión o nombre de quien la integra'],leyes:['Buscar leyes','Nombre de la ley'],
   votaciones:['Buscar votaciones','Tema o expediente'],exhortos:['Buscar exhortos','Tema, comisión o nombre'],minutas:['Buscar minutas','Tema o comisión'],senales:['Buscar en señales','Tema, ley o nombre']};
 function ponVista(v){
-  var q=document.getElementById('q'), t=QUE_BUSCA[v]||['Buscar iniciativas','Tema, ley, comisión o nombre']; q.setAttribute('aria-label',t[0]); q.placeholder=t[1];
+  var q=document.getElementById('q'), t=QUE_BUSCA[v]||['Buscar iniciativas','Tema, ley, comisión o nombre']; q.setAttribute('aria-label',t[0]); q.placeholder=t[1]; document.getElementById('emptyTit').setAttribute('aria-level',v?2:1);
   VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; MIA=''; VOTO=''; TMG=''; INTERNOS=false; DF={e:'',g:'',o:'',a:''}; todasCom=false;
   // Estas vistas ya fijan estatus y fechas: un filtro oculto confundiría
   (PROPIAS[v]?['fStatus','fDesde','fHasta','fPartido','fCom','fTema']:v?['fStatus','fDesde','fHasta']:[]).forEach(function(id){ document.getElementById(id).value=''; });
@@ -1747,7 +1748,7 @@ function votoHTML(v,abierto,actual){
   return '<details class="voto"'+(abierto?' open':'')+'><summary>'+
     (actual?'':'<div class="vn">'+fmtFecha(v.f)+'</div>')+
     '<div class="vt"><b>'+(actual?esc(v.e||'Votación')+'</b><span>'+fmtFecha(v.f)+'</span>':esc(v.a)+'</b><span>'+esc(v.e)+'</span>')+'</div>'+
-    '<div class="vn">'+barraVoto(n)+'<b>'+n[0]+'</b> a favor, <b>'+n[1]+'</b> en contra, <b>'+n[2]+'</b> '+(n[2]===1?'abstención':'abstenciones')+'</div></summary>'+
+    '<div class="vn">'+barraVoto(n)+'<b>'+n[0]+'</b> a favor, <b>'+n[1]+'</b> en contra, <b>'+n[2]+'</b> '+(n[2]===1?'abstención':'abstenciones')+', <span style="white-space:nowrap"><b>'+(n[3]+n[4])+'</b> sin votar</span></div></summary>'+
     '<div class="vd"><table><thead><tr><th>Grupo</th><td></td><th>A favor</th><th>Contra</th><th>Abst.</th><th>Ausen.</th></tr></thead><tbody>'+filas+'</tbody></table>'+
     (asis?'<p>'+n[3]+' registraron asistencia pero no votaron; se cuentan como ausentes.</p>':'')+
     (actual&&tot>1?'<p>Se votó un <button type="button" class="glo" data-g="dictamen">dictamen</button> que reúne '+tot+' iniciativas, no solo esta.</p>':'')+
@@ -1782,7 +1783,7 @@ function pintaVotaciones(){
   var d=visData;
   if(VOTO){ document.getElementById('visIn').innerHTML='<h1>Votación del Pleno</h1><button type="button" class="mas" id="todosVotos">Ver las '+VOT.v.length+' votaciones</button>'; return; }
   document.getElementById('visIn').innerHTML='<h1>'+mil(d.n)+(d.n===1?' votación':' votaciones')+' del Pleno'+esc(conQue())+'</h1>'+
-    '<p class="vis-nota">Resultado por grupo parlamentario. En cada barra, el color lleno son los votos a favor; las rayas, en contra; el gris, abstenciones; el blanco, ausencias.</p>'+
+    '<p class="vis-nota">Resultado por grupo parlamentario. En cada barra, el color lleno son los votos a favor; las rayas, en contra; el gris, abstenciones; el blanco, quienes no votaron.</p>'+
     '<div class="movs dos" role="group" aria-label="Tipo de votación">'+[['divididas',d.div,'con votos en contra'],['unanimes',d.n-d.div,'sin votos en contra']].map(function(t){
       return '<button type="button" data-m="'+t[0]+'" aria-pressed="'+(MOV===t[0])+'"'+(t[1]||MOV===t[0]?'':' disabled')+'><b>'+mil(t[1])+'</b>'+t[2]+'</button>';
     }).join('')+'</div>';
@@ -2256,12 +2257,12 @@ function figPleno(ancho,luz){
 function tarjetas(b){
   var f1=[], f2=[], f3=[], max=1, cub=[], i, tot=b.ini.length, pct=tot?b.apr/tot*100:0, on=Math.round(pct);
   for(i=0;i<12;i++)cub.push(b.con.filter(function(p){ return Math.min(11,Math.floor(p.z.aus/p.z.tot*20))===i; }).length);
-  max=Math.max.apply(null,cub.concat(1)); cub.forEach(function(n,i){ var h=n?Math.max(1.5,n/max*110):0; f1.push({f:'r',x:i*26,y:115-h,w:23,h:h,c:'#111'}); });
-  f1.push({f:'t',x:0,y:132,t:'0%',s:13},{f:'t',x:309,y:132,t:'55% o más',s:13,a:'end'});
+  max=Math.max.apply(null,cub.concat(1)); cub.forEach(function(n,i){ var h=n?Math.max(1.5,n/max*110):0; f1.push({f:'r',x:i*26,y:130-h,w:23,h:h,c:'#111'}); if(n)f1.push({f:'t',x:i*26+11.5,y:125-h,t:mil(n),s:11.5,p:600,a:'middle'}); });
+  f1.push({f:'t',x:0,y:147,t:'0%',s:13},{f:'t',x:309,y:147,t:'55% o más',s:13,a:'end'});
   GRUPOS_BAL.map(function(g){ var l=DIP.en.filter(function(p){ return p.g===g; }); return [g,l.length?l.filter(function(p){ return p.z.x; }).length/l.length*100:0]; }).sort(function(a,b){ return b[1]-a[1]; }).forEach(function(x,i,l){
     var L=colorDe(x[0]), y=i*31+14, w=x[1]/Math.max(1,l[0][1])*215; f2.push({f:'c',x:14,y:y,r:13,c:L.c},{f:'t',x:14,y:y+3.5,t:L.s,s:9.5,p:700,m:1,a:'middle',c:L.t},{f:'r',x:36,y:y-7,w:w+1,h:14,c:L.c},{f:'t',x:w+45,y:y+5,t:Math.round(x[1])+'%',s:14,p:700}); });
   for(i=0;i<100;i++)f3.push({f:'c',x:i%20*15.5+8,y:Math.floor(i/20)*22+10,r:6,c:i<on?'#e5007d':'',b:i<on?'#e5007d':'#fff',g:2});
-  return [{num:b.con.length?b.med+'%':'–',tit:'de las votaciones se perdió la diputación típica',pie:'La mitad se perdió más y la mitad menos.',fig:f1,w:310,h:136,arch:'sin_votar'},
+  return [{num:b.con.length?b.med+'%':'–',tit:'de las votaciones se perdió la diputación típica',pie:'La mitad se perdió más y la mitad menos. Cuenta también las ausencias con permiso. Cada barra dice cuántas personas son.',fig:f1,w:310,h:151,arch:'sin_votar'},
     {num:mil(b.dis.length),tit:b.dis.length===1?'persona votó distinto a su grupo':'personas votaron al menos una vez distinto a su grupo',pie:'Qué parte de cada grupo lo ha hecho.',fig:f2,w:310,h:184,arch:'votos_distintos'},
     {num:tot?(pct>0&&pct<1?'<1%':on+'%'):'–',tit:'de las iniciativas presentadas ya se aprobó',pie:mil(b.apr)+' de '+mil(tot)+'.',fig:f3,w:310,h:106,arch:'aprobadas',osc:1}];
 }
@@ -2380,7 +2381,7 @@ function verLeyes(terms){
   setCsv(n,!n);
 }
 function pintaLeyes(){
-  document.getElementById('visIn').innerHTML='<h1>Qué leyes quieren cambiar</h1><p class="vis-nota">Las leyes federales, su última reforma publicada y las iniciativas de esta Legislatura que las nombran en su título. Elige una para ver sus iniciativas.</p>';
+  document.getElementById('visIn').innerHTML='<h1>Qué leyes quieren cambiar</h1><p class="vis-nota">Las leyes federales, su última reforma publicada y las iniciativas de esta Legislatura que las nombran en su título. Elige una para ver sus iniciativas y el texto vigente. Fechas y textos: <a href="https://www.diputados.gob.mx/LeyesBiblio/index.htm" target="_blank" rel="noopener">catálogo de leyes de la Cámara de Diputados</a>.</p>';
 }
 function pintaLey(){
   var c=document.getElementById('leyCab'), x=LEY&&!PROPIAS[VISTA]?LEY:null, tm=!x&&F.t&&!PROPIAS[VISTA]?F.t:''; c.hidden=!x&&!tm;
@@ -2492,7 +2493,7 @@ var EXS=[['Pendiente','pendiente','pendientes'],['Aprobada','aprobada','aprobada
 function exTipo(x){ return x.s==='Atendida'||x.s==='Retirada'?'otras':x.s; }
 function cargaExh(){
   return exPide=exPide||pideJSON('exhortos.json').then(function(l){
-    l.forEach(function(x){ exPor[x.k]=x; x._t=plano(x.t+' '+x.a+' '+nombreNatural(x.a)+' '+x.c); });
+    l.forEach(function(x){ exPor[x.k]=x; if(x.g==='Dip. sin Partido')x.g='Independiente'; x._t=plano(x.t+' '+x.a+' '+nombreNatural(x.a)+' '+x.c); });
     return EXH=l;
   }).catch(function(e){ exPide=null; throw e; });
 }
@@ -2630,6 +2631,7 @@ function verComisiones(terms){
       var o={P:[],S:[],I:[]}; DIP.en.forEach(function(p){ (p.k||[]).forEach(function(x){ if(x[0]===i)o[x[1]].push(p); }); });
       return Object.assign({n:k.n,id:k.id,o:o,_t:plano(k.n+' '+o.P.concat(o.S,o.I).map(function(p){ return p.n+' '+nombreNatural(p.n); }).join(' '))},c[plano(k.n)]||{c:'',t:0,p:0,v:0,a:0});
     }).sort(function(a,b){ return b.p-a.p||a.n.localeCompare(b.n,'es'); });
+    pintaComisiones();
   }
   comLista=DIP.com.filter(function(x){ return !F.q||!esPaq()&&terms.every(function(alt){ return hay(x._t,alt); }); });
   var n=comLista.length, vacio=document.getElementById('empty');
@@ -2647,7 +2649,8 @@ function verComisiones(terms){
   setCsv(n,!n);
 }
 function pintaComisiones(){
-  document.getElementById('visIn').innerHTML='<h1>Quién decide qué avanza</h1><p class="vis-nota">Cada iniciativa se turna a una comisión, que la dictamina o la deja pendiente. Aquí está quién preside cada una, quiénes la integran y cuánto tiene sin resolver.</p>';
+  var sin=DIP&&DIP.com?DIP.com.filter(function(x){ return !x.t; }).length:0;
+  document.getElementById('visIn').innerHTML='<h1>Quién decide qué avanza</h1><p class="vis-nota">Cada iniciativa se turna a una comisión, que la dictamina o la deja pendiente. Aquí está quién preside cada una, quiénes la integran y cuánto tiene sin resolver.'+(sin?' '+mil(sin)+(sin===1?' no ha recibido':' no han recibido')+' iniciativas, así que no '+(sin===1?'aparece':'aparecen')+' en el filtro «Comisión» ni en la Congeladora.':'')+'</p>';
 }
 function csvComisiones(){
   bajaCSV([['comision','preside','grupo','recibidas','pendientes','pendientes_mas_de_un_anio','aprobadas','secretarias','integrantes','fecha_corte']].concat(comLista.map(function(x){
@@ -2723,7 +2726,7 @@ function pintaSenales(){
   document.getElementById('visIn').innerHTML=(d.rep
     ?'<h1>'+mil(nb)+(nb===1?' iniciativa repite':' iniciativas repiten')+' un texto que ya se había presentado'+esc(conQue())+'</h1><p class="vis-nota">'+(p?'En '+mil(p)+(p===1?' caso':' casos')+', la anterior sigue pendiente. ':'')+'Comparamos los textos completos de la Gaceta de una misma persona o grupo: al menos 90% igual, con 30 días o más entre una y otra. Volver a presentar está permitido. <a href="metodologia.html#senales">Cómo se calcula</a></p>'
     :'<h1>'+mil(r)+' de '+mil(d.a.length)+(d.a.length===1?' dictamen se aprobó':' dictámenes se aprobaron')+' en dos semanas o menos'+esc(conQue())+'</h1><p class="vis-nota">Días entre la iniciativa más antigua de cada dictamen y su aprobación en la Cámara de Diputados. No es la publicación de la ley. Cada círculo es un dictamen; los negros, de 14 días o menos. <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(d.a.length>1?puntosDias():''))+
-    '<div class="movs dos" role="group" aria-label="Tipo de señal">'+[['',d.a.length,'dictámenes, por rapidez',!d.rep],['repetidas',nb,nb===1?'presentada otra vez':'presentadas otra vez',d.rep]].map(function(t){
+    '<div class="movs dos" role="group" aria-label="Tipo de señal">'+[['',d.a.length,(d.a.length===1?'dictamen':'dictámenes')+', por rapidez',!d.rep],['repetidas',nb,nb===1?'presentada otra vez':'presentadas otra vez',d.rep]].map(function(t){
       return '<button type="button" data-se="'+t[0]+'" aria-pressed="'+t[3]+'"><b>'+mil(t[1])+'</b>'+t[2]+'</button>'; }).join('')+'</div>';
 }
 document.getElementById('vis').addEventListener('click',function(ev){
@@ -2986,7 +2989,7 @@ document.querySelectorAll('.chip').forEach(function(ch){
     document.getElementById('fDesde').value='';
     document.getElementById('fHasta').value='';
     if(document.activeElement===ch)ch.blur();
-    src();
+    guardaURL(true); src();
   });
 });
 // resaltar chip activo segun la busqueda
