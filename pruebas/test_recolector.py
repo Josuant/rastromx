@@ -9,10 +9,13 @@ import requests
 from recolector import almacen, cruces, propuesta, publicar
 from recolector.__main__ import correr
 from recolector.calidad import Revision
+from recolector.fuentes import ine_secciones as ine
+from recolector.fuentes import sitl_comisiones as com
 from recolector.fuentes import sitl_dictamenes as dic
 from recolector.fuentes import sitl_diputados as dip
 from recolector.fuentes import sitl_iniciativas as ini
 from recolector.fuentes import sitl_votaciones as vot
+from recolector.fuentes import sitl_votos as nom
 from recolector.red import Cliente, ClienteDeArchivo, ErrorDescarga, Pagina
 from recolector.texto import fecha_iso
 
@@ -384,3 +387,74 @@ def test_resumenes_repartidos_y_sin_basura():
     g = publicar.armar_resumenes(r)
     assert sum(map(len, g)) == len(r) - 1 and len(g) == publicar.GRUPOS
     assert publicar.grupo("0001-1PO1-24") == 8          # el mismo que calcula index.html
+
+
+# --- Voto por persona, comisiones y secciones ----------------------------------------
+VOTOS_MC = (MUESTRAS / "votos_mc_348.html").read_text(encoding="utf-8")
+
+
+def test_lee_votos_por_persona():
+    filas_ = nom.leer_lista(VOTOS_MC)
+    assert filas_[0] == ("228", "Calzada Mercado Mario", "N")
+    assert (len(filas_), sum(f[2] == "F" for f in filas_)) == (29, 25)
+
+
+@pytest.mark.parametrize("favor, guarda", [(25, True), (24, False)])
+def test_votos_solo_si_cuadran_con_el_estadistico(tmp_path, favor, guarda):
+    n = {"favor": favor, "contra": 0, "abstencion": 0, "solo_asistencia": 0, "ausente": 29 - favor, "total": 29}
+    almacen.guardar(tmp_path / "votaciones.jsonl",
+                    [{"clave": "348", "fecha": "2026-12-10", "asunto": "X", "grupos": {"MC": n}, "cuadra": True, "url": ""}])
+    antes = [{"clave": "228", "nombre": "Calzada Mercado Mario", "votos": {"PRI": {"1": "F"}}}]
+    personas = {p["clave"]: p for p in nom.bajar(Fijo(VOTOS_MC), antes, datos=tmp_path)}
+    assert len(personas) == (29 if guarda else 1)
+    assert personas["228"]["votos"] == {"PRI": {"1": "F"}, **({"MC": {"348": "N"}} if guarda else {})}
+
+
+def test_lee_comision():
+    filas_ = com.leer_integrantes((MUESTRAS / "comision.html").read_text(encoding="utf-8"))
+    cargos = [f[0] for f in filas_]
+    assert cargos.count("presidencia") == 1 and cargos.count("secretaria") == 6 and cargos.count("integrante") == 9
+    assert filas_[0] == ('presidencia', '221', 'Castillo López Eduardo', 'MORENA')
+
+
+def test_contacto_solo_guarda_correo_y_suplente():
+    t = "<p>Fecha de Nacimiento: 01-enero-1980 Correo electrónico: Ana.Paz@diputados.gob.mx Suplente: Luz Mora COMISIONES A LAS que</p>"
+    assert dip.leer_contacto(t) == {"correo": "ana.paz@diputados.gob.mx", "suplente": "Luz Mora"}
+
+
+CATALOGO = ine.CABEZA + "\r\n" + "\r\n".join(f"1|AGUASCALIENTES|{d}|{m}|{n}|{s}|U" for d, m, n, s in
+                                          [(1, 2, "ASIENTOS", 1), (1, 2, "ASIENTOS", 2), (2, 1, "AGUASCALIENTES", 3), (1, 1, "AGUASCALIENTES", 5)])
+
+
+def test_secciones_por_tramos():
+    r = ine.leer_catalogo(CATALOGO)[0]
+    assert r["secciones"] == [1, 2, 1, 3, 3, 2, 5, 5, 1] and (r["total"], r["distritos"]) == (4, 2)
+    assert r["municipios"] == {"AGUASCALIENTES": [1, 2], "ASIENTOS": [1]}
+    with pytest.raises(ValueError):
+        ine.leer_catalogo(CATALOGO + "\r\n1|AGUASCALIENTES|2|2|ASIENTOS|1|U")     # una sección en dos distritos
+
+
+def test_catalogo_mas_reciente():
+    a = lambda **k: {"entidad": None, "formato": "txt", "corte": 2026, "corte_mes": "Octubre", **k}
+    assert ine.elegir([a(corte_mes="Agosto"), a(), a(entidad=1, corte=2027), a(formato="xlsx", corte=2027)]) == a()
+
+
+def test_distinto_a_su_grupo():
+    voto = lambda k, l, g="PT": {"clave": k, "votos": {g: {"9": l}}}
+    assert publicar.distintos([voto("1", "F"), voto("2", "F"), voto("3", "C"), voto("4", "N")]) == {("9", "PT"): "F"}
+    assert publicar.distintos([voto("1", "F"), voto("2", "C"), voto("3", "F"), voto("4", "C")]) == {}      # empate
+    assert publicar.distintos([voto("1", "F"), voto("2", "F")]) == {}                                      # muy pocos
+    assert publicar.distintos([voto(str(i), "F", "IND") for i in range(5)]) == {}                          # no es un grupo
+
+
+def test_publica_personas_con_cambio_de_grupo(tmp_path):
+    almacen.guardar(tmp_path / "diputados.jsonl", [{"clave": "7", "nombre": "Paz Ana", "grupo": "PRI", "entidad": "Colima",
+                    "eleccion": "mayoría relativa", "distrito_o_circunscripcion": 1}])
+    almacen.guardar(tmp_path / "votos.jsonl", [
+        {"clave": "7", "nombre": "Paz Ana", "votos": {"MC": {"1": "F"}, "PRI": {"2": "C"}}},
+        {"clave": "8", "nombre": "Sol Luz", "votos": {"PT": {"1": "N"}}}])
+    r = publicar.armar_diputados(tmp_path, [{"id": "2"}, {"id": "1"}, {"id": "0"}])
+    ana, luz = r["p"]
+    assert r["v"] == ["2", "1"]                       # la 0 no tiene votos por persona: no se publica
+    assert (ana["g"], ana["v"], ana["gs"], ana["gv"]) == ("PRI", "CF", ["MC", "PRI"], "10")
+    assert (luz["v"], luz["g"], "e" in luz) == (".N", "PT", False)      # ya no está en funciones

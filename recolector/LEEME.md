@@ -25,7 +25,7 @@ python -m pytest pruebas
 5. **Comparar y guardar** (`almacen.py`). Se reemplaza el archivo completo o nada. Cada
    alta, baja o cambio queda en `datos/cambios/` con fecha, valor anterior y nuevo.
 6. **Publicar** (`publicar.py`). Aplica `datos/correcciones.json` y arma `datos.js`,
-   `votaciones.js` y `resumenes/`. Es un paso aparte: recolectar no modifica el sitio.
+   `votaciones.js`, `diputados.json`, `secciones.json` y `resumenes/`. Es un paso aparte: recolectar no modifica el sitio.
 
 Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 
@@ -34,8 +34,11 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | Archivo | Contenido |
 |---|---|
 | `datos/iniciativas.jsonl` | Una iniciativa por línea, con título y sinopsis completos |
-| `datos/diputados.jsonl` | Diputaciones en funciones |
+| `datos/diputados.jsonl` | Diputaciones en funciones, con correo oficial y suplente |
 | `datos/votaciones.jsonl` | Votaciones del Pleno por grupo parlamentario |
+| `datos/votos.jsonl` | Voto de cada persona en cada votación, separado por el grupo al que pertenecía |
+| `datos/comisiones.jsonl` | Comisiones ordinarias: presidencia, secretarías e integrantes |
+| `datos/secciones.jsonl` | Distrito federal de cada sección electoral y municipio (INE) |
 | `datos/dictamenes.jsonl` | Dictámenes: iniciativas que agrupan, Senado y publicación en el DOF |
 | `datos/cambios/*.jsonl` | Qué cambió y cuándo se detectó |
 | `datos/estado.jsonl` | Resultado de la última corrida y fecha de la última buena, por fuente |
@@ -58,11 +61,24 @@ El SITL no da un identificador a todas. Se usa:
   votos y título, o que el título sea casi igual y ningún otro se le acerque. Si hay duda, la
   votación se publica sin iniciativa.
 
+## Voto por persona
+
+- Una votación se guarda solo si, grupo por grupo, la lista de nombres da las mismas cifras
+  que el estadístico oficial. Si no, se avisa y se reintenta al día siguiente.
+- Cada corrida baja hasta 60 votaciones nuevas, primero las más recientes.
+- `F` a favor, `C` en contra, `A` abstención, `S` solo asistencia, `N` ausente.
+- De la ficha de cada persona solo se guardan el correo oficial y el nombre del suplente.
+
+## Secciones electorales
+
+Cambian pocas veces al año y no se bajan a diario. Para actualizarlas:
+`python -m recolector secciones` y luego `python -m recolector.publicar --sitio .`
+
 ## Agregar una fuente
 
 Un archivo en `fuentes/` con `NOMBRE`, `bajar(cliente, anteriores)` y
 `revisar(registros, anteriores, rev, hoy)`, y su línea en `fuentes/__init__.py`. Reintentos,
-copia cruda, historial y controles ya vienen incluidos. Cada registro lleva `clave` única.
+copia cruda, historial y controles ya vienen incluidos. Con `OCASIONAL = True` no corre a diario. Cada registro lleva `clave` única.
 
 Reglas: solo fuentes oficiales; nunca un valor supuesto cuando falta el dato (se deja
 vacío); respetar los sitios que bloquean programas y buscar su vía oficial.

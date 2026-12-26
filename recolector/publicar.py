@@ -10,12 +10,13 @@ import json
 import re
 import sys
 import unicodedata
+from collections import Counter
 from pathlib import Path
 
 from . import almacen, cruces
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
-from .texto import limpio
+from .texto import limpio, llano
 
 GRUPOS = 64        # archivos de resúmenes; index.html usa el mismo número
 PARTIDOS = {"MORENA", "PAN", "PRI", "PVEM", "PT", "MC"}
@@ -168,6 +169,70 @@ def armar_votaciones(datos, registros):
     return {"v": v, "d": dd}
 
 
+def distintos(personas):
+    """{(votación, grupo): sentido de la mayoría}. Sin mayoría clara o con menos de 3 votos, no hay."""
+    cuenta = {}
+    for p in personas:
+        for g, votos in p["votos"].items():
+            for v, l in votos.items():
+                if l in "FCA" and g != "IND":
+                    cuenta.setdefault((v, g), Counter())[l] += 1
+    return {k: c.most_common(1)[0][0] for k, c in cuenta.items()
+            if sum(c.values()) >= 3 and c.most_common(1)[0][1] * 2 > sum(c.values())}
+
+
+def armar_diputados(datos, votaciones):
+    """Personas, comisiones y votos. `v` va en el mismo archivo para que nunca se crucen dos versiones."""
+    personas = {p["clave"]: p for p in almacen.leer(datos / "votos.jsonl")}
+    enfunciones = {d["clave"]: d for d in almacen.leer(datos / "diputados.jsonl")}
+    comisiones = almacen.leer(datos / "comisiones.jsonl")
+    con_votos = {v for p in personas.values() for g in p["votos"].values() for v in g}
+    orden = [v["id"] for v in votaciones if v["id"] in con_votos]
+    mayoria = distintos(personas.values())
+    cargos = {}
+    for i, c in enumerate(comisiones):
+        for cargo, lista in (("P", c["presidencia"]), ("S", c["secretarias"]), ("I", c["integrantes"])):
+            for x in lista:
+                if x["id"]:
+                    cargos.setdefault(x["id"], []).append([i, cargo])
+    salida = []
+    for k in sorted(set(personas) | set(enfunciones), key=int):
+        d, p = enfunciones.get(k), personas.get(k, {"votos": {}})
+        donde = {v: (g, l) for g, votos in p["votos"].items() for v, l in votos.items()}
+        ultimo = next((donde[v][0] for v in orden if v in donde), "")
+        x = {"id": k, "n": (d or p)["nombre"], "g": d["grupo"] if d else ultimo,
+             "v": "".join(donde[v][1] if v in donde else "." for v in orden),
+             "x": [i for i, v in enumerate(orden) if v in donde and donde[v][1] in "FCA"
+                   and mayoria.get((v, donde[v][0]), donde[v][1]) != donde[v][1]]}
+        grupos = list(p["votos"])
+        if len(grupos) > 1 or grupos and grupos[0] != x["g"]:      # cambió de grupo en el periodo
+            x["gs"], x["gv"] = grupos, "".join(str(grupos.index(donde[v][0])) if v in donde else "." for v in orden)
+        if d:
+            x.update(e=d["entidad"], d=d["distrito_o_circunscripcion"], r=int(d["eleccion"].startswith("mayor")),
+                     m=d.get("correo", ""), s=d.get("suplente", ""), k=cargos.get(k, []))
+        salida.append(x)
+    return {"v": orden, "c": [{"id": c["clave"], "n": c["nombre"]} for c in comisiones], "p": salida}
+
+
+def titular(s):
+    s = " ".join(w if i and w in ("de", "del", "la", "las", "los", "el", "y", "e") else w.capitalize()
+                 for i, w in enumerate(s.lower().split()))
+    return re.sub(r"(?<=[-(.])[a-zñ]", lambda m: m[0].upper(), s)
+
+
+def armar_secciones(datos):
+    """{entidad como la escribe el SITL: tramos de secciones y distritos de cada municipio}"""
+    nombres = {d["entidad"] for d in almacen.leer(datos / "diputados.jsonl")}
+    salida = {}
+    for r in almacen.leer(datos / "secciones.jsonl"):
+        op = [n for n in nombres if (llano(r["nombre"]) + " ").startswith(llano(n) + " ")]
+        if not op:
+            raise SystemExit(f"entidad sin diputaciones: {r['nombre']}")
+        salida[max(op, key=len)] = {"s": r["secciones"], "m": {titular(m): d for m, d in r["municipios"].items()},
+                                    "c": r["corte"]}
+    return salida
+
+
 def js(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
@@ -180,8 +245,10 @@ def archivos(datos):
     """Todo lo que el sitio necesita: {ruta: texto}, más las filas y el corte."""
     filas, corte = armar(datos)
     registros = almacen.leer(datos / "iniciativas.jsonl")
-    salida = {"datos.js": texto_datos(filas, corte),
-              "votaciones.js": f"window.VOTACIONES={js(armar_votaciones(datos, registros))};\n"}
+    votaciones = armar_votaciones(datos, registros)
+    salida = {"datos.js": texto_datos(filas, corte), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
+              "diputados.json": js(armar_diputados(datos, votaciones["v"])) + "\n",
+              "secciones.json": js(armar_secciones(datos)) + "\n"}
     for i, g in enumerate(armar_resumenes(registros)):
         salida[f"resumenes/{i}.json"] = js(g) + "\n"
     return salida, filas, corte
