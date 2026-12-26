@@ -341,7 +341,7 @@ def armar_leyes(datos, filas):
 SITIO = "https://josuant.github.io/rastromx/"
 
 
-def pagina_enlace(titulo, detalle, destino, aviso=""):
+def pagina_enlace(titulo, detalle, destino, aviso="", imagen="vista-previa.png"):
     """Página mínima para que WhatsApp, X y otros muestren de qué trata un enlace; al abrirla lleva al sitio.
 
     Solo lleva datos que no cambian de un día a otro: esas apps guardan la vista previa por mucho tiempo.
@@ -352,7 +352,7 @@ def pagina_enlace(titulo, detalle, destino, aviso=""):
             + (f'<link rel="alternate" type="application/rss+xml" href="{SITIO}avisos/{aviso}.xml">' if aviso else "") +
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">'
             f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">'
-            f'<meta property="og:image" content="{SITIO}vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image" content="{SITIO}{imagen}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             '<meta name="twitter:card" content="summary_large_image">'
             f'<script>location.replace({json.dumps("../" + destino)})</script></head><body><p><a href="{u}">{t}</a></p></body></html>\n')
 
@@ -394,8 +394,13 @@ def fecha_mx(f):
     return "/".join(reversed(f.split("-"))) if f else ""
 
 
+def clave_estado(e):
+    """La dirección de cada estado; index.html la calcula igual."""
+    return "estado-de-mexico" if e == "México" else llano(e).replace(" ", "-")
+
+
 def armar_enlaces(datos, filas, votaciones, personas):
-    """{ruta: página} de cada iniciativa, votación, diputación y ley. Las claves viejas conservan la suya."""
+    """{ruta: página} de cada iniciativa, votación, diputación, estado y ley. Las claves viejas conservan la suya."""
     salida = {}
     for f in filas:
         k = f.get("k") or f["n"].split("/")[-1][:-4]
@@ -416,6 +421,10 @@ def armar_enlaces(datos, filas, votaciones, personas):
         lugar = f", {d['entidad']}" if d else ""
         salida[f"d/{p['id']}.html"] = pagina_enlace(
             nombre_natural(p["n"], propios), f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"], "diputado/" + p["id"])
+    for e in sorted({d["entidad"] for d in natural.values() if d.get("entidad")}):
+        c, n, a = clave_estado(e), {"México": "Estado de México"}.get(e, e), {"México": "al Estado de México", "Ciudad de México": "a la Ciudad de México"}.get(e, "a " + e)
+        salida[f"e/{c}.html"] = pagina_enlace(f"{n} en la Cámara de Diputados", f"Quién representa {a}, cómo vota, cuánto falta y qué propone. Datos oficiales.",
+                                              "?estado=" + c, imagen=f"e/{c}.png")
     for r in almacen.leer(datos / "leyes.jsonl"):
         salida[f"l/{r['clave']}.html"] = pagina_enlace(
             r["nombre"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(r["clave"]), "ley/" + r["clave"])
