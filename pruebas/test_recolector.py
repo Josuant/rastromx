@@ -17,6 +17,7 @@ from recolector.fuentes import sitl_comisiones as com
 from recolector.fuentes import sitl_dictamenes as dic
 from recolector.fuentes import sitl_diputados as dip
 from recolector.fuentes import sitl_iniciativas as ini
+from recolector.fuentes import sitl_movimientos as mov
 from recolector.fuentes import sitl_proposiciones as pro
 from recolector.fuentes import sitl_sesiones as ses
 from recolector.fuentes import sitl_votaciones as vot
@@ -540,6 +541,47 @@ def test_exhortos_publicados(tmp_path):
     lista, textos = publicar.armar_exhortos(tmp_path)
     assert [x["f"] for x in lista] == sorted((x["f"] for x in lista), reverse=True)
     assert all(textos[publicar.grupo(x["k"])][x["k"]][0] for x in lista)
+
+
+# --- Licencias y cambios de grupo ---------------------------------------------------------
+MOVIMIENTOS = (MUESTRAS / "movimientos.html").read_text(encoding="utf-8")
+
+
+def test_lee_movimientos():
+    f = mov.leer_periodo(MOVIMIENTOS, "P")
+    assert (f[0]["tipo"], f[0]["nombre"], f[0]["fecha"], f[0]["suplente"]) == (
+        "licencia", "Natale López Juan Carlos", "2024-09-01", "Vázquez Navarro Enrique")
+    c = next(x for x in f if x["tipo"] == "cambio")
+    assert (c["nombre"], c["grupo_anterior"], c["grupo"]) == ("Acosta Islas Anabel", "MORENA", "PVEM")
+    assert not any("*" in x["suplente"] for x in f)
+    with pytest.raises(ErrorDescarga):
+        mov.leer_periodo(MOVIMIENTOS.replace("Protestas", "Otra cosa"), "P")
+
+
+@pytest.mark.parametrize("de_mas, guarda", [(0, True), (1, False)])
+def test_movimientos_solo_si_dan_los_totales_oficiales(de_mas, guarda):
+    n = [10 + de_mas, 9, 6, 5, 7]
+    cuadro = ('<a href="movimientos_de_diputadosnplxvi.php?pert=1">P</a><table><tr><td>Total por Legislatura</td>'
+              + "".join(f"<td>{x}</td>" for x in n) + "</tr></table>")
+
+    class Sitio:
+        def pedir(self, url, debe_tener=()):
+            return Pagina(url, cuadro if url == mov.CUADRO else MOVIMIENTOS, "", "")
+    if guarda:
+        assert len(mov.bajar(Sitio())) == sum(n)
+    else:
+        with pytest.raises(ErrorDescarga):
+            mov.bajar(Sitio())
+
+
+def test_movimientos_publicados(tmp_path):
+    base = {"grupo": "PT", "grupo_anterior": "", "entidad": "X"}
+    almacen.guardar(tmp_path / "movimientos.jsonl", [
+        {"clave": "1", "tipo": "licencia", "nombre": "Paz Ana", "fecha": "2025-01-01", "suplente": "Sol Luz", **base},
+        {"clave": "2", "tipo": "licencia", "nombre": "Paz Ana", "fecha": "2025-01-01", "suplente": "Sol Luz", **base},
+        {"clave": "3", "tipo": "protesta", "nombre": "Sol Luz", "fecha": "2025-01-02", "suplente": "", **base}])
+    r = publicar.armar_movimientos(tmp_path, [{"id": "7", "n": "Paz Ana"}])
+    assert [(m[1], m[2], m[6]) for m in r] == [("protesta", "", "Paz Ana"), ("licencia", "7", "Sol Luz")]     # la repetida, una vez
 
 
 # --- Leyes federales -----------------------------------------------------------------
