@@ -211,6 +211,16 @@ p.bajo{font-size:14.5px;color:var(--tinta2);margin-bottom:8px}
 .luces button[aria-pressed=true]{background:var(--tinta);color:#fff}
 .bdos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
 .bdos .hb{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 74px 42px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Aprobadas y desechadas, siempre por separado */
+.tira{display:flex;height:11px;background:var(--anden)}.tira i{flex:none;height:100%}
+i.ap{background:#e5007d}i.de{background:var(--tinta)}i.re{background:#b0b0aa}i.pe{background:#fff;box-shadow:inset 0 0 0 2px var(--tinta)}
+.fin .tira{height:44px;margin:18px 0 16px;background:none}
+.fin ul{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:12px 44px}
+.fin li{display:grid;grid-template-columns:16px auto;gap:0 10px;align-items:center}.fin li i{width:16px;height:16px}
+.fin li b{font:700 26px/1.1 var(--rotulo)}.fin li span{grid-column:2}.fin li em{font-style:normal;color:var(--tinta2)}
+.bdos.bcom .hb{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 50px 58px 50px}
+.bdos.bcom .hb .tira{padding:0}
 .bdos h2{font-size:19px;margin-bottom:8px;padding-bottom:8px;border-bottom:3px solid var(--tinta)}
 .fb{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--filete);background:none;text-align:left;padding:8px 0;min-height:56px}
 .fb:hover{background:#f7f7f5}
@@ -530,6 +540,8 @@ button.fbtnlink:hover{background:var(--tinta)}
   .hb{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 42px 42px;gap:9px;min-height:40px;font-size:14px}
   .g1,.g2{overflow-x:auto;scrollbar-width:none}
   .tarjs,.bdos{grid-template-columns:minmax(0,1fr)}
+  .bdos.bcom .hb{grid-template-columns:minmax(0,1fr) 46px 54px 48px;gap:2px 8px;padding:7px 0}.bdos.bcom .hb>span:first-child{grid-column:1/-1;padding:0}
+  .fin ul{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fin .tira{height:36px}
   .tarj svg{max-width:310px}
   .bsec h2{font-size:21px}
   .bdet{flex-wrap:wrap}
@@ -791,6 +803,7 @@ a.brand{color:inherit;text-decoration:none}
 <footer><div class="ancho">
   <nav class="menu">
     <a href="metodologia.html">Metodología y glosario</a>
+    <a href="estado.html">Estado de los datos</a>
     <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="https://github.com/Josuant/rastromx/issues/new" target="_blank" rel="noopener">Reportar un error</a>
     <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
@@ -2294,13 +2307,13 @@ function calculaBalance(){
   var per=periodoDe(DF.a), van=DIP.v.map(function(id){ var f=(votoPorId[id]||{}).f||''; return f>=per[2]&&f<=per[3]; }), nv=van.filter(Boolean).length;
   var min=Math.min(10,Math.ceil(nv/2)), en=DIP.en, con=en.filter(function(p){ return p.z.tot>=Math.max(1,min); });
   var ini=DATOS.filter(function(r){ return (r.f||'')>=per[2]&&(r.f||'')<=per[3]; }), com={};
-  ini.forEach(function(r){ if(!r.c)return; var c=com[r.c]=com[r.c]||{n:r.c,t:0,r:0}; c.t++; if(r.s==='Aprobada'||r.s==='Desechada')c.r++; });
+  ini.forEach(function(r){ if(!r.c)return; var c=com[r.c]=com[r.c]||{n:r.c,t:0,ap:0,de:0}; c.t++; if(r.s==='Aprobada')c.ap++; else if(r.s==='Desechada')c.de++; });
   var disc=DIP.v.map(function(id,i){ return {id:id,i:i,n:0}; });
   DIP.p.forEach(function(p){ p.x.forEach(function(i){ disc[i].n++; }); });
   return {per:per,nv:nv,min:min,con:con,ini:ini,apr:ini.filter(function(r){ return r.s==='Aprobada'; }).length,
     med:Math.round(mediana(con.map(function(p){ return p.z.aus/p.z.tot*100; }))),
     dis:en.filter(function(p){ return p.z.x; }), sin:en.filter(function(p){ return p.z.tot&&!p.z.ini.length; }),
-    com:Object.keys(com).map(function(k){ return com[k]; }).filter(function(c){ return c.t>=20; }).sort(function(a,b){ return b.r/b.t-a.r/a.t||b.t-a.t; }),
+    com:Object.keys(com).map(function(k){ return com[k]; }).filter(function(c){ return c.t>=20; }).sort(function(a,b){ return b.ap/b.t-a.ap/a.t||b.t-a.t; }),
     disc:disc.filter(function(d){ return van[d.i]&&d.n; }).sort(function(a,b){ return b.n-a.n; }).slice(0,5)};
 }
 /* Vías: un círculo por persona, a la altura de su porcentaje de ausencias */
@@ -2370,6 +2383,17 @@ function seccionDias(b){
   return '<section class="bsec"><h2>No votar no siempre es faltar</h2><p>'+(con?'Cada vez que alguien no votó, qué registró la Cámara ese día en la lista de asistencia. Incluye a quienes ya no están en funciones.':'La Cámara todavía no publica la asistencia a las sesiones de este periodo'+(hasta?'; la más reciente es del '+fmtFecha(hasta):'')+'.')+'</p>'+(con?barraDias(c):'')+'</section>'+
     (con?'<section class="bsec bdos"><div><h2>Más faltas sin justificar a sesiones</h2>'+(fal.length?fal.slice(0,5).map(function(p){ return filaBal(p,p.z.fal+' de '+p.z.ses); }).join('')+'<div class="acc"><button type="button" class="mas" data-lista="faltas">Ver la lista completa</button></div>':'<p>Nadie en este periodo.</p>')+'</div><div><h2>Cómo leerlo</h2><p class="bajo">Una sesión puede tener varias votaciones, y un día puede tener varias sesiones. Alguien puede registrar asistencia y no votar. «Falta sin justificar» suma lo que la Cámara llama inasistencia y «no presente en votaciones».</p><p class="bajo">Publicado hasta el '+fmtFecha(hasta)+'.</p></div></section>':'');
 }
+/* En qué van las iniciativas del periodo: aprobadas y desechadas nunca se suman sin decirlo */
+var FINES=[['Aprobada','aprobada','aprobadas','ap'],['Desechada','desechada','desechadas','de'],['Retirada','retirada','retiradas','re'],['Pendiente','pendiente','pendientes','pe']];
+function seccionFin(b){
+  var t=b.ini.length, n={}; if(!t)return '';
+  b.ini.forEach(function(r){ n[r.s]=(n[r.s]||0)+1; });
+  var pct=function(k){ var p=k/t*100; return p>0&&p<1?'<1%':p>99&&p<100?'>99%':Math.round(p)+'%'; };
+  return '<section class="bsec fin"><h2>En qué van las iniciativas</h2><p>'+(t===1?'La iniciativa presentada':'Las '+mil(t)+' presentadas')+' en este periodo, según su estatus el '+fmtFecha(CORTE)+'.</p>'+
+    '<div class="tira" aria-hidden="true">'+FINES.map(function(f){ return n[f[0]]?'<i class="'+f[3]+'" style="width:'+n[f[0]]/t*100+'%"></i>':''; }).join('')+'</div>'+
+    '<ul>'+FINES.map(function(f){ var k=n[f[0]]||0; return '<li><i class="'+f[3]+'" aria-hidden="true"></i><b>'+mil(k)+'</b><span>'+(k===1?f[1]:f[2])+' <em>'+pct(k)+'</em></span></li>'; }).join('')+'</ul>'+
+    '<p class="ono">«Desechada» no siempre quiere decir rechazada en una votación: también queda así la que su comisión no dictaminó a tiempo. <a href="metodologia.html#balance">Cómo funciona</a></p></section>';
+}
 function verBalance(){
   var caja=document.getElementById('personas');
   if(!PERIODOS.some(function(a){ return a[0]===DF.a; }))DF.a='';
@@ -2381,7 +2405,8 @@ function verBalance(){
   document.getElementById('empty').style.display='none'; document.getElementById('tope').hidden=true; setCsv(dipLista.length,false);
   var fuera=DIP.en.length-b.vias.pts.length, aus=b.con.slice().sort(function(p,q){ return q.z.aus/q.z.tot-p.z.aus/p.z.tot; }), dis=b.dis.slice().sort(function(p,q){ return q.z.x-p.z.x; });
   var bot=function(k){ return '<button type="button" class="mas" data-img="'+k+'">Descargar imagen</button>'; }, lista=function(o,t){ return '<button type="button" class="mas" data-lista="'+o+'">'+t+'</button>'; };
-  function comisiones(l){ return l.map(function(c){ return '<button type="button" class="hb" data-com="'+esc(c.n)+'" data-a="" title="Ver las iniciativas de '+esc(c.n)+'"><span>'+esc(c.n)+'</span><i style="width:'+Math.max(1,c.r/c.t*100)+'%"></i><b>'+c.r+'</b><em>'+Math.round(c.r/c.t*100)+'%</em></button>'; }).join(''); }
+  function comisiones(l){ return l.map(function(c){ return '<button type="button" class="hb" data-com="'+esc(c.n)+'" data-a="" title="Ver las iniciativas de '+esc(c.n)+'"><span>'+esc(c.n)+'</span><span class="tira" aria-hidden="true"><i class="ap" style="width:'+c.ap/c.t*100+'%"></i><i class="de" style="width:'+c.de/c.t*100+'%"></i></span><b>'+c.ap+'<span class="vh"> aprobadas</span></b><b>'+c.de+'<span class="vh"> desechadas</span></b><em>'+(c.ap&&c.ap/c.t<.01?'<1':Math.round(c.ap/c.t*100))+'%<span class="vh"> aprobado</span></em></button>'; }).join(''); }
+  var encCom='<div class="hb enc" aria-hidden="true"><span>De lo recibido en el periodo</span><span></span><span>Aprob.</span><span>Desech.</span><span>% apr.</span></div>';
   caja.innerHTML='<div class="tarjs">'+b.tar.map(function(t,i){ return '<article class="tarj'+(t.osc?' osc':'')+'"><b class="tn">'+esc(t.num)+'</b><h2>'+esc(t.tit)+'</h2><p>'+esc(t.pie)+'</p><svg viewBox="0 0 '+t.w+' '+t.h+'" aria-hidden="true">'+svgDe(t.fig)+'</svg>'+bot('t'+i)+'</article>'; }).join('')+'</div>'+
     (b.con.length?'<section class="bsec"><h2>Quién se pierde las votaciones</h2><p>Cada círculo es una persona; más a la derecha, más votaciones sin votar. La raya negra marca la mitad de cada grupo. Toca un círculo para saber quién es, o escribe un nombre o estado en el buscador.</p>'+
       '<div class="lienzo" data-g="vias"><svg width="'+b.vias.w+'" height="'+b.vias.h+'" role="img" aria-label="Porcentaje de votaciones sin votar de cada persona, por grupo. La lista completa está en el botón de abajo.">'+svgDe(b.vias.fig)+'<g class="mk">'+marcas(b.vias,hal)+'</g></svg></div><div class="detalle bdet" aria-live="polite"></div>'+
@@ -2393,7 +2418,8 @@ function verBalance(){
       '<div class="acc">'+bot('pleno')+lista(LUCES[balLuz][4],'Ver la lista completa')+'</div><p class="ono">Agrupadas por partido: no es el asiento real de cada quien. '+(balLuz==='ini'?'Cuentan las iniciativas a su nombre, no aquellas a las que se sumó.':balLuz==='aus'?'No votar no siempre es faltar: arriba está qué registró la Cámara esos días.':'')+'</p></section>'+
     '<section class="bsec bdos"><div><h2>Más votos distintos a su grupo</h2>'+(dis.length?dis.slice(0,5).map(function(p){ return filaBal(p,p.z.x+' de '+(p.z.tot-p.z.aus)); }).join(''):'<p>Nadie en este periodo.</p>')+'</div>'+
       '<div><h2>Dónde más se separaron</h2>'+(b.disc.length?b.disc.map(function(d){ var v=votoPorId[d.id]; return '<button type="button" class="vp" data-voto="'+esc(d.id)+'"><span class="fe">'+fmtFecha(v.f)+'</span><div><div class="tt">'+esc(v.a)+'</div><span>'+esc(v.e)+'</span></div><div class="st">'+d.n+(d.n===1?' persona':' personas')+'</div></button>'; }).join(''):'<p>En ninguna votación de este periodo.</p>')+'</div></section>'+
-    (b.com.length>5?'<section class="bsec bdos"><div><h2>Comisiones que más han resuelto</h2><div class="hb enc"><span>De lo recibido en el periodo</span><span></span><span>Resueltas</span><span>%</span></div>'+comisiones(b.com.slice(0,5))+'</div><div><h2>Las que menos</h2><div class="hb enc"><span>De lo recibido en el periodo</span><span></span><span>Resueltas</span><span>%</span></div>'+comisiones(b.com.slice(-5).reverse())+'</div></section><p class="ono">Resueltas son las aprobadas o desechadas hasta el '+fmtFecha(CORTE)+'. Se cuenta la primera comisión a la que se turnó cada una, y solo las que recibieron 20 o más.</p>':'');
+    seccionFin(b)+
+    (b.com.length>5?'<section class="bsec bdos bcom"><div><h2>Comisiones con mayor parte aprobada</h2>'+encCom+comisiones(b.com.slice(0,5))+'</div><div><h2>Con menor parte aprobada</h2>'+encCom+comisiones(b.com.slice(-5).reverse())+'</div></section><p class="ono">En la barra, rosa es aprobado y negro, desechado. El porcentaje y el orden cuentan solo las aprobadas hasta el '+fmtFecha(CORTE)+'. Se cuenta la primera comisión a la que se turnó cada una, y solo las que recibieron 20 o más.</p>':'');
   if(balSel)pintaSel();
 }
 function pintaSel(g){
