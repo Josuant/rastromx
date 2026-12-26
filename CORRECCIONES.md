@@ -179,3 +179,15 @@ listas de votación: la asistencia a sesiones se publica aparte y sí trae el mo
 - La imagen de la vista previa (`vista-previa.png`) es la misma para todas.
 - Si una clave cambia, la página vieja se conserva. Los exhortos usan la vista previa general.
 - Las tarjetas de persona y de votación se dibujan en el navegador con los datos de la ficha.
+
+## 20. Minutas del Senado y enlaces a la Gaceta
+
+- **Minutas:** 164 proyectos que el Senado mandó (142) o devolvió (22). El total, las devueltas, las
+  aprobadas (58) y las pendientes (106) cuadran con el cuadro oficial; si un día no cuadran, no se guardan.
+  Van aparte y nunca se suman a las iniciativas.
+- **Gaceta:** el SITL deja 802 iniciativas sin enlace. Se ubicaron 737 en los índices de la Gaceta por
+  título y autor. En la ficha se dice que el enlace lo pusimos nosotros. Si hay duda, no se enlaza.
+- **Comprobación:** en 3,063 iniciativas que el SITL sí enlaza, la unión da el mismo enlace en 3,029. En los
+  otros 34 casos el título al que lleva el SITL se parece menos que el nuestro. El enlace del SITL no se cambia.
+- **PDF:** los 937 que faltan son cuadros comparativos que hace la Cámara; no están en la Gaceta. De esas
+  iniciativas, 904 ya tienen el texto completo en la Gaceta y 33 siguen sin ningún documento.

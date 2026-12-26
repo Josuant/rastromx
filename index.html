@@ -158,14 +158,16 @@ ul.flujos{display:flex;flex-wrap:wrap;gap:12px 30px;list-style:none;margin:16px 
 .exb>div>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.3}
 .ab .exb>div>b{display:block}
 .exb>div>span{display:block;color:var(--tinta2);font-size:14.5px;margin-top:3px}
+.mi .exb{grid-template-columns:minmax(0,1fr) 110px}.mi .exd{padding-left:0}
 .exb .os{font-weight:700;font-size:14.5px;text-align:right}
 .exb .os.Aprobada{color:var(--aprobada-tx)}
 .exd{padding:0 128px 18px 58px;font-size:15.5px;line-height:1.5}
+.exd ol{margin:0 0 8px;padding-left:22px;max-width:75ch;overflow-wrap:anywhere}.exd li{margin:0 0 6px}
 .exd h3{font:700 16px/1.3 var(--rotulo);margin:12px 0 4px}
 .exd .acc{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:none}
 .exd .acc a{font-weight:700}
 .exd p{margin:0 0 8px;max-width:75ch;overflow-wrap:anywhere}
-@media(max-width:760px){.exb{grid-template-columns:34px minmax(0,1fr);gap:4px 12px}.exb .os{grid-column:2;text-align:left}.exd{padding:0 0 16px 0}}
+@media(max-width:760px){.exb{grid-template-columns:34px minmax(0,1fr);gap:4px 12px}.mi .exb{grid-template-columns:minmax(0,1fr)}.exb .os{grid-column:2;text-align:left}.mi .exb .os{grid-column:1}.exd{padding:0 0 16px 0}}
 /* ----- asistencia ----- */
 .dias{display:flex;height:22px;border:2px solid var(--tinta);margin:12px 0 8px;background:repeating-linear-gradient(135deg,#d5d5d0 0 2px,#fff 2px 6px)}
 .dias i{display:block;flex:none}
@@ -572,6 +574,7 @@ button.fbtnlink{background:#fff}
   <button type="button" data-v="votaciones">Votaciones</button>
   <button type="button" data-v="comisiones">Comisiones</button>
   <button type="button" data-v="leyes">Leyes</button>
+  <button type="button" data-v="minutas">Del Senado</button>
   <button type="button" data-v="exhortos">Exhortos</button>
   <button type="button" data-v="cambios">Qué cambió</button>
   <button type="button" data-v="congeladora">Congeladora</button>
@@ -1040,7 +1043,7 @@ function openFicha(r){
           }
           var gd=gacetaDate(ga);
           return '<a class="fbtnlink" href="'+esc(ga)+'" target="_blank" rel="noopener">Publicación en Gaceta</a>'+
-            ((gd&&gd!==r.f)?' <span class="ono">Fecha de Gaceta por verificar</span>':'');
+            (r.gx?' <span class="ono">El SITL no la enlaza. La ubicamos en la Gaceta por título y autor.</span>':(gd&&gd!==r.f)?' <span class="ono">Fecha de Gaceta por verificar</span>':'');
         })()+
       '</div>'+
       '<div class="ficha-onta"><h3>'+esc(esBusquedaAutor(autor)?'Otras iniciativas de '+nn:'Historia de '+nn)+'</h3>'+
@@ -1525,7 +1528,7 @@ document.getElementById('visIn').addEventListener('click',function(ev){
   var f=this.querySelector(sel)||this.querySelector('button:not(:disabled)'); if(f)f.focus({preventScroll:true});   // se redibujó: el foco no se pierde
 });
 function ponVista(v){
-  VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; VOTO=''; DF={e:'',g:'',o:'',a:''}; todasCom=false;
+  VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; MIA=''; VOTO=''; DF={e:'',g:'',o:'',a:''}; todasCom=false;
   // Estas vistas ya fijan estatus y fechas: un filtro oculto confundiría
   (PROPIAS[v]?['fStatus','fDesde','fHasta','fPartido','fCom']:v?['fStatus','fDesde','fHasta']:[]).forEach(function(id){ document.getElementById(id).value=''; });
 }
@@ -2302,6 +2305,59 @@ function exhDe(p){
     :'<p>Ninguna proposición con punto de acuerdo a su nombre al '+fmtFecha(CORTE)+'.</p>')+'</div>';
 }
 
+/* ---- MINUTAS ----
+  Lo que el Senado aprobó y mandó a la Cámara, o le devolvió. Tampoco se suman a las iniciativas. */
+var MIN=null, miPide=null, miLista=[], MIA='';
+function cargaMin(){
+  return miPide=miPide||pideJSON('minutas.json').then(function(l){
+    l.forEach(function(x){ x._t=plano(x.t+' '+x.c+' '+x.r); });
+    return MIN=l;
+  }).catch(function(e){ miPide=null; throw e; });
+}
+function miDetalle(x){
+  return '<div class="exd">'+(x.r?'<h3>Resumen oficial</h3><p>'+esc(x.r)+'</p>':'')+
+    '<h3>Trámite</h3><p>'+(x.c?'Turnada a: '+esc(x.c)+'.':'El SITL no indica comisión.')+(x.s==='Pendiente'?'':'<br><b>'+esc(x.s)+'</b>'+(x.sf?' en la Cámara de Diputados el '+fmtFecha(x.sf):'')+'.')+'</p>'+
+    (x.p.length>1?'<ol>'+x.p.map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ol>':x.p.length?'<p>'+esc(x.p[0])+'</p>':'<p>El SITL aún no publica los pasos.</p>')+
+    '<p class="acc">'+(x.g?'<a href="'+esc(x.g)+'" target="_blank" rel="noopener">Leerla en la Gaceta</a>':'')+(x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'')+(x.d?'<a href="'+esc(x.d)+'" target="_blank" rel="noopener">Dictamen</a>':'')+
+    '<button type="button" class="mas" data-lm="'+esc(x.k)+'">'+ROTULO_ENLACE+'</button></p></div>';
+}
+function verMinutas(terms){
+  var caja=document.getElementById('personas'), q=F.q, cs={};
+  document.getElementById('empty').style.display='none'; document.getElementById('tope').hidden=true;
+  if(!MIN){
+    visData=null; pintaVista(); caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(0,true);
+    cargaMin().then(function(){ if(VISTA==='minutas')src(); },function(){ if(VISTA==='minutas')noCarga(caja); });
+    return;
+  }
+  var base=MIN.filter(function(x){ return !q||!esPaq()&&terms.every(function(alt){ return hay(x._t,alt); }); });
+  base.forEach(function(x){ cs[x.s]=(cs[x.s]||0)+1; });
+  visData={n:base.length,c:cs}; miLista=MOV?base.filter(function(x){ return x.s===MOV; }):base;
+  if(MIA){ var ab=MIN.filter(function(x){ return x.k===MIA||(x.kp||[]).indexOf(MIA)>=0; })[0]; MIA=ab&&miLista.indexOf(ab)>=0?ab.k:''; }
+  pintaVista();
+  var n=miLista.length;
+  document.getElementById('stats').innerHTML='<b>'+mil(n)+(n===1?' minuta':' minutas')+'</b> de '+mil(MIN.length)+', las más recientes primero';
+  caja.innerHTML=miLista.map(function(x){ var on=x.k===MIA;
+    return '<div class="ex mi'+(on?' ab':'')+'"><button type="button" class="exb" data-mi="'+esc(x.k)+'" aria-expanded="'+on+'"><div><b>'+esc(x.t)+'</b><span>'+(x.v?'Devuelta por el Senado':'Recibida')+' el '+fmtFecha(x.f)+(x.c?' · '+esc(x.c):'')+'</span></div><span class="os '+esc(x.s)+'">'+esc(x.s)+'</span></button>'+(on?miDetalle(x):'')+'</div>'; }).join('');
+  document.getElementById('empty').style.display=n?'none':'block';
+  document.getElementById('emptyHint').textContent='Ninguna minuta coincide. Se busca en el título, el resumen y la comisión.';
+  setCsv(n,!n);
+}
+function pintaMinutas(){
+  var d=visData&&visData.c?visData:{n:0,c:{}};
+  document.getElementById('visIn').innerHTML='<h1>Lo que mandó el Senado'+esc(conQue())+'</h1><p class="vis-nota">Minutas: proyectos que el Senado ya aprobó y que la Cámara de Diputados debe votar, o que el Senado le devolvió. «Pendiente» quiere decir que falta la decisión de los diputados. No se cuentan como iniciativas.</p>'+
+    '<div class="movs" role="group" aria-label="Estatus">'+EXS.slice(0,3).map(function(t){ var c=d.c[t[0]]||0;
+      return '<button type="button" class="m-'+t[0]+'" data-m="'+t[0]+'" aria-pressed="'+(MOV===t[0])+'"'+(c||MOV===t[0]?'':' disabled')+'><b>'+mil(c)+'</b>'+(c===1?t[1]:t[2])+'</button>'; }).join('')+'</div>';
+}
+document.getElementById('personas').addEventListener('click',function(ev){
+  if(VISTA!=='minutas')return;
+  var l=ev.target.closest('[data-lm]'), b=ev.target.closest('[data-mi]');
+  if(l)comparte(l,enlaceA('m',l.dataset.lm),'Minuta del Senado');
+  if(b){ var k=b.dataset.mi; MIA=MIA===k?'':k; guardaURL(false); src(); var e=document.querySelector('[data-mi="'+k+'"]'); if(e){ e.focus({preventScroll:true}); var y=e.getBoundingClientRect().top; if(y<90)scrollBy(0,y-110); } }
+});
+function csvMinutas(){
+  bajaCSV([['clave','fecha','titulo','tipo','camara_origen','comision','estatus','fecha_estatus','gaceta','pdf','dictamen','fecha_corte']].concat(miLista.map(function(x){ return [x.k,x.f,x.t,x.v?'devuelta':'minuta',x.o,x.c,x.s,x.sf,x.g,x.u,x.d,CORTE]; })),'rastromx_minutas.csv');
+}
+
 /* -- Comisiones -- */
 var comLista=[];
 function verComisiones(terms){
@@ -2340,7 +2396,7 @@ function csvComisiones(){
   })),'rastromx_comisiones.csv');
 }
 var PROPIAS={balance:{ver:verBalance,pinta:pintaBalance,csv:csvDiputados},votaciones:{ver:verVotaciones,pinta:pintaVotaciones,csv:csvVotos},diputados:{ver:verDiputados,pinta:pintaDiputados,csv:csvDiputados},
-  exhortos:{ver:verExhortos,pinta:pintaExhortos,csv:csvExhortos},leyes:{ver:verLeyes,pinta:pintaLeyes,csv:csvLeyes},comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
+  minutas:{ver:verMinutas,pinta:pintaMinutas,csv:csvMinutas},exhortos:{ver:verExhortos,pinta:pintaExhortos,csv:csvExhortos},leyes:{ver:verLeyes,pinta:pintaLeyes,csv:csvLeyes},comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
 
 /* ---- RESUMEN OFICIAL ----
   Sinopsis del SITL, sin editar. Vive en 64 archivos chicos y se baja al abrir la ficha. */
@@ -2387,6 +2443,7 @@ function direccion(conFicha){
   CAMPOS.forEach(function(c){ var v=document.getElementById(c[1]).value.trim(); if(v)p.set(c[0],v); });
   if(VISTA==='votaciones'&&VOTO)p.set('voto',VOTO);
   if(VISTA==='exhortos'){ if(EXG)p.set('grupo',EXG); if(EXA)p.set('exhorto',EXA); }
+  if(VISTA==='minutas'&&MIA)p.set('minuta',MIA);
   if(VISTA==='balance'&&DF.a)p.set('anio',DF.a);
   if(VISTA==='diputados')[['entidad','e'],['grupo','g'],['orden','o'],['anio','a']].forEach(function(c){ if(DF[c[1]])p.set(c[0],DF[c[1]]); });
   if(conFicha&&fichaAbierta)p.set(fichaAbierta.v?'diputado':'ficha',fichaAbierta.v?fichaAbierta.id:claveDe(fichaAbierta));
@@ -2425,6 +2482,7 @@ function leeURL(){
   }
   if(VISTA==='votaciones'){ if(t==='divididas'||t==='unanimes')MOV=t; VOTO=voto; }
   if(VISTA==='exhortos'){ EXG=p.get('grupo')||''; EXA=p.get('exhorto')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
+  if(VISTA==='minutas'){ MIA=p.get('minuta')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='balance')DF.a=p.get('anio')||'';
   if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||''};
   src();

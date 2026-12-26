@@ -602,6 +602,69 @@ def test_enlaces_de_claves_viejas_siguen_sirviendo(tmp_path):
     assert "3 a favor, 1 en contra, 1 abstención y 3 sin votar" in r["v/9.html"] and "Ana Luz Paz Sol" in r["d/7.html"]
 
 
+# --- Minutas ---------------------------------------------------------------------------------
+from recolector.fuentes import gaceta, sitl_minutas  # noqa: E402
+
+FILA_MINUTA = """<table><tr><td class="Estilotabla"><b>1</b> <a href="cuadros_comparativos/1PO1/M001-1PO1-24.pdf%20">Proyecto de decreto que reforma X.</a>
+Proponente: <b>{tipo}</b> Fecha de presentación: <b>24-Septiembre-2024</b> Cámara de Origen: <b>Cámara de Senadores</b></td>
+<td class="Estilotabla"><b>{turno}</b> Publicación en Gaceta: <a href="https://gaceta.diputados.gob.mx/Gaceta/66/2024/sep/20240924-I.html#Minuta1%20">24-Septiembre-2024</a></td>
+<td class="Estilotabla">.</td><td class="Estilotabla">Estado Actual: <b>Aprobada</b> con fecha <a href="dictameneslxvi_ld.php?init=5">2-Octubre-2024</a>
+Proceso legislativo: 1. Iniciativa del 20 de febrero de 2024. 2. Aprobado por 116 votos. 3.Pasa a la Cámara.</td></tr></table>"""
+
+
+def test_minuta_se_lee_completa():
+    f = sitl_minutas.leer_pagina(FILA_MINUTA.format(tipo="Minutas", turno="- Justicia - Salud Con Opinión de - Marina"))[0]
+    assert (f["expediente"], f["tipo"], f["camara_origen"]) == ("1PO1/M001-1PO1-24", "minuta", "Senadores")
+    assert f["comisiones"] == ["Justicia", "Salud"] and f["opinan"] == ["Marina"] and f["sinopsis"] == ""
+    assert (f["fecha"], f["estatus"], f["estatus_fecha"]) == ("2024-09-24", "Aprobada", "2024-10-02")
+    assert f["proceso"] == ["Iniciativa del 20 de febrero de 2024.", "Aprobado por 116 votos.", "Pasa a la Cámara."]
+    assert f["gaceta_url"].endswith("20240924-I.html#Minuta1") and f["pdf_url"].endswith("M001-1PO1-24.pdf")
+
+
+def test_minuta_devuelta_y_sin_comision():
+    f = sitl_minutas.leer_pagina(FILA_MINUTA.format(tipo="Minutas devueltas", turno="- e"))[0]
+    assert f["tipo"] == "devuelta" and f["comisiones"] == []
+
+
+def test_minutas_no_pierden_filas():
+    with pytest.raises(ErrorDescarga):
+        sitl_minutas.leer_pagina("Proponente:" + FILA_MINUTA.format(tipo="Minutas", turno="- Salud"))
+
+
+# --- Gaceta ----------------------------------------------------------------------------------
+def test_indice_de_un_anexo_en_pdf():
+    t = ("CONTENIDO\nIniciativas\nQue reforma la Ley Fe-\nderal del Trabajo, a cargo de la diputada Ana Paz, del Grupo\nParlamentario de More na\n"
+         "Que expide la Ley\nDe Aguas, a cargo del diputado Luis Sol, del Grupo Parlamentario de Morena\n2\n63\nAnexo II-1-1\n")
+    r = gaceta.leer_contenido(t)
+    assert [x[0] for x in r] == ["#page=2", "#page=63"] and r[0][1].startswith("Que reforma la Ley Federal del Trabajo")
+    assert "De Aguas" in r[1][1]
+    assert gaceta.leer_contenido(t.replace("\n63", "")) == []       # falta una página: no se adivina
+
+
+def test_solo_se_leen_los_anexos_de_ese_dia():
+    t = '<a href="/Gaceta/66/2026/dic/20261210-II-1.html"><a href="/PDF/66/2026/dic/20261210-V.pdf"><a href="/PDF/66/2026/dic/20261209-II-1.pdf">'
+    assert gaceta.anexos(t, "2026-12-10") == ["/Gaceta/66/2026/dic/20261210-II-1.html"]
+
+
+def _ini(clave, titulo, autor, url="", fecha="2026-12-10"):
+    return {"clave": clave, "titulo": titulo, "autor": autor, "gaceta_url": url, "fecha": fecha}
+
+
+def test_union_con_la_gaceta_exige_titulo_y_autor():
+    x = "Que reforma el artículo 96 de la Ley del Impuesto sobre la Renta, a cargo del diputado {}, del Grupo Parlamentario del PRI"
+    anexo = {"clave": "/Gaceta/66/2026/dic/20261208-II-5.html", "fecha": "2026-12-08",
+             "iniciativas": [["#Iniciativa1", x.format("Luis Sol Paz")], ["#Iniciativa2", x.format("Ana Mar Ríos")]]}
+    t = "Proyecto de decreto que reforma el artículo 96 de la Ley del Impuesto sobre la Renta."
+    une = lambda *r: cruces.gaceta_de_iniciativas(list(r), [anexo])
+    assert une(_ini("a", t, "Mar Ríos Ana")) == {"a": "https://gaceta.diputados.gob.mx" + anexo["clave"] + "#Iniciativa2"}
+    assert une(_ini("a", t, "Otra Persona Eva")) == {}
+    assert une(_ini("a", "Proyecto de decreto que expide la Ley General de Aguas.", "Mar Ríos Ana")) == {}
+    assert une(_ini("a", t, "Mar Ríos Ana"), _ini("b", t, "Mar Ríos Ana")) == {}                       # dos iguales: no se elige
+    assert une(_ini("a", t, "Mar Ríos Ana", fecha="2025-01-10")) == {}
+    ya = _ini("b", t, "Mar Ríos Ana", "https://gaceta.diputados.gob.mx" + anexo["clave"] + "#Iniciativa2")
+    assert une(_ini("a", t, "Mar Ríos Ana"), ya) == {}                                               # el SITL ya se la dio a otra
+
+
 # --- Leyes federales -----------------------------------------------------------------
 def test_lee_leyes():
     l = {r["clave"]: r for r in ley.leer_pagina((MUESTRAS / "leyes.html").read_text(encoding="utf-8"))}

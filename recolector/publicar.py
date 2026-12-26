@@ -121,6 +121,11 @@ def armar(datos):
     if not estado.get("ultima_buena"):
         raise SystemExit("no hay una corrida buena de iniciativas; no se publica")
     filas = [fila(i, r, correcciones) for i, r in enumerate(registros)]
+    # Donde el SITL no enlaza la Gaceta, el enlace que hallamos ahí, marcado como nuestro
+    halladas = cruces.gaceta_de_iniciativas(registros, almacen.leer(datos / "gaceta.jsonl"))
+    for f, r in zip(filas, registros):
+        if r["clave"] in halladas:
+            f.update(ga=halladas[r["clave"]], gx=1)
     corte = {"corte": estado["ultima_buena"][:10], "total": len(filas),
              "ultima_presentada": max(f["f"] for f in filas)}
     return filas, corte
@@ -149,6 +154,14 @@ def armar_resumenes(registros):
             k = clave_sitio(r)
             grupos[grupo(k)][k] = r["sinopsis"]
     return grupos
+
+
+def armar_minutas(datos):
+    """Lo que el Senado aprobó y mandó, o devolvió: aparte de las iniciativas, nunca sumado a ellas."""
+    return [{"k": r["clave"], **({"kp": r["claves_previas"]} if r["claves_previas"] else {}), "t": r["titulo"], "v": int(r["tipo"] == "devuelta"),
+             "o": r["camara_origen"], "f": r["fecha"], "c": "; ".join(r["comisiones"]), "s": r["estatus"], "sf": r["estatus_fecha"] or "",
+             "r": r["sinopsis"], "p": r["proceso"], "g": r["gaceta_url"], "u": r["pdf_url"], "d": r["dictamen_url"]}
+            for r in reversed(almacen.leer(datos / "minutas.jsonl"))]
 
 
 def armar_exhortos(datos):
@@ -360,6 +373,11 @@ def armar_enlaces(datos, filas, votaciones, personas):
     for r in almacen.leer(datos / "leyes.jsonl"):
         salida[f"l/{r['clave']}.html"] = pagina_enlace(
             r["nombre"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(r["clave"]))
+    for r in almacen.leer(datos / "minutas.jsonl"):
+        pag = pagina_enlace(corta(r["titulo"], 150), f"Minuta recibida en la Cámara de Diputados el {fecha_mx(r['fecha'])}. Su trámite, paso por paso.",
+                            "?vista=minutas&minuta=" + quote(r["clave"], safe=""))
+        for c in [r["clave"], *r["claves_previas"]]:
+            salida[f"m/{c.replace('/', '_')}.html"] = pag
     return salida
 
 
@@ -374,6 +392,7 @@ def archivos(datos):
               "secciones.json": js(armar_secciones(datos)) + "\n",
               "leyes.json": js(armar_leyes(datos, filas)) + "\n"}
     salida.update(armar_enlaces(datos, filas, votaciones, gente["p"]))
+    salida["minutas.json"] = js(armar_minutas(datos)) + "\n"
     exhortos, textos = armar_exhortos(datos)
     salida["exhortos.json"] = js(exhortos) + "\n"
     for i, g in enumerate(textos):
