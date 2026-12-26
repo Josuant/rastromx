@@ -640,15 +640,56 @@ button.fbtnlink:hover{background:var(--tinta)}
 .t-tit{padding:2px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.g1 button{font-size:13px}.g2 button{padding:8px;font-size:14px}}
+/* ----- portada ----- */
+a.brand{color:inherit;text-decoration:none}
+.v-portada main>.ancho,.v-portada .filters{display:none}
+.v-portada .g1{padding-bottom:14px}
+.v-portada .vis{padding:36px 0 34px}
+.por-h{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:48px;align-items:center}
+.vis .por-h h1{font-size:46px;line-height:1.12;text-wrap:balance}
+#porBaja{font-size:17px;line-height:1.5;margin-top:14px}
+.por-h .busca label{flex:1 1 150px}.por-h .busca select,.por-h .busca input{width:100%}.por-h .busca .o{padding:0;flex:1 1 100%;margin:-4px 0}.por-h .busca .bm{flex-basis:100%}
+.por-ple .luces{justify-content:center;margin:0 0 10px}
+.por-ple .lienzo{margin:0;aspect-ratio:1100/540;max-width:860px;margin:0 auto}
+.por-ple .lienzo svg{width:100%;height:auto;overflow:visible}
+.por-ple .bdet{background:#fff!important}.por-ple .bdet:empty{display:none}
+.por-pie{text-align:center;color:var(--tinta2);font-size:14.5px;margin-top:10px}
+.por-pie .mas{color:var(--tinta);min-height:44px}
+.por-s{padding:52px 0}.por-s h2{font-size:32px;text-wrap:balance}.por-s h2+p{color:var(--tinta2);font-size:15px;margin-top:6px;max-width:80ch}
+.por-s.neg{background:var(--tinta);color:#fff}.por-s.neg h2+p,.por-s.neg .pley{color:#c9c9c3}.por-s.gris{background:var(--anden)}
+.por-s .mas{min-height:44px}
+.pm{display:grid;grid-template-columns:88px minmax(0,1fr) 320px 116px;gap:4px 24px;align-items:center;width:100%;border:0;border-top:1px solid #4a4a47;background:none;color:#fff;text-align:left;padding:15px 0;font-size:14.5px}
+.pm:first-of-type{margin-top:18px}.pm:last-of-type{border-bottom:1px solid #4a4a47}
+.pm .fe,.pm .es{font:700 17px/1.2 var(--rotulo)}.pm .es{text-align:right}.pm .es.ap{color:#ff6bb5}
+.pm .tt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:17px;line-height:1.35}
+.pm:hover .tt{text-decoration:underline;text-underline-offset:3px}.pm small{display:block;font-size:14.5px;color:#c9c9c3;margin-top:3px}
+.pb{display:flex;height:14px;background:#fff;margin-bottom:6px}.pb i{flex:none}.pb .ct{background:repeating-linear-gradient(135deg,#111 0 2px,#fff 2px 6px);border-left:2px solid #111}.pb .ab{background:#b0b0aa;border-left:2px solid #111}
+.pley{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px;font-size:14.5px}.pley span{display:flex;align-items:center;gap:6px}.pley .siglas{width:32px;height:32px;font-size:10.5px}
+.por-dato h2{font-size:46px;max-width:22ch}.por-dato .eti{font:700 16px/1.3 var(--rotulo);margin-bottom:8px}.por-dato .fig{margin-top:22px}.por-dato .fig>svg{max-width:100%;overflow:visible}.por-dato .hb{max-width:900px}
+.negro{border:0;border-radius:23px;background:var(--tinta);color:#fff;min-height:46px;padding:6px 22px;font-weight:700;font-size:15.5px;margin-top:22px}.negro:hover{background:#3a3a37}
+.por-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.por-c button{border:0;border-top:4px solid var(--tinta);background:none;text-align:left;padding:12px 0 6px;font-size:16.5px;line-height:1.4}
+.por-c b{display:block;font:700 56px/1.15 var(--rotulo)}.por-c button:hover span{text-decoration:underline;text-underline-offset:3px}
+.por-t{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.por-t button{border:0;border-radius:22px;background:var(--anden);min-height:44px;padding:6px 16px;font-weight:600;font-size:15.5px}.por-t button:hover{background:#deded9}
+.por-t span{color:var(--tinta2);font-weight:450;margin-left:8px}.por-t .osc,.por-t .osc:hover{background:var(--tinta);color:#fff}
+@media(max-width:1023px){.por-h{grid-template-columns:minmax(0,1fr);gap:28px}.pm{grid-template-columns:76px minmax(0,1fr) 200px;}.pm .es{grid-column:3;grid-row:1}.pm .vo{grid-column:2/-1}.pm .fe{grid-row:1}.pm .q{grid-column:2;grid-row:1}}
+@media(max-width:767px){
+  .v-portada .vis{padding:24px 0 26px}.vis .por-h h1{font-size:33px}#porBaja{font-size:16px;margin-top:10px}
+  .por-ple .luces{justify-content:flex-start}.por-ple .luces button{padding:0 13px;font-size:14px}
+  .por-s{padding:34px 0}.por-s h2{font-size:26px}.por-dato h2{font-size:33px}
+  .pm{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.pm .es{grid-column:2}.pm .q{grid-column:1/-1;grid-row:2}.pm .vo{grid-column:1/-1;grid-row:3}.pm .vo:empty{display:none}
+  .por-c{grid-template-columns:minmax(0,1fr);gap:20px}.por-c b{font-size:44px}
+}
 @media(max-width:345px){.g1{flex-wrap:wrap;justify-content:flex-start;gap:0 18px}}
 </style>
 </head>
 <body>
-<a class="salta" href="#stats">Saltar a los resultados</a>
+<a class="salta" id="salta" href="#stats">Saltar a los resultados</a>
 
 <header class="bar">
   <div class="ancho bar-in">
-    <div class="brand"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#fff" stroke="#111" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7"/></svg>RastroMX</div>
+    <a class="brand" id="inicio" href="./" aria-label="RastroMX, inicio"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#fff" stroke="#111" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7"/></svg>RastroMX</a>
     <label class="wrap">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
       <input id="q" type="search" aria-label="Buscar iniciativas" placeholder="Tema, ley, comisión o nombre" autocomplete="off">
@@ -721,6 +762,7 @@ button.fbtnlink:hover{background:var(--tinta)}
   </section>
 
   <section class="vis" id="vis" aria-live="polite" hidden><div class="ancho" id="visIn"></div></section>
+  <div id="portada" hidden></div>
 
   <div class="ancho">
     <div class="res-head">
@@ -989,6 +1031,7 @@ function score(r,terms){
 }
 function src(){
   getF();
+  if(VISTA==='portada'&&F.q){ ponVista(''); guardaURL(true); getF(); }   // buscar desde la portada lleva a la lista
   var de=JSON.stringify([VISTA,SEMANA,MOV,DF,LEY&&LEY.k,F]); if(de!==verDe){ verDe=de; VER=1; }
   var terms=F.q&&!esPaq()?terminos(F.q):[];
   document.getElementById('votos').hidden=VISTA!=='votaciones';
@@ -1584,7 +1627,7 @@ document.getElementById('panMoreBtn').addEventListener('click',function(){
 });
 // Los mapas se dibujan al ancho real: se rehacen si cambia (giro del celular)
 var anchoPan=0;
-window.addEventListener('resize',function(){ var w=document.documentElement.clientWidth; if(w!==anchoPan){ anchoPan=w; estSel=null; dibujaPan(); if(VISTA==='balance')src(); else if(VISTA)pintaVista(); } });
+window.addEventListener('resize',function(){ var w=document.documentElement.clientWidth; if(w!==anchoPan){ anchoPan=w; estSel=null; dibujaPan(); if(VISTA==='balance'||VISTA==='portada')src(); else if(VISTA)pintaVista(); } });
 // Pie de "quiénes insisten": si hay búsqueda se concreta en ella; si solo hay
 // filtros se dice "con estos filtros"; sin nada, "en todo el periodo".
 // ¿la búsqueda actual es (básicamente) el nombre de una persona?
@@ -1680,12 +1723,14 @@ function pintaVista(){
   document.body.classList.toggle('v-congeladora',VISTA==='congeladora');
   document.querySelectorAll('#vistas [data-v]').forEach(function(b){ if(b.dataset.v===VISTA)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   caja.hidden=!VISTA;
+  var por=VISTA==='portada', sal=document.getElementById('salta'); document.body.classList.toggle('v-portada',por); document.getElementById('portada').hidden=!por;
+  caja.setAttribute('aria-live',por?'off':'polite'); sal.href=por?'#vis':'#stats'; sal.textContent=por?'Saltar al contenido':'Saltar a los resultados';
   document.body.classList.toggle('v-propia',!!PROPIAS[VISTA]);
   document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones'||VISTA==='leyes'||VISTA==='temas'||VISTA==='balance');
   pintaLey();
-  var act=document.querySelector('#vistas [data-v][aria-current]'), bar=act.parentNode;
+  var act=document.querySelector('#vistas [data-v][aria-current]'), bar=act&&act.parentNode;
   document.querySelectorAll('#vistas .g2').forEach(function(g,i){ var b=document.querySelector('#vistas [data-g="'+i+'"]'); g.hidden=g!==bar; if(g===bar)b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
-  var iz=act.offsetLeft-bar.offsetLeft; bar.scrollLeft=iz+act.offsetWidth>bar.clientWidth-20?iz-60:0; bordes();
+  if(act){ var iz=act.offsetLeft-bar.offsetLeft; bar.scrollLeft=iz+act.offsetWidth>bar.clientWidth-20?iz-60:0; bordes(); }
   if(VISTA==='cambios')pintaCambios(); else if(PROPIAS[VISTA])PROPIAS[VISTA].pinta(); else if(VISTA)pintaCongeladora(); else document.getElementById('visIn').innerHTML='';
 }
 function pintaCambios(){
@@ -1729,6 +1774,7 @@ function pintaCongeladora(){
     '<div><h2>Quién las presentó</h2>'+enc('Partido u origen')+barras(d.par,function(k){ return {id:PARTYCOL[k]||ORIGENES[k]?'fPartido':'',c:linea(k).c}; })+'</div></div>':'');
 }
 document.getElementById('visIn').addEventListener('click',function(ev){
+  if(VISTA==='portada')return;
   var b=ev.target.closest('button'); if(!b||b.disabled)return;
   var sel;
   if(b.dataset.s){ SEMANA=b.dataset.s; MOV=''; sel=b.classList.contains('paso')?'.paso[aria-label="'+b.getAttribute('aria-label')+'"]:not(:disabled)':'.semanas .on'; }
@@ -1959,16 +2005,19 @@ function verDiputados(terms){
 function notaSesiones(){ return DIP.f.length?'<p class="ono">«Sin votar» se cuenta sobre votaciones y las faltas, sobre sesiones. La Cámara ha publicado la asistencia a sesiones hasta el '+fmtFecha(DIP.f[0])+'.</p>':''; }
 function pintaDiputados(){
   var caja=document.getElementById('visIn'), e=document.getElementById('bEstado');
-  if(!e){
+  if(!e||caja.querySelector('.por-h')){
     caja.innerHTML='<h1>¿Quién te representa en la Cámara de Diputados?</h1>'+
       '<p class="vis-nota">Elige tu estado y escribe la sección de tu credencial para votar: son los cuatro números junto a la palabra «SECCIÓN». El número no se guarda ni se envía.</p>'+
       '<div class="busca"><label>Estado<select id="bEstado"><option value="">Elige tu estado</option></select></label>'+
       '<label>Sección<input id="bSeccion" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" disabled></label>'+
       '<span class="o">o</span><label>Municipio o alcaldía<select id="bMunicipio" disabled><option value="">Primero elige tu estado</option></select></label></div>'+
       '<div id="hallado" aria-live="polite"></div>';
-    secPide=secPide||pideJSON('secciones.json');
-    secPide.then(function(s){ SEC=s; if(VISTA==='diputados')ponEstados(); },function(){ secPide=null; var h=document.getElementById('hallado'); if(h)h.textContent='No se pudo cargar el buscador de distritos. Usa la lista de abajo.'; });
+    pideSecciones();
   }else if(SEC&&e.value!==DF.e)ponEstados();
+}
+function pideSecciones(){
+    secPide=secPide||pideJSON('secciones.json');
+    secPide.then(function(s){ SEC=s; if(document.getElementById('bEstado'))ponEstados(); },function(){ secPide=null; var h=document.getElementById('hallado'); if(h)h.textContent='No se pudo cargar el buscador de distritos. Busca por nombre o estado en «Tu diputado».'; });
 }
 function ponEstados(){
   var e=document.getElementById('bEstado'), m=document.getElementById('bMunicipio'), s=document.getElementById('bSeccion');
@@ -1992,7 +2041,7 @@ function muestraDistritos(ds,texto){
   },function(){ h.textContent='No se pudieron cargar los datos. Revisa tu conexión.'; });
 }
 document.getElementById('visIn').addEventListener('change',function(ev){
-  if(ev.target.id==='bEstado'){ DF.e=ev.target.value; ponEstados(); src(); }
+  if(ev.target.id==='bEstado'){ DF.e=ev.target.value; ponEstados(); if(VISTA!=='portada')src(); }
   if(ev.target.id==='bMunicipio'){
     var m=ev.target.value; document.getElementById('bSeccion').value='';
     if(!m){ document.getElementById('hallado').innerHTML=''; return; }
@@ -2746,8 +2795,8 @@ function filaRep(x){
     '<svg height="14" aria-hidden="true"><line x1="0" x2="100%" y1="7" y2="7" stroke="#d5d5d0" stroke-width="2"/><line x1="'+u+'%" x2="'+v+'%" y1="7" y2="7" stroke="'+c+'" stroke-width="5"/><circle cx="'+u+'%" cy="7" r="4.5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="'+v+'%" cy="7" r="5.5" fill="#111"/></svg>'+
     ontaFila(x.a)+ontaFila(x.r)+'</div></article>';
 }
-function puntosDias(){
-  var ci=document.getElementById('visIn'), es=getComputedStyle(ci), W=Math.floor(ci.clientWidth-parseFloat(es.paddingLeft)-parseFloat(es.paddingRight)), a=visData.a, max=Math.max.apply(null,a.map(function(x){ return x.n; }).concat(60)), iz=W<700?0:210, y=0, h='';
+function puntosDias(caja,a){
+  var ci=caja, es=getComputedStyle(ci), W=Math.floor(ci.clientWidth-parseFloat(es.paddingLeft)-parseFloat(es.paddingRight)), max=Math.max.apply(null,a.map(function(x){ return x.n; }).concat(60)), iz=W<700?0:210, y=0, h='';
   var X=function(n){ return iz+8+Math.sqrt(n/max)*(W-iz-24); };
   [['Con iniciativa del Ejecutivo',true],['Sin iniciativa del Ejecutivo',false]].forEach(function(g){
     var l=a.filter(function(x){ return x.e===g[1]; }), ns=l.map(function(x){ return x.n; }), c=W<700?y+40:y+26, m=mediana(ns), pila={}; if(!l.length)return;
@@ -2764,7 +2813,7 @@ function pintaSenales(){
   var r=d.a.filter(function(x){ return x.n<=14; }).length, p=d.b.filter(function(x){ return x.a.s==='Pendiente'; }).length, nb=d.b.length;
   document.getElementById('visIn').innerHTML=(d.rep
     ?'<h1>'+mil(nb)+(nb===1?' iniciativa repite':' iniciativas repiten')+' un texto que ya se había presentado'+esc(conQue())+'</h1><p class="vis-nota">'+(p?'En '+mil(p)+(p===1?' caso':' casos')+', la anterior sigue pendiente. ':'')+'Comparamos los textos completos de la Gaceta de una misma persona o grupo: al menos 90% igual, con 30 días o más entre una y otra. Volver a presentar está permitido. <a href="metodologia.html#senales">Cómo se calcula</a></p>'
-    :'<h1>'+mil(r)+' de '+mil(d.a.length)+(d.a.length===1?' dictamen se aprobó':' dictámenes se aprobaron')+' en dos semanas o menos'+esc(conQue())+'</h1><p class="vis-nota">Días entre la iniciativa más antigua de cada dictamen y su aprobación en la Cámara de Diputados. No es la publicación de la ley. Cada círculo es un dictamen; los negros, de 14 días o menos. <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(d.a.length>1?puntosDias():''))+
+    :'<h1>'+mil(r)+' de '+mil(d.a.length)+(d.a.length===1?' dictamen se aprobó':' dictámenes se aprobaron')+' en dos semanas o menos'+esc(conQue())+'</h1><p class="vis-nota">Días entre la iniciativa más antigua de cada dictamen y su aprobación en la Cámara de Diputados. No es la publicación de la ley. Cada círculo es un dictamen; los negros, de 14 días o menos. <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(d.a.length>1?puntosDias(document.getElementById('visIn'),d.a):''))+
     '<div class="movs dos" role="group" aria-label="Tipo de señal">'+[['',d.a.length,(d.a.length===1?'dictamen':'dictámenes')+', por rapidez',!d.rep],['repetidas',nb,nb===1?'presentada otra vez':'presentadas otra vez',d.rep]].map(function(t){
       return '<button type="button" data-se="'+t[0]+'" aria-pressed="'+t[3]+'"><b>'+mil(t[1])+'</b>'+t[2]+'</button>'; }).join('')+'</div>';
 }
@@ -2791,7 +2840,133 @@ function otraVez(r){
   return '<div class="ficha-rep"><p><b>'+(a?'Su texto es casi igual al de otra que ya se había presentado.':'Después se presentó otra vez con un texto casi igual.')+'</b> <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(a?[a]:[]).concat(d).map(ontaFila).join('')+'</div>';
 }
 
-var PROPIAS={senales:{ver:verSenales,pinta:pintaSenales,csv:csvSenales},temas:{ver:verTemas,pinta:pintaTemas,csv:csvTemas},balance:{ver:verBalance,pinta:pintaBalance,csv:csvDiputados},votaciones:{ver:verVotaciones,pinta:pintaVotaciones,csv:csvVotos},diputados:{ver:verDiputados,pinta:pintaDiputados,csv:csvDiputados},
+/* ---- PORTADA ----
+  Solo reúne lo que ya calculan las otras secciones; no cuenta nada de otra forma.
+  Periodo: el ordinario más reciente con al menos 10 votaciones.
+  Últimos movimientos: dictámenes votados e iniciativas desechadas, sin trámites internos ni conmemoraciones (RE_INTERNO).
+  Dato de la semana: tres que se turnan según la semana de la consulta al SITL. */
+var porLuz='ini', porSel=null, porPle=null, porAncho=0, porCong=null, SEMDATO=Math.floor(new Date(lunes(CORTE)+'T00:00:00Z')/6048e5)%3;
+function periodoPortada(){
+  var l=PERIODOS.filter(function(a){ return /-/.test(a[0]); }).sort(function(a,b){ return a[2]<b[2]?1:-1; });
+  return l.filter(function(a){ return VOT.v.filter(function(v){ return v.f>=a[2]&&v.f<=a[3]; }).length>=10; })[0]||PERIODOS[0];
+}
+function enReceso(){ return !PERIODOS.some(function(a){ return /-/.test(a[0])&&CORTE>=a[2]&&CORTE<=a[3]; }); }
+function congeladas(){ if(!porCong){ var v=visData; verCongeladora(DATOS); porCong=visData; visData=v; } return porCong; }
+function movimientos(cuantos){
+  var ya={}, l=[];
+  VOT.v.forEach(function(v){
+    var d=v.d>=0?VOT.d[v.d]:null, k=v.f+(d?'·'+v.d:plano(v.a)), t=d?d.t:v.a, m=ya[k]; if(RE_INTERNO.test(t))return;
+    if(!m){ m=ya[k]={f:v.f,t:t,d:d,v:v}; l.push(m); }
+    else if(/lo general/i.test(v.e))m.v=v;                // de un mismo dictamen, la votación en lo general
+  });
+  var des={}; DATOS.forEach(function(r){ if(r.s!=='Desechada'||!r.sf)return; var k=r.sf+'·'+r.c; (des[k]=des[k]||{f:r.sf,c:r.c,r:[]}).r.push(r); });
+  Object.keys(des).forEach(function(k){ l.push(des[k]); });
+  return l.map(function(m,i){ return [m,i]; }).sort(function(a,b){ return a[0].f<b[0].f?1:a[0].f>b[0].f?-1:a[1]-b[1]; }).slice(0,cuantos).map(function(x){ return x[0]; });
+}
+function barraPartidos(v){
+  var n=v.t, t=n[5]||1, w=function(x){ return x/t*100+'%'; };
+  return '<div class="pb" aria-hidden="true">'+Object.keys(v.g).sort(function(a,b){ return v.g[b][5]-v.g[a][5]; }).map(function(g){ return v.g[g][0]?'<i style="width:'+w(v.g[g][0])+';background:'+colorDe(GRUPO[g]||g).c+'"></i>':''; }).join('')+
+    (n[1]?'<i class="ct" style="width:'+w(n[1])+'"></i>':'')+(n[2]?'<i class="ab" style="width:'+w(n[2])+'"></i>':'')+'</div>';
+}
+function filaMov(m){
+  var f=m.f.split('-'), fe='<span class="fe">'+(+f[2])+' '+mesAbrev(m.f).slice(0,3)+(f[0]===CORTE.slice(0,4)?'':' '+f[0])+'</span>';
+  if(m.r){ var k=m.r.length; return '<button type="button" class="pm" data-sem="'+m.f+'" data-com="'+esc(m.c)+'">'+fe+'<span class="q"><span class="tt">'+(k===1?esc(m.r[0].t):mil(k)+' iniciativas turnadas a '+esc(m.c||'comisión sin registrar'))+'</span></span><span class="vo"></span><span class="es">'+(k===1?'Desechada':'Desechadas')+'</span></button>'; }
+  var n=m.v.t, ap=m.d&&m.d.s==='Aprobado', i=m.d?m.d.i.length:0;
+  return '<button type="button" class="pm" data-voto="'+esc(m.v.id)+'">'+fe+'<span class="q"><span class="tt">'+esc(m.t)+'</span>'+(i>1?'<small>Reúne '+mil(i)+' iniciativas</small>':'')+'</span>'+
+    '<span class="vo">'+barraPartidos(m.v)+'<b>'+mil(n[0])+'</b> a favor, <b>'+mil(n[1])+'</b> en contra</span><span class="es'+(ap?' ap':'')+'">'+(ap?'Aprobada':m.d?'Rechazada':'Votada')+'</span></button>';
+}
+// Cada dato: título, explicación, figura, y a dónde lleva
+var DATOSEM=[
+  function(){ var a=rapidas().filter(function(x){ return !x.x; }), n=a.filter(function(x){ return x.n<=14; }).length; return a.length<2?null:{
+    t:mil(n)+' de '+mil(a.length)+' dictámenes se aprobaron en dos semanas o menos',p:'Días entre la iniciativa más antigua de cada dictamen y su aprobación en la Cámara. No es la publicación de la ley. Cada círculo es un dictamen; los negros, de 14 días o menos. <a href="metodologia.html#senales">Cómo se calcula</a>',
+    f:function(c){ return puntosDias(c,a); },b:'Ver los '+mil(a.length)+', del más rápido al más lento',ir:'rapidas'}; },
+  function(){ if(!DIP)return {espera:1}; var l=DIP.en.filter(function(p){ return p.tot>=10; }).map(function(p){ return {g:p.g,n:p.n,z:{aus:p.aus,tot:p.tot}}; }); return !l.length?null:{
+    t:'La mitad de las diputaciones no votó en '+Math.round(mediana(l.map(function(p){ return p.z.aus/p.z.tot*100; })))+'% o más de las votaciones',p:'Toda la legislatura, mientras estuvieron en funciones. Cada círculo es una persona; más a la derecha, más votaciones sin votar. La raya marca la mitad de cada grupo. No votar no siempre es faltar: puede haber permiso o comisión oficial.',
+    f:function(c){ var g=figVias(c.clientWidth,l); return '<svg width="'+g.w+'" height="'+g.h+'" viewBox="0 0 '+g.w+' '+g.h+'" role="img" aria-label="Porcentaje de votaciones sin votar de cada persona, por grupo. La lista completa está en el botón de abajo.">'+svgDe(g.fig)+'</svg>'; },b:'Ver la lista completa',ir:'ausencias'}; },
+  function(){ var d=congeladas(); return !d.n?null:{
+    t:mil(d.n)+(d.n===1?' iniciativa lleva':' iniciativas llevan')+' más de un año sin resolverse',p:'Son '+Math.round(d.n/d.t*100)+'% de las '+mil(d.t)+' presentadas antes del '+fmtFecha(hoyMenos(1))+'. Estas son las comisiones con más detenidas y qué parte son de las que recibieron.',
+    f:function(){ var m=d.com[0][1]; return d.com.slice(0,8).map(function(x){ return '<button type="button" class="hb" data-cong="'+esc(x[0])+'"><span>'+esc(x[0])+'</span><i style="width:'+Math.max(1,x[1]/m*100)+'%"></i><b>'+mil(x[1])+'</b><em>'+Math.round(x[1]/x[2]*100)+'%</em></button>'; }).join(''); },b:'Ver las '+mil(d.n)+', de la más antigua a la más nueva',ir:'congeladora'}; }];
+function cifrasPortada(){
+  var a=rapidas().filter(function(x){ return !x.x; }), r=repetidas().length, c=congeladas().n, m=MIN?MIN.filter(function(x){ return x.s==='Pendiente'; }).length:null;
+  return [['congeladora',c,'iniciativas llevan más de un año sin resolverse',2],['minutas',m,'proyectos del Senado siguen pendientes en la Cámara'],['rapidas',a.filter(function(x){ return x.n<=14; }).length,'de '+mil(a.length)+' dictámenes se aprobaron en dos semanas o menos',0],
+    ['repetidas',r,'iniciativas repiten un texto que ya se había presentado']].filter(function(x){ return x[3]!==SEMDATO; }).slice(0,3).map(function(x){ return '<button type="button" data-ir="'+x[0]+'"><b>'+(x[1]===null?'…':mil(x[1]))+'</b><span>'+x[2]+'</span></button>'; }).join('');
+}
+function pintaPleno(){
+  var l=document.getElementById('porLienzo'); if(!l||!DIP)return;
+  porPle=figPleno(l.clientWidth<600?358:1100,porLuz);
+  l.innerHTML='<svg viewBox="0 0 '+porPle.w+' '+porPle.h+'" role="img" aria-label="'+porPle.n+' de '+DIP.en.length+' '+LUCES[porLuz][1]+' '+LUCES[porLuz][2]+'">'+svgDe(porPle.fig)+'<g class="mk"></g></svg>';
+  document.querySelectorAll('.por-ple [data-luz]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.luz===porLuz); });
+  marcaPleno();
+}
+function marcaPleno(){
+  var p=porSel&&porDip[porSel], g=document.querySelector('#porLienzo .mk'); if(g)g.innerHTML=marcas(porPle,p?[p]:[]);
+  document.getElementById('porDet').innerHTML=p?selBalance(p):'';
+}
+function pintaDato(){
+  var c=document.getElementById('porDato'), d=DATOSEM[SEMDATO](); if(d&&d.espera)return;
+  c.parentNode.hidden=!d; if(!d)return;
+  c.innerHTML='<p class="eti">El dato de la semana</p><h2>'+d.t+'</h2><p>'+d.p+'</p><div class="fig"></div><button type="button" class="negro" data-ir="'+d.ir+'">'+d.b+'</button>';
+  var f=c.querySelector('.fig'); f.innerHTML=d.f(f);
+}
+function verPortada(){
+  pintaVista();
+  var caja=document.getElementById('visIn'), por=document.getElementById('portada'), ancho=document.documentElement.clientWidth, T=resumeTemas().por;
+  if(caja.querySelector('.por-h')){ if(ancho!==porAncho){ porAncho=ancho; pintaPleno(); pintaDato(); } return; }
+  porAncho=ancho; porSel=null;
+  caja.innerHTML='<div class="por-h"><div><h1>¿Qué ha hecho quien te representa?</h1><p id="porBaja">Cómo votó, cuánto faltó y qué propuso cada diputación.</p>'+
+    '<div class="busca"><label>Estado<select id="bEstado"><option value="">Elige tu estado</option></select></label><label>Sección de tu credencial<input id="bSeccion" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" disabled></label>'+
+    '<span class="o">o</span><label class="bm">Municipio o alcaldía<select id="bMunicipio" disabled><option value="">Primero elige tu estado</option></select></label></div><div id="hallado" aria-live="polite"></div></div>'+
+    '<div class="por-ple"><div class="luces" role="group" aria-label="Qué se resalta">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===porLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
+    '<div class="lienzo" id="porLienzo"></div><div class="detalle bdet" id="porDet" aria-live="polite"></div>'+
+    '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. '+periodoPortada()[1]+'. <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
+  por.innerHTML='<section class="por-s neg"><div class="ancho"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos.</p>'+
+      movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div></div></section>'+
+    '<section class="por-s gris por-dato"><div class="ancho" id="porDato"></div></section>'+
+    '<section class="por-s" aria-label="Más cifras"><div class="ancho por-c" id="porCifras">'+cifrasPortada()+'</div></section>'+
+    '<section class="por-s" style="padding-top:0"><div class="ancho"><h2>Explora por tema</h2><p>Clasificación de RastroMX, no oficial. Una iniciativa puede tener varios temas.</p><div class="por-t">'+
+      Object.keys(T).map(function(k){ return T[k]; }).filter(function(x){ return x.k!==SINTEMA; }).sort(function(a,b){ return b.t-a.t||a.n.localeCompare(b.n,'es'); }).slice(0,10).map(function(x){ return '<button type="button" data-tema="'+esc(x.k)+'">'+esc(x.n)+'<span>'+mil(x.t)+'</span></button>'; }).join('')+
+      '<button type="button" class="osc" data-ir="temas">Los '+TEMAS.length+' temas</button><button type="button" class="osc" data-ir="todas">Las '+mil(DATOS.length)+' iniciativas</button></div></div></section>';
+  pideSecciones(); pintaDato();
+  cargaDip().then(function(){
+    if(VISTA!=='portada')return;
+    resumeAnio(periodoPortada()[0]); document.getElementById('porBaja').textContent='Cómo votó, cuánto faltó y qué propuso cada una de las '+DIP.en.length+' diputaciones.';
+    pintaPleno(); pintaDato();
+  },function(){ if(VISTA==='portada')noCarga(document.getElementById('porLienzo')); });
+  if(!MIN)cargaMin().then(function(){ var c=document.getElementById('porCifras'); if(c)c.innerHTML=cifrasPortada(); },function(){ var b=document.querySelector('#porCifras [data-ir=minutas]'); if(b)b.remove(); });
+}
+function irDesde(b){
+  var per=periodoPortada()[0], k=b.dataset.ir;
+  if(k==='luz'||k==='ausencias')saleA('diputados',function(){ DF.o=k==='luz'?LUCES[porLuz][4]:k; DF.a=k==='luz'?per:''; });
+  else if(k==='rapidas'||k==='repetidas')saleA('senales',function(){ if(k==='repetidas')MOV=k; });
+  else if(k==='minutas')saleA('minutas',function(){ MOV='Pendiente'; });
+  else if(k)saleA(k==='todas'?'':k,function(){});
+}
+document.getElementById('portada').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b)return; var d=b.dataset;
+  if(d.voto)saleA('votaciones',function(){ VOTO=d.voto; });
+  else if(d.sem)saleA('cambios',function(){ SEMANA=lunes(d.sem); MOV='Desechada'; document.getElementById('fCom').value=d.com; });
+  else if(d.cong)saleA('congeladora',function(){ document.getElementById('fCom').value=d.cong; });
+  else if(d.tema)saleA('',function(){ document.getElementById('fTema').value=d.tema; });
+  else irDesde(b);
+});
+document.getElementById('visIn').addEventListener('click',function(ev){
+  if(VISTA!=='portada')return;
+  var b=ev.target.closest('button'), l=ev.target.closest('#porLienzo');
+  if(l&&porPle){
+    var c=l.querySelector('svg').getBoundingClientRect(), e=porPle.w/c.width, x=(ev.clientX-c.left)*e, y=(ev.clientY-c.top)*e, d=Math.pow(26*Math.max(1,e),2), m=null;
+    porPle.pts.forEach(function(q){ var z=(q.x-x)*(q.x-x)+(q.y-y)*(q.y-y); if(z<d){ d=z; m=q.p; } });
+    porSel=m&&m.id; marcaPleno(); return;
+  }
+  if(!b)return;
+  if(b.dataset.luz){ porLuz=b.dataset.luz; pintaPleno(); }
+  else if(b.dataset.dip)abreDip(b);
+  else irDesde(b);
+});
+document.getElementById('inicio').addEventListener('click',function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.button)return;
+  ev.preventDefault(); if(VISTA==='portada')scrollTo(0,0); else saleA('portada',function(){});
+});
+var PROPIAS={portada:{ver:verPortada,pinta:function(){},csv:function(){}},senales:{ver:verSenales,pinta:pintaSenales,csv:csvSenales},temas:{ver:verTemas,pinta:pintaTemas,csv:csvTemas},balance:{ver:verBalance,pinta:pintaBalance,csv:csvDiputados},votaciones:{ver:verVotaciones,pinta:pintaVotaciones,csv:csvVotos},diputados:{ver:verDiputados,pinta:pintaDiputados,csv:csvDiputados},
   minutas:{ver:verMinutas,pinta:pintaMinutas,csv:csvMinutas},exhortos:{ver:verExhortos,pinta:pintaExhortos,csv:csvExhortos},leyes:{ver:verLeyes,pinta:pintaLeyes,csv:csvLeyes},comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
 
 /* ---- RESUMEN OFICIAL ----
@@ -2841,7 +3016,7 @@ function buscaClave(k){
 }
 function direccion(conFicha){
   var p=new URLSearchParams();
-  if(VISTA)p.set('vista',VISTA);
+  if(VISTA&&VISTA!=='portada')p.set('vista',VISTA);
   if(VISTA==='cambios'&&SEMANA)p.set('semana',SEMANA);
   if(VISTA&&MOV)p.set('tipo',MOV);
   if(LEY&&!PROPIAS[VISTA])p.set('ley',LEY.k);
@@ -2855,7 +3030,7 @@ function direccion(conFicha){
   if(VISTA==='balance'&&DF.a)p.set('anio',DF.a);
   if(VISTA==='diputados')[['entidad','e'],['grupo','g'],['orden','o'],['anio','a']].forEach(function(c){ if(DF[c[1]])p.set(c[0],DF[c[1]]); });
   if(conFicha&&fichaAbierta)p.set(fichaAbierta.v?'diputado':'ficha',fichaAbierta.v?fichaAbierta.id:claveDe(fichaAbierta));
-  var s=p.toString(); return s?'?'+s:'';
+  var s=p.toString(); return s?'?'+s:VISTA?'':'?vista=todas';     // sin nada más, la dirección limpia es la portada
 }
 var malos=[];   // lo que pedía el enlace y no existe
 var leyendoURL=false, esperaURL=0;
@@ -2875,9 +3050,11 @@ function leeURL(){
   clearTimeout(esperaURL);
   var p=new URLSearchParams(location.search), v=p.get('vista'), s=p.get('semana'), t=p.get('tipo');
   leyendoURL=true; malos=[];
-  if(v&&v!=='cambios'&&v!=='congeladora'&&!PROPIAS[v])malos.push('la vista «'+v+'»');
+  if(v&&v!=='todas'&&v!=='cambios'&&v!=='congeladora'&&!PROPIAS[v])malos.push('la vista «'+v+'»');
   var voto=p.get('voto'); voto=VOT.v.some(function(x){ return x.id===voto; })?voto:'';
-  ponVista(voto?'votaciones':v==='cambios'||v==='congeladora'||PROPIAS[v]?v:'');
+  // Un enlace que pide algo abre la lista, como siempre; sin pedir nada, la portada
+  var pide=['vista','ley','ficha','diputado','incrustar'].concat(CAMPOS.map(function(c){ return c[0]; })).some(function(k){ return p.get(k); });
+  ponVista(voto?'votaciones':!pide?'portada':v==='cambios'||v==='congeladora'||PROPIAS[v]?v:'');
   CAMPOS.forEach(function(c){
     var el=document.getElementById(c[1]); el.value=p.get(c[0])||'';
     if(p.get(c[0])&&!el.value)malos.push(({tema:'el tema',comision:'la comisión',partido:'el partido',estatus:'el estatus'}[c[0]]||c[0])+' «'+p.get(c[0])+'»');
