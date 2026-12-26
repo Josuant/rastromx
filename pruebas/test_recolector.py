@@ -709,3 +709,36 @@ def test_leyes_que_nombra_un_titulo(titulo, esperado):
     nombra = cruces.leyes_en_titulo([r("lp", "Ley de Planeación"), r("lpte", "Ley de Planeación y Transición Energética"), r("lgs", "Ley General de Salud"),
                                      r("lv", "Ley de la Libre Violencias", "Ley de la Libre Violencia"), r("cpeum", "Constitución Política")])
     assert nombra("Proyecto de decreto " + titulo) == esperado
+
+
+# --- Textos completos ------------------------------------------------------------------------
+from recolector.fuentes import gaceta_textos  # noqa: E402
+
+
+def test_texto_html_se_corta_en_el_siguiente_asunto_y_no_en_las_notas():
+    t = ('<a href="#Iniciativa1">índice</a><a name="Iniciativas"></a><hr><a name="Iniciativa1"></a><p>Que reforma\n X</p><p>Uno<a name="_ftn1"></a> sigue</p>'
+         '<a name="Iniciativa2"></a><p>Otra</p><div class="BrincoS"></div><script>x</script>')
+    r = gaceta_textos.leer_html(t, ["Iniciativa1", "Iniciativa2", "Iniciativa9"])
+    assert r == {"Iniciativa1": {"texto": "Que reforma X\nUno sigue"}, "Iniciativa2": {"texto": "Otra"}}
+
+
+def test_texto_pdf_llega_hasta_la_siguiente_y_cuenta_las_escaneadas():
+    largo = "Texto de la iniciativa que se repite para llenar la página completa. " * 3
+    r = gaceta_textos.leer_pdf(["CONTENIDO", "A " + largo, "", "B " + largo], ["page=2", "page=4"])
+    assert r["page=2"]["texto"].startswith("A ") and "B Texto" not in r["page=2"]["texto"]
+    assert (r["page=2"]["paginas"], r["page=2"]["sin_texto"]) == (2, 1) and r["page=4"]["sin_texto"] == 0
+
+
+def test_textos_guardados_no_cambian_de_bytes(tmp_path):
+    for _ in range(2):
+        gaceta_textos.guardar_dia(tmp_path, "20261208", {"/b": "ñ", "/a#Iniciativa1": "uno"})
+        b = gaceta_textos.ruta_dia(tmp_path, "20261208").read_bytes()
+    gaceta_textos.guardar_dia(tmp_path, "20261208", gaceta_textos.leer_dia(tmp_path, "20261208"))
+    assert gaceta_textos.ruta_dia(tmp_path, "20261208").read_bytes() == b
+
+
+def test_solo_faltan_los_textos_que_no_se_han_leido():
+    g = "https://gaceta.diputados.gob.mx/Gaceta/66/2026/dic/20261208-II-1.html"
+    tengo = {g[len("https://gaceta.diputados.gob.mx"):]: {"textos": [{"ancla": "Iniciativa1"}]}}
+    f = gaceta_textos.pendientes({"a": g + "#Iniciativa1", "b": g + "#Iniciativa2"}, tengo)
+    assert f == {"20261208": {"/Gaceta/66/2026/dic/20261208-II-1.html": {"Iniciativa2"}}}
