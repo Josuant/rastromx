@@ -1,0 +1,72 @@
+"""python -m recolector.prueba_sitio — abre el sitio en Chrome y comprueba que las páginas muestran los datos.
+
+Es la última revisión antes de que la actualización diaria se fusione sola: nadie la va a ver antes que el público.
+"""
+import argparse
+import functools
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+from html import unescape
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from .propuesta import leer_js
+
+NAVEGADORES = ("google-chrome", "chromium", "chromium-browser", "/opt/pw-browsers/chromium")
+
+
+class Callado(SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def paginas(sitio):
+    """[(dirección, lo que debe leerse)] según los datos que se van a publicar."""
+    filas = leer_js(sitio / "datos.js", "DATOS")
+    votos = leer_js(sitio / "votaciones.js", "VOTACIONES")["v"]
+    persona = next(p for p in json.loads((sitio / "diputados.json").read_text(encoding="utf-8"))["p"] if p.get("e"))
+    ley = next(l for l in json.loads((sitio / "leyes.json").read_text(encoding="utf-8")) if l["i"])
+    f = filas[-1]
+    clave = f.get("k") or f["n"].split("/")[-1][:-4]
+    return [("", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
+            ("?diputado=" + persona["id"], "Cómo ha votado"), ("?ley=" + ley["k"], ley["n"])]
+
+
+def texto(dom):
+    """Solo lo que se lee: el código de la página también contiene los rótulos."""
+    dom = re.sub(r"<(script|style)\b.*?</\1>", " ", dom, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", dom)))
+
+
+def abrir(navegador, url):
+    with tempfile.TemporaryDirectory() as perfil:
+        r = subprocess.run([navegador, "--headless", "--no-sandbox", "--disable-gpu", f"--user-data-dir={perfil}", "--virtual-time-budget=10000", "--dump-dom", url],
+                           capture_output=True, text=True, timeout=90)
+    return texto(r.stdout)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="recolector.prueba_sitio")
+    p.add_argument("--sitio", default=".", type=Path)
+    a = p.parse_args(argv)
+    navegador = next((n for n in map(shutil.which, NAVEGADORES) if n), None)
+    if not navegador:
+        raise SystemExit("no hay Chrome para probar el sitio")
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Callado, directory=str(a.sitio)))
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    fallas = 0
+    for ruta, debe in paginas(a.sitio):
+        bien = " ".join(debe.split()) in abrir(navegador, f"http://127.0.0.1:{servidor.server_port}/{ruta}")
+        fallas += not bien
+        print("ok   " if bien else "FALLA", ruta or "inicio", "·", debe)
+    servidor.shutdown()
+    return 1 if fallas else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

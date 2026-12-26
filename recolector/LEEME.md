@@ -138,7 +138,15 @@ vacío); respetar los sitios que bloquean programas y buscar su vía oficial.
 2. Si el sitio cambiaría, `propuesta.py` arma sus archivos y redacta un resumen: totales,
    cambios de estatus, iniciativas nuevas, bajas y fuentes que fallaron.
 3. Deja todo en la rama `datos-diarios` y abre un pull request. Si ya hay uno abierto, lo
-   actualiza. **Nunca escribe en `main`: el sitio cambia solo cuando alguien lo fusiona.**
+   actualiza.
+4. Abre el sitio con los datos nuevos en Chrome (`prueba_sitio.py`).
+5. Si es un día normal, `fusionar.sh` fusiona ese pull request y comprueba que el sitio público ya cambió.
+
+**Espera a una persona** si falla una fuente, si el sitio no abre bien o si algo pasa de `NORMAL` en `propuesta.py`: más de 700
+iniciativas nuevas, 300 resueltas, 5 que desaparecen, 5 que cambian de resultado o 200 con el título, autor, fecha o resumen
+distintos; o si se pierde una votación. La descripción dice el motivo, la corrida sale en rojo y GitHub avisa por correo.
+
+Para apagar la fusión automática: Settings > Secrets and variables > Actions > Variables, `FUSION_AUTOMATICA` = `no`.
 
 Si nada cambió, no hay pull request ese día. A los 7 días sin cambios se abre uno que solo pone al día la fecha de
 consulta, para que el sitio no parezca abandonado en los recesos (`DIAS_SIN_CAMBIOS` en `propuesta.py`).
@@ -165,7 +173,7 @@ Actions to create and approve pull requests*.
 
 ## Avisos
 
-- `avisos.py` arma un RSS por tema, ley y diputación en `avisos/`. Lleva lo de los últimos 45 días o, si es poco, los 20 avisos más recientes.
+- `avisos.py` arma un RSS por tema, ley y diputación en `avisos/`. Lleva 45 días hasta su último aviso o, si es poco, los 20 avisos más recientes.
 - La fecha de cada aviso es la oficial o, si el SITL lo registró después, el día en que se detectó (`datos/cambios/iniciativas.jsonl`). El texto siempre dice la oficial.
 - El `guid` usa la primera clave de la iniciativa: no lo cambies, o las apps repetirán todos los avisos.
-- Salen cuando se fusiona el PR de datos.
+- Salen cuando se fusiona el PR de datos. Cada archivo cambia solo si hay un aviso nuevo.

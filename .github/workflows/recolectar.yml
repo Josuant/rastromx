@@ -38,8 +38,10 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils tesseract-ocr tesseract-ocr-spa   # leen los PDF de la Gaceta
       - run: pip install -r requirements.txt
       - run: python -m recolector iniciativas diputados dictamenes comisiones leyes sesiones proposiciones movimientos minutas gaceta textos
+      - run: python -m recolector.publicar --sitio . && python -m recolector.prueba_sitio
 
-  # Cada día: propone los datos nuevos del sitio en un pull request. Nunca escribe en main.
+  # Cada día: propone los datos nuevos en un pull request. Si es un día normal, lo fusiona; si no, espera a una persona.
+  # Para apagar la fusión: Settings > Secrets and variables > Actions > Variables, FUSION_AUTOMATICA = no
   diario:
     if: github.event_name != 'pull_request'
     needs: pruebas
@@ -48,6 +50,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      pages: write
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
@@ -70,6 +73,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pr"
           git show HEAD:datos/iniciativas.jsonl > "$RUNNER_TEMP/antes.jsonl"
           python -m recolector.propuesta --antes "$RUNNER_TEMP/antes.jsonl" --salida "$RUNNER_TEMP/pr" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Abrir el sitio con los datos nuevos
+        id: abre
+        run: '[ ! -f "$RUNNER_TEMP/pr/titulo.txt" ] || python -m recolector.prueba_sitio | tee -a "$GITHUB_STEP_SUMMARY"'
+        continue-on-error: true      # si falla, el pull request se abre pero no se fusiona
+        shell: bash
       - name: Guardar en la rama de datos
         run: |
           git config user.name "github-actions[bot]"
@@ -79,6 +87,7 @@ jobs:
           git commit -qm "Datos al $(TZ=America/Mexico_City date +%F)"
           git push --force origin HEAD:refs/heads/datos-diarios
       - name: Abrir o actualizar el pull request
+        id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -88,10 +97,19 @@ jobs:
           abierto=$(gh api "repos/$REPO/pulls?state=open&base=main&head=${REPO%%/*}:datos-diarios" --jq '.[0].number // empty')
           if [ -n "$abierto" ]; then
             gh api -X PATCH "repos/$REPO/pulls/$abierto" -f title="$(cat titulo.txt)" -F body=@cuerpo.md --jq .html_url
-          elif ! gh api "repos/$REPO/pulls" -f title="$(cat titulo.txt)" -f head=datos-diarios -f base=main -F body=@cuerpo.md --jq .html_url; then
+          elif ! abierto=$(gh api "repos/$REPO/pulls" -f title="$(cat titulo.txt)" -f head=datos-diarios -f base=main -F body=@cuerpo.md --jq .number); then
             echo "::error::Los datos quedaron en la rama datos-diarios, pero no se pudo abrir el pull request. Revisa Settings > Actions > General > Allow GitHub Actions to create and approve pull requests."
             exit 1
           fi
+          echo "numero=$abierto" >> "$GITHUB_OUTPUT"
+      - name: Fusionar si es un día normal
+        if: steps.pr.outputs.numero != '' && vars.FUSION_AUTOMATICA != 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMERO: ${{ steps.pr.outputs.numero }}
+          ABRE: ${{ steps.abre.outcome }}
+        run: bash recolector/fusionar.sh "$RUNNER_TEMP/pr"
       - name: Avisar si alguna fuente falló
         if: always() && steps.corrida.outcome == 'failure'
         run: |
