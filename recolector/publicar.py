@@ -49,9 +49,12 @@ SIGLAS = {
 ACCION = re.compile(
     r"^(?:proyecto de (?:decreto|iniciativa)\s+por el que|proyecto de (?:decreto|iniciativa)\s+que"
     r"|proyecto de (?:decreto|iniciativa))?[^,]*?,?\s*"
-    r"(reforma[sn]*\s*,\s*adiciona[sn]*\s+y\s+deroga[sn]*|reforma[sn]*\s+y\s+adiciona[sn]*\s+y\s+deroga[sn]*"
+    r"(?<!tr)(reforma[sn]*\s*,\s*adiciona[sn]*\s+y\s+deroga[sn]*|reforma[sn]*\s+y\s+adiciona[sn]*\s+y\s+deroga[sn]*"
     r"|reforma[sn]*\s+y\s+deroga[sn]*|reforma[sn]*\s+y\s+adiciona[sn]*|adiciona[sn]*\s+y\s+deroga[sn]*"
-    r"|reforma[sn]*|adiciona[sn]*|deroga[sn]*|expide|crea|abroga|modifica)", re.I)
+    r"|reforma[sn]*|adiciona[sn]*|deroga[sn]*|expiden?|crean?|abrogan?|modifican?)(?!ci[oó]n|les?\b|l\b|r\b)", re.I)
+
+
+ARRANQUE = re.compile(r"^(?:(?:proyecto de (?:decre\w*|iniciativa)|por el que|por la que|que|se|del?)\b[\s,.]*)+(?=\S)", re.I)
 
 
 def nf(s, palabras=90):
@@ -68,8 +71,11 @@ def titulo_descriptivo(t):
     if m:
         accion, resto = re.sub(r"[,\s]+$", "", m[1].lower().strip()), t[m.end():].strip()
     else:
-        accion = "propone"
-        resto = re.sub(r"^proyecto de (decreto|iniciativa)[^,]*?,?\s*(?:por el que |que |que se )?", "", t, flags=re.I)
+        # Sin un verbo de la lista, el título dice solo qué hace («declara», «inscribe»): se quita el arranque
+        resto = ARRANQUE.sub("", t.strip())
+        # Al título del SITL a veces le falta la primera letra
+        resto = re.sub(r"^eforma", "Reforma", re.sub(r"^diciona", "Adiciona", resto))
+        return resto[:1].upper() + resto[1:]
     resto = re.sub(r"^diversas |^diversos |^los términos ", "", resto, flags=re.I)
     resto = re.sub(r"^de ", "", resto, flags=re.I).strip()
     return (accion.capitalize() + " " + re.sub(r"^se\s+", "", resto)).strip()
@@ -304,8 +310,8 @@ def js(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
 
-def texto_datos(filas, corte):
-    return f"window.DATOS_INFO={js(corte)};\nwindow.DATOS={js(filas)};\n"
+def texto_datos(filas, corte, propios={}):
+    return f"window.DATOS_INFO={js(corte)};\nwindow.NOMBRES={js(propios)};\nwindow.DATOS={js(filas)};\n"
 
 
 def armar_leyes(datos, filas):
@@ -339,8 +345,35 @@ def pagina_enlace(titulo, detalle, destino):
             f'<script>location.replace({json.dumps("../" + destino)})</script></head><body><p><a href="{u}">{t}</a></p></body></html>\n')
 
 
-def nombre_natural(n):
+def nombres_propios(diputados):
+    """{nombre del SITL: en orden natural} donde contar palabras no basta («Ruiz Massieu Salinas Claudia»).
+
+    El correo oficial empieza con uno de los nombres de pila: ahí se parte."""
+    ini = {r["nombre"]: llano(re.split(r"[._@ -]", r["correo"])[0]) for r in diputados if r.get("correo")}
+    pila, apellidos = set(ini.values()), set()
+    for r in diputados:
+        w = [llano(x) for x in r["nombre"].split()]
+        apellidos |= set(w[:2]) if len(w) in (3, 4) else set()
+    salida = {}
+    for n, i in ini.items():
+        w = n.split()
+        ll = [llano(x) for x in w]
+        if i not in ll[1:]:
+            continue
+        k = ll.index(i, 1)
+        # El correo puede traer el segundo nombre: se retrocede mientras lo anterior sea nombre de pila
+        while k > 2 and (ll[k - 1] in pila or {"maria", "ma", "jose"} & set(ll[2:k]) or (len(w) == 4 and ll[k - 1] not in apellidos)):
+            k -= 1
+        natural = " ".join(w[k:] + w[:k])
+        if natural != nombre_natural(n):
+            salida[n] = natural
+    return salida
+
+
+def nombre_natural(n, propios={}):
     """Igual que el sitio: el SITL escribe primero los apellidos; con otra cantidad de palabras no se adivina."""
+    if n in propios:
+        return propios[n]
     w = n.split()
     return " ".join([*w[2:], *w[:2]]) if len(w) in (3, 4) else n
 
@@ -365,11 +398,12 @@ def armar_enlaces(datos, filas, votaciones, personas):
             corta("Votación: " + v["a"], 150), f"{fecha_mx(v['f'])}. {t[0]} a favor, {t[1]} en contra, {t[2]} "
             f"{'abstención' if t[2] == 1 else 'abstenciones'} y {t[3] + t[4]} sin votar. Cómo votó cada quien.", "?voto=" + quote(v["id"]))
     natural = {d["clave"]: d for d in almacen.leer(datos / "diputados.jsonl")}
+    propios = nombres_propios(natural.values())
     for p in personas:
         d = natural.get(p["id"])
         lugar = f", {d['entidad']}" if d else ""
         salida[f"d/{p['id']}.html"] = pagina_enlace(
-            nombre_natural(p["n"]), f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"])
+            nombre_natural(p["n"], propios), f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"])
     for r in almacen.leer(datos / "leyes.jsonl"):
         salida[f"l/{r['clave']}.html"] = pagina_enlace(
             r["nombre"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(r["clave"]))
@@ -387,7 +421,8 @@ def archivos(datos):
     registros = almacen.leer(datos / "iniciativas.jsonl")
     votaciones = armar_votaciones(datos, registros)
     gente = armar_diputados(datos, votaciones["v"])
-    salida = {"datos.js": texto_datos(filas, corte), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
+    propios = nombres_propios(almacen.leer(datos / "diputados.jsonl"))
+    salida = {"datos.js": texto_datos(filas, corte, propios), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
               "diputados.json": js(gente) + "\n",
               "secciones.json": js(armar_secciones(datos)) + "\n",
               "leyes.json": js(armar_leyes(datos, filas)) + "\n"}
