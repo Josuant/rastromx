@@ -191,3 +191,17 @@ listas de votación: la asistencia a sesiones se publica aparte y sí trae el mo
   otros 34 casos el título al que lleva el SITL se parece menos que el nuestro. El enlace del SITL no se cambia.
 - **PDF:** los 937 que faltan son cuadros comparativos que hace la Cámara; no están en la Gaceta. De esas
   iniciativas, 904 ya tienen el texto completo en la Gaceta y 33 siguen sin ningún documento.
+
+## 21. Revisión externa del 26/12/2026
+
+- **Títulos mostrados** (`td`): 340 salían mal armados («Propone declara el…», «Adiciona les.»). Ahora se
+  quita la fórmula de arranque y no se agrega ningún verbo. El título oficial (`t`) no cambia.
+- **Nombres:** en 55 personas no se sabía dónde terminan los apellidos («Salinas Claudia Ruiz Massieu»). Se
+  toma del correo oficial, que empieza con el nombre de pila (`NOMBRES` en `datos.js`).
+- **Expedientes repetidos:** el SITL usa 26 números en más de un registro. No se juntan, para que el total siga
+  siendo el oficial. La ficha avisa y enlaza los otros registros.
+- **Filtro «Partido u origen»:** incluye también Congresos locales, Senado, Ejecutivo, varios grupos,
+  independientes y ciudadanos (468 iniciativas). Filtrar por partido da lo mismo que antes.
+- **Metodología** pasa a `metodologia.html`, con glosario y secciones que se pueden enlazar.
+- La nota «Fecha de Gaceta por verificar» se cambió por las dos fechas: la Gaceta suele publicar antes de la
+  fecha de presentación que registra el SITL.

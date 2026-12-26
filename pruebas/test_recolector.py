@@ -592,7 +592,7 @@ def test_pagina_de_enlace_no_deja_pasar_codigo():
 
 
 def test_enlaces_de_claves_viejas_siguen_sirviendo(tmp_path):
-    almacen.guardar(tmp_path / "diputados.jsonl", [{"clave": "7", "entidad": "Jalisco"}])
+    almacen.guardar(tmp_path / "diputados.jsonl", [{"clave": "7", "nombre": "Paz Sol Ana Luz", "correo": "ana.paz@x", "entidad": "Jalisco"}])
     almacen.guardar(tmp_path / "leyes.jsonl", [{"clave": "lgs", "nombre": "Ley General de Salud"}])
     filas = [{"k": "1PO1/0157-1PO1-24~96b086", "kp": ["SP-abc"], "n": "", "t": "Título", "a": "Paz Ana", "p": "MC", "f": "2024-10-02"}]
     votos = {"v": [{"id": "9", "a": "Decreto", "f": "2024-10-03", "t": [3, 1, 1, 1, 2, 8]}]}
@@ -663,6 +663,24 @@ def test_union_con_la_gaceta_exige_titulo_y_autor():
     assert une(_ini("a", t, "Mar Ríos Ana", fecha="2025-01-10")) == {}
     ya = _ini("b", t, "Mar Ríos Ana", "https://gaceta.diputados.gob.mx" + anexo["clave"] + "#Iniciativa2")
     assert une(_ini("a", t, "Mar Ríos Ana"), ya) == {}                                               # el SITL ya se la dio a otra
+
+
+# --- Títulos y nombres -----------------------------------------------------------------------
+def test_titulo_no_inventa_verbos():
+    f = publicar.titulo_descriptivo
+    assert f("Proyecto de decreto por el que se declara el 2 de mayo Día Nacional de X.") == "Declara el 2 de mayo Día Nacional de X."
+    assert f("Proyecto de decreto que declara Día Nacional de las Cocineras Tradicionales").startswith("Declara")
+    assert f("Proyecto de decreto por el que se expiden la Ley A") == "Expiden la Ley A"
+    assert f("Proyecto de decreto por el que se reforman y adicionan diversas disposiciones de la Ley A") == "Reforman y adicionan disposiciones de la Ley A"
+    assert f("Proyecto de decreto que eforma el artículo 3") == "Reforma el artículo 3"
+
+
+def test_nombre_natural_con_el_correo_oficial():
+    g = [("Ruiz Massieu Salinas Claudia", "claudia.r@x"), ("Salinas Pérez Ana", "ana.s@x"), ("Rosete María", "maria.r@x"),
+         ("Moreno Ramírez Claudia Lisbeth", "lisbeth.m@x"), ("Orozco Caballero María del Rosario", "maria.o@x"), ("Pérez Popoca María Fabiola Karina", "karina.p@x")]
+    assert publicar.nombres_propios([{"nombre": n, "correo": c} for n, c in g]) == {
+        "Ruiz Massieu Salinas Claudia": "Claudia Ruiz Massieu Salinas", "Rosete María": "María Rosete",
+        "Orozco Caballero María del Rosario": "María del Rosario Orozco Caballero", "Pérez Popoca María Fabiola Karina": "María Fabiola Karina Pérez Popoca"}
 
 
 # --- Leyes federales -----------------------------------------------------------------
