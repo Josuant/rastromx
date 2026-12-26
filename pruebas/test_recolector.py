@@ -998,3 +998,36 @@ def test_una_fuente_caida_se_explica_en_el_pull_request(tmp_path):
 def test_prueba_del_sitio_no_confunde_el_codigo_con_lo_que_se_lee():
     from recolector import prueba_sitio
     assert prueba_sitio.texto("<script>var a='Cómo ha votado'</script><p>Hola\n <b>a &amp; b</b></p>").split() == ["Hola", "a", "&", "b"]
+
+
+# ---------- Estado de los datos ----------
+
+def salud_de(tmp_path, estado, sesion="2026-04-29", voto="2026-12-10"):
+    from recolector import salud
+    almacen.guardar(tmp_path / "estado.jsonl", estado)
+    almacen.guardar(tmp_path / "sesiones.jsonl", [{"clave": "1", "fecha": sesion}])
+    almacen.guardar(tmp_path / "votaciones.jsonl", [{"clave": "9", "fecha": voto}, {"clave": "10", "fecha": "2031-01-01"}])
+    v = {"v": [{"id": "9", "f": voto, "d": -1}]}
+    x = salud.armar(tmp_path, [{"u": "", "ga": ""}, {"u": "x", "gm": 1}], v, {"v": []})
+    return {g["k"]: g for g in x["g"]}, x["x"]
+
+
+def test_salud_usa_la_consulta_buena_mas_vieja_y_dice_si_fallo(tmp_path):
+    g, falta = salud_de(tmp_path, [{"fuente": "votaciones", "resultado": "ok", "ultima_buena": "2026-12-20T05:00:00-06:00"},
+                                   {"fuente": "votos", "resultado": "error", "ultima_buena": "2026-12-18T05:00:00-06:00"}])
+    assert (g["votaciones"]["c"], g["votaciones"]["r"], g["votaciones"]["d"]) == ("2026-12-18", "falla", "2026-12-10")      # la de 2031 no cuenta
+    assert (g["iniciativas"]["c"], g["iniciativas"]["r"]) == ("", "falla")
+    assert falta == [[1, 2, "documento"], [1, 2, "enlace"], [1, 1, "dictamen"], [1, 1, "voto"], [0, 0, "movimiento"]]
+
+
+def test_salud_marca_atrasada_la_asistencia_solo_si_hay_votaciones_despues(tmp_path):
+    e = [{"fuente": f, "resultado": "ok", "ultima_buena": "2026-12-20T05:00:00-06:00"} for f in ("sesiones", "asistencias")]
+    assert salud_de(tmp_path, e)[0]["asistencia"]["a"] == 1
+    assert "a" not in salud_de(tmp_path, e, sesion="2026-12-01")[0]["asistencia"]
+
+
+def test_la_sola_fecha_de_consulta_no_cambia_el_sitio(tmp_path):
+    from recolector.propuesta import cambiaria
+    a, b, c = (json.dumps({"g": [{"k": "x", "c": f, "r": "ok", "d": d}]}, separators=(",", ":")) for f, d in (("1", "7"), ("2", "7"), ("1", "8")))
+    (tmp_path / "salud.json").write_text(a)
+    assert not cambiaria(tmp_path, {"salud.json": b}) and cambiaria(tmp_path, {"salud.json": c})

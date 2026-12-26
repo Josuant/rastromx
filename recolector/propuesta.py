@@ -34,8 +34,10 @@ def leer_js(ruta, nombre):
 
 
 def cambiaria(sitio, salida):
-    """¿Algo se vería distinto? La sola fecha de consulta (primera línea de datos.js) no cuenta."""
+    """¿Algo se vería distinto? La sola fecha de consulta (primera línea de datos.js y «c» en salud.json) no cuenta."""
     def cuerpo(ruta, texto):
+        if ruta == "salud.json":
+            return re.sub(r'"[cr]":"[^"]*",', "", texto)
         return texto.split("\n", 1)[1] if ruta == "datos.js" else texto
     return any(not (sitio / r).exists() or (t != (sitio / r).read_bytes() if isinstance(t, bytes) else
                                             cuerpo(r, (sitio / r).read_text(encoding="utf-8")) != cuerpo(r, t))
