@@ -52,3 +52,41 @@ def votaciones_con_dictamen(votaciones, dictamenes):
         if v["clave"] not in union and len(h) == 1:
             union[v["clave"]] = next(iter(h))
     return union
+
+
+# --- Leyes que nombra el título de una iniciativa ---
+# Lo que puede seguir al nombre completo de una ley. Con otra palabra es otra ley: «… de Salud Mental».
+SIGUE = re.compile(r"(?:en|y|de|del|para|con|a|al|se|la|el|los|las|un|una|que|asi|por|sobre|respecto|ley|codigo|nueva|todos"
+                   r"|publicad[oa]|presentada|relativ[oa]s?|referente|denominado|ademas|consistente|adiciona|reforma|deroga"
+                   r"|\w+ndo(?:se)?|\d+\w?)$")
+NUEVA = re.compile(r"(?:expiden?|crean?)(?: la| el)?(?: nuev[ao])? $")
+TRAS_NUEVA = re.compile(r"(?:$|en |publicad|y (?:se |abroga|reforma|adiciona|deroga|expide|de la |la |el )|la ley|reglamentaria)")
+
+
+def leyes_en_titulo(leyes):
+    """Función que da las claves de las leyes nombradas, completas, en un título."""
+    clave = {}
+    for r in sorted(leyes, key=lambda r: r["publicada"]):      # mismo nombre: vale la más reciente
+        for n in (r["nombre"], r.get("antes")):
+            if n:
+                clave[llano(n)] = r["clave"]
+    if not clave:
+        return lambda titulo: []
+    # Primero el nombre más largo: «Ley de Planeación y Transición…» no es «Ley de Planeación»
+    busca = re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(clave, key=len, reverse=True))) + r")\b")
+
+    def nombra(titulo):
+        t, salida = llano(titulo), []
+        for m in busca.finditer(t):
+            antes, sigue = t[:m.start()], t[m.end():].strip()
+            if sigue and not SIGUE.match(sigue.split()[0]):
+                continue
+            if NUEVA.search(antes) and not TRAS_NUEVA.match(sigue):
+                continue
+            # «Ley Reglamentaria del artículo 5o. de la Constitución» no busca cambiar la Constitución
+            if clave[m[0]] == "cpeum" and re.search(r"reglamentaria de(?:l| los)? [^|]{0,60}$", antes):
+                continue
+            if clave[m[0]] not in salida:
+                salida.append(clave[m[0]])
+        return salida
+    return nombra

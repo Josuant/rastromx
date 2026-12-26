@@ -118,3 +118,10 @@ descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
 - **Iniciativas de una persona.** Las que el SITL registra a su nombre como proponente. No
   incluye aquellas a las que se sumó.
 - **Reelección.** El sitio enlaza la lista oficial de la Cámara; no la copia.
+
+## 14. Leyes
+
+- La última reforma y los enlaces son del catálogo de leyes federales de la Cámara.
+- Una iniciativa aparece en una ley si su título trae el nombre completo. Las que dicen
+  «diversas leyes» o las abrevian no aparecen.
+- Hay dos leyes llamadas «Ley de Amnistía»: las iniciativas se ligan a la más reciente (2020).

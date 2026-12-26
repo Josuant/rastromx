@@ -25,7 +25,7 @@ python -m pytest pruebas
 5. **Comparar y guardar** (`almacen.py`). Se reemplaza el archivo completo o nada. Cada
    alta, baja o cambio queda en `datos/cambios/` con fecha, valor anterior y nuevo.
 6. **Publicar** (`publicar.py`). Aplica `datos/correcciones.json` y arma `datos.js`,
-   `votaciones.js`, `diputados.json`, `secciones.json` y `resumenes/`. Es un paso aparte: recolectar no modifica el sitio.
+   `votaciones.js`, `diputados.json`, `secciones.json`, `leyes.json` y `resumenes/`. Es un paso aparte: recolectar no modifica el sitio.
 
 Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 
@@ -38,6 +38,7 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/votaciones.jsonl` | Votaciones del Pleno por grupo parlamentario |
 | `datos/votos.jsonl` | Voto de cada persona en cada votación, separado por el grupo al que pertenecía |
 | `datos/comisiones.jsonl` | Comisiones ordinarias: presidencia, secretarías e integrantes |
+| `datos/leyes.jsonl` | Leyes federales y fecha de su última reforma |
 | `datos/secciones.jsonl` | Distrito federal de cada sección electoral y municipio (INE) |
 | `datos/dictamenes.jsonl` | Dictámenes: iniciativas que agrupan, Senado y publicación en el DOF |
 | `datos/cambios/*.jsonl` | Qué cambió y cuándo se detectó |
@@ -73,6 +74,12 @@ El SITL no da un identificador a todas. Se usa:
 
 Cambian pocas veces al año y no se bajan a diario. Para actualizarlas:
 `python -m recolector secciones` y luego `python -m recolector.publicar --sitio .`
+
+## Leyes e iniciativas
+
+`cruces.leyes_en_titulo` liga una iniciativa con una ley solo si el título trae el nombre
+oficial completo, actual o anterior. No liga abreviaturas («Leyes Federal del Trabajo y…») ni
+leyes propuestas que todavía no existen.
 
 ## Agregar una fuente
 
