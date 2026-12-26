@@ -8,7 +8,7 @@ pip install -r requirements.txt
 python -m recolector                      # todas las fuentes
 python -m recolector iniciativas          # una sola
 python -m recolector --desde-archivo cruda/2026-12-25T220602   # repetir sin internet
-python -m recolector.publicar --salida datos.js                # armar el archivo del sitio
+python -m recolector.publicar --sitio .                        # armar los archivos del sitio
 python -m pytest pruebas
 ```
 
@@ -24,8 +24,8 @@ python -m pytest pruebas
 4. **Revisar** (`calidad.py`). Un **alto** impide guardar; un **aviso** solo se reporta.
 5. **Comparar y guardar** (`almacen.py`). Se reemplaza el archivo completo o nada. Cada
    alta, baja o cambio queda en `datos/cambios/` con fecha, valor anterior y nuevo.
-6. **Publicar** (`publicar.py`). Aplica `datos/correcciones.json` y arma `datos.js`. Es un
-   paso aparte: recolectar no modifica el sitio.
+6. **Publicar** (`publicar.py`). Aplica `datos/correcciones.json` y arma `datos.js`,
+   `votaciones.js` y `resumenes/`. Es un paso aparte: recolectar no modifica el sitio.
 
 Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 
@@ -36,6 +36,7 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/iniciativas.jsonl` | Una iniciativa por línea, con título y sinopsis completos |
 | `datos/diputados.jsonl` | Diputaciones en funciones |
 | `datos/votaciones.jsonl` | Votaciones del Pleno por grupo parlamentario |
+| `datos/dictamenes.jsonl` | Dictámenes: iniciativas que agrupan, Senado y publicación en el DOF |
 | `datos/cambios/*.jsonl` | Qué cambió y cuándo se detectó |
 | `datos/estado.jsonl` | Resultado de la última corrida y fecha de la última buena, por fuente |
 | `datos/correcciones.json` | Correcciones a mano, por clave. El dato oficial no se altera |
@@ -48,6 +49,14 @@ El SITL no da un identificador a todas. Se usa:
 - `SP-…` si todavía **no tiene PDF**: una huella de título, autor y fecha. Cuando recibe
   expediente se reconoce y la clave anterior queda en `claves_previas`.
 - `…~huella` si el SITL puso **el mismo PDF a dos iniciativas distintas**.
+
+## Votaciones, dictámenes e iniciativas
+
+- **Iniciativa y dictamen:** vínculo oficial. El SITL pone en cada aprobada una liga a su
+  dictamen; se abre una sola vez y se recuerda. Si una falla, se reintenta al día siguiente.
+- **Votación y dictamen:** el SITL no los une. `cruces.py` exige la misma fecha y que coincidan
+  votos y título, o que el título sea casi igual y ningún otro se le acerque. Si hay duda, la
+  votación se publica sin iniciativa.
 
 ## Agregar una fuente
 
@@ -63,12 +72,12 @@ vacío); respetar los sitios que bloquean programas y buscar su vía oficial.
 `.github/workflows/recolectar.yml` corre a diario:
 
 1. Recolecta todas las fuentes, a partir de lo último guardado.
-2. Si el sitio cambiaría, `propuesta.py` arma `datos.js` y redacta un resumen: totales,
+2. Si el sitio cambiaría, `propuesta.py` arma sus archivos y redacta un resumen: totales,
    cambios de estatus, iniciativas nuevas, bajas y fuentes que fallaron.
 3. Deja todo en la rama `datos-diarios` y abre un pull request. Si ya hay uno abierto, lo
    actualiza. **Nunca escribe en `main`: el sitio cambia solo cuando alguien lo fusiona.**
 
-Si nada cambió en las iniciativas, no hay pull request ese día.
+Si nada cambió, no hay pull request ese día.
 
 La rama se rehace en cada corrida, así que no conviene editarla. Las correcciones a mano van
 en `datos/correcciones.json`, en `main`.

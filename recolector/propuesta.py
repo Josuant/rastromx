@@ -1,7 +1,7 @@
 """python -m recolector.propuesta — prepara el pull request diario con los datos nuevos del sitio.
 
-Compara lo recolectado con lo que hay en main. Si el sitio cambiaría, escribe datos.js,
-renueva su versión en index.html (para que nadie vea una copia vieja) y redacta la
+Compara lo recolectado con lo que hay en main. Si el sitio cambiaría, escribe sus
+archivos, renueva la versión en index.html (para que nadie vea una copia vieja) y redacta la
 descripción. No habla con GitHub: de eso se encarga el flujo de trabajo.
 """
 import argparse
@@ -14,16 +14,25 @@ from pathlib import Path
 from . import almacen, publicar
 from .fuentes.sitl_iniciativas import renombradas
 
-VERSION = re.compile(r"(datos\.js\?v=)[\w.-]+")
+VERSION = re.compile(r"((?:datos|votaciones)\.js\?v=)[\w.-]+")
 ESTATUS = ("Pendiente", "Aprobada", "Desechada", "Retirada")
 TOPE = 40
 NOMBRES = {"titulo": "título", "comisiones": "comisión", "pdf_url": "enlace al PDF", "gaceta_url": "enlace a la Gaceta",
            "estatus_fecha": "fecha del estatus", "claves_previas": None, "expediente": None, "estatus": None}
 
 
-def leer_datos_js(ruta):
+def leer_js(ruta, nombre):
     texto = Path(ruta).read_text(encoding="utf-8")
-    return json.JSONDecoder().raw_decode(texto[texto.index("window.DATOS=") + len("window.DATOS="):].lstrip())[0]
+    inicio = f"window.{nombre}="
+    return json.JSONDecoder().raw_decode(texto[texto.index(inicio) + len(inicio):].lstrip())[0]
+
+
+def cambiaria(sitio, salida):
+    """¿Algo se vería distinto? La sola fecha de consulta (primera línea de datos.js) no cuenta."""
+    def cuerpo(ruta, texto):
+        return texto.split("\n", 1)[1] if ruta == "datos.js" else texto
+    return any(not (sitio / r).exists() or cuerpo(r, (sitio / r).read_text(encoding="utf-8")) != cuerpo(r, t)
+               for r, t in salida.items())
 
 
 def seguro(s, n=140):
@@ -42,7 +51,7 @@ def lista(renglones):
     return [f"- {x}" for x in renglones[:TOPE]] + extra
 
 
-def redactar(viejas, filas, antes, ahora, corte, estado):
+def redactar(viejas, filas, antes, ahora, corte, estado, votos=None, votos_antes=None):
     """Descripción del pull request: primero lo que un periodista querría verificar."""
     nuevas = renombradas(ahora)
     previos = [{**a, "clave": nuevas.get(a["clave"], a["clave"])} for a in antes]
@@ -56,6 +65,11 @@ def redactar(viejas, filas, antes, ahora, corte, estado):
          "| | En el sitio | Con este cambio |", "|---|---|---|",
          f"| Total | {len(viejas):,} | {len(filas):,} |"]
     t += [f"| {s} | {ca[s]:,} | {cb[s]:,} |" for s in ESTATUS]
+
+    if votos:
+        cuenta = lambda x: (len(x["v"]), sum(bool(d["df"]) for d in x["d"]))
+        (v1, p1), (v2, p2) = cuenta(votos_antes or {"v": [], "d": []}), cuenta(votos)
+        t += [f"| Votaciones del Pleno | {v1:,} | {v2:,} |", f"| Dictámenes publicados en el DOF | {p1:,} | {p2:,} |"]
 
     fallas = [e for e in estado if e["resultado"] != "ok"]
     if fallas:
@@ -90,15 +104,18 @@ def preparar(datos, sitio, antes):
     html = indice.read_text(encoding="utf-8")
     if "DATOS_INFO" not in html:
         return "el sitio en main todavía no está adaptado a la base completa"
-    if len(VERSION.findall(html)) != 1:
-        raise SystemExit("index.html no carga datos.js como se esperaba")
-    filas, corte = publicar.armar(datos)
-    viejas = leer_datos_js(sitio / "datos.js")
-    if viejas == filas:
+    if len(VERSION.findall(html)) != 2:
+        raise SystemExit("index.html no carga datos.js y votaciones.js como se esperaba")
+    salida, filas, corte = publicar.archivos(datos)
+    if not cambiaria(sitio, salida):
         return "el sitio ya tiene estos datos"
-    cuerpo, altas, estatus = redactar(viejas, filas, antes, almacen.leer(datos / "iniciativas.jsonl"), corte,
-                                      almacen.leer(datos / "estado.jsonl"))
-    publicar.escribir(sitio / "datos.js", filas, corte)
+    previas = sitio / "votaciones.js"
+    votos_antes = leer_js(previas, "VOTACIONES") if previas.exists() else None
+    votos = json.loads(salida["votaciones.js"][len("window.VOTACIONES="):].rstrip(";\n"))
+    cuerpo, altas, estatus = redactar(leer_js(sitio / "datos.js", "DATOS"), filas, antes, almacen.leer(datos / "iniciativas.jsonl"), corte,
+                                      almacen.leer(datos / "estado.jsonl"), votos, votos_antes)
+    for ruta, texto in salida.items():
+        almacen._escribir(sitio / ruta, texto)
     almacen._escribir(indice, VERSION.sub(lambda m: m[1] + corte["corte"].replace("-", ""), html))
     return f"Datos al {corte['corte']}. Nuevas: {altas:,}. Cambios de estatus: {estatus:,}", cuerpo
 
