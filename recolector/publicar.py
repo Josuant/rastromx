@@ -86,15 +86,21 @@ def fila(i, r, correcciones):
     com = next((c for c in r["comisiones"] if len(c) >= 5), "")
     base = nf(" ".join([r["titulo"], r["autor"], com, r["origen"]]), 400)
     siglas = " ".join(s for k, s in SIGLAS.items() if k in base)
+    # Fecha del estatus: vacía si el SITL no la da o si es anterior a la presentación
+    sf = r["estatus_fecha"] or ""
+    sf = sf if r["estatus"] != "Pendiente" and sf >= (r["fecha"] or "") else ""
+    # Para los enlaces: la clave, si no es el expediente, y las que tuvo antes
+    extra = {**({"k": r["clave"]} if r["clave"] != r["expediente"] else {}),
+             **({"kp": r["claves_previas"]} if r["claves_previas"] else {})}
     return {
         "id": i,
         "n": r["expediente"] + ".pdf" if r["expediente"] else "",
         "nseq": r["expediente"].split("/")[-1].split("-")[0] if r["expediente"] else "",
         "td": r.get("td") or titulo_descriptivo(r["titulo"]), "t": r["titulo"], "tc": tema(r["titulo"]),
         "a": r["autor"] or r["origen"], "p": partido, "or": "" if partido else ORIGEN.get(r["origen"], r["origen"]),
-        "c": com, "s": r["estatus"], "f": r["fecha"] or "",
+        "c": com, "s": r["estatus"], "sf": sf, "f": r["fecha"] or "",
         "u": r["pdf_url"], "ga": r["gaceta_url"],
-        "w": limpio(siglas + " " + base),
+        "w": limpio(siglas + " " + base), **extra,
     }
 
 

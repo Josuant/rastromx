@@ -252,6 +252,16 @@ def test_no_publica_sin_corrida_buena(tmp_path):
         publicar.armar(tmp_path)
 
 
+def test_publica_fecha_de_estatus_y_clave_para_enlaces():
+    r = {**por("1PO1/0001-1PO1-24")[0], "fecha": "2024-09-05", "estatus": "Aprobada", "estatus_fecha": "2024-11-26"}
+    f = publicar.fila(0, r, {})
+    assert f["sf"] == "2024-11-26" and "k" not in f and "kp" not in f
+    assert publicar.fila(0, {**r, "estatus_fecha": "2024-01-01"}, {})["sf"] == ""      # imposible: antes de presentarse
+    assert publicar.fila(0, {**r, "estatus_fecha": None}, {})["sf"] == ""
+    f = publicar.fila(0, {**r, "clave": "SP-2", "expediente": "", "claves_previas": ["SP-1"]}, {})
+    assert f["k"] == "SP-2" and f["kp"] == ["SP-1"]
+
+
 # --- Propuesta diaria ----------------------------------------------------------
 def sitio_de_prueba(tmp_path, registros, html='DATOS_INFO <script src="datos.js?v=rmx18"></script>'):
     """Un sitio publicado con `registros` y una carpeta de datos lista para cambiar."""

@@ -60,6 +60,48 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .clear:disabled{display:none}
 .fbtn{display:none}
 
+/* ----- vistas: Todas, Qué cambió, Congeladora ----- */
+.vistas{display:flex;gap:26px;padding-bottom:12px}
+.vistas button{border:0;border-bottom:4px solid transparent;background:none;padding:4px 0 5px;font:700 16px/1.3 var(--rotulo);color:var(--tinta2);white-space:nowrap}
+.vistas button:hover{color:var(--tinta)}
+.vistas [aria-current]{color:var(--tinta);border-color:var(--tinta)}
+.v-cambios .f-est,.v-cambios .f-fec,.v-congeladora .f-est,.v-congeladora .f-fec{display:none}
+.vis{background:var(--anden);padding:20px 0 18px}
+.vis-head{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.vis h1{font-size:27px;overflow-wrap:anywhere}
+.vis h1:focus{outline:none}
+.vis-nota{color:var(--tinta2);font-size:14.5px;margin-top:4px;max-width:90ch}
+.paso{width:44px;height:44px;flex:none;border:3px solid var(--tinta);border-radius:50%;background:#fff;display:grid;place-items:center;padding:0}
+.paso:hover:not(:disabled){background:var(--tinta);color:#fff}
+.paso:disabled{opacity:.3;cursor:not-allowed}
+.semanas{display:flex;align-items:flex-end;gap:4px;height:112px;margin-top:14px;border-bottom:3px solid var(--tinta)}
+.semanas button{position:relative;flex:1;height:100%;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end}
+.semanas i{display:block;background:var(--via);min-height:0}
+.semanas i.ap{background:var(--aprobada)}
+.semanas button:hover i:not(.ap){background:#7d7d78}
+.semanas .on i:not(.ap){background:var(--tinta)}
+.semanas .on::after{content:"";position:absolute;left:50%;bottom:-11px;width:12px;height:12px;margin-left:-9.5px;border-radius:50%;background:#fff;border:3.5px solid var(--tinta);box-sizing:content-box}
+.sem-eje{display:flex;gap:4px;margin-top:12px;font-size:13px;color:var(--tinta2);height:18px}
+.sem-eje span{flex:1;white-space:nowrap;overflow:visible}
+.movs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.movs button{border:3px solid var(--tinta);border-radius:18px;background:#fff;text-align:left;padding:9px 16px 10px;font-size:14.5px}
+.movs b{display:block;font:700 25px/1.15 var(--rotulo)}
+.movs button:hover:not(:disabled){background:#deded9}
+.movs button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.movs button:disabled{border-color:var(--filete);color:var(--tinta2);cursor:default}
+.movs .m-Aprobada:not(:disabled):not([aria-pressed=true]) b{color:var(--aprobada-tx)}
+.hielo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 56px;margin-top:18px}
+.hielo h2{font-size:16px;margin-bottom:6px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px 48px;gap:14px;align-items:center;width:100%;min-height:32px;border:0;background:none;padding:0;text-align:left;font-size:14.5px}
+.hb.enc{min-height:22px;font-size:13px;color:var(--tinta2)}
+.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.hb:hover span:first-child{text-decoration:underline;text-underline-offset:3px}
+.hb i{display:block;height:11px;background:var(--b,var(--tinta))}
+.hb b,.hb em,.hb.enc span:nth-child(n+3){text-align:right;font-style:normal}
+.hb em{color:var(--tinta2)}
+.mas{border:0;background:none;padding:8px 0;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.aviso{background:var(--tinta);color:#fff;padding:12px 0}
+
 /* ----- mapa de líneas y recorrido ----- */
 .pan{display:none}
 .pan.visible{display:block}
@@ -100,7 +142,8 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .res-head{display:flex;align-items:center;gap:16px;padding-top:18px;padding-bottom:10px}
 .res-head .cntlo{font-size:15px;color:var(--tinta2)}
 .res-head .cntlo b{font:700 20px var(--rotulo);color:var(--tinta)}
-.csvbtn{margin-left:auto;flex:none;border:3px solid var(--tinta);background:#fff;border-radius:22px;height:44px;padding:0 18px;font-weight:700}
+.res-head .cntlo{margin-right:auto}
+.csvbtn{flex:none;border:3px solid var(--tinta);background:#fff;border-radius:22px;height:44px;padding:0 18px;font-weight:700}
 .csvbtn:hover:not(:disabled){background:var(--tinta);color:#fff}
 .csvbtn:disabled{opacity:.4;cursor:not-allowed}
 table.res{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -118,8 +161,9 @@ table.res{width:100%;border-collapse:collapse;table-layout:fixed}
 .ruta{width:200px}
 .ruta svg{width:200px;height:24px;overflow:visible}
 .ruta b{display:block;font-size:14px;margin-top:1px}
-.ruta.pend b{text-align:center}
-.ruta.fin b{text-align:right}
+.ruta span{display:block;font-size:13.5px;color:var(--tinta2)}
+.ruta.pend b,.ruta.pend span{text-align:center}
+.ruta.fin b,.ruta.fin span{text-align:right}
 .ruta.apro b{color:var(--aprobada-tx)}
 .sinexp{color:var(--tinta2);font-size:14px}
 .fichalink{display:block;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
@@ -174,6 +218,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 .copybtn:hover{background:#333}
 .ficha-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:26px}
 .fbtnlink{border:3px solid var(--tinta);border-radius:22px;height:44px;display:inline-flex;align-items:center;padding:0 16px;font-weight:700;text-decoration:none}
+button.fbtnlink{background:#fff}
 .fbtnlink:hover{background:var(--tinta);color:#fff}
 .ono{color:var(--tinta2);font-size:14px}
 .hist-via{margin:12px 0 16px}
@@ -228,6 +273,19 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
   .chips.abajo{flex:1 1 calc(100% - 130px)}
   .mapa h1 small{display:block;margin:3px 0 0;font-size:15px}
   .tag{height:36px}
+  .vistas{gap:20px;padding-bottom:10px}
+  .vistas button{min-height:40px;font-size:15px}
+  .vis{padding:14px 0 16px}
+  .vis h1{font-size:20px;flex:1}
+  .vis-nota{font-size:14px}
+  .semanas{height:84px}
+  .movs{grid-template-columns:1fr 1fr;gap:8px}
+  .movs button{padding:7px 13px 8px}
+  .movs b{font-size:21px}
+  .hielo{grid-template-columns:1fr}
+  .hb{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 42px 42px;gap:9px;min-height:40px;font-size:14px}
+  .ruta span,.v-congeladora .ruta b{display:none}
+  .v-congeladora .ruta span{display:block;font-weight:700;color:var(--tinta)}
   .mapa{padding:14px 0 8px}
   .mapa-head{display:block;margin-bottom:8px}
   .mapa h1{font-size:21px}
@@ -241,7 +299,8 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
   .oscuro-in{gap:14px}
   .panmore-btn{display:block;border:2px solid #fff;background:none;color:#fff;border-radius:20px;height:40px;padding:0 16px;font-weight:700;font-size:14px;justify-self:start}
 
-  .res-head{padding-top:14px;gap:10px}
+  .res-head{padding-top:14px;gap:8px;flex-wrap:wrap}
+  .res-head .cntlo{flex:1 0 100%}
   .res-head .cntlo{font-size:14px;line-height:1.3}
   .res-head .cntlo b{font-size:18px}
   .csvbtn{padding:0 14px;font-size:14px;height:42px}
@@ -294,14 +353,21 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
   </div>
 </header>
 
+<p class="aviso" id="aviso" role="status" hidden><span class="ancho" style="display:block"></span></p>
+<nav class="vistas ancho" id="vistas" aria-label="Vistas">
+  <button type="button" data-v="">Todas</button>
+  <button type="button" data-v="cambios">Qué cambió</button>
+  <button type="button" data-v="congeladora">Congeladora</button>
+</nav>
+
 <nav class="filters ancho" id="filters" aria-label="Filtros">
   <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="fgroup">Filtros <span class="n" id="fbtnN">0</span></button>
   <div class="fgroup" id="fgroup">
     <label class="ffilter">Partido <select id="fPartido"></select></label>
-    <label class="ffilter">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></label>
+    <label class="ffilter f-est">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></label>
     <label class="ffilter">Comisión <select id="fCom"><option value="">Todas</option></select></label>
-    <label class="ffilter">Desde <input type="date" id="fDesde"></label>
-    <label class="ffilter">Hasta <input type="date" id="fHasta"></label>
+    <label class="ffilter f-fec">Desde <input type="date" id="fDesde"></label>
+    <label class="ffilter f-fec">Hasta <input type="date" id="fHasta"></label>
   </div>
   <div class="tags" id="tags"></div>
   <button class="clear" id="clearBtn" type="button" disabled>Limpiar todo</button>
@@ -321,9 +387,12 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
     </div></div>
   </section>
 
+  <section class="vis" id="vis" aria-live="polite" hidden><div class="ancho" id="visIn"></div></section>
+
   <div class="ancho">
     <div class="res-head">
       <div class="cntlo" id="stats"></div>
+      <button class="csvbtn" id="linkBtn" type="button">Copiar enlace</button>
       <button class="csvbtn" id="csvBtn" type="button">Exportar CSV (<span id="csvN">0</span>)</button>
     </div>
     <table class="res" id="res">
@@ -340,7 +409,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 
 <footer><div class="ancho">
   <nav class="menu">
-    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), consultados el '+fmtFecha(CORTE)+'. Las iniciativas sin PDF en el SITL aparecen como «Sin expediente todavía». Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. La búsqueda es por palabras, en singular o plural; entre comillas se busca la frase exacta. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
+    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), consultados el '+fmtFecha(CORTE)+'. Las iniciativas sin PDF en el SITL aparecen como «Sin expediente todavía». Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. «Qué cambió» agrupa por semana, de lunes a domingo, según la fecha oficial de presentación o de resolución; el SITL puede registrarla días después. «Congeladora» reúne las que siguen pendientes en el SITL a más de un año de presentadas. La búsqueda es por palabras, en singular o plural; entre comillas se busca la frase exacta. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
     <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
   </nav>
@@ -351,7 +420,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx18"></script>
+<script src="datos.js?v=rmx19"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -563,11 +632,15 @@ function src(){
     var pts=new Map(res.map(function(r){ return [r,score(r,terms)]; }));
     res.sort(function(a,b){ return (pts.get(b)-pts.get(a)) || tieExp(a,b); });
   } else res.sort(tieFecha);
+  if(VISTA==='cambios')res=verCambios(res);
+  else if(VISTA==='congeladora')res=verCongeladora(res);
   lisT=res;
   renderStats(res,terms);
-  renderPan(res,terms);
+  pintaVista();
+  renderPan(VISTA?[]:res,terms);
   renderRows(res,terms);
   renderActiveFilters();
+  guardaURL(false);
 }
 
 // Resalta lo encontrado comparando sin acentos y pintando el texto original.
@@ -591,7 +664,7 @@ function hl(t,terms){
 
 // Recorrido de una iniciativa en tres estaciones: presentada, en comisión y
 // resultado. Es todo lo que el SITL permite afirmar (no trae dictamen ni DOF).
-function ruta(r){
+function ruta(r,extra){
   var s=r.s||'Pendiente', c=linea(label(r.p,r.or)).c, pend=s==='Pendiente', ap=s==='Aprobada';
   return '<div class="ruta '+(pend?'pend':ap?'fin apro':'fin')+'"><svg viewBox="0 0 200 24" aria-hidden="true">'+
     '<path d="M12 12H'+(pend?100:188)+'" stroke="'+c+'" stroke-width="7"/>'+
@@ -601,7 +674,7 @@ function ruta(r){
     (pend?'<circle cx="189" cy="12" r="6.5" fill="#fff" stroke="#b0b0aa" stroke-width="3"/>':
       ap?'<circle cx="188" cy="12" r="8.5" fill="#e5007d" stroke="#111" stroke-width="3.5"/>':
       '<path d="M190 1V23" stroke="#111" stroke-width="7"/>')+
-    '</svg><b>'+esc(s)+'</b></div>';
+    '</svg><b>'+esc(s)+'</b>'+(extra?'<span>'+esc(extra)+'</span>':'')+'</div>';
 }
 function siglas(p,origen){ var o=label(p,origen), L=linea(o); return '<div class="siglas" role="img" aria-label="'+esc(o)+'" title="'+esc(o)+'" style="background:'+L.c+';color:'+L.t+'">'+L.s+'</div>'; }
 
@@ -624,7 +697,8 @@ function renderRows(res,terms){
     if(F.q)activos.push('la búsqueda "'+(esPaq()?'Paquete 2027':F.q)+'"');
     if(F.d1)activos.push('fecha desde '+fmtFecha(F.d1));
     if(F.d2)activos.push('fecha hasta '+fmtFecha(F.d2));
-    var mensaje='';
+    var mensaje=VISTA==='cambios'?'Ninguna iniciativa se movió en estas fechas'+(activos.length?' con estos filtros':'')+'.'
+      :VISTA==='congeladora'?'Ninguna iniciativa lleva más de un año pendiente'+(activos.length?' con estos filtros':'')+'.':'';
     // quitar el estatus para contar cuántas iniciativas sí existen en la búsqueda
     if(F.s&&F.s!==''){
       var Fs=F.s; F.s='';
@@ -658,7 +732,7 @@ function renderRows(res,terms){
       '<td class="c-com">'+esc(r.c||'—')+'</td>'+
       '<td class="c-fec">'+fmtFecha(fechaCorregida(r))+'</td>'+
       '<td class="c-exp" title="'+esc(r.n)+'">'+(esc(expCorto(r.n))||'<span class="sinexp">Sin expediente<span class="tdv"> todavía</span></span>')+'<span class="fichalink">Ver ficha</span></td>'+
-      '<td class="c-ava">'+ruta(r)+'</td>';
+      '<td class="c-ava">'+ruta(r,VISTA==='congeladora'?espera(r):VISTA==='cambios'&&r.sf?fmtFecha(r.sf):'')+'</td>';
     // toda la fila abre la ficha; el título es el botón para teclado y lectores
     tr.addEventListener('click',function(){ if(String(getSelection()))return; fichaOrigen=tr.querySelector('.t-tit'); openFicha(r); });
     tb.appendChild(tr);
@@ -672,8 +746,10 @@ function gacetaDate(u){ if(!u)return null; var m=String(u).match(/(\d{8})(?:[^0-
 // Abrir la ficha (panel lateral)
 var fichaAbierta=null;
 function openFicha(r){
-  fichaAbierta=r;
   var p=document.getElementById('fichaPanel'); if(!p)return;
+  var yaHabia=!!fichaAbierta;
+  fichaAbierta=r;
+  guardaURL(!yaHabia);
   var autor=r.a||'';
   var part=label(r.p,r.or);
   var fechas=fechaCorregida(r)?fmtFecha(fechaCorregida(r)):'—';
@@ -709,7 +785,7 @@ function openFicha(r){
       '<ol class="tl" aria-label="Avance de la iniciativa">'+
         '<li><i></i><b>Presentada</b><span>'+fechas+(perTexto?', '+esc(perTexto):'')+'</span></li>'+
         '<li><i></i><b>Turno a comisión</b><span>'+esc(r.c||'—')+'</span></li>'+
-        '<li class="'+(st==='Aprobada'?'apro punt':cerrada?'cerr punt':'ahora punt')+'"><i></i><b>'+esc(st)+'</b><span>'+(st==='Aprobada'?'Según el SITL':'Estatus en el SITL')+' al '+fmtFecha(CORTE)+'</span></li>'+
+        '<li class="'+(st==='Aprobada'?'apro punt':cerrada?'cerr punt':'ahora punt')+'"><i></i><b>'+esc(st)+'</b><span>'+(r.sf?fmtFecha(r.sf)+', según':st==='Aprobada'?'Según':'Estatus en')+' el SITL al '+fmtFecha(CORTE)+'</span></li>'+
         '<li class="fut"><i></i><b>Publicación en el DOF</b><span>'+(st==='Aprobada'?'El estatus Aprobada del SITL aún no confirma su publicación en el Diario Oficial de la Federación. ':cerrada?'':'Aún no se publica. ')+dof+'</span></li>'+
       '</ol>'+
       '<div class="ficha-cita">'+
@@ -718,6 +794,7 @@ function openFicha(r){
         '<button class="copybtn" id="copyCita" type="button">Copiar cita</button>'+
       '</div>'+
       '<div class="ficha-links">'+
+        '<button class="fbtnlink" id="linkFicha" type="button">'+ROTULO_ENLACE+'</button>'+
         (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'<span class="ono">El SITL aún no publica su PDF.</span> ')+
         (function(){
           var ga=r.ga||'';
@@ -742,6 +819,7 @@ function openFicha(r){
   document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   document.getElementById('fichaClose').focus({preventScroll:true});
+  document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,BASE_URL+'?ficha='+encodeURIComponent(claveDe(r)),tit); });
   var cp=document.getElementById('copyCita');
   if(cp)cp.addEventListener('click',function(){
     navigator.clipboard.writeText(cita).then(function(){
@@ -824,6 +902,9 @@ function closeFicha(){
   if(!p.classList.contains('open'))return;
   p.classList.remove('open');
   document.body.classList.remove('ficha-open');
+  fichaAbierta=null;
+  // Si abrirla agregó un paso al historial, cerrarla lo deshace
+  if(history.state&&history.state.ficha)history.back(); else guardaURL(false);
   if(fichaOrigen&&fichaOrigen.isConnected)fichaOrigen.focus({preventScroll:true});
   fichaOrigen=null;
 }
@@ -838,7 +919,9 @@ document.getElementById('fichaPanel').addEventListener('keydown',function(e){
 function qv(){ return F.q&&!esPaq()?terminos(F.q):[]; }
 
 function renderStats(res,terms){
-  var orden = F.q ? 'por relevancia' : 'los más recientes primero';
+  var orden = VISTA==='cambios' ? (MOV?'las más recientes primero':'primero las que ya tienen resultado')
+    : VISTA==='congeladora' ? 'las más antiguas primero'
+    : F.q ? 'por relevancia' : 'los más recientes primero';
   document.getElementById('stats').innerHTML=
     '<b>'+mil(res.length)+(res.length===1?' resultado':' resultados')+'</b> de '+mil(DATOS.length)+', '+orden;
   document.getElementById('csvN').textContent=res.length;
@@ -1052,7 +1135,7 @@ document.getElementById('panMoreBtn').addEventListener('click',function(){
 });
 // Los mapas se dibujan al ancho real: se rehacen si cambia (giro del celular)
 var anchoPan=0;
-window.addEventListener('resize',function(){ var w=document.documentElement.clientWidth; if(w!==anchoPan){ anchoPan=w; estSel=null; dibujaPan(); } });
+window.addEventListener('resize',function(){ var w=document.documentElement.clientWidth; if(w!==anchoPan){ anchoPan=w; estSel=null; dibujaPan(); if(VISTA)pintaVista(); } });
 // Pie de "quiénes insisten": si hay búsqueda se concreta en ella; si solo hay
 // filtros se dice "con estos filtros"; sin nada, "en todo el periodo".
 // ¿la búsqueda actual es (básicamente) el nombre de una persona?
@@ -1075,16 +1158,207 @@ function pieMotivo(){
 }
 function exportCSV(){
   if(!lisT.length)return;
-  var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte"]];
+  var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte","fecha_estatus"]];
   lisT.forEach(function(r){
     rows.push([r.n||'Sin expediente todavía',(r.td||r.t).replace(/"/g,'""'),r.p||'',r.or||'',(r.a||'').replace(/"/g,'""'),
-      r.f||'',(r.c||'').replace(/"/g,'""'),r.s||'',r.u||r.ga||'',CORTE]);
+      r.f||'',(r.c||'').replace(/"/g,'""'),r.s||'',r.u||r.ga||'',CORTE,r.sf||'']);
   });
   var csv=rows.map(row=>row.map(c=>'"'+c+'"').join(',')).join('\n');
   var blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='rastromx_resultados.csv';a.click();URL.revokeObjectURL(a.href);
 }
+
+/* ---- VISTAS ----
+  Qué cambió:  presentadas y resueltas por semana, según su fecha oficial
+  Congeladora: pendientes con más de un año de presentadas
+  Las dos respetan la búsqueda y los filtros de partido y comisión. */
+var VISTA='', SEMANA='', MOV='';          // SEMANA vacía = la más reciente con movimiento
+var visData=null, todasCom=false;
+function hoyMenos(anios){ return (+CORTE.slice(0,4)-anios)+CORTE.slice(4); }
+function dia(iso,n){ var d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+var lunesDe={};
+function lunes(iso){ return lunesDe[iso]||(lunesDe[iso]=dia(iso,-((new Date(iso+'T00:00:00Z').getUTCDay()+6)%7))); }
+var TIPOS=[['Aprobada','aprobada','aprobadas'],['Desechada','desechada','desechadas'],['Retirada','retirada','retiradas'],['Nueva','nueva','nuevas']];
+var ultimaSem=DATOS.reduce(function(m,r){ var f=(r.sf||'')>(r.f||'')?r.sf:r.f; return f>m?f:m; },'');
+ultimaSem=ultimaSem?lunes(ultimaSem):'';
+var primeraSem=DATOS.reduce(function(m,r){ return r.f&&r.f<m?r.f:m; },'9999'); primeraSem=primeraSem==='9999'?'':lunes(primeraSem);
+
+function verCambios(base){
+  var sem={};
+  function mete(r,tipo,f){ if(!f)return; var s=lunes(f); ((sem[s]=sem[s]||{})[tipo]=sem[s][tipo]||[]).push(r); }
+  base.forEach(function(r){ mete(r,'Nueva',r.f); if(r.sf)mete(r,r.s,r.sf); });
+  var s=SEMANA||Object.keys(sem).sort().pop()||ultimaSem, d=sem[s]||{};
+  visData={sem:sem,s:s};
+  var out=[], ya=new Set();
+  TIPOS.forEach(function(t){
+    if(MOV&&MOV!==t[0])return;
+    (d[t[0]]||[]).slice().sort(function(a,b){
+      var x=t[0]==='Nueva'?a.f:a.sf, y=t[0]==='Nueva'?b.f:b.sf; return x>y?-1:x<y?1:tieExp(a,b);
+    }).forEach(function(r){ if(!ya.has(r)){ ya.add(r); out.push(r); } });
+  });
+  return out;
+}
+function verCongeladora(base){
+  var lim=hoyMenos(1), viejas=base.filter(function(r){ return r.f&&r.f<lim; });
+  var res=viejas.filter(function(r){ return r.s==='Pendiente'; });
+  function por(clave){
+    var m={};
+    viejas.forEach(function(r){ var k=clave(r); if(!k)return; m[k]=m[k]||{n:0,t:0}; m[k].t++; if(r.s==='Pendiente')m[k].n++; });
+    return Object.keys(m).map(function(k){ return [k,m[k].n,m[k].t]; }).filter(function(x){ return x[1]; }).sort(function(a,b){ return b[1]-a[1]||(a[0]<b[0]?-1:1); });
+  }
+  visData={n:res.length,t:viejas.length,com:por(function(r){return r.c;}),par:por(function(r){return label(r.p,r.or);})};
+  return res.sort(function(a,b){ return a.f<b.f?-1:a.f>b.f?1:tieExp(a,b); });
+}
+// "1 año 3 meses" entre la presentación y la consulta al SITL
+function espera(r){
+  var a=r.f.split('-'), b=CORTE.split('-'), m=(b[0]-a[0])*12+(b[1]-a[1])-(+b[2]<+a[2]?1:0), y=Math.floor(m/12); m%=12;
+  return (y?y+(y===1?' año':' años'):'')+(m?' '+m+(m===1?' mes':' meses'):'');
+}
+var MESLARGO=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function semTexto(s){
+  var z=dia(s,6), a=s.split('-'), b=z.split('-'), y=a[0]!==b[0], m=y||a[1]!==b[1];
+  return +a[2]+(m?' de '+MESLARGO[a[1]-1]:'')+(y?' de '+a[0]:'')+' al '+(+b[2])+' de '+MESLARGO[b[1]-1]+' de '+b[0];
+}
+function conQue(){ return F.q?' con «'+document.getElementById('q').value.trim()+'»':''; }
+function pintaVista(){
+  var caja=document.getElementById('vis');
+  document.body.classList.toggle('v-cambios',VISTA==='cambios');
+  document.body.classList.toggle('v-congeladora',VISTA==='congeladora');
+  document.querySelectorAll('#vistas button').forEach(function(b){ if(b.dataset.v===VISTA)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  caja.hidden=!VISTA;
+  if(VISTA==='cambios')pintaCambios(); else if(VISTA)pintaCongeladora(); else document.getElementById('visIn').innerHTML='';
+}
+function pintaCambios(){
+  var s=visData.s, d=visData.sem[s]||{}, n=innerWidth<768?16:36;
+  function cuenta(x,t){ return ((visData.sem[x]||{})[t]||[]).length; }
+  // Las semanas que se dibujan terminan en la última de la base, o en la elegida si es más antigua
+  var fin=ultimaSem; while(s<=dia(fin,-7*n))fin=dia(fin,-7*(n>>1));
+  var lista=[]; for(var i=n-1;i>=0;i--){ var x=dia(fin,-7*i); if(x>=primeraSem)lista.push(x); }
+  var tot=lista.map(function(x){ return TIPOS.reduce(function(a,t){ return a+cuenta(x,t[0]); },0); }), max=Math.max.apply(null,tot.concat(1));
+  document.getElementById('visIn').innerHTML=
+    '<div class="vis-head"><button class="paso" type="button" data-s="'+dia(s,-7)+'" aria-label="Semana anterior"'+(s<=primeraSem?' disabled':'')+'><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2L4.5 8l6 6"/></svg></button>'+
+    '<h1>Del '+semTexto(s)+'</h1>'+
+    '<button class="paso" type="button" data-s="'+dia(s,7)+'" aria-label="Semana siguiente"'+(s>=ultimaSem?' disabled':'')+'><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2l6 6-6 6"/></svg></button></div>'+
+    '<p class="vis-nota">Qué se presentó y qué se resolvió'+esc(conQue())+'. La parte rosa de cada barra son las aprobadas. El SITL puede registrar movimientos días después.</p>'+
+    '<div class="semanas">'+lista.map(function(x,i){
+      var ap=cuenta(x,'Aprobada'), et=semTexto(x)+': '+mil(tot[i])+(tot[i]===1?' movimiento':' movimientos')+(ap?', '+mil(ap)+(ap===1?' aprobada':' aprobadas'):'');
+      return '<button type="button" data-s="'+x+'" title="'+et+'" aria-label="Semana del '+et+'"'+(x===s?' class="on" aria-current="date"':'')+'>'+
+        (ap?'<i class="ap" style="height:max(3px,'+ap/max*100+'%)"></i>':'')+'<i style="height:'+(tot[i]-ap?'max(2px,'+(tot[i]-ap)/max*100+'%)':'0')+'"></i></button>';
+    }).join('')+'</div>'+
+    '<div class="sem-eje" aria-hidden="true">'+lista.map(function(x,i){ var ant=lista[i-1]; return '<span>'+(ant&&ant.slice(0,7)!==x.slice(0,7)&&i<lista.length-1?SVGMES[+x.slice(5,7)-1]+(x.slice(5,7)==='01'?' '+x.slice(0,4):''):'')+'</span>'; }).join('')+'</div>'+
+    '<div class="movs" role="group" aria-label="Tipo de movimiento">'+TIPOS.map(function(t){
+      var c=(d[t[0]]||[]).length;
+      return '<button type="button" class="m-'+t[0]+'" data-m="'+t[0]+'" aria-pressed="'+(MOV===t[0])+'"'+(c||MOV===t[0]?'':' disabled')+'><b>'+mil(c)+'</b>'+(c===1?t[1]:t[2])+'</button>';
+    }).join('')+'</div>';
+}
+function pintaCongeladora(){
+  var d=visData, uno=d.n===1;
+  function barras(l,fila){
+    var max=l.length?l[0][1]:1;
+    return l.map(function(x){
+      var filtra=fila(x[0]), dentro='<span>'+esc(x[0])+'</span><i style="width:'+Math.max(1,x[1]/max*100)+'%'+(filtra.c?';--b:'+filtra.c:'')+'"></i><b>'+mil(x[1])+'</b><em>'+Math.round(x[1]/x[2]*100)+'%</em>';
+      return filtra.id?'<button type="button" class="hb" data-f="'+filtra.id+'" data-x="'+esc(x[0])+'" title="Ver solo '+esc(x[0])+'">'+dentro+'</button>':'<div class="hb">'+dentro+'</div>';
+    }).join('');
+  }
+  var enc=function(t){ return '<div class="hb enc"><span>'+t+'</span><span></span><span>Total</span><span>%</span></div>'; };
+  document.getElementById('visIn').innerHTML=
+    '<h1>'+mil(d.n)+(uno?' iniciativa lleva':' iniciativas llevan')+' más de un año sin resolverse'+esc(conQue())+'</h1>'+
+    (d.n?'<p class="vis-nota">Son '+Math.round(d.n/d.t*100)+'% de las '+mil(d.t)+' presentadas antes del '+fmtFecha(hoyMenos(1))+'. El porcentaje de cada renglón se calcula igual: pendientes entre las que recibió o presentó antes de esa fecha.</p>'+
+    '<div class="hielo"><div><h2>Dónde están detenidas</h2>'+enc('Comisión')+barras(todasCom?d.com:d.com.slice(0,8),function(){ return {id:'fCom'}; })+
+      (d.com.length>8?'<button type="button" class="mas" id="masCom" aria-expanded="'+todasCom+'">'+(todasCom?'Ver solo las primeras 8':'Ver las '+d.com.length+' comisiones')+'</button>':'')+'</div>'+
+    '<div><h2>Quién las presentó</h2>'+enc('Partido u origen')+barras(d.par,function(k){ return {id:PARTYCOL[k]?'fPartido':'',c:linea(k).c}; })+'</div></div>':'');
+}
+document.getElementById('visIn').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b||b.disabled)return;
+  var sel;
+  if(b.dataset.s){ SEMANA=b.dataset.s; MOV=''; sel=b.classList.contains('paso')?'.paso[aria-label="'+b.getAttribute('aria-label')+'"]:not(:disabled)':'.semanas .on'; }
+  else if(b.dataset.m){ MOV=MOV===b.dataset.m?'':b.dataset.m; sel='[data-m="'+b.dataset.m+'"]'; }
+  else if(b.dataset.f){ var c=document.getElementById(b.dataset.f); c.value=c.value===b.dataset.x?'':b.dataset.x; sel='[data-f="'+b.dataset.f+'"]'; }
+  else if(b.id==='masCom'){ todasCom=!todasCom; sel='#masCom'; }
+  src();
+  var f=this.querySelector(sel)||this.querySelector('button:not(:disabled)'); if(f)f.focus({preventScroll:true});   // se redibujó: el foco no se pierde
+});
+function ponVista(v){
+  VISTA=v; SEMANA=''; MOV=''; todasCom=false;
+  // Estas vistas ya fijan estatus y fechas: un filtro oculto confundiría
+  if(v)['fStatus','fDesde','fHasta'].forEach(function(id){ document.getElementById(id).value=''; });
+}
+document.querySelectorAll('#vistas button').forEach(function(b){
+  b.addEventListener('click',function(){ if(b.dataset.v===VISTA)return; ponVista(b.dataset.v); guardaURL(true); src(); });
+});
+
+/* ---- ENLACES ----
+  La dirección de la página siempre describe lo que se ve: búsqueda, filtros,
+  vista y ficha. La ficha se identifica por expediente, o por la clave del
+  recolector si no tiene; las claves anteriores siguen funcionando. */
+var BASE_URL=location.href.split(/[?#]/)[0];
+var ROTULO_ENLACE=navigator.share&&matchMedia('(pointer:coarse)').matches?'Compartir':'Copiar enlace';
+document.getElementById('linkBtn').textContent=ROTULO_ENLACE;
+var CAMPOS=[['q','q'],['partido','fPartido'],['estatus','fStatus'],['comision','fCom'],['desde','fDesde'],['hasta','fHasta']];
+function claveDe(r){ return r.k||expCorto(r.n); }
+function buscaClave(k){
+  function halla(f){ return DATOS.filter(f)[0]; }
+  return halla(function(r){ return claveDe(r)===k; })||halla(function(r){ return (r.kp||[]).indexOf(k)>=0; })||
+    halla(function(r){ return r.n&&expCorto(r.n)===expCorto(k.split('~')[0]); });
+}
+function direccion(conFicha){
+  var p=new URLSearchParams();
+  if(VISTA)p.set('vista',VISTA);
+  if(VISTA==='cambios'&&SEMANA)p.set('semana',SEMANA);
+  if(VISTA==='cambios'&&MOV)p.set('tipo',MOV);
+  CAMPOS.forEach(function(c){ var v=document.getElementById(c[1]).value.trim(); if(v)p.set(c[0],v); });
+  if(conFicha&&fichaAbierta)p.set('ficha',claveDe(fichaAbierta));
+  var s=p.toString(); return s?'?'+s:'';
+}
+var leyendoURL=false, esperaURL=0;
+function guardaURL(nuevoPaso){
+  if(leyendoURL)return;
+  document.getElementById('aviso').hidden=true;
+  clearTimeout(esperaURL);
+  if(!nuevoPaso){ esperaURL=setTimeout(function(){ escribeURL(false); },250); return; }   // no una vez por tecla
+  escribeURL(true);
+}
+function escribeURL(nuevoPaso){
+  var d=direccion(true); if(d===location.search)return;
+  // El navegador limita cuántas veces se cambia la dirección; si se niega, no pasa nada
+  try{ history[nuevoPaso?'pushState':'replaceState'](nuevoPaso?{ficha:!!fichaAbierta}:history.state,'',BASE_URL+d); }catch(e){}
+}
+function leeURL(){
+  clearTimeout(esperaURL);
+  var p=new URLSearchParams(location.search), v=p.get('vista'), s=p.get('semana'), t=p.get('tipo');
+  leyendoURL=true;
+  ponVista(v==='cambios'||v==='congeladora'?v:'');
+  CAMPOS.forEach(function(c){
+    var el=document.getElementById(c[1]); el.value=p.get(c[0])||'';
+    if(el.selectedIndex===-1)el.value='';      // valor que no existe en la lista
+  });
+  if(VISTA)ponVista(VISTA);
+  if(VISTA==='cambios'){
+    if(/^\d{4}-\d\d-\d\d$/.test(s||'')&&!isNaN(new Date(s+'T00:00:00Z'))&&lunes(s)>=primeraSem&&lunes(s)<=ultimaSem)SEMANA=lunes(s);
+    if(TIPOS.some(function(x){ return x[0]===t; }))MOV=t;
+  }
+  src();
+  var k=p.get('ficha'), r=k&&buscaClave(k), av=document.getElementById('aviso');
+  av.hidden=!k||!!r;
+  av.firstElementChild.textContent=k&&!r?'No encontramos la iniciativa de este enlace. Búscala por título, autor o expediente.':'';
+  if(r){ if(r!==fichaAbierta)openFicha(r); }
+  else if(fichaAbierta){ fichaAbierta=null; document.getElementById('fichaPanel').classList.remove('open'); document.body.classList.remove('ficha-open'); }
+  leyendoURL=false;
+}
+window.addEventListener('popstate',function(){ if(location.search!==direccion(true))leeURL(); });
+function comparte(boton,url,titulo){
+  if(ROTULO_ENLACE==='Compartir'){ navigator.share({title:titulo,url:url}).catch(function(){}); return; }
+  navigator.clipboard.writeText(url).then(function(){
+    boton.textContent='¡Copiado!'; setTimeout(function(){ boton.textContent=ROTULO_ENLACE; },1600);
+  }).catch(function(){ prompt('Copia este enlace:',url); });
+}
+document.getElementById('linkBtn').addEventListener('click',function(){
+  var u=direccion(false);
+  // «Qué cambió» sin semana elegida es la más reciente: el enlace fija la que se ve
+  if(VISTA==='cambios'&&!SEMANA){ var p=new URLSearchParams(u); p.set('semana',visData.s); u='?'+p; }
+  comparte(this,BASE_URL+u,'RastroMX');
+});
 
 /* events */
 ['q','fPartido','fStatus','fCom','fDesde','fHasta'].forEach(function(id){
@@ -1157,7 +1431,7 @@ function syncChips(){
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFicha();});
 
 anchoPan=document.documentElement.clientWidth;
-src();
+leeURL();
 </script>
 </body>
 </html>
