@@ -107,6 +107,8 @@ def dias_por_leer(iniciativas, leidos, hoy):
             continue
         f = date.fromisoformat(r["fecha"])
         antes, despues = (90, 10) if r["fecha"] >= AMPLIO_DESDE else (8, 8)
+        if r.get("mal_enlace"):              # el SITL dio otro documento: el suyo es de ese día o del que se presentó
+            antes = despues = 0
         dias |= {f + timedelta(d) for d in range(-antes, despues + 1)}
         if r["gaceta_fecha"]:
             dias.add(date.fromisoformat(r["gaceta_fecha"]))
@@ -121,7 +123,8 @@ def bajar(cliente, anteriores=(), datos=None, hoy=None, tope=TOPE, **_):
     leidos = {r["fecha"] for r in anteriores if r["clave"] == r["fecha"]}      # solo los días terminados
     fijo = (date.fromisoformat(hoy) - timedelta(RECIENTE)).isoformat()
     pedidos = 0
-    for f in dias_por_leer(almacen.leer(datos / "iniciativas.jsonl"), leidos, hoy):
+    from ..enlaces import sin_ajenas          # aquí y no arriba: enlaces.py usa este módulo
+    for f in dias_por_leer(sin_ajenas(datos, almacen.leer(datos / "iniciativas.jsonl")), leidos, hoy):
         if pedidos >= tope:
             break
         try:

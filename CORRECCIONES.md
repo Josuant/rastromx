@@ -234,3 +234,14 @@ Segundo repaso de las dos revisiones externas. No cambia datos, conteos, filtros
 - **CSV**: se agrega al final la columna `temas_rastromx`.
 - **Prueba**: 480 iniciativas al azar clasificadas a mano. En las últimas 120, con las reglas ya cerradas, da tema a 112 y acierta en 110. Encuentra unos 6 de cada 10 temas secundarios.
 - **Límite**: las reglas y la clasificación a mano son del mismo autor. Las cifras por tema son aproximadas.
+
+## 25. Enlaces equivocados a la Gaceta y «Señales» (26/12/2026)
+
+- **Enlaces corregidos**: en 48 iniciativas, el enlace del SITL abre el documento de otra. En 35 ya se enlaza el correcto, revisado uno por uno. En 13 no se encontró: se quita el enlace y la ficha lo avisa.
+- **Enlaces nuevos**: otras 3 iniciativas que no tenían documento ya lo tienen.
+- **Vista nueva, «Señales»**, con dos listas:
+  - *Dictámenes por rapidez*: días entre la iniciativa más antigua y la aprobación en la Cámara. De 136, 20 se aprobaron en 14 días o menos. Los 21 trámites internos, monedas y conmemoraciones van aparte.
+  - *Presentadas otra vez*: 195 iniciativas con un texto casi igual al de otra anterior de la misma persona o grupo. En 149, la anterior sigue pendiente.
+- **En la ficha**: un recuadro lleva a la vez anterior o a las siguientes. Los renglones de los recuadros ya abren la ficha; antes no respondían.
+- **Datos**: en `datos.js` se agregan los campos `gm` y `rp`, y cambian `ga` y `gx` en esas iniciativas. No cambian los conteos, los filtros ni el orden.
+- **Límites**: solo se comparan textos legibles, así que puede haber más enlaces equivocados y más repetidas.
