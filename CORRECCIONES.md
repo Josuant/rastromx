@@ -205,3 +205,15 @@ listas de votación: la asistencia a sesiones se publica aparte y sí trae el mo
 - **Metodología** pasa a `metodologia.html`, con glosario y secciones que se pueden enlazar.
 - La nota «Fecha de Gaceta por verificar» se cambió por las dos fechas: la Gaceta suele publicar antes de la
   fecha de presentación que registra el SITL.
+
+## 22. Accesibilidad y ayudas en pantalla (26/12/2026)
+
+Segundo repaso de las dos revisiones externas. No cambia datos, conteos, filtros ni orden.
+
+- **Gráfica por partido**: sus cifras también se pueden ver en una tabla, útil con teclado o lector de pantalla y para copiarlas.
+- **Términos**: SITL, expediente, DOF y dictamen se explican al tocarlos, con enlace al glosario.
+- **Iniciativas sin expediente**: la ficha explica que el SITL suele tardar en publicarlo.
+- **Teclado y lector de pantalla**: enlace «Saltar a los resultados», aviso del número de resultados al buscar, encabezado cuando no hay resultados y nombres completos en los botones de la gráfica.
+- **Celular**: «Limpiar todo» cierra los filtros; el menú se desvanece en la orilla cuando hay más secciones; las barras por semana y los enlaces son más fáciles de tocar (se dibujan 14 semanas en lugar de 16).
+- **«Qué cambió»**: la fecha de cada fila dice «Presentada», y se avisa cuando es la semana más reciente.
+- **Exportar CSV**: mientras carga muestra «…» y no «0».
