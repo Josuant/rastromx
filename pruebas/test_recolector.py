@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, cruces, enlaces, propuesta, publicar, repetidas
+from recolector import almacen, avisos, cruces, enlaces, propuesta, publicar, repetidas
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -938,3 +938,33 @@ def test_presentada_otra_vez_aguanta_errores_de_lectura(tmp_path):
     assert repetidas.anteriores(tmp_path) == {}
     almacen.guardar(tmp_path / "textos.jsonl", [{"clave": u, "dia": "20250909", "textos": [{"ancla": "Iniciativa1", "letras": 9, "escaneadas": 3}]}])
     assert repetidas.anteriores(tmp_path) == {"b": "a"}
+
+
+# --- Avisos en RSS ----------------------------------------------------------------------
+def _fila(**x):
+    return {"n": "1PO1/0001-1PO1-24.pdf", "td": "Reforma la Ley <A> & B", "a": "Paz Sol Ana Luz", "p": "PAN", "or": "", "c": "Salud", "s": "Pendiente", "sf": "", "f": "2026-01-10", "m": [], **x}
+
+
+def test_aviso_de_una_iniciativa_nueva_y_resuelta():
+    r = {"clave": "1PO1/0001-1PO1-24", "claves_previas": ["SP-1"]}
+    uno = avisos.de_iniciativa(_fila(), r, {}, lambda n: "Ana Luz Paz Sol", "https://x/")
+    assert [(a["id"], a["f"]) for a in uno] == [("SP-1#presentada", "2026-01-10")] and "por Ana Luz Paz Sol (PAN). Comisión: Salud." in uno[0]["d"]
+    # El SITL lo registró tarde: llega con el día en que se vio y dice la fecha oficial
+    dos = avisos.de_iniciativa(_fila(s="Aprobada", sf="2026-02-01"), r, {("1PO1/0001-1PO1-24", "Aprobada"): "2026-03-05"}, str, "https://x/")
+    assert dos[0]["id"] == uno[0]["id"] and dos[1]["f"] == "2026-03-05" and dos[1]["d"].startswith("Aprobada el 01/02/2026")
+
+
+def test_votos_del_dia_en_un_solo_aviso():
+    votos = {k: {"f": f, "a": "Asunto " + k, "e": ""} for k, f in (("3", "2026-02-02"), ("2", "2026-02-01"), ("1", "2026-02-01"))}
+    a = avisos.de_votos({"id": "7", "v": "FNN"}, ["3", "2", "1"], votos, "u")
+    assert [x["t"] for x in a] == ["Votaciones del 02/02/2026: 1 a favor", "Votaciones del 01/02/2026: 2 ausencias"]
+    assert avisos.de_votos({"id": "7", "v": "..."}, ["3", "2", "1"], votos, "u") == []
+
+
+def test_rss_valido_y_sin_perder_un_dia_cargado():
+    import xml.etree.ElementTree as ET
+    l = [avisos._aviso(f"a{i}", "2026-03-01", "", "Nueva: <A> & B\x07", "x", "u") for i in range(90)] + [avisos._aviso("viejo", "2025-01-01", "", "t", "d", "u")]
+    q = avisos.recientes(l, "2026-03-10")
+    assert len(q) == 90 and len(avisos.recientes(l[-1:], "2026-03-10")) == 1
+    x = ET.fromstring(avisos.rss("T & Z", "d", "p", "r", q).encode())
+    assert x.find("channel/item/title").text == "Nueva: <A> & B" and x.find("channel/item/pubDate").text == "Sun, 01 Mar 2026 18:00:00 +0000"

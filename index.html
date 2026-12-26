@@ -227,7 +227,7 @@ button.ley:hover{background:#f7f7f5}
 .ley.enc{padding:6px 0 8px;min-height:0;border-bottom:3px solid var(--tinta);font-size:13.5px;font-weight:600;color:var(--tinta2)}
 .ley.enc span{font-size:13.5px}
 #leyIn .cifras{max-width:820px;margin-top:14px}
-#leyIn .acc{margin-top:6px}
+#leyIn .acc{margin-top:8px;align-items:center}
 #leyIn .acc a{font-weight:700;font-size:14.5px;padding:8px 0}
 .leyes-f{display:flex;flex-direction:column;align-items:flex-start}
 .leyes-f button{border:0;background:none;padding:5px 0;text-align:left;font-size:15px;text-decoration:underline;text-decoration-color:var(--via);text-underline-offset:3px}
@@ -448,9 +448,19 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 .citabox{margin:6px 0 12px;font-size:15.5px}
 .copybtn{border:0;background:var(--tinta);color:#fff;border-radius:22px;height:44px;padding:0 22px;font-weight:700}
 .copybtn:hover{background:#333}
+.ficha-seg{padding:6px 26px 12px}
 .ficha-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:26px}
 .fbtnlink{border:3px solid var(--tinta);border-radius:22px;height:44px;display:inline-flex;align-items:center;padding:0 16px;font-weight:700;text-decoration:none}
 button.fbtnlink{background:#fff}
+button.fbtnlink:hover{background:var(--tinta)}
+.seguir{width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);border:3px solid var(--tinta);border-radius:24px;padding:26px 28px 24px;color:var(--tinta);background:#fff}
+.seguir::backdrop{background:rgba(17,17,17,.55)}
+.seguir h2{font-size:23px;margin-bottom:10px}
+.seguir ol{margin:16px 0;padding-left:22px}
+.seguir li{margin:7px 0;padding-left:3px}
+.seguir input{width:100%;height:44px;border:0;border-bottom:3px solid var(--tinta);background:var(--anden);padding:0 12px;font-size:16px;text-overflow:ellipsis}
+.seguir .ono{margin-top:14px}
+.seguir .fin{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .fbtnlink:hover{background:var(--tinta);color:#fff}
 .ono{color:var(--tinta2);font-size:14px}
 .hist-via{margin:12px 0 16px}
@@ -605,6 +615,7 @@ button.fbtnlink{background:#fff}
   .ficha-tit{font-size:21px}
   .ficha-tit.largo{font-size:18px}
   .ficha-tit.enorme{font-size:15px}
+  .ficha-seg{padding:6px 14px 12px}
   .ficha-body{padding:6px 14px 36px}
   .tl li{padding-bottom:16px}
   .onta{grid-template-columns:80px minmax(0,1fr) auto;gap:8px;padding:12px 0}
@@ -746,11 +757,12 @@ button.fbtnlink{background:#fff}
 </div></footer>
 
 <!-- FICHA (panel lateral) -->
+<dialog id="seguir" class="seguir" aria-labelledby="seguirTit"></dialog>
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx29"></script>
-<script src="votaciones.js?v=rmx29"></script>
+<script src="datos.js?v=rmx30"></script>
+<script src="votaciones.js?v=rmx30"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -2056,6 +2068,7 @@ function fichaDip(p,panel){
   panel.innerHTML='<div class="ficha-head">'+sig(p.g)+'<h2 class="ficha-tit" id="fichaTit">'+esc(nn)+'</h2>'+
       '<button class="ficha-close" id="fichaClose" type="button" aria-label="Cerrar ficha"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button>'+
       '<div class="ficha-sub">'+esc(o)+'<span>'+esc(lugarDe(p))+'</span></div></div>'+
+      '<div class="ficha-seg">'+botonSeguir('diputado',p.id,nn)+'</div>'+
     '<div class="ficha-body ficha-dip">'+
       '<div class="ficha-sec"><div class="cifras"><div><b>'+(p.tot?p.pct+'%':'–')+'</b>sin votar: '+p.aus+' de '+p.tot+' votaciones</div>'+
         '<div><b>'+p.x.length+'</b>'+(p.x.length===1?'vez votó':'veces votó')+' distinto a su grupo</div>'+
@@ -2418,7 +2431,7 @@ function pintaLey(){
     '<p class="vis-nota">Publicada el '+fmtFecha(x.p)+'. '+esc(reformaDe(x))+(x.o?'. '+esc(x.o.replace(/[()]/g,'')):'')+'.</p>'+
     '<div class="cifras"><div><b>'+mil(x.p1)+'</b>'+(x.p1===1?'iniciativa pendiente':'iniciativas pendientes')+' que la nombran</div><div><b>'+mil(x.v1)+'</b>de ellas llevan más de un año</div><div><b>'+mil(x.a)+'</b>'+(x.a===1?'aprobada':'aprobadas')+' de '+mil(x.t)+' presentadas</div></div>'+
     (cs.length?'<p class="vis-nota">Pendientes en '+cs.slice(0,3).map(function(k){ return esc(k)+' ('+x.com[k]+')'; }).join('; ')+(cs.length>3?'; y '+(cs.length-3)+(cs.length===4?' comisión más':' comisiones más'):'')+'.</p>':'')+
-    '<p class="acc"><a href="'+esc(x.pdf)+'" target="_blank" rel="noopener">Leer la ley (PDF)</a><a href="'+esc(x.r)+'" target="_blank" rel="noopener">Todas sus reformas</a><button type="button" class="mas" id="masLeyes">Ver otras leyes</button></p>';
+    '<p class="acc">'+botonSeguir('ley',x.k,x.n)+'<a href="'+esc(x.pdf)+'" target="_blank" rel="noopener">Leer la ley (PDF)</a><a href="'+esc(x.r)+'" target="_blank" rel="noopener">Todas sus reformas</a><button type="button" class="mas" id="masLeyes">Ver otras leyes</button></p>';
 }
 document.getElementById('leyIn').addEventListener('click',function(ev){ if(ev.target.id==='masLeyes')saleA('leyes',function(){}); if(ev.target.id==='masTemas')saleA('temas',function(){}); });
 document.getElementById('personas').addEventListener('click',function(ev){
@@ -2498,7 +2511,7 @@ function temaHTML(k){
     (un?'<p class="vis-nota">'+un+'</p>':'')+
     '<p class="vis-nota">'+(cs.length===1?'Se turnaron a una comisión: ':'Se turnaron a '+cs.length+' comisiones. Las que más recibieron: ')+cs.slice(0,3).map(function(c){ return esc(c)+' ('+mil(x.com[c])+')'; }).join('; ')+'.</p>'+
     '<p class="vis-nota">De lo que presenta cada partido, cuánto toca este tema:</p><div class="tpar">'+Object.keys(PARTYCOL).map(function(g){ return '<div>'+siglas(g,'')+'<span><b>'+pct(x.g[g]||0,R.tot[g])+'</b> ('+mil(x.g[g]||0)+')</span></div>'; }).join('')+'</div>'+
-    '<p class="acc"><button type="button" class="mas" id="masTemas">Ver otros temas</button></p>';
+    '<p class="acc">'+(k===SINTEMA?'':botonSeguir('tema',k,x.n))+'<button type="button" class="mas" id="masTemas">Ver otros temas</button></p>';
 }
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-tema],[data-tmg]'); if(!b)return;
@@ -2921,6 +2934,28 @@ document.getElementById('linkBtn').addEventListener('click',function(){
   var una=/^\?ley=([\w-]+)$/.exec(u), uv=/^\?vista=votaciones&voto=(\d+)$/.exec(u);
   comparte(this,una?enlaceA('l',una[1]):uv?enlaceA('v',uv[1]):BASE_URL+u,'RastroMX');
 });
+
+/* ---- SEGUIR: el enlace RSS de un tema, una ley o una diputación (recolector/avisos.py) ---- */
+var AVISA={ley:'Te avisa cuando se presenta o se resuelve una iniciativa que nombra esta ley.',tema:'Te avisa cuando se presenta o se resuelve una iniciativa de este tema.',
+  diputado:'Te avisa cómo votó, qué iniciativas presentó, cuáles se resolvieron y si pide licencia.'};
+function botonSeguir(tipo,k,n){ return '<button type="button" class="fbtnlink" data-seguir="'+tipo+'" data-k="'+esc(k)+'" data-n="'+esc(n)+'">Seguir</button>'; }
+(function(){
+  var d=document.getElementById('seguir');
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-seguir]'); if(!b)return;
+    var u=BASE_URL.replace(/[^\/]*$/,'')+'avisos/'+b.dataset.seguir+'/'+b.dataset.k+'.xml', n=b.dataset.n;
+    d.innerHTML='<h2 id="seguirTit" tabindex="-1">Seguir: '+esc(n)+'</h2><p>'+AVISA[b.dataset.seguir]+'</p>'+
+      '<ol><li>Copia este enlace.</li><li>Agrégalo en una app que lea RSS, como Feedly, Inoreader o Thunderbird.</li><li>La app te muestra cada novedad.</li></ol>'+
+      '<input readonly aria-label="Enlace de los avisos" value="'+esc(u)+'">'+
+      '<div class="fin"><button type="button" class="copybtn">'+ROTULO_ENLACE+'</button><button type="button" class="fbtnlink" data-cierra>Cerrar</button></div>'+
+      '<p class="ono">Sin correo ni registro: no guardamos quién sigue qué. La Cámara a veces registra los cambios días después. <a href="metodologia.html#avisos">Más sobre los avisos</a></p>';
+    d.showModal(); document.getElementById('seguirTit').focus();
+    d.querySelector('.copybtn').addEventListener('click',function(){ comparte(this,u,n+' | RastroMX'); });
+    d.querySelector('input').addEventListener('focus',function(){ this.select(); });
+  });
+  d.addEventListener('click',function(ev){ if(ev.target===d||ev.target.closest('[data-cierra]'))d.close(); });
+  d.addEventListener('keydown',function(ev){ ev.stopPropagation(); });      // Escape cierra solo este cuadro, no la ficha
+})();
 
 function bordes(){ document.querySelectorAll('#vistas .g2:not([hidden])').forEach(function(v){ var m=v.scrollWidth-v.clientWidth; v.classList.toggle('hay-izq',v.scrollLeft>4); v.classList.toggle('hay-der',v.scrollLeft<m-4); }); }
 document.querySelectorAll('#vistas .g2').forEach(function(v){ v.addEventListener('scroll',bordes,{passive:true}); }); addEventListener('resize',bordes);

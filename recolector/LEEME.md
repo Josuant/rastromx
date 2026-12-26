@@ -162,3 +162,10 @@ Actions to create and approve pull requests*.
 - En `datos/textos.jsonl`, `escaneadas` dice cuántas páginas se leyeron así y `sin_texto`, cuántas quedaron vacías o ilegibles.
 - Ese texto no se muestra en el sitio: sirve para buscar y comparar.
 - `partir.sh` junta los datos de `main` con los de la rama diaria, archivo por archivo. Si `main` cambió uno después de esa corrida, se queda el de `main`.
+
+## Avisos
+
+- `avisos.py` arma un RSS por tema, ley y diputación en `avisos/`. Lleva lo de los últimos 45 días o, si es poco, los 20 avisos más recientes.
+- La fecha de cada aviso es la oficial o, si el SITL lo registró después, el día en que se detectó (`datos/cambios/iniciativas.jsonl`). El texto siempre dice la oficial.
+- El `guid` usa la primera clave de la iniciativa: no lo cambies, o las apps repetirán todos los avisos.
+- Salen cuando se fusiona el PR de datos.

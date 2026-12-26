@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, cruces, enlaces, repetidas, significado, temas
+from . import almacen, avisos, cruces, enlaces, repetidas, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -341,7 +341,7 @@ def armar_leyes(datos, filas):
 SITIO = "https://josuant.github.io/rastromx/"
 
 
-def pagina_enlace(titulo, detalle, destino):
+def pagina_enlace(titulo, detalle, destino, aviso=""):
     """Página mínima para que WhatsApp, X y otros muestren de qué trata un enlace; al abrirla lleva al sitio.
 
     Solo lleva datos que no cambian de un día a otro: esas apps guardan la vista previa por mucho tiempo.
@@ -349,6 +349,7 @@ def pagina_enlace(titulo, detalle, destino):
     t, d, u = (escape(x, quote=True) for x in (titulo, detalle, "../" + destino))
     return ('<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
             f'<title>{t} | RastroMX</title><meta name="description" content="{d}">'
+            + (f'<link rel="alternate" type="application/rss+xml" href="{SITIO}avisos/{aviso}.xml">' if aviso else "") +
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">'
             f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">'
             f'<meta property="og:image" content="{SITIO}vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -414,10 +415,10 @@ def armar_enlaces(datos, filas, votaciones, personas):
         d = natural.get(p["id"])
         lugar = f", {d['entidad']}" if d else ""
         salida[f"d/{p['id']}.html"] = pagina_enlace(
-            nombre_natural(p["n"], propios), f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"])
+            nombre_natural(p["n"], propios), f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"], "diputado/" + p["id"])
     for r in almacen.leer(datos / "leyes.jsonl"):
         salida[f"l/{r['clave']}.html"] = pagina_enlace(
-            r["nombre"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(r["clave"]))
+            r["nombre"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(r["clave"]), "ley/" + r["clave"])
     for r in almacen.leer(datos / "minutas.jsonl"):
         pag = pagina_enlace(corta(r["titulo"], 150), f"Minuta recibida en la Cámara de Diputados el {fecha_mx(r['fecha'])}. Su trámite, paso por paso.",
                             "?vista=minutas&minuta=" + quote(r["clave"], safe=""))
@@ -433,11 +434,13 @@ def archivos(datos):
     votaciones = armar_votaciones(datos, registros)
     gente = armar_diputados(datos, votaciones["v"])
     propios = nombres_propios(almacen.leer(datos / "diputados.jsonl"))
+    leyes = armar_leyes(datos, filas)
     salida = {"datos.js": texto_datos(filas, corte, propios), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
               "diputados.json": js(gente) + "\n",
               "secciones.json": js(armar_secciones(datos)) + "\n",
-              "leyes.json": js(armar_leyes(datos, filas)) + "\n"}
+              "leyes.json": js(leyes) + "\n"}
     salida.update(armar_enlaces(datos, filas, votaciones, gente["p"]))
+    salida.update(avisos.armar(datos, filas, corte["corte"], votaciones, gente, leyes, lambda n: nombre_natural(n, propios), SITIO))
     salida["minutas.json"] = js(armar_minutas(datos)) + "\n"
     exhortos, textos = armar_exhortos(datos)
     salida["exhortos.json"] = js(exhortos) + "\n"
