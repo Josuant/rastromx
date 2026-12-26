@@ -54,3 +54,22 @@ la Gaceta no coincide con la fecha de presentación.
 Dos registros traían el año con 4 dígitos (`0259-1PO1-2024`, `0258-1PO1-2024`).
 Se corrigen en la fuente a `0259-1PO1-24` / `0258-1PO1-24` (mismo formato que
 el resto de la base, año de 2 dígitos).
+
+## 7. Títulos, comisiones y autores completos
+
+La base traía textos recortados. Se completaron desde el SITL (consulta del
+25-dic-2026): 6,055 títulos oficiales (`t`), 2,666 títulos mostrados (`td`), 157
+comisiones y 12 autores. No cambian el número de iniciativas, estatus ni fechas.
+
+## 8. Cita
+
+Usa el título oficial tal como aparece en el SITL ("con proyecto de decreto por
+el que se reforman…") en lugar de una frase armada. Sustituye lo dicho en el
+punto 2 sobre la cláusula de acción. → `citaAccion(r)`.
+
+## 9. Búsqueda por palabras
+
+Antes se buscaban pedazos de texto: "IVA" encontraba "iniciativa". Ahora se
+buscan palabras, en singular o plural; las de hasta 3 letras, completas. Entre
+comillas, la frase exacta. Las siglas también buscan el nombre oficial, y se
+puede buscar por expediente. → `terminos(q)` y `SIGLAS`.
