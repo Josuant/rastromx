@@ -125,3 +125,15 @@ descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
 - Una iniciativa aparece en una ley si su título trae el nombre completo. Las que dicen
   «diversas leyes» o las abrevian no aparecen.
 - Hay dos leyes llamadas «Ley de Amnistía»: las iniciativas se ligan a la más reciente (2020).
+
+## 15. Balance
+
+- Por legislatura, año legislativo o periodo ordinario de sesiones, según las fechas de votación
+  y de presentación.
+- **Diputación típica** es la mediana. No se dibuja a quien tuvo menos de 10 votaciones en el
+  periodo ni a quien no tiene grupo.
+- **Sin iniciativas** cuenta solo a quien estaba en funciones en el periodo.
+- **Votos distintos** se compara por proporción de cada grupo, porque los grupos no son del
+  mismo tamaño.
+- **Aprobadas** y **resueltas** son las del periodo, con su estatus a la fecha de consulta.
+- Cada gráfica se descarga como imagen con fuente, periodo y fecha.
