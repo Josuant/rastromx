@@ -6,3 +6,4 @@
 {"fuente":"comisiones","corrida":"2026-12-26T01:14:41-06:00","registros_antes":51,"registros":51,"altos":[],"avisos":[],"resultado":"ok","cambios":{"alta":0,"cambio":0,"baja":0},"ultima_buena":"2026-12-26T01:14:41-06:00"}
 {"fuente":"leyes","corrida":"2026-12-26T00:59:26-06:00","registros_antes":0,"registros":321,"altos":[],"avisos":[],"resultado":"ok","cambios":{"alta":0,"cambio":0,"baja":0},"ultima_buena":"2026-12-26T00:59:26-06:00"}
 {"fuente":"secciones","corrida":"2026-12-26T00:46:24-06:00","registros_antes":0,"registros":32,"altos":[],"avisos":[],"resultado":"ok","cambios":{"alta":0,"cambio":0,"baja":0},"ultima_buena":"2026-12-26T00:46:24-06:00"}
+{"fuente":"asistencias","corrida":"2026-12-26T02:03:31-06:00","registros_antes":545,"registros":557,"altos":[],"avisos":[],"resultado":"ok","cambios":{"alta":12,"cambio":0,"baja":0},"ultima_buena":"2026-12-26T02:03:31-06:00"}
