@@ -31,10 +31,11 @@ def paginas(sitio):
     votos = leer_js(sitio / "votaciones.js", "VOTACIONES")["v"]
     gente = [p for p in json.loads((sitio / "diputados.json").read_text(encoding="utf-8"))["p"] if p.get("e")]
     persona = gente[0]
+    faltas = max(sum(x in "IV" for x in p.get("q", "")) for p in gente)
     ley = next(l for l in json.loads((sitio / "leyes.json").read_text(encoding="utf-8")) if l["i"])
     f = filas[-1]
     clave = f.get("k") or f["n"].split("/")[-1][:-4]
-    return [("", f"cada una de las {len(gente)} diputaciones"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
+    return [("", f"cada una de las {len(gente)} diputaciones"), ("", f"Más faltas sin justificar {faltas} faltas sin justificar"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
             ("?diputado=" + persona["id"], "Cómo ha votado"), ("?ley=" + ley["k"], ley["n"]),
             ("estado.html", "Consultado por última vez")]
 
