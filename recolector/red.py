@@ -23,6 +23,10 @@ class ErrorDescarga(Exception):
     """La página no se pudo obtener completa. Nunca se sigue con datos a medias."""
 
 
+class NoExiste(ErrorDescarga):
+    """El sitio respondió bien y dijo que esa página no existe."""
+
+
 @dataclass
 class Pagina:
     url: str
@@ -59,6 +63,16 @@ class Cliente:
         aviso de error o un bloqueo servido con código 200.
         `cierre`: con qué termina un documento completo.
         """
+        def valida(contenido):
+            return self._incompleta(contenido.decode(codificacion, "replace"), debe_tener, cierre)
+        contenido = self._bajar(url, valida)
+        return self._archivar(url, contenido.decode(codificacion, "replace"), contenido)
+
+    def pedir_pdf(self, url):
+        """Los bytes de un PDF completo. No se archiva: pesan mucho y tienen dirección fija."""
+        return self._bajar(url, lambda b: "" if b[:1024].find(b"%PDF") >= 0 and b"%%EOF" in b[-2048:] else "el PDF llegó cortado")
+
+    def _bajar(self, url, valida):
         sitio = urlparse(url).netloc
         if self._fallas.get(sitio, 0) >= self.fallas_max:
             raise ErrorDescarga(f"{sitio}: se dejó de insistir tras {self.fallas_max} páginas fallidas seguidas")
@@ -70,11 +84,13 @@ class Cliente:
             try:
                 r = self.sesion.get(url, timeout=self.espera)
                 if r.status_code == 200:
-                    texto = r.content.decode(codificacion, "replace")
-                    motivo = self._incompleta(texto, debe_tener, cierre)
+                    motivo = valida(r.content)
                     if not motivo:
                         self._fallas[sitio] = 0
-                        return self._archivar(url, texto, r.content)
+                        return r.content
+                elif r.status_code == 404:
+                    self._fallas[sitio] = 0
+                    raise NoExiste(f"{url}: código 404")
                 else:
                     motivo = f"código {r.status_code}"
                     if r.status_code not in REINTENTAR:
@@ -127,3 +143,6 @@ class ClienteDeArchivo:
             raise ErrorDescarga(f"{url}: no está en {self.carpeta}")
         b = gzip.decompress((self.carpeta / d["archivo"]).read_bytes())
         return Pagina(url, b.decode(codificacion, "replace"), d["obtenida"], d["sha256"])
+
+    def pedir_pdf(self, url):
+        raise ErrorDescarga(f"{url}: los PDF no se archivan")

@@ -5,6 +5,7 @@ votos y buena parte del título, o que el título sea casi igual y ningún otro 
 """
 import re
 from collections import defaultdict
+from datetime import date
 
 from .texto import llano
 
@@ -52,6 +53,62 @@ def votaciones_con_dictamen(votaciones, dictamenes):
         if v["clave"] not in union and len(h) == 1:
             union[v["clave"]] = next(iter(h))
     return union
+
+
+# --- Iniciativas que el SITL deja sin enlace a la Gaceta ---
+SITIO_GACETA = "https://gaceta.diputados.gob.mx"
+QUIEN = re.compile(r",?\s+(?:a\s+cargo\s+de|suscrit[ao]s?\s+por|presentad[ao]s?\s+por|remitid[ao]s?\s+por|enviad[ao]s?\s+por)", re.I)
+
+
+def _trozos(titulo):
+    """Trozos de 5 letras, sin espacios: aguanta los que el PDF mete o quita a media palabra."""
+    t = "".join(p for p in llano(re.sub(r"^\s*(?:Proyecto de decreto|Iniciativa)?\s*(?:con proyecto de decreto,?)?\s*(?:que|por el que se|por la que se)?\s*",
+                                        "", titulo, flags=re.I)).split())
+    return {t[i:i + 5] for i in range(max(1, len(t) - 4))}
+
+
+def _dias(a, b):
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days if a and b else 999
+
+
+def gaceta_de_iniciativas(iniciativas, anexos, solo_huecos=True):
+    """{clave: dirección en la Gaceta}, solo si título y autor coinciden y ninguna otra se le acerca."""
+    lista, indice = [], defaultdict(set)
+    ocupadas = {r["gaceta_url"].split("/")[-1].lower() for r in iniciativas if r["gaceta_url"] and "#" in r["gaceta_url"]} if solo_huecos else set()
+    for a in anexos:
+        for ancla, texto in a["iniciativas"]:
+            url = SITIO_GACETA + a["clave"] + ancla
+            if url.split("/")[-1].lower() in ocupadas:       # el SITL ya se la dio a otra
+                continue
+            corte = [m.start() for m in QUIEN.finditer(texto)]
+            t = _trozos(texto[:corte[-1]] if corte else texto)
+            for x in t:
+                indice[x].add(len(lista))
+            lista.append((t, llano(texto).replace(" ", ""), a["fecha"], url))
+    union = {}
+    for r in iniciativas:
+        if solo_huecos and r["gaceta_url"]:
+            continue
+        t, cuenta = _trozos(r["titulo"]), {}
+        # Se buscan parecidos por sus trozos menos comunes («diversas disposiciones» lo dicen casi todas)
+        raros = sorted((x for x in t if x in indice), key=lambda x: (len(indice[x]), x))[:40]
+        for i in {i for x in raros for i in indice[x]}:
+            cuenta[i] = len(t & lista[i][0])
+        nombre = [w for w in llano(r["autor"]).split() if len(w) > 2]
+        op = []
+        for i, n in cuenta.items():
+            otros, texto, fecha, url = lista[i]
+            p = n / (len(t) + len(otros) - n)
+            if p >= 0.6 and nombre and sum(w in texto for w in nombre) >= max(1, len(nombre) - 1) and -20 <= _dias(fecha, r["fecha"]) <= 120:
+                op.append((p, url))
+        op.sort(reverse=True)
+        if op and (len(op) == 1 or op[1][0] < op[0][0] - 0.1):
+            union[r["clave"]] = op[0][1]
+    # Dos iniciativas no pueden ser la misma de la Gaceta
+    veces = defaultdict(int)
+    for u in union.values():
+        veces[u] += 1
+    return {k: u for k, u in union.items() if veces[u] == 1}
 
 
 # --- Leyes que nombra el título de una iniciativa ---
