@@ -151,3 +151,12 @@ listas de votación: la asistencia a sesiones se publica aparte y sí trae el mo
   en qué sesión fue cada votación, por eso se compara por día.
 - **Faltas sin justificar:** «inasistencia» y «no presente en votaciones».
 - La Cámara publica la asistencia con meses de retraso; lo que falta se muestra como no publicado.
+
+## 17. Exhortos
+
+- Son las proposiciones con punto de acuerdo turnadas a comisión. Vista, conteo y CSV propios:
+  nunca se suman a las iniciativas.
+- Solo se guardan si la lista tiene tantas como el total del cuadro estadístico del SITL.
+- Incluyen las de senadores presentadas en la Comisión Permanente, rotuladas como tales.
+- El SITL no les da número: el enlace de cada una sale de su título, proponente y fecha. Si el
+  SITL corrige alguno de esos datos, su enlace cambia.

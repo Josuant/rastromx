@@ -17,6 +17,7 @@ from recolector.fuentes import sitl_comisiones as com
 from recolector.fuentes import sitl_dictamenes as dic
 from recolector.fuentes import sitl_diputados as dip
 from recolector.fuentes import sitl_iniciativas as ini
+from recolector.fuentes import sitl_proposiciones as pro
 from recolector.fuentes import sitl_sesiones as ses
 from recolector.fuentes import sitl_votaciones as vot
 from recolector.fuentes import sitl_votos as nom
@@ -502,6 +503,43 @@ def test_asistencia_publicada_por_persona(tmp_path):
     r = publicar.armar_diputados(tmp_path, [{"id": "1"}])
     assert r["f"] == ["2024-09-03", "2024-09-01"]         # la 3 no tiene lista: no se publica
     assert r["p"][0]["q"] == "JA" and "q" not in r["p"][1]
+
+
+# --- Proposiciones con punto de acuerdo --------------------------------------------------
+PROPOSICIONES = (MUESTRAS / "proposiciones.html").read_text(encoding="utf-8")
+
+
+def test_lee_proposiciones():
+    des, apr, rara = pro.leer_pagina(PROPOSICIONES)
+    assert (des["estatus"], des["estatus_motivo"], des["estatus_fecha"]) == ("Desechada", "art. 184, num 2", "2025-01-31")
+    assert des["fecha"] == "2024-10-02" and des["gaceta_url"].endswith("#Proposicion3") and "infosen.senado" in des["dictamen_url"]
+    assert (apr["estatus"], apr["origen"]) == ("Aprobada", "Senadores") and apr["pide"] and apr["aprobado"]
+    assert (rara["autor"], rara["origen"]) == ("Moreno Guerra Evangelina", "MORENA")     # el SITL dejó una letra suelta
+    with pytest.raises(ErrorDescarga):
+        pro.leer_pagina(re.sub(r"(<b>\s*)2\b", r"\g<1>9", PROPOSICIONES, count=1))
+
+
+class DosPaginas:
+    """La lista de proposiciones y el cuadro con el total oficial."""
+    def __init__(self, total):
+        self.cuadro = "<table><tr><td>Total</td>" + "<td>0</td>" * 9 + f"<td>{total}</td><td>0</td></tr></table>"
+
+    def pedir(self, url, debe_tener=()):
+        return Pagina(url, self.cuadro if url == pro.CUADRO else PROPOSICIONES, "", "")
+
+
+def test_proposiciones_solo_si_dan_el_total_oficial():
+    r = pro.bajar(DosPaginas(3))
+    assert len({x["clave"] for x in r}) == 3 and [x["fecha"] for x in r] == sorted(x["fecha"] for x in r)
+    with pytest.raises(ErrorDescarga):
+        pro.bajar(DosPaginas(4))
+
+
+def test_exhortos_publicados(tmp_path):
+    almacen.guardar(tmp_path / "proposiciones.jsonl", pro.bajar(DosPaginas(3)))
+    lista, textos = publicar.armar_exhortos(tmp_path)
+    assert [x["f"] for x in lista] == sorted((x["f"] for x in lista), reverse=True)
+    assert all(textos[publicar.grupo(x["k"])][x["k"]][0] for x in lista)
 
 
 # --- Leyes federales -----------------------------------------------------------------

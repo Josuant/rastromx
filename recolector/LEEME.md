@@ -37,6 +37,7 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/diputados.jsonl` | Diputaciones en funciones, con correo oficial y suplente |
 | `datos/votaciones.jsonl` | Votaciones del Pleno por grupo parlamentario |
 | `datos/votos.jsonl` | Voto de cada persona en cada votación, separado por el grupo al que pertenecía |
+| `datos/proposiciones.jsonl` | Proposiciones con punto de acuerdo: qué piden, qué se aprobó y su trámite |
 | `datos/sesiones.jsonl` | Sesiones del Pleno con asistencia publicada |
 | `datos/asistencias.jsonl` | Asistencia de cada persona a cada sesión, con el motivo |
 | `datos/comisiones.jsonl` | Comisiones ordinarias: presidencia, secretarías e integrantes |
