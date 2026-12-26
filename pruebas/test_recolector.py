@@ -516,7 +516,7 @@ def test_lee_proposiciones():
     assert (apr["estatus"], apr["origen"]) == ("Aprobada", "Senadores") and apr["pide"] and apr["aprobado"]
     assert (rara["autor"], rara["origen"]) == ("Moreno Guerra Evangelina", "MORENA")     # el SITL dejó una letra suelta
     with pytest.raises(ErrorDescarga):
-        pro.leer_pagina(re.sub(r"(<b>\s*)2\b", r"\g<1>9", PROPOSICIONES, count=1))
+        pro.leer_pagina(PROPOSICIONES.replace("<b>2 </b>", "<b>9 </b>"))
 
 
 class DosPaginas:
