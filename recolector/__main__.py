@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import almacen
 from .calidad import Revision
-from .fuentes import DIARIAS, FUENTES
+from .fuentes import ACCESORIAS, DIARIAS, FUENTES
 from .red import Cliente, ClienteDeArchivo
 
 
@@ -60,7 +60,7 @@ def main(argv=None):
         # Se recuerda la última vez que salió bien aunque hoy falle
         i["ultima_buena"] = ahora if i["resultado"] == "ok" else estado.get(nombre, {}).get("ultima_buena")
         estado[nombre] = i
-        fallas += i["resultado"] != "ok"
+        fallas += i["resultado"] != "ok" and nombre not in ACCESORIAS
         print(f"{nombre}: {i['resultado']} · {i.get('registros', '—')} registros · {i.get('cambios', '')} {i.get('motivo', '')}")
         for m in i.get("altos", []):
             print("   ALTO ", m)

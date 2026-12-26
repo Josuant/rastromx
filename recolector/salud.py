@@ -19,9 +19,10 @@ GRUPOS = (
     ("gaceta", "Documentos de la Gaceta", "última edición con iniciativas", ("gaceta", "textos"), "Gaceta Parlamentaria", "https://gaceta.diputados.gob.mx/"),
     ("leyes", "Leyes federales vigentes", "última reforma", ("leyes",), "Cámara de Diputados", "https://www.diputados.gob.mx/LeyesBiblio/index.htm"),
     ("secciones", "Secciones y distritos electorales", "", ("secciones",), "INE", "https://cartografia.ine.mx/"),
+    ("noticias", "Noticias del Congreso", "última nota", ("noticias",), "Expansión Política", "https://expansion.mx/canales-rss"),
 )
 CAMPOS = {"iniciativas": ("fecha", "estatus_fecha"), "votaciones": ("fecha",), "sesiones": ("fecha",), "dictamenes": ("fecha", "senado_fecha", "dof_fecha"),
-          "minutas": ("fecha", "estatus_fecha"), "proposiciones": ("fecha", "estatus_fecha"), "movimientos": ("fecha",), "leyes": ("publicada", "ultima_reforma")}
+          "minutas": ("fecha", "estatus_fecha"), "proposiciones": ("fecha", "estatus_fecha"), "movimientos": ("fecha",), "leyes": ("publicada", "ultima_reforma"), "noticias": ("fecha",)}
 SIN_VIGENCIA = ("secciones",)      # no se consulta a diario: el INE la cambia pocas veces al año
 ATRASO = 30      # días entre la última votación y la última lista de asistencia para decir que va atrasada
 

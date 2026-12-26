@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Estado de los datos — RastroMX</title>
-<meta name="description" content="Cuándo se consultó cada fuente oficial de RastroMX, hasta qué fecha llega y qué falta.">
+<meta name="description" content="Cuándo se consultó cada fuente de RastroMX, hasta qué fecha llega y qué falta.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 16h16' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='8' cy='16' r='5.5' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='24' cy='16' r='7.5' fill='%23111'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Hanken Grotesk";src:url(fuentes/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -38,7 +38,7 @@ section a,footer a{color:inherit}.es{font-weight:750;font-size:15px;display:flex
 <header class="c"><a class="brand" href="./"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#fff" stroke="#111" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7"/></svg>RastroMX</a></header>
 <main class="c">
 <h1>Estado de los datos</h1>
-<p class="ent">Cuándo consultamos cada fuente oficial, hasta qué fecha llega y qué falta. La consulta es diaria. Si nada cambió, la fecha del sitio se renueva una vez por semana.</p>
+<p class="ent">Cuándo consultamos cada fuente, hasta qué fecha llega y qué falta. La consulta es diaria. Si nada cambió, la fecha del sitio se renueva una vez por semana.</p>
 <div id="todo" aria-live="polite"><p>Cargando…</p></div>
 </main>
 <footer><div class="c"><a href="./">Volver al buscador</a> &nbsp; <a href="metodologia.html">Metodología y glosario</a></div></footer>
@@ -49,7 +49,7 @@ section a,footer a{color:inherit}.es{font-weight:750;font-size:15px;display:flex
   function fe(f){ var p=f.split('-'); return +p[2]+' '+MES[p[1]-1]+' '+p[0]; }
   function mil(n){ return String(n).replace(/\B(?=(\d{3})+$)/g,','); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  var U={iniciativas:'iniciativas',votaciones:'votaciones',asistencia:'sesiones con lista',dictamenes:'dictámenes',minutas:'minutas',exhortos:'exhortos',diputaciones:'diputaciones',gaceta:'ediciones revisadas',leyes:'leyes',secciones:'secciones'};
+  var U={iniciativas:'iniciativas',votaciones:'votaciones',asistencia:'sesiones con lista',dictamenes:'dictámenes',minutas:'minutas',exhortos:'exhortos',diputaciones:'diputaciones',gaceta:'ediciones revisadas',leyes:'leyes',secciones:'secciones',noticias:'notas'};
   var X={documento:['iniciativas sin documento','No encontramos un enlace a su texto en el SITL ni en la Gaceta.'],
     enlace:['iniciativas con el enlace oficial equivocado','En el SITL, abre el documento de otra. La ficha lo avisa y enlaza el correcto cuando lo encontramos.'],
     dictamen:['votaciones sin ligar a su dictamen','No coinciden a la vez fecha, título y votos, y preferimos no adivinar.'],
@@ -74,11 +74,11 @@ section a,footer a{color:inherit}.es{font-weight:750;font-size:15px;display:flex
         h='<div class="via"><svg width="100%" height="20" role="img" aria-label="Los datos llegan al '+fe(g.d)+'; se consultó el '+fe(g.c)+'"><line x1="0" x2="100%" y1="10" y2="10" stroke="#d5d5d0" stroke-width="2"/><line x1="0" x2="'+x+'%" y1="10" y2="10" stroke="#111" stroke-width="7"/><circle cx="'+x+'%" cy="10" r="6.5" fill="#fff" stroke="#111" stroke-width="4"/><line x1="'+y+'%" x2="'+y+'%" y1="1" y2="19" stroke="#111" stroke-width="3"/></svg></div>'; }
       var nota=e[0]==='at'?'La Cámara publica las listas con meses de retraso. Desde la última hubo votaciones en '+g.a+(g.a===1?' día':' días')+', y todavía no se sabe quién asistió.':
         g.r!=='ok'?'Se conserva la última versión buena, la del '+fe(g.c)+'.':e[1]==='Consulta vencida'?'Puede haber cambios oficiales que todavía no aparecen aquí.':'';
-      return '<div class="f"><h3>'+esc(g.n)+'</h3><p><b>'+(g.d?fe(g.d):g.d2?esc(g.d2):'–')+'</b>'+(g.d?esc(g.q):'versión del catálogo')+'</p><p><b>Consulta: '+(g.c?fe(g.c):'–')+'</b>'+mil(g.t)+' '+U[g.k]+'. <a href="'+esc(g.u)+'" target="_blank" rel="noopener" aria-label="'+esc(g.n+': abrir la fuente oficial, '+g.o)+'">'+esc(g.o)+'</a></p><p class="es '+e[0]+'"><i aria-hidden="true"></i>'+e[1]+'</p>'+h+(nota?'<p class="no-ta">'+nota+'</p>':'')+'</div>';
+      return '<div class="f"><h3>'+esc(g.n)+'</h3><p><b>'+(g.d?fe(g.d):g.d2?esc(g.d2):'–')+'</b>'+(g.d?esc(g.q):'versión del catálogo')+'</p><p><b>Consulta: '+(g.c?fe(g.c):'–')+'</b>'+mil(g.t)+' '+U[g.k]+'. <a href="'+esc(g.u)+'" target="_blank" rel="noopener" aria-label="'+esc(g.n+': abrir la fuente, '+g.o)+'">'+esc(g.o)+'</a></p><p class="es '+e[0]+'"><i aria-hidden="true"></i>'+e[1]+'</p>'+h+(nota?'<p class="no-ta">'+nota+'</p>':'')+'</div>';
     }).join('');
     var t=s.g.length, falta=s.x.filter(function(x){ return x[0]; });
     document.getElementById('todo').innerHTML='<section><p class="res">'+(n.no?n.no+(n.no===1?' fuente necesita':' fuentes necesitan')+' revisión. ':'')+n.ok+' de '+t+' fuentes al día'+(n.at?n.at===1?' y 1 va atrasada desde su origen':' y '+n.at+' van atrasadas desde su origen':'')+'.</p>'+
-      '<p class="ley"><span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H24" stroke="#111" stroke-width="6"/><circle cx="25" cy="8" r="6" fill="#fff" stroke="#111" stroke-width="3.5"/></svg>Dato oficial más reciente</span><span><svg width="4" height="18" aria-hidden="true"><path d="M2 0V18" stroke="#111" stroke-width="3"/></svg>Consultado por última vez</span></p>'+
+      '<p class="ley"><span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H24" stroke="#111" stroke-width="6"/><circle cx="25" cy="8" r="6" fill="#fff" stroke="#111" stroke-width="3.5"/></svg>Dato más reciente</span><span><svg width="4" height="18" aria-hidden="true"><path d="M2 0V18" stroke="#111" stroke-width="3"/></svg>Consultado por última vez</span></p>'+
       '<div>'+filas+'</div><p class="eje"><span>'+fe(ini)+'</span><span>Hoy, '+fe(hoy)+'</span></p><p>Que el dato más reciente sea de hace semanas no siempre es un atraso: en los recesos hay pocas votaciones y dictámenes.</p></section>'+
       (falta.length?'<section><h2>Lo que sabemos que falta</h2><p>No se rellena ni se estima.</p><ul class="falta">'+falta.map(function(x){ return '<li><b>'+mil(x[0])+'</b><span><strong>'+X[x[2]][0]+', de '+mil(x[1])+'</strong>'+X[x[2]][1]+'</span></li>'; }).join('')+'</ul></section>':'');
   }).catch(function(){ document.getElementById('todo').innerHTML='<p>No se pudo cargar el estado de los datos. Revisa tu conexión y vuelve a intentar.</p>'; });

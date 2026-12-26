@@ -1031,3 +1031,49 @@ def test_la_sola_fecha_de_consulta_no_cambia_el_sitio(tmp_path):
     a, b, c = (json.dumps({"g": [{"k": "x", "c": f, "r": "ok", "d": d}]}, separators=(",", ":")) for f, d in (("1", "7"), ("2", "7"), ("1", "8")))
     (tmp_path / "salud.json").write_text(a)
     assert not cambiaria(tmp_path, {"salud.json": b}) and cambiaria(tmp_path, {"salud.json": c})
+
+
+# ---------- Noticias ----------
+
+def canal(*notas):
+    items = "".join(f"<item><title>{t}</title><link>{u}</link><description>.</description><content:encoded>&lt;![CDATA[ &lt;p&gt;{x}&lt;/p&gt; ]]&gt;</content:encoded>"
+                    f"<pubDate>{f}</pubDate></item>" for t, u, x, f in notas)
+    return f'<?xml version="1.0" encoding="UTF-8"?><rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>{items}</channel></rss>'
+
+
+class ClienteDeCanales:
+    def __init__(self, *textos):
+        self.textos = list(textos)
+
+    def pedir(self, *a, **k):
+        from types import SimpleNamespace
+        return SimpleNamespace(texto=self.textos.pop(0))
+
+
+def test_noticias_suma_a_las_de_antes_y_no_guarda_el_texto():
+    from recolector.fuentes import noticias_expansion as noti
+    s, f = noti.SITIO, "Thu, 08 Oct 2026 01:04:41 GMT"      # en el centro de México todavía era 7
+    congreso = canal(("Avalan &amp;quot;ley&amp;quot;", s + "congreso/a", "La aprobaron con &lt;b&gt;324&lt;/b&gt; votos a favor y 107 en contra", f))
+    general = canal(("Otra", s + "mexico/b", "Sin cifras", f), ("Cita", s + "mexico/c", "con 324 votos", f), ("Ajena", "https://otro.mx/x", "con 324 votos", f))
+    r = {n["clave"][len(s):]: n for n in noti.bajar(ClienteDeCanales(congreso, general), [{"clave": s + "congreso/vieja", "fecha": "2026-09-01"}])}
+    assert set(r) == {"congreso/vieja", "congreso/a", "mexico/c"}
+    a = r["congreso/a"]
+    assert (a["titulo"], a["fecha"], a["favor"], a["numeros"], a["congreso"]) == ('Avalan "ley"', "2026-10-07", [324], [107, 324], True)
+    assert set(a) == {"clave", "titulo", "medio", "fecha", "congreso", "favor", "numeros"}
+
+
+@pytest.mark.parametrize("fecha, favor, numeros, liga", [
+    ("2026-10-07", [324], [107, 324], True), ("2026-10-10", [324], [107, 324], True), ("2026-10-11", [324], [107, 324], False),
+    ("2026-10-06", [324], [107, 324], False), ("2026-10-07", [324], [324], False), ("2026-10-07", [], [107, 324], False)])
+def test_nota_ligada_solo_si_cita_los_dos_resultados_en_esos_dias(fecha, favor, numeros, liga):
+    from recolector import noticias
+    assert noticias.cita({"fecha": fecha, "favor": favor, "numeros": numeros}, {"f": "2026-10-07", "t": [324, 107, 1, 0, 68, 500]}) is liga
+
+
+def test_si_fallan_las_noticias_lo_oficial_sigue(tmp_path, monkeypatch):
+    from recolector import __main__ as m
+    monkeypatch.setattr(m, "correr", lambda modulo, *a: {"fuente": modulo.NOMBRE, "resultado": "error", "motivo": "x"})
+    assert m.main(["noticias", "--datos", str(tmp_path), "--cruda", str(tmp_path)]) == 0
+    assert m.main(["leyes", "--datos", str(tmp_path), "--cruda", str(tmp_path)]) == 1
+    assert propuesta.motivos([], [], "2026-10-07", [{"fuente": "noticias", "resultado": "error"}]) == []
+    assert len(propuesta.motivos([], [], "2026-10-07", [{"fuente": "leyes", "resultado": "error"}])) == 1

@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, avisos, cruces, enlaces, repetidas, salud, significado, temas
+from . import almacen, avisos, cruces, enlaces, noticias, repetidas, salud, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -442,6 +442,7 @@ def archivos(datos):
     salida.update(armar_enlaces(datos, filas, votaciones, gente["p"]))
     salida.update(avisos.armar(datos, filas, votaciones, gente, leyes, lambda n: nombre_natural(n, propios), SITIO))
     salida["minutas.json"] = js(armar_minutas(datos)) + "\n"
+    salida["noticias.json"] = js(noticias.armar(datos, votaciones)) + "\n"
     salida["salud.json"] = js(salud.armar(datos, filas, votaciones, gente)) + "\n"
     exhortos, textos = armar_exhortos(datos)
     salida["exhortos.json"] = js(exhortos) + "\n"
