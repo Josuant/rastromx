@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RastroMX — investiga el Congreso con datos verificables</title>
-<meta name="description" content="Buscador de 8,394 iniciativas de la Cámara de Diputados de México (LXVI), Ley de Ingresos, IEPS, IEPS. Datos del SITL, cada resultado enlaza al PDF oficial.">
+<meta name="description" content="Buscador de iniciativas de la Cámara de Diputados de México (LXVI). Datos del SITL con enlace a los documentos oficiales.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 16h16' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='8' cy='16' r='5.5' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='24' cy='16' r='7.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preload" href="fuentes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -121,6 +121,7 @@ table.res{width:100%;border-collapse:collapse;table-layout:fixed}
 .ruta.pend b{text-align:center}
 .ruta.fin b{text-align:right}
 .ruta.apro b{color:var(--aprobada-tx)}
+.sinexp{color:var(--tinta2);font-size:14px}
 .fichalink{display:block;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
 .tope{padding:18px 0 0;color:var(--tinta2)}
 .empty{border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;margin-top:8px}
@@ -257,7 +258,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
   .res td.c-exp{grid-column:3;grid-row:3;margin-top:3px;text-align:right}
   .t-tit{font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .t-aut{font-size:14px;margin-top:1px}
-  .fichalink{display:none}
+  .fichalink,.tdv{display:none}
   .ruta{width:auto;display:flex;align-items:center;gap:10px}
   .ruta svg{width:84px;height:20px;flex:none}
   .ruta b{margin:0;color:var(--tinta)}
@@ -309,7 +310,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 <main>
   <section class="pan" id="pan" aria-label="Panorama de los resultados">
     <div class="mapa"><div class="ancho">
-      <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: SITL, corte 9 dic 2026. Base: <span id="tot">…</span></div></div>
+      <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: SITL, consultado el <span class="corte"></span>. Base: <span id="tot">…</span></div></div>
       <div id="mapa"></div>
       <div class="detalle" id="detalle" aria-live="polite"></div>
     </div></div>
@@ -339,18 +340,18 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 
 <footer><div class="ancho">
   <nav class="menu">
-    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), extraídos el 25-dic-2026, corte 9-dic-2026. Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. La búsqueda es por palabras, en singular o plural; entre comillas se busca la frase exacta. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
+    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), consultados el '+fmtFecha(CORTE)+'. Las iniciativas sin PDF en el SITL aparecen como «Sin expediente todavía». Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. La búsqueda es por palabras, en singular o plural; entre comillas se busca la frase exacta. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
     <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
   </nav>
-  <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica.</p>
+  <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, consultado el <span class="corte"></span>. Cada resultado enlaza a los documentos oficiales que el SITL ya publicó. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica.</p>
 </div></footer>
 
 <!-- FICHA (panel lateral) -->
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx17"></script>
+<script src="datos.js?v=rmx18"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -410,6 +411,8 @@ function esBusquedaAutor(autor){
 }
 
 var DATOS=window.DATOS||[];
+// Fecha de consulta al SITL: viene con los datos, no se escribe a mano.
+var CORTE=(window.DATOS_INFO||{}).corte||'';
 /* ---- BÚSQUEDA ----
    Se busca por palabras, no por pedazos: "IVA" no debe encontrar "iniciativa".
    - Palabra de 4 letras o más: desde su inicio ("femini" → feminicidio), en
@@ -461,6 +464,7 @@ function hay(texto,alt){ return alt.some(function(a){ return typeof a==='string'
 function coincide(r,terms){
   return terms.every(function(alt){ return hay(r._x,alt)||alt.some(function(a){ return a.exp&&r._n.indexOf(a.exp)===0; }); });
 }
+document.querySelectorAll(".corte").forEach(function(e){ e.textContent=fmtFecha(CORTE); });
 document.getElementById("tot").textContent= DATOS.length.toLocaleString("es-MX");
 
 // Líneas por partido u origen: c color, t texto sobre el color, v color sobre
@@ -470,7 +474,8 @@ var LINEAS={
   PRI:{c:'#0a7d4e',t:'#fff',v:'#28b67b',s:'PRI'}, PVEM:{c:'#86bc25',t:'#111',v:'#86bc25',s:'PV'},
   PT:{c:'#f5c400',t:'#111',v:'#f5c400',s:'PT'}, MC:{c:'#f07d00',t:'#111',v:'#f07d00',s:'MC'},
   "Ejecutivo":{c:'#3a3a38',t:'#fff',v:'#c9c9c3',s:'EJ'}, "Senado":{c:'#5f5f5b',t:'#fff',v:'#c9c9c3',s:'SEN'},
-  "Congreso Local":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'CL',n:'C. locales'}, "Diversos Grupos":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'DG',n:'Varios'}
+  "Congreso Local":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'CL',n:'C. locales'}, "Diversos Grupos":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'DG',n:'Varios'},
+  "Independiente":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'IND',n:'Indep.'}, "Ciudadanos":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'CIU'}
 };
 var PARTYCOL={MORENA:1,PAN:1,PRI:1,PVEM:1,PT:1,MC:1};   // los que tienen filtro
 function linea(o){ return LINEAS[o]||{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'NP',n:'Sin partido'}; }
@@ -500,7 +505,7 @@ function getF(){
 function fmtFecha(iso){ if(!iso)return ''; var d=iso.split('-'); return d[2]+'/'+d[1]+'/'+d[0]; }
 function expCorto(n){ if(!n)return ''; var b=n.replace(/%20| /g,'').replace(/\.pdf$/i,''); var p=b.split('/'); return p[p.length-1]; }
 // Clave numérica del expediente para desempate: "0375-1PO1-26" -> 375.
-function expNumKey(n){ var m=(expCorto(n)||'').match(/^(\d+)/); return m?parseInt(m[1],10):0; }
+function expNumKey(n){ var m=(expCorto(n)||'').match(/^(\d+)/); return m?parseInt(m[1],10):1e9; }   // sin expediente, al final del empate
 // Si dos resultados empatan (misma relevancia en búsqueda, o misma fecha en
 // portada), el más bajo número de expediente va primero (0374 antes que 0375).
 function tieExp(a,b){ return expNumKey(a.n)-expNumKey(b.n) || ((a.n||'')<(b.n||'')?-1:(a.n||'')>(b.n||'')?1:0); }
@@ -652,7 +657,7 @@ function renderRows(res,terms){
       '<td class="c-ini"><button type="button" class="t-tit">'+hl(r.td,qv())+'</button><div class="t-aut">'+esc(r.a||'')+'</div></td>'+
       '<td class="c-com">'+esc(r.c||'—')+'</td>'+
       '<td class="c-fec">'+fmtFecha(fechaCorregida(r))+'</td>'+
-      '<td class="c-exp" title="'+esc(r.n)+'">'+esc(expCorto(r.n))+'<span class="fichalink">Ver ficha</span></td>'+
+      '<td class="c-exp" title="'+esc(r.n)+'">'+(esc(expCorto(r.n))||'<span class="sinexp">Sin expediente<span class="tdv"> todavía</span></span>')+'<span class="fichalink">Ver ficha</span></td>'+
       '<td class="c-ava">'+ruta(r)+'</td>';
     // toda la fila abre la ficha; el título es el botón para teclado y lectores
     tr.addEventListener('click',function(){ if(String(getSelection()))return; fichaOrigen=tr.querySelector('.t-tit'); openFicha(r); });
@@ -673,7 +678,7 @@ function openFicha(r){
   var part=label(r.p,r.or);
   var fechas=fechaCorregida(r)?fmtFecha(fechaCorregida(r)):'—';
   var exp=''+expCorto(r.n);
-  var perTexto=periodoTexto(r.n)||'periodo correspondiente';
+  var perTexto=periodoTexto(r.n);
   // Cita limpia. Para el Ejecutivo: "Iniciativa del Ejecutivo Federal" (sin
   // "(Ejecutivo)") y en vez de "Propone Ley de Ingresos…" se usa el nombre de
   // la ley ("la Ley de Ingresos de la Federación…").
@@ -685,7 +690,7 @@ function openFicha(r){
   var nombreCita = esEjec ? 'Ejecutivo Federal' : nn;
   var prefijo = esEjec ? 'Iniciativa del Ejecutivo Federal' : ('Iniciativa de '+nombreCita+(part?' ('+part+')':''));
   var accion = citaAccion(r);
-  var cita='"'+(accion? prefijo+', '+accion : prefijo)+', presentada el '+fechas+(/^Comisión/.test(perTexto)?' durante la ':' durante el ')+perTexto+', turnada a '+(r.c||'comisión')+'. Expediente '+exp+', SITL, Cámara de Diputados."';
+  var cita='"'+(accion? prefijo+', '+accion : prefijo)+', presentada el '+fechas+(perTexto?(/^Comisión/.test(perTexto)?' durante la ':' durante el ')+perTexto:'')+', turnada a '+(r.c||'comisión')+'. '+(exp?'Expediente '+exp:'Sin expediente asignado al '+fmtFecha(CORTE))+', SITL, Cámara de Diputados."';
   cita=cita.replace(/\s+/g,' ');
   var tit=(r.td||r.t||'').trim();
   var etiqueta=label(r.p,r.or);
@@ -698,28 +703,28 @@ function openFicha(r){
     '<div class="ficha-head">'+siglas(r.p,r.or)+
       '<h2 class="ficha-tit'+(tit.length>300?' enorme':tit.length>110?' largo':'')+'" id="fichaTit">'+esc(tit)+'</h2>'+
       '<button class="ficha-close" id="fichaClose" type="button" aria-label="Cerrar ficha"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button>'+
-      '<div class="ficha-sub">'+esc(nn)+(norm(nn)===norm(etiqueta)?'':', '+esc(etiqueta))+'<span>Expediente '+esc(exp)+'</span></div>'+
+      '<div class="ficha-sub">'+esc(nn)+(norm(nn)===norm(etiqueta)?'':', '+esc(etiqueta))+'<span>'+(exp?'Expediente '+esc(exp):'Sin expediente todavía')+'</span></div>'+
     '</div>'+
     '<div class="ficha-body">'+
       '<ol class="tl" aria-label="Avance de la iniciativa">'+
-        '<li><i></i><b>Presentada</b><span>'+fechas+', '+esc(perTexto)+'</span></li>'+
+        '<li><i></i><b>Presentada</b><span>'+fechas+(perTexto?', '+esc(perTexto):'')+'</span></li>'+
         '<li><i></i><b>Turno a comisión</b><span>'+esc(r.c||'—')+'</span></li>'+
-        '<li class="'+(st==='Aprobada'?'apro punt':cerrada?'cerr punt':'ahora punt')+'"><i></i><b>'+esc(st)+'</b><span>'+(st==='Aprobada'?'Según el SITL':'Estatus en el SITL')+' al 9 de diciembre de 2026</span></li>'+
+        '<li class="'+(st==='Aprobada'?'apro punt':cerrada?'cerr punt':'ahora punt')+'"><i></i><b>'+esc(st)+'</b><span>'+(st==='Aprobada'?'Según el SITL':'Estatus en el SITL')+' al '+fmtFecha(CORTE)+'</span></li>'+
         '<li class="fut"><i></i><b>Publicación en el DOF</b><span>'+(st==='Aprobada'?'El estatus Aprobada del SITL aún no confirma su publicación en el Diario Oficial de la Federación. ':cerrada?'':'Aún no se publica. ')+dof+'</span></li>'+
       '</ol>'+
       '<div class="ficha-cita">'+
         '<h3>Cita lista para copiar</h3>'+
-        '<div class="citabox">'+esc(cita).replace(esc(exp),'<span>'+esc(exp)+'</span>')+'</div>'+
+        '<div class="citabox">'+(exp?esc(cita).replace(esc(exp),'<span>'+esc(exp)+'</span>'):esc(cita))+'</div>'+
         '<button class="copybtn" id="copyCita" type="button">Copiar cita</button>'+
       '</div>'+
       '<div class="ficha-links">'+
-        (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'')+
+        (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'<span class="ono">El SITL aún no publica su PDF.</span> ')+
         (function(){
           var ga=r.ga||'';
           // es una liga real de Gaceta solo si el dominio es gaceta.diputados.gob.mx.
           // Si 'ga' apunta a la portada del SITL u otro enlace sin PDF de Gaceta,
           // no mostramos 'Publicación en Gaceta' enlazando: escribimos 'sin liga a Gaceta'.
-          if(!ga)return '';
+          if(!ga)return '<span class="ono">Sin liga a Gaceta.</span>';
           if(!/gaceta\.diputados\.gob\.mx/i.test(ga)){
             return '<span class="ono">Sin liga a Gaceta</span>';
           }
@@ -1072,8 +1077,8 @@ function exportCSV(){
   if(!lisT.length)return;
   var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte"]];
   lisT.forEach(function(r){
-    rows.push([r.n||'',(r.td||r.t).replace(/"/g,'""'),r.p||'',r.or||'',(r.a||'').replace(/"/g,'""'),
-      r.f||'',(r.c||'').replace(/"/g,'""'),r.s||'',r.u||'','9-dic-2026']);
+    rows.push([r.n||'Sin expediente todavía',(r.td||r.t).replace(/"/g,'""'),r.p||'',r.or||'',(r.a||'').replace(/"/g,'""'),
+      r.f||'',(r.c||'').replace(/"/g,'""'),r.s||'',r.u||r.ga||'',CORTE]);
   });
   var csv=rows.map(row=>row.map(c=>'"'+c+'"').join(',')).join('\n');
   var blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});
