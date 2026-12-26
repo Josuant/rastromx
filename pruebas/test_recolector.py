@@ -608,9 +608,20 @@ def test_enlaces_de_claves_viejas_siguen_sirviendo(tmp_path):
     filas = [{"k": "1PO1/0157-1PO1-24~96b086", "kp": ["SP-abc"], "n": "", "t": "Título", "a": "Paz Ana", "p": "MC", "f": "2024-10-02"}]
     votos = {"v": [{"id": "9", "a": "Decreto", "f": "2024-10-03", "t": [3, 1, 1, 1, 2, 8]}]}
     r = publicar.armar_enlaces(tmp_path, filas, votos, [{"id": "7", "n": "Paz Sol Ana Luz"}])
-    assert set(r) == {"i/1PO1_0157-1PO1-24~96b086.html", "i/SP-abc.html", "v/9.html", "d/7.html", "l/lgs.html"}
+    assert set(r) == {"i/1PO1_0157-1PO1-24~96b086.html", "i/SP-abc.html", "v/9.html", "d/7.html", "e/jalisco.html", "l/lgs.html"}
     assert r["i/SP-abc.html"] == r["i/1PO1_0157-1PO1-24~96b086.html"] and "02/10/2024" in r["i/SP-abc.html"]
     assert "3 a favor, 1 en contra, 1 abstención y 3 sin votar" in r["v/9.html"] and "Ana Luz Paz Sol" in r["d/7.html"]
+
+
+def test_cada_estado_tiene_enlace_e_imagen(tmp_path):
+    raiz = Path(__file__).parent.parent
+    estados = {d["entidad"] for d in almacen.leer(raiz / "datos" / "diputados.jsonl") if d.get("entidad")}
+    assert len(estados) == 32
+    for e in estados:
+        assert (raiz / "e" / f"{publicar.clave_estado(e)}.png").exists(), e
+    almacen.guardar(tmp_path / "diputados.jsonl", [{"clave": "7", "nombre": "Paz Sol Ana Luz", "entidad": "México"}])
+    p = publicar.armar_enlaces(tmp_path, [], {"v": []}, [])["e/estado-de-mexico.html"]
+    assert "representa al Estado de México" in p and "e/estado-de-mexico.png" in p and "../?estado=estado-de-mexico" in p
 
 
 # --- Minutas ---------------------------------------------------------------------------------

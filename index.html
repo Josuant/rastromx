@@ -663,7 +663,8 @@ button.fbtnlink:hover{background:var(--tinta)}
 .por-ple .lienzo{position:relative}.por-ple .lienzo::after{position:absolute;right:0;top:0;margin:0}
 /* ----- tarjetas de la portada ----- */
 .tcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
-.tsel{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-size:15px;font-weight:600;color:var(--tinta2)}.tsel select{height:48px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:16px;font-weight:700;max-width:230px}
+#compartelo{scroll-margin-top:72px}.tfila{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}.tenl{height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--tinta);color:#fff;font:700 15px var(--texto,inherit);cursor:pointer}.tenl[hidden]{display:none}
+.tsel{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--tinta2)}.tsel select{height:48px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:16px;font-weight:700;max-width:230px}
 .tg{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:14px}.tg span{display:grid;justify-items:center;gap:3px}.tg .siglas{width:36px;height:36px;font-size:11px}.tg b{font:700 18px/1.2 var(--rotulo)}
 .tv{margin-top:12px}.tv .mas{min-height:44px}
 .tc{background:var(--anden);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;min-height:390px}
@@ -2098,7 +2099,7 @@ function muestraDistritos(ds,texto){
   },function(){ h.textContent='No se pudieron cargar los datos. Revisa tu conexión.'; });
 }
 document.getElementById('visIn').addEventListener('change',function(ev){
-  if(ev.target.id==='bEstado'){ DF.e=ev.target.value; ponEstados(); if(VISTA!=='portada')src(); else if(DIP){ TARE=DF.e; pintaTarjetas(); } }
+  if(ev.target.id==='bEstado'){ DF.e=ev.target.value; ponEstados(); if(VISTA!=='portada')src(); else if(DIP){ TARE=DF.e; pintaTarjetas(); guardaURL(); } }
   if(ev.target.id==='bMunicipio'){
     var m=ev.target.value; document.getElementById('bSeccion').value='';
     if(!m){ document.getElementById('hallado').innerHTML=''; return; }
@@ -2301,7 +2302,7 @@ function bajaImagen(b,d){
     x.save(); x.translate(M,yG); x.scale(k,k); lienzoDe(x,d.fig); x.restore();
     x.textAlign='start'; x.fillStyle=gris; x.font='500 25px "Hanken Grotesk",sans-serif'; nota.forEach(function(t,i){ x.fillText(t,M,yN+i*34); });
     x.fillStyle=tinta; x.font='700 26px "Montserrat Alternates",sans-serif'; x.fillText('RastroMX',M+62,cv.height-44); marcaEn(x,M,cv.height-66,d.osc);
-    x.font='500 22px "Hanken Grotesk",sans-serif'; x.fillStyle=gris; x.textAlign='end'; x.fillText(BASE_URL.replace(/^https?:\/\//,'').replace(/(index\.html|\/)$/,''),W-M,cv.height-44);
+    x.font='500 22px "Hanken Grotesk",sans-serif'; x.fillStyle=gris; x.textAlign='end'; x.fillText(BASE_URL.replace(/^https?:\/\//,'').replace(/(index\.html|\/)$/,'').replace(/\/$/,'')+(d.sub||''),W-M,cv.height-44);
     cv.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='rastromx_'+d.arch+(DF.a&&!d.fija?'_'+DF.a:'')+'.png';
       function baja(){ a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); }
       var ar=ROTULO_IMG==='Compartir imagen'&&new File([bl],a.download,{type:'image/png'});
@@ -3004,7 +3005,8 @@ function lasTarjetas(){
   ].filter(Boolean);
 }
 /* Las de un estado. Nadie sale por su nombre con menos de 10 faltas: en estados chicos, 2 o 3 ya serían «la cifra más alta» */
-var TARE='', NOMBRA=10;
+var TARE='', TARP='', NOMBRA=10;      // TARP: el estado que pide el enlace, mientras cargan las diputaciones
+function claveEstado(e){ return e==='México'?'estado-de-mexico':plano(e).trim().replace(/ /g,'-'); }      // igual que publicar.py
 function nomEstado(e){ return e==='México'?'el Estado de México':e==='Ciudad de México'?'la Ciudad de México':e; }
 function tarjetasDe(e){
   var en=DIP.en.filter(function(p){ return p.e===e; }), n=en.length, E=nomEstado(e), corte=fmtFecha(CORTE), S='SITL, Cámara de Diputados, al '+corte, arch=function(a){ return a+'_'+plano(e).trim().replace(/ /g,'_'); };
@@ -3016,7 +3018,7 @@ function tarjetasDe(e){
   var og=Object.keys(gs).sort(function(a,b){ return gs[b]-gs[a]; }), fig=[];
   og.forEach(function(g,i){ var L=colorDe(g), x=i*146; fig.push({f:'c',x:x+44,y:44,r:44,c:L.c},{f:'t',x:x+44,y:53,t:L.s,s:26,p:700,m:1,a:'middle',c:L.t},{f:'t',x:x+44,y:136,t:mil(gs[g]),s:42,p:700,m:1,a:'middle',c:'#fff'}); });
   var l=[{k:'Quién representa a '+E,num:mil(n),tit:(n===1?'diputación representa a ':'diputaciones representan a ')+E,nota:plu?mil(n-plu)+' por distrito y '+mil(plu)+(plu===1?' plurinominal registrada':' plurinominales registradas')+' ahí.':'Todas por distrito.',
-    html:'<div class="tg">'+og.map(function(g){ return '<span>'+sig(g)+'<b>'+mil(gs[g])+'</b></span>'; }).join('')+'</div>',fig:fig,h:140,f:S,osc:1,arch:arch('representan')}];
+    html:'<div class="tg">'+og.map(function(g){ return '<span>'+sig(g)+'<b>'+mil(gs[g])+'</b></span>'; }).join('')+'</div><div class="tv"><button type="button" class="mas" data-ir="estado">Ver quiénes son</button></div>',fig:fig,h:140,f:S,osc:1,arch:arch('representan')}];
   // La votación más reciente en que hubo votos en contra
   var m=movimientos(60).filter(function(x){ return x.v&&x.v.t[1]>0&&DIP.pos[x.v.id]>=0; })[0];
   if(m){
@@ -3044,7 +3046,14 @@ function tarjetasDe(e){
 function pintaTarjetas(){
   var s=document.getElementById('tEstado'), c=document.getElementById('porTarj');
   if(s.options.length<2)DIP.en.map(function(p){ return p.e; }).filter(function(e,i,l){ return l.indexOf(e)===i; }).sort(function(a,b){ return a.localeCompare(b,'es'); }).forEach(function(e){ s.add(new Option(e==='México'?'Estado de México':e,e)); });
+  if(TARP){
+    var pide=TARP; TARP=''; TARE=[].map.call(s.options,function(o){ return o.value; }).filter(function(e){ return e&&claveEstado(e)===pide; })[0]||'';
+    if(TARE){ DF.e=TARE; if(SEC)ponEstados(); if(!scrollY)document.getElementById('compartelo').scrollIntoView({behavior:'instant'}); }
+    else{ var a=document.getElementById('aviso'); a.hidden=false; a.firstElementChild.textContent='No encontramos el estado de este enlace. Elígelo en la lista.'; }
+  }
   s.disabled=false; s.value=TARE; TARE=s.value;
+  document.getElementById('tTitulo').textContent=TARE?nomEstado(TARE).replace(/^(el|la) /,'')+' en la Cámara de Diputados':'Compártelo';
+  var be=document.getElementById('tEnlace'); be.hidden=!TARE; be.textContent=ROTULO_ENLACE;
   TARJ=TARE?tarjetasDe(TARE):lasTarjetas(); c.scrollLeft=0;
   c.innerHTML=TARJ.map(function(t,i){
     return '<article class="tc'+(t.osc?' osc':'')+'"><h3>'+t.k+'</h3><p class="tn">'+t.num+'</p><p class="tq">'+t.tit+'</p><p class="td">'+esc(t.nota)+'</p>'+(t.html||'')+
@@ -3054,7 +3063,7 @@ function pintaTarjetas(){
 function compTarjeta(b,t){
   var f=(t.fig||[]).slice(), y=t.h||0;
   if(t.l&&t.l.length<3)t.l.forEach(function(p){ var L=colorDe(p.g), o=t.osc; f.push({f:'c',x:40,y:y+40,r:40,c:L.c},{f:'t',x:40,y:y+49,t:L.s,s:25,p:700,m:1,a:'middle',c:L.t},{f:'t',x:102,y:y+34,t:nombreNatural(p.n),s:36,p:700,c:o?'#fff':'#111'},{f:'t',x:102,y:y+72,t:lugarDe(p),s:27,c:o?'#c9c9c3':'#565652'}); y+=104; });
-  bajaImagen(b,{num:t.num,tit:t.tim||t.tit,nota:t.nota+' Fuente: '+t.f+'.',fig:f,w:1060,h:y,osc:t.osc,arch:t.arch,fija:1,junto:1});
+  bajaImagen(b,{num:t.num,tit:t.tim||t.tit,nota:t.nota+' Fuente: '+t.f+'.',fig:f,w:1060,h:y,osc:t.osc,arch:t.arch,fija:1,junto:1,sub:TARE?'/e/'+claveEstado(TARE):''});
 }
 function verPortada(){
   pintaVista();
@@ -3067,7 +3076,7 @@ function verPortada(){
     '<div class="por-ple"><div class="luces" role="group" aria-label="Qué se resalta">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===porLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
     '<div class="lienzo" id="porLienzo"></div><div class="detalle bdet" id="porDet" aria-live="polite"></div>'+
     '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. '+periodoPortada()[1]+'. <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
-  por.innerHTML='<section class="por-s"><div class="ancho"><h2>Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
+  por.innerHTML='<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
     '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos.</p>'+
       movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div></div></section>'+
     '<section class="por-s" id="porNoti" hidden><div class="ancho"><h2>Noticias del Congreso</h2><p>Los titulares más recientes de Expansión Política, tal como los publica. RastroMX no los escribe ni los elige. <a href="metodologia.html#noticias">Por qué este medio</a></p><div class="noti"></div></div></section>'+
@@ -3088,13 +3097,15 @@ function irDesde(b){
   var per=periodoPortada()[0], k=b.dataset.ir;
   if(k==='luz'||k==='ausencias')saleA('diputados',function(){ DF.o=k==='luz'?LUCES[porLuz][4]:k; DF.a=k==='luz'?per:''; });
   else if(k==='rapidas'||k==='repetidas')saleA('senales',function(){ if(k==='repetidas')MOV=k; });
+  else if(k==='estado'){ var e=TARE; saleA('diputados',function(){ DF.e=e; }); }
   else if(k==='minutas')saleA('minutas',function(){ MOV='Pendiente'; });
   else if(k)saleA(k==='todas'?'':k,function(){});
 }
-document.getElementById('portada').addEventListener('change',function(ev){ if(ev.target.id==='tEstado'&&DIP){ TARE=ev.target.value; pintaTarjetas(); } });
+document.getElementById('portada').addEventListener('change',function(ev){ if(ev.target.id==='tEstado'&&DIP){ TARE=ev.target.value; pintaTarjetas(); guardaURL(); } });
 document.getElementById('portada').addEventListener('click',function(ev){
   var b=ev.target.closest('button'); if(!b)return; var d=b.dataset;
-  if(d.tarj)compTarjeta(b,TARJ[d.tarj]);
+  if(b.id==='tEnlace')comparte(b,enlaceA('e',claveEstado(TARE)),document.getElementById('tTitulo').textContent);
+  else if(d.tarj)compTarjeta(b,TARJ[d.tarj]);
   else if(d.dip)abreDip(b);
   else if(d.voto)saleA('votaciones',function(){ VOTO=d.voto; });
   else if(d.sem)saleA('cambios',function(){ SEMANA=lunes(d.sem); MOV='Desechada'; document.getElementById('fCom').value=d.com; });
@@ -3170,6 +3181,7 @@ function buscaClave(k){
 function direccion(conFicha){
   var p=new URLSearchParams();
   if(VISTA&&VISTA!=='portada')p.set('vista',VISTA);
+  if(VISTA==='portada'&&(TARE||TARP))p.set('estado',TARE?claveEstado(TARE):TARP);
   if(VISTA==='cambios'&&SEMANA)p.set('semana',SEMANA);
   if(VISTA&&MOV)p.set('tipo',MOV);
   if(LEY&&!PROPIAS[VISTA])p.set('ley',LEY.k);
@@ -3217,6 +3229,7 @@ function leeURL(){
   var kl=PROPIAS[VISTA]?'':p.get('ley'); LEY=LEYES&&kl&&leyPor[kl]||null;
   if(kl&&!LEYES)cargaLeyes().then(function(){ if(new URLSearchParams(location.search).get('ley')===kl)leeURL(); },function(){
     var a=document.getElementById('aviso'); a.hidden=false; a.firstElementChild.textContent='No se pudo cargar la ley de este enlace. Revisa tu conexión y recarga la página.'; });
+  TARE=''; TARP=VISTA==='portada'&&p.get('estado')||'';
   if(VISTA==='cambios'){
     if(/^\d{4}-\d\d-\d\d$/.test(s||'')&&!isNaN(new Date(s+'T00:00:00Z'))&&lunes(s)>=primeraSem&&lunes(s)<=ultimaSem)SEMANA=lunes(s);
     if(TIPOS.some(function(x){ return x[0]===t; }))MOV=t;
@@ -3229,7 +3242,7 @@ function leeURL(){
   if(VISTA==='temas'){ TMG=p.get('grupo')||''; if(TMG&&!PARTYCOL[TMG]){ malos.push('el partido «'+TMG+'»'); TMG=''; } }
   SENTIDO=p.get('significado')==='1';
   if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||''};
-  src();
+  src(); if(VISTA==='portada'&&DIP)pintaTarjetas();
   var k=p.get('ficha'), r=k&&buscaClave(k), av=document.getElementById('aviso');
   av.hidden=!k||!!r;
   av.firstElementChild.textContent=k&&!r?'No encontramos la iniciativa de este enlace. Búscala por título, autor o expediente.':'';
