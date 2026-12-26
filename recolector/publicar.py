@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, cruces
+from . import almacen, cruces, significado
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -434,6 +434,7 @@ def archivos(datos):
         salida[f"exhortos/{i}.json"] = js(g) + "\n"
     for i, g in enumerate(armar_resumenes(registros)):
         salida[f"resumenes/{i}.json"] = js(g) + "\n"
+    salida["significado/iniciativas.bin"] = significado.armar(datos, registros)      # en el mismo orden que datos.js
     return salida, filas, corte
 
 

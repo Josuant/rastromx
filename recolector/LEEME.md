@@ -53,6 +53,20 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/estado.jsonl` | Resultado de la última corrida y fecha de la última buena, por fuente |
 | `datos/correcciones.json` | Correcciones a mano, por clave. El dato oficial no se altera |
 
+## Relacionadas por significado
+
+La carpeta `significado/` alimenta la lista del mismo nombre en el sitio. Solo se descarga si alguien la pide.
+
+| Archivo | Qué es | Cuándo cambia |
+|---|---|---|
+| `coloquial.txt` | Habla común y sus términos legales | A mano, cuando se quiera. No hay que volver a publicar |
+| `palabras.txt`, `palabras.bin` | Una dirección por palabra: las de temas parecidos apuntan hacia el mismo lado | Casi nunca, con `python -m recolector.palabras` |
+| `iniciativas.bin` | La dirección y las palabras de cada iniciativa, en el orden de `datos.js` | Cada día, con `recolector.publicar` |
+| `buscar.js` | Compara la búsqueda en el navegador. Hace las mismas cuentas que `recolector/significado.py` | Con el código |
+
+La tabla de palabras sale del modelo abierto [potion-multilingual-128M](https://huggingface.co/minishlab/potion-multilingual-128M)
+(licencia MIT). La lista de palabras usuales es de [wordfreq](https://github.com/rspeer/wordfreq) (datos CC BY-SA 4.0).
+
 ## La clave de una iniciativa
 
 El SITL no da un identificador a todas. Se usa:

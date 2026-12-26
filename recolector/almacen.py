@@ -16,7 +16,7 @@ def _escribir(ruta, texto):
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     tmp = ruta.with_name(ruta.name + ".tmp")
-    tmp.write_text(texto, encoding="utf-8")
+    tmp.write_bytes(texto if isinstance(texto, bytes) else texto.encode("utf-8"))
     os.replace(tmp, ruta)   # o queda entero lo nuevo, o queda entero lo viejo
 
 

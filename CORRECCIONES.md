@@ -217,3 +217,11 @@ Segundo repaso de las dos revisiones externas. No cambia datos, conteos, filtros
 - **Celular**: «Limpiar todo» cierra los filtros; el menú se desvanece en la orilla cuando hay más secciones; las barras por semana y los enlaces son más fáciles de tocar (se dibujan 14 semanas en lugar de 16).
 - **«Qué cambió»**: la fecha de cada fila dice «Presentada», y se avisa cuando es la semana más reciente.
 - **Exportar CSV**: mientras carga muestra «…» y no «0».
+
+## 23. Relacionadas por significado (26/12/2026)
+
+- **Lista nueva y aparte**: con «Buscar por significado» aparecen hasta 20 iniciativas del mismo tema, aunque usen otras palabras. No cambia los resultados, su conteo, su orden ni el CSV. Respeta los demás filtros y no repite lo que ya salió.
+- **Con qué compara**: título, resumen y texto oficiales, más un diccionario público del habla común (`significado/coloquial.txt`). La pantalla dice qué términos añadió el diccionario.
+- **Prueba**: 70 búsquedas escritas como habla la gente, calificadas a mano. Con 30 se eligió el método; en las otras 40, 36 traen al menos una iniciativa útil entre las 5 primeras. Sin el diccionario eran 30.
+- **Límite**: el diccionario se escribió conociendo las 70 búsquedas, y todo es del mismo autor. Con búsquedas reales el acierto puede ser menor.
+- **Corrección**: sin resultados, «Exportar CSV» vuelve a decir 0. Desde la sección 22 se quedaba en «…».
