@@ -15,6 +15,7 @@ from .fuentes.gaceta_textos import SITIO, leer_dia, partes
 from .texto import llano
 
 MINIMO = 1500      # letras: con menos texto no se juzga
+BREVE = 5          # palabras: un resumen más corto no basta para descartar un enlace
 LEGIBLE = 0.8      # parte de las palabras del documento que debe existir en títulos y resúmenes
 # (título, resumen): qué tanto debe decir el documento de cada uno. Por debajo de ambos, es de otra
 OTRA_PERSONA = ((0.8, 0.65),)
@@ -75,6 +76,8 @@ def _ajenas(datos, *_):
             continue
         if dia not in dias:
             dias[dia] = leer_dia(datos, dia)
+        if len(resumen[r["clave"]]) < BREVE:
+            continue
         texto = dias[dia].get(r["gaceta_url"].replace(SITIO, ""), "")
         if dice("t", titulo[r["clave"]], llano(texto[:4000]).replace(" ", "")) >= 0.8:        # la gran mayoría
             continue

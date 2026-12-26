@@ -2,6 +2,7 @@
 import copy
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -849,6 +850,13 @@ def test_detecta_el_enlace_que_abre_otra_iniciativa(tmp_path):
     assert {r["clave"]: r["gaceta_url"] for r in enlaces.sin_ajenas(tmp_path, l)}["b"].endswith("/x")
 
 
+def test_un_resumen_de_una_linea_no_descarta_el_enlace(tmp_path):
+    t = "Proyecto de decreto que deroga diversas disposiciones de la Ley de Protección al Ahorro Bancario, para eliminación del FOBAPROA y en materia de finanzas"
+    l = [_reg("a", t, "Erigir la eliminación del Fobaproa.", "Grupo Parlamentario PRI", "20241210", "Iniciativa1")]
+    _caso(tmp_path, l, {"/Gaceta/66/2024/x/20241210-II-2.html#Iniciativa1": "Se derogan los transitorios quinto y sexto de la Ley de Protección al Ahorro Bancario, para eliminar el Fobaproa. " * 30})
+    assert not enlaces.ajenas(tmp_path)
+
+
 def test_un_documento_ilegible_o_corto_no_se_juzga(tmp_path):
     l = [_reg("b", "Proyecto de decreto que reforma la Ley General de Salud, en materia de geriatría", VEJEZ, "Mar Ríos Eva", "20260203", "Iniciativa1")]
     u = "/Gaceta/66/2026/x/20260203-II-2.html#Iniciativa1"
@@ -871,3 +879,62 @@ def test_presentada_otra_vez(tmp_path):
     _caso(tmp_path, l, dd)
     m = repetidas.anteriores(tmp_path)
     assert m == {"b": "a2", "c": "b"}        # ni las del mismo día, ni las de otra persona, ni un texto distinto
+
+
+# --- Páginas escaneadas -------------------------------------------------------------------
+def _tsv(*parrafos, conf=95):
+    filas = ["\t".join(["5", "1", str(b), "1", "1", str(i), "0", "0", "9", "9", str(conf), w]) for b, p in enumerate(parrafos, 1) for i, w in enumerate(p.split(), 1)]
+    return "\n".join(["level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext", *filas])
+
+
+def test_texto_de_una_imagen_por_parrafos_y_sin_guiones_de_corte():
+    t = "Que reforma la Ley de Aguas Nacio- nales en materia de concesiones para uso agrícola y pecuario en zonas de veda"
+    assert gaceta_textos.texto_tsv(_tsv(t, "Segundo párrafo")).split("\n\n") == [t.replace("Nacio- nales", "Nacionales"), "Segundo párrafo"]
+    assert gaceta_textos.texto_tsv(_tsv(t, conf=40)) == ""            # firmas y sellos
+    assert gaceta_textos.texto_tsv(_tsv("Rúbrica")) == "" and gaceta_textos.texto_tsv("") == ""
+
+
+def test_pdf_escaneado_usa_lo_leido_y_lo_cuenta():
+    largo = "Texto de la iniciativa que se repite para llenar la página completa. " * 3
+    r = gaceta_textos.leer_pdf(["CONTENIDO", "", "", "B " + largo], ["page=2", "page=4"], {2: "A " + largo})
+    assert r["page=2"]["texto"].startswith("A ") and (r["page=2"]["escaneadas"], r["page=2"]["sin_texto"]) == (1, 1)
+    assert r["page=4"]["escaneadas"] == 0
+
+
+def test_lo_escaneado_se_intenta_leer_una_sola_vez():
+    ruta = "/PDF/66/2026/dic/20261208-II-1-5.pdf"
+    dirs = {"a": "https://gaceta.diputados.gob.mx" + ruta + "#page=2"}
+    ficha = {"ancla": "page=2", "letras": 0, "paginas": 9, "sin_texto": 9}
+    assert gaceta_textos.pendientes(dirs, {ruta: {"textos": [ficha]}}) == {}
+    assert gaceta_textos.pendientes(dirs, {ruta: {"textos": [ficha]}}, imagenes=True) == {"20261208": {ruta: {"page=2"}}}
+    assert gaceta_textos.pendientes(dirs, {ruta: {"textos": [{**ficha, "escaneadas": 0}]}}, imagenes=True) == {}
+
+
+def test_partir_conserva_lo_que_main_cambio_despues(tmp_path):
+    def git(*a):
+        return subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@x", *a], cwd=tmp_path, check=True, capture_output=True, text=True).stdout
+    def pon(**f):
+        for n, t in f.items():
+            (tmp_path / "datos" / n).write_text(t)
+        git("add", "-A"), git("commit", "-qm", "x")
+    (tmp_path / "datos").mkdir()
+    git("init", "-qb", "main")
+    pon(a="1", b="1", c="1")
+    git("checkout", "-qb", "diaria")
+    pon(a="diaria", b="diaria", nuevo="diaria")
+    git("checkout", "-q", "main")
+    pon(b="main", c="main")
+    subprocess.run(["bash", str(Path(publicar.__file__).parent / "partir.sh"), "diaria"], cwd=tmp_path, check=True)
+    assert {p.name: p.read_text() for p in (tmp_path / "datos").iterdir()} == {"a": "diaria", "b": "main", "c": "main", "nuevo": "diaria"}
+
+
+def test_presentada_otra_vez_aguanta_errores_de_lectura(tmp_path):
+    t = "Proyecto de decreto que reforma la Ley de Aguas Nacionales, en materia de pozos agrícolas"
+    palabras = (t + " " + " ".join(f"palabra{i}" for i in range(600))).split()
+    malo = " ".join("xx" if i % 50 == 7 else w for i, w in enumerate(palabras))         # 2 % mal leídas
+    l = [_reg("a", t, AGUA, "Sol Paz Ana", "20250204", "Iniciativa1"), _reg("b", t, AGUA, "Sol Paz Ana", "20250909", "Iniciativa1")]
+    u = "/Gaceta/66/2025/x/20250909-II-2.html"
+    _caso(tmp_path, l, {"/Gaceta/66/2025/x/20250204-II-2.html#Iniciativa1": " ".join(palabras), u + "#Iniciativa1": malo})
+    assert repetidas.anteriores(tmp_path) == {}
+    almacen.guardar(tmp_path / "textos.jsonl", [{"clave": u, "dia": "20250909", "textos": [{"ancla": "Iniciativa1", "letras": 9, "escaneadas": 3}]}])
+    assert repetidas.anteriores(tmp_path) == {"b": "a"}
