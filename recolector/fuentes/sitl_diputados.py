@@ -4,9 +4,11 @@ import re
 from lxml import html
 
 from ..calidad import revisar_comun
+from ..red import ErrorDescarga
 from ..texto import limpio
 
 NOMBRE = "diputados"
+SIN_BITACORA = ("correo", "suplente")
 BASE = "https://sitl.diputados.gob.mx/LXVI_leg/"
 LOGOS = {"morena": "MORENA", "pan": "PAN", "pri": "PRI", "pvem": "PVEM", "verde": "PVEM", "logvrd": "PVEM", "pt": "PT", "mc": "MC",
          "movimiento": "MC", "ind": "IND", "sin": "IND", "sp": "IND"}
@@ -41,9 +43,26 @@ def leer_pagina(texto):
     return filas
 
 
+def leer_contacto(texto):
+    """Correo oficial y suplente. De la ficha no se guarda nada más."""
+    t = limpio(html.fromstring(texto).text_content())
+    correo = re.search(r"[\w.+-]+@(?:congreso|diputados?)\.gob\.mx", t, re.I)
+    suplente = re.search(r"Suplente: ?(.*?) ?(?:COMISIONES A LAS|AOS\.init|Secretaría General|$)", t)
+    return {"correo": correo[0].lower() if correo else "", "suplente": suplente[1] if suplente else ""}
+
+
 def bajar(cliente, anteriores=(), **_):
     p = cliente.pedir(BASE + "listado_diputados_gpnp.php?tipot=TOTAL", ("Listado de Diputados",))
-    return sorted(leer_pagina(p.texto), key=lambda r: int(r["clave"]))
+    registros = sorted(leer_pagina(p.texto), key=lambda r: int(r["clave"]))
+    antes = {a["clave"]: a for a in anteriores if "correo" in a}
+    for r in registros:                 # la ficha de cada persona se abre una sola vez
+        a = antes.get(r["clave"])
+        try:
+            r.update({c: a[c] for c in ("correo", "suplente")} if a
+                     else leer_contacto(cliente.pedir(r["ficha_url"], ("Principio de elecci",)).texto))
+        except ErrorDescarga:
+            pass                        # se intenta en la próxima corrida
+    return registros
 
 
 def revisar(registros, anteriores, rev, hoy):

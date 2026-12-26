@@ -105,3 +105,16 @@ descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
   dictamen reúne varias. Las que no se pueden ligar con certeza se muestran sin iniciativa.
 - **Senado y DOF.** Fechas y enlace del listado de dictámenes del SITL. En un dictamen la
   fecha del DOF es anterior a la votación (error de captura) y no se muestra.
+
+## 13. Personas, comisiones y distritos
+
+- **Tu diputado.** La sección o el municipio se convierten en distrito con el catálogo del
+  INE. La sección escrita no se guarda ni se manda a ningún lado.
+- **Ausencias.** «Ausente» y «solo asistencia» entre las votaciones en que la persona estaba
+  en funciones. El SITL no distingue las justificadas, y el sitio lo dice.
+- **Distinto a su grupo.** Votó en otro sentido que más de la mitad de quienes votaron en su
+  grupo. No cuentan ausencias, independientes, empates ni grupos con menos de 3 votos. Se usa
+  el grupo que tenía el día de la votación.
+- **Iniciativas de una persona.** Las que el SITL registra a su nombre como proponente. No
+  incluye aquellas a las que se sumó.
+- **Reelección.** El sitio enlaza la lista oficial de la Cámara; no la copia.

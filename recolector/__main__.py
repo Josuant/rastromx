@@ -1,4 +1,4 @@
-"""python -m recolector [fuente ...]   (sin nombres, corre todas)"""
+"""python -m recolector [fuente ...]   (sin nombres, corre las diarias)"""
 import argparse
 import sys
 import traceback
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import almacen
 from .calidad import Revision
-from .fuentes import FUENTES
+from .fuentes import DIARIAS, FUENTES
 from .red import Cliente, ClienteDeArchivo
 
 
@@ -30,7 +30,7 @@ def correr(modulo, cliente, datos, ahora):
     # Un expediente recién asignado es la misma iniciativa, no una baja y un alta
     nuevas = modulo.renombradas(registros) if hasattr(modulo, "renombradas") else {}
     previos = [{**a, "clave": nuevas.get(a["clave"], a["clave"])} for a in antes]
-    cambios = almacen.comparar(previos, registros, ahora[:10]) if antes else []
+    cambios = almacen.comparar(previos, registros, ahora[:10], getattr(modulo, "SIN_BITACORA", ())) if antes else []
     almacen.guardar(ruta, registros)
     almacen.anexar(datos / "cambios" / f"{modulo.NOMBRE}.jsonl", cambios)
     tipos = {t: sum(c["tipo"] == t for c in cambios) for t in ("alta", "cambio", "baja")}
@@ -55,7 +55,7 @@ def main(argv=None):
                else Cliente(a.cruda / ahora[:19].replace(":", ""), pausa=a.pausa))
     estado = {i["fuente"]: i for i in almacen.leer(a.datos / "estado.jsonl")}
     fallas = 0
-    for nombre in a.fuentes or FUENTES:
+    for nombre in a.fuentes or DIARIAS:
         i = correr(FUENTES[nombre], cliente, a.datos, ahora)
         # Se recuerda la última vez que salió bien aunque hoy falle
         i["ultima_buena"] = ahora if i["resultado"] == "ok" else estado.get(nombre, {}).get("ultima_buena")

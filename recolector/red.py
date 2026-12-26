@@ -52,11 +52,12 @@ class Cliente:
                 self.dormir(falta)
         self._ultima[sitio] = self.reloj()
 
-    def pedir(self, url, debe_tener=(), codificacion="utf-8"):
+    def pedir(self, url, debe_tener=(), codificacion="utf-8", cierre="</html>"):
         """Devuelve la página completa o lanza ErrorDescarga.
 
         `debe_tener`: textos que prueban que es la página correcta y no un
         aviso de error o un bloqueo servido con código 200.
+        `cierre`: con qué termina un documento completo.
         """
         sitio = urlparse(url).netloc
         if self._fallas.get(sitio, 0) >= self.fallas_max:
@@ -70,7 +71,7 @@ class Cliente:
                 r = self.sesion.get(url, timeout=self.espera)
                 if r.status_code == 200:
                     texto = r.content.decode(codificacion, "replace")
-                    motivo = self._incompleta(texto, debe_tener)
+                    motivo = self._incompleta(texto, debe_tener, cierre)
                     if not motivo:
                         self._fallas[sitio] = 0
                         return self._archivar(url, texto, r.content)
@@ -89,8 +90,8 @@ class Cliente:
         raise ErrorDescarga(f"{url}: {motivo}")
 
     @staticmethod
-    def _incompleta(texto, debe_tener):
-        if "</html>" not in texto[-3000:].lower():
+    def _incompleta(texto, debe_tener, cierre="</html>"):
+        if cierre not in texto[-3000:].lower():
             return "la página llegó cortada"
         for t in debe_tener:
             if t not in texto:
@@ -120,7 +121,7 @@ class ClienteDeArchivo:
             self.indice[d["url"]] = d
         self.peticiones = 0
 
-    def pedir(self, url, debe_tener=(), codificacion="utf-8"):
+    def pedir(self, url, debe_tener=(), codificacion="utf-8", cierre=""):
         d = self.indice.get(url)
         if not d:
             raise ErrorDescarga(f"{url}: no está en {self.carpeta}")
