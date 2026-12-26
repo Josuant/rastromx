@@ -111,7 +111,7 @@ table.res{width:100%;border-collapse:collapse;table-layout:fixed}
 .res tbody tr{cursor:pointer}
 .res tbody tr:hover{background:#f7f7f5}
 .siglas{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 12.5px/1 var(--rotulo);flex:none}
-.t-tit{border:0;background:none;padding:0;text-align:left;font-weight:700;font-size:16.5px;line-height:1.27;display:block}
+.t-tit{border:0;background:none;padding:0;text-align:left;font-weight:700;font-size:16.5px;line-height:1.27;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .t-tit:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .hl{box-shadow:inset 0 -.42em var(--aprobada-soft)}
 .t-aut{color:var(--tinta2);font-size:14.5px;margin-top:2px}
@@ -142,6 +142,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 .ficha-head .siglas{margin-left:3px}
 .ficha-tit{font-size:26px;line-height:1.14;overflow-wrap:break-word}
 .ficha-tit.largo{font-size:20px;line-height:1.2}
+.ficha-tit.enorme{font-size:16px;line-height:1.4}
 .ficha-sub{grid-column:2;margin-top:8px}
 .ficha-sub span{display:block;color:var(--tinta2)}
 .ficha-close{grid-column:3;grid-row:1;width:44px;height:44px;border:3px solid var(--tinta);background:#fff;border-radius:50%;display:grid;place-items:center;padding:0}
@@ -265,6 +266,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
   .ficha-head{padding:16px 14px 6px 14px;gap:0 10px}
   .ficha-tit{font-size:21px}
   .ficha-tit.largo{font-size:18px}
+  .ficha-tit.enorme{font-size:15px}
   .ficha-body{padding:6px 14px 36px}
   .tl li{padding-bottom:16px}
   .onta{grid-template-columns:80px minmax(0,1fr) auto;gap:8px;padding:12px 0}
@@ -337,7 +339,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 
 <footer><div class="ancho">
   <nav class="menu">
-    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), extraídos el 25-dic-2026, corte 9-dic-2026. Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
+    <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), extraídos el 25-dic-2026, corte 9-dic-2026. Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. La búsqueda es por palabras, en singular o plural; entre comillas se busca la frase exacta. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
     <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
   </nav>
@@ -348,7 +350,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx16"></script>
+<script src="datos.js?v=rmx17"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -388,21 +390,19 @@ function nombreNatural(a){
   if(w.length===4)return [w[2],w[3],w[0],w[1]].join(' ');
   return [w[2],w[0],w[1]].join(' ');
 }
-// Verbo + objeto para la cita: convierte el título en una cláusula de acción
-// ("que reforma el artículo 4o…") en lugar de "sobre el artículo 4o".
+// Cláusula de la cita: el título oficial tal como lo escribe el SITL ("con
+// proyecto de decreto por el que se reforman…"). Así concuerda siempre.
 function citaAccion(r){
-  var t=(r.td||r.t||'').trim().replace(/\s+/g,' ').replace(/\.\s*$/,'');
+  var t=(r.t||'').trim().replace(/\s+/g,' ').replace(/[.\s]+$/,'');
   if(!t)return '';
-  t=t.charAt(0).toLowerCase()+t.slice(1);
-  if(/^(propone|expide)\b/i.test(t)){
-    // "Propone Ley de Ingresos…" → "propone la Ley de Ingresos…"
-    t=t.replace(/^(propone|expide)\s+(ley)\b/i,'$1 la $2');
-  }
-  return 'que '+t;
+  // El SITL a veces repite el arranque ("…que Proyecto de decreto que", "que que")
+  var m=t.match(/^(?:(?:que\s+)?p\S+ de decre\S*?,?\s+)+/i);
+  if(!m)return 'titulada «'+t+'»';
+  return 'con proyecto de decreto '+t.slice(m[0].length).replace(/^(?:que\s+)+(?=que\s|por el que\s|por la que\s|para\s)/i,'').replace(/^((?:por el )?que\s+)que\s+/i,'$1').replace(/^(Que|Por|Para)\s/,function(x){return x.toLowerCase();});
 }
 // ¿la búsqueda es (básicamente) el nombre de este autor?
 function esBusquedaAutor(autor){
-  var q=F.q||''; if(!q)return false;
+  var q=F.q.replace(/["“”«»]/g,' ').trim(); if(!q)return false;
   var at=norm(autor).split(/\s+/).filter(w=>w.length>2);
   var qt=q.split(/\s+/).filter(w=>w.length>1);
   if(!qt.length||!at.length)return false;
@@ -410,6 +410,57 @@ function esBusquedaAutor(autor){
 }
 
 var DATOS=window.DATOS||[];
+/* ---- BÚSQUEDA ----
+   Se busca por palabras, no por pedazos: "IVA" no debe encontrar "iniciativa".
+   - Palabra de 4 letras o más: desde su inicio ("femini" → feminicidio), en
+     singular o plural ("pensiones" → pensión).
+   - Hasta 3 letras: palabra completa (IVA, PT, PAN). Si nadie la usa como
+     palabra (se está escribiendo), desde el inicio.
+   - "Entre comillas": la frase exacta.
+   - Siglas: también el nombre oficial completo.
+   - Expediente: 0425-2PO2-26 o su número con ceros (0425). */
+var SIGLAS={
+  iva:['impuesto al valor agregado'], isr:['impuesto sobre la renta'],
+  ieps:['impuesto especial sobre produccion y servicios'], cff:['codigo fiscal de la federacion'],
+  imss:['instituto mexicano del seguro social','ley del seguro social'],
+  issste:['instituto de seguridad y servicios sociales de los trabajadores del estado'],
+  infonavit:['instituto del fondo nacional de la vivienda para los trabajadores'],
+  ine:['instituto nacional electoral'], ia:['inteligencia artificial'],
+  scjn:['suprema corte de justicia de la nacion'], asf:['auditoria superior de la federacion'],
+  cndh:['comision nacional de los derechos humanos'], cfe:['comision federal de electricidad'],
+  pemex:['petroleos mexicanos'], sat:['servicio de administracion tributaria'],
+  pef:['presupuesto de egresos de la federacion'], lif:['ley de ingresos de la federacion'],
+  unam:['universidad nacional autonoma de mexico'], ipn:['instituto politecnico nacional']
+};
+function plano(s){ return ' '+norm(s).replace(/[^a-z0-9]+/g,' ').trim()+' '; }
+DATOS.forEach(function(r){ r._td=plano(r.td); r._t=plano(r.t); r._w=plano(r.w); r._tc=plano(r.tc); r._x=r._w+r._td+r._t+plano(r.ws); r._n=norm(expCorto(r.n)); });
+function singular(t){
+  if(t.length>4&&/[^aeiou]es$/.test(t))return t.slice(0,-2);
+  return t.length>3&&/[aeiou]s$/.test(t)?t.slice(0,-1):t;
+}
+var busCache={};
+// Cada término es una lista de alternativas; basta con que aparezca una.
+function terminos(q){
+  if(busCache.q===q)return busCache.v;
+  var out=[], resto=norm(q).replace(/["“”«]([^"“”»]*)["“”»]/g,function(_,f){ f=plano(f); if(f.trim())out.push([f]); return ' '; });
+  resto=resto.replace(/(?:\b[12](?:po|cp)[123]\/)?\b(\d{1,4}-[12](?:po|cp)[123](?:-\d\d(?:\d\d)?)?)\b(?:\.pdf)?/g,function(_,e){ var p=e.split('-'); p[0]=('000'+p[0]).slice(-4); if(p[2])p[2]=p[2].slice(-2); out.push([{exp:p.join('-')}]); return ' '; });
+  plano(resto).trim().split(' ').filter(Boolean).forEach(function(t){
+    var s=singular(t), alt;
+    if(/^0\d{3}$/.test(t)){ out.push([' '+t+' ',{exp:t+'-'}]); return; }
+    if(s.length>3)alt=[' '+s];
+    else {
+      alt=[' '+t+' ']; if(s!==t)alt.push(' '+s+' ');
+      if(!DATOS.some(function(r){ return alt.some(function(a){ return r._x.indexOf(a)>=0; }); }))alt=[' '+t];
+    }
+    (SIGLAS[t]||[]).forEach(function(f){ alt.push(' '+f+' '); });
+    out.push(alt);
+  });
+  busCache={q:q,v:out}; return out;
+}
+function hay(texto,alt){ return alt.some(function(a){ return typeof a==='string'&&texto.indexOf(a)>=0; }); }
+function coincide(r,terms){
+  return terms.every(function(alt){ return hay(r._x,alt)||alt.some(function(a){ return a.exp&&r._n.indexOf(a.exp)===0; }); });
+}
 document.getElementById("tot").textContent= DATOS.length.toLocaleString("es-MX");
 
 // Líneas por partido u origen: c color, t texto sobre el color, v color sobre
@@ -432,7 +483,7 @@ document.querySelector('#fPartido').appendChild(Object.assign(document.createEle
 Object.keys(PARTYCOL).forEach(function(k){
   var o=document.createElement('option');o.value=k;o.textContent=k;document.getElementById('fPartido').appendChild(o);
 });
-Object.keys(cs).sort().slice(0,45).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;document.getElementById('fCom').appendChild(o);});
+Object.keys(cs).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;document.getElementById('fCom').appendChild(o);});
 
 /* ---- estado de filtros ---- */
 var F={p:'',s:'',c:'',d1:'',d2:'',q:''};
@@ -447,7 +498,7 @@ function getF(){
   F.q=norm(document.getElementById('q').value).trim();
 }
 function fmtFecha(iso){ if(!iso)return ''; var d=iso.split('-'); return d[2]+'/'+d[1]+'/'+d[0]; }
-function expCorto(n){ if(!n)return ''; var b=n.replace(/\.pdf$/i,''); var p=b.split('/'); return p[p.length-1]; }
+function expCorto(n){ if(!n)return ''; var b=n.replace(/%20| /g,'').replace(/\.pdf$/i,''); var p=b.split('/'); return p[p.length-1]; }
 // Clave numérica del expediente para desempate: "0375-1PO1-26" -> 375.
 function expNumKey(n){ var m=(expCorto(n)||'').match(/^(\d+)/); return m?parseInt(m[1],10):0; }
 // Si dos resultados empatan (misma relevancia en búsqueda, o misma fecha en
@@ -473,21 +524,12 @@ function periodoTexto(n){
   return tipo+' del '+num+' año de la LXVI';
 }
 
+function esPaq(){ return /^paquete (economico )?2027$/.test(F.q); }
 function fiOk(r){
-  // Paquete 2027: paquete econòmico presentado por el Ejecutivo los dias 8-9 sep 2026
-  if(F.q==='paquete 2027'){
-    if(r.or!=='Ejecutivo')return false;
-    if(!(r.f==='2026-09-08'||r.f==='2026-09-09'))return false;
-    if(F.c && r.c!==F.c)return false;
-    if(F.s && r.s!==F.s)return false;
-    return true;
-  }
   if(F.p && r.p!==F.p)return false;
-  if(F.q){
-    var q=F.q, w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
-    var terms=q.split(/\s+/).filter(Boolean);
-    if(!terms.every(t=>w.indexOf(t)>=0))return false;
-  }
+  // Paquete 2027: las iniciativas del Ejecutivo del 8 de septiembre de 2026
+  if(esPaq()){ if(!esPaquete2027(r))return false; }
+  else if(F.q && !coincide(r,terminos(F.q)))return false;
   if(F.c && r.c!==F.c)return false;
   if(F.s && r.s!==F.s)return false;
   if(F.d1 && (r.f||'')<F.d1)return false;
@@ -495,40 +537,27 @@ function fiOk(r){
   return true;
 }
 function score(r,terms){
-  var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||''), s=0;
-  terms.forEach(function(t){
-    if(norm(r.td||'').indexOf(t)>=0)s+=8;
-    if(norm(r.t||'').indexOf(t)>=0)s+=5;
-    if((norm(r.w||'')).indexOf(t)>=0)s+=3;
-    if(r.tc&&norm(r.tc).indexOf(t)>=0)s+=3;
+  var s=0;
+  terms.forEach(function(alt){
+    if(hay(r._td,alt))s+=8;
+    if(hay(r._t,alt))s+=5;
+    if(hay(r._w,alt))s+=3;
+    if(hay(r._tc,alt))s+=3;
   });
   return s;
 }
 function src(){
   getF();
-  var q=F.q, terms=q?q.split(/\s+/).filter(Boolean):[];
-  // Paquete 2027: filtro completo por origen y fecha; no aplicar filtro de texto termino-a-termino
-  var esPaquete = (q==='paquete 2027');
-  if(esPaquete)terms=[];
+  var terms=F.q&&!esPaq()?terminos(F.q):[];
   // Siempre se parte de la base completa: guardar aquí el resultado de la última
   // búsqueda hacía que, al quitar un filtro, el conteo se quedara corto.
-  var res=DATOS.filter(function(r){ return fiOk(r); });
+  var res=DATOS.filter(fiOk);
+  // Con búsqueda, por relevancia; sin búsqueda, los más recientes primero.
+  // En empates, el número de expediente más bajo va primero.
   if(F.q){
-    // CON búsqueda: por relevancia (aplica también a 'Paquete 2027', donde
-    // todas comparten relevancia => desempate por número de expediente).
-    if(terms.length){
-      res=res.filter(function(r){
-        var w=norm(r.w||'')+' '+norm(r.td||'')+' '+norm(r.t||'')+' '+norm(r.ws||'');
-        return terms.every(t=>w.indexOf(t)>=0);
-      });
-    }
-    res.sort(function(a,b){ return (score(b,terms)-score(a,terms)) || tieExp(a,b); });
-  } else {
-    // SIN búsqueda (portada): los más recientes primero (fecha descendente);
-    // misma fecha => desempate por número de expediente (0374 antes que 0375).
-    res.sort(tieFecha);
-  }
-  res=res.filter(fiOk);
+    var pts=new Map(res.map(function(r){ return [r,score(r,terms)]; }));
+    res.sort(function(a,b){ return (pts.get(b)-pts.get(a)) || tieExp(a,b); });
+  } else res.sort(tieFecha);
   lisT=res;
   renderStats(res,terms);
   renderPan(res,terms);
@@ -536,13 +565,23 @@ function src(){
   renderActiveFilters();
 }
 
+// Resalta lo encontrado comparando sin acentos y pintando el texto original.
 function hl(t,terms){
-  var out=esc(t||'');
-  if(!terms.length)return out;
-  var escTerms=terms.filter(w=>w.length>2);
-  if(!escTerms.length)return out;
-  var re=new RegExp('('+escTerms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
-  return out.replace(re,'<span class="hl">$1</span>');
+  t=t||'';
+  if(!terms.length)return esc(t);
+  var p='', pos=[], marca=[];
+  for(var i=0;i<t.length;i++){ var c=norm(t[i]).replace(/[^a-z0-9]/g,' '); for(var k=0;k<c.length;k++){ p+=c[k]; pos.push(i); } }
+  p=' '+p+' ';
+  terms.forEach(function(alt){ alt.forEach(function(a){
+    if(typeof a!=='string')return;
+    for(var x=p.indexOf(a);x>=0;x=p.indexOf(a,x+1)){
+      var fin=x+a.length-1; while(p[fin]!==' '&&fin<p.length)fin++;
+      for(var y=pos[x];y<=pos[fin-2];y++)marca[y]=1;
+    }
+  }); });
+  var out='', on=0;
+  for(i=0;i<t.length;i++){ if(!!marca[i]!==!!on){ out+=on?'</span>':'<span class="hl">'; on=!on; } out+=esc(t[i]); }
+  return out+(on?'</span>':'');
 }
 
 // Recorrido de una iniciativa en tres estaciones: presentada, en comisión y
@@ -577,7 +616,7 @@ function renderRows(res,terms){
     if(F.p)activos.push('el partido "'+F.p+'"');
     if(F.s&&F.s!=='')activos.push('el estatus "'+F.s+'"');
     if(F.c)activos.push('la comisión "'+F.c+'"');
-    if(F.q)activos.push('la búsqueda "'+(F.q==='paquete 2027'?'Paquete 2027':F.q)+'"');
+    if(F.q)activos.push('la búsqueda "'+(esPaq()?'Paquete 2027':F.q)+'"');
     if(F.d1)activos.push('fecha desde '+fmtFecha(F.d1));
     if(F.d2)activos.push('fecha hasta '+fmtFecha(F.d2));
     var mensaje='';
@@ -586,7 +625,7 @@ function renderRows(res,terms){
       var Fs=F.s; F.s='';
       var nSin=DATOS.filter(fiOk).length;
       F.s=Fs;
-      var etiquetaBus=(document.getElementById('q').value||'').trim()||(F.q==='paquete 2027'?'Paquete 2027':F.q)
+      var etiquetaBus=(document.getElementById('q').value||'').trim()||(esPaq()?'Paquete 2027':F.q)
       if(nSin>0){
         var init=nSin.toLocaleString('es-MX');
         var numLetra=(init==='1')?
@@ -639,8 +678,6 @@ function openFicha(r){
   // "(Ejecutivo)") y en vez de "Propone Ley de Ingresos…" se usa el nombre de
   // la ley ("la Ley de Ingresos de la Federación…").
   var esEjec=(r.or==='Ejecutivo');
-  // La cita usa el nombre en orden natural (nombres primero) y una cláusula
-  // de acción ("que reforma el artículo 4o…") en lugar de "sobre el artículo".
   // Nombre en orden natural (nombres primero) para la cita, el encabezado de
   // la ficha y el rótulo de "Otras iniciativas de…" (el emparejado de la
   // historia se sigue haciendo con `autor` tal cual lo guarda el SITL).
@@ -648,7 +685,7 @@ function openFicha(r){
   var nombreCita = esEjec ? 'Ejecutivo Federal' : nn;
   var prefijo = esEjec ? 'Iniciativa del Ejecutivo Federal' : ('Iniciativa de '+nombreCita+(part?' ('+part+')':''));
   var accion = citaAccion(r);
-  var cita='"'+(accion? prefijo+', '+accion : prefijo)+', presentada el '+fechas+' en el '+perTexto+', turnada a '+(r.c||'comisión')+'. Expediente '+exp+', SITL, Cámara de Diputados."';
+  var cita='"'+(accion? prefijo+', '+accion : prefijo)+', presentada el '+fechas+(/^Comisión/.test(perTexto)?' durante la ':' durante el ')+perTexto+', turnada a '+(r.c||'comisión')+'. Expediente '+exp+', SITL, Cámara de Diputados."';
   cita=cita.replace(/\s+/g,' ');
   var tit=(r.td||r.t||'').trim();
   var etiqueta=label(r.p,r.or);
@@ -659,7 +696,7 @@ function openFicha(r){
   var dof='<a href="'+dofUrl(tit)+'" target="_blank" rel="noopener">Verificar en el DOF</a>';
   p.innerHTML=''+
     '<div class="ficha-head">'+siglas(r.p,r.or)+
-      '<h2 class="ficha-tit'+(tit.length>110?' largo':'')+'" id="fichaTit">'+esc(tit)+'</h2>'+
+      '<h2 class="ficha-tit'+(tit.length>300?' enorme':tit.length>110?' largo':'')+'" id="fichaTit">'+esc(tit)+'</h2>'+
       '<button class="ficha-close" id="fichaClose" type="button" aria-label="Cerrar ficha"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button>'+
       '<div class="ficha-sub">'+esc(nn)+(norm(nn)===norm(etiqueta)?'':', '+esc(etiqueta))+'<span>Expediente '+esc(exp)+'</span></div>'+
     '</div>'+
@@ -734,7 +771,7 @@ function historia(autor, excId, tema, actual){
     if(at!==bt)return at-bt;
     return fkv(b.f)-fkv(a.f);  // comparación por fecha real, descendente
   });
-  if(!otras.length)return '<div class="ono" style="margin-top:6px">Es su única iniciativa sobre este tema.</div>';
+  if(!otras.length)return '<div class="ono" style="margin-top:6px">Es su única iniciativa en esta base.</div>';
   // Separación visible entre el grupo del tema y el resto: cada uno va de la
   // más reciente a la más antigua, por eso las fechas "saltan" entre grupos.
   var nTema=otras.filter(function(x){ return x.tc&&tema&&x.tc===tema; }).length;
@@ -793,7 +830,7 @@ document.getElementById('fichaPanel').addEventListener('keydown',function(e){
   else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); }
 });
 
-function qv(){ var terms=F.q?F.q.split(/\s+/).filter(Boolean):[]; return terms; }
+function qv(){ return F.q&&!esPaq()?terminos(F.q):[]; }
 
 function renderStats(res,terms){
   var orden = F.q ? 'por relevancia' : 'los más recientes primero';
@@ -851,7 +888,7 @@ function renderPan(res,terms){
 
   var ini=res.length===1?' iniciativa':' iniciativas';
   document.getElementById('mapaTit').textContent=mil(res.length)+ini+
-    (F.q==='paquete 2027'?' del Paquete 2027':F.q?' con «'+document.getElementById('q').value.trim()+'»':'');
+    (esPaq()?' del Paquete 2027':F.q?' con «'+document.getElementById('q').value.trim()+'»':'');
   document.getElementById('mapaSub').textContent=res.length===1?'quién la propone y cuándo':'quién las propone y cuándo';
   dibujaPan();
 }
@@ -924,7 +961,7 @@ function detalleEst(e,fija){
   var t='<span><b>'+esc(e.o)+', '+(q.a===q.b?mesAbrev(q.a):SVGMES[+q.a.slice(5)-1]+' a '+mesAbrev(q.b))+':</b> '+mil(c.n)+(c.n===1?' iniciativa':' iniciativas')+(c.a?', '+mil(c.a)+(c.a===1?' aprobada':' aprobadas'):'')+'</span>';
   // El filtro de partido solo existe para los seis partidos, y Paquete 2027 no
   // atiende partido ni fechas: ahí se informa, pero no se ofrece filtrar.
-  if(fija&&PARTYCOL[e.o]&&F.q!=='paquete 2027')t+='<button type="button" id="verEst">Ver solo '+(c.n===1?'esta':'estas')+'</button>';
+  if(fija&&PARTYCOL[e.o]&&!esPaq())t+='<button type="button" id="verEst">Ver solo '+(c.n===1?'esta':'estas')+'</button>';
   el.innerHTML=t;
   var b=document.getElementById('verEst');
   if(b)b.addEventListener('click',function(){
@@ -1015,7 +1052,7 @@ window.addEventListener('resize',function(){ var w=document.documentElement.clie
 // filtros se dice "con estos filtros"; sin nada, "en todo el periodo".
 // ¿la búsqueda actual es (básicamente) el nombre de una persona?
 function esBusquedaNombre(){
-  var q=F.q||''; if(!q)return false;
+  var q=F.q.replace(/["“”«»]/g,' ').trim(); if(!q)return false;
   var qt=q.split(/\s+/).filter(w=>w.length>1);
   if(!qt.length)return false;
   var at=[]; for(var i=0;i<DATOS.length;i++){ if(DATOS[i].a) at.push(norm(DATOS[i].a)); }
