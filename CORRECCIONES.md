@@ -245,6 +245,11 @@ Segundo repaso de las dos revisiones externas. No cambia datos, conteos, filtros
 - **En la ficha**: un recuadro lleva a la vez anterior o a las siguientes. Los renglones de los recuadros ya abren la ficha; antes no respondían.
 - **Datos**: en `datos.js` se agregan los campos `gm` y `rp`, y cambian `ga` y `gx` en esas iniciativas. No cambian los conteos, los filtros ni el orden.
 - **Límites**: solo se comparan textos legibles, así que puede haber más enlaces equivocados y más repetidas.
+- **Páginas escaneadas** (26/12/2026): un programa ya lee las iniciativas publicadas como imagen. Con esos textos, revisado a mano:
+  - Los enlaces equivocados pasan de 48 a 58: 7 más corregidos y 3 más con aviso. Otra iniciativa sin documento ya lo tiene.
+  - Las presentadas otra vez pasan de 195 a 205; en 152, la anterior sigue pendiente.
+  - «Relacionadas por significado» también las toma en cuenta. Ese texto trae errores y no se muestra en el sitio.
+  - Un resumen oficial de menos de 5 palabras ya no basta para descartar un enlace.
 
 ## 26. Tercera auditoría externa (26/12/2026)
 

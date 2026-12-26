@@ -850,6 +850,13 @@ def test_detecta_el_enlace_que_abre_otra_iniciativa(tmp_path):
     assert {r["clave"]: r["gaceta_url"] for r in enlaces.sin_ajenas(tmp_path, l)}["b"].endswith("/x")
 
 
+def test_un_resumen_de_una_linea_no_descarta_el_enlace(tmp_path):
+    t = "Proyecto de decreto que deroga diversas disposiciones de la Ley de Protección al Ahorro Bancario, para eliminación del FOBAPROA y en materia de finanzas"
+    l = [_reg("a", t, "Erigir la eliminación del Fobaproa.", "Grupo Parlamentario PRI", "20241210", "Iniciativa1")]
+    _caso(tmp_path, l, {"/Gaceta/66/2024/x/20241210-II-2.html#Iniciativa1": "Se derogan los transitorios quinto y sexto de la Ley de Protección al Ahorro Bancario, para eliminar el Fobaproa. " * 30})
+    assert not enlaces.ajenas(tmp_path)
+
+
 def test_un_documento_ilegible_o_corto_no_se_juzga(tmp_path):
     l = [_reg("b", "Proyecto de decreto que reforma la Ley General de Salud, en materia de geriatría", VEJEZ, "Mar Ríos Eva", "20260203", "Iniciativa1")]
     u = "/Gaceta/66/2026/x/20260203-II-2.html#Iniciativa1"
