@@ -189,6 +189,10 @@ def armar_diputados(datos, votaciones):
     con_votos = {v for p in personas.values() for g in p["votos"].values() for v in g}
     orden = [v["id"] for v in votaciones if v["id"] in con_votos]
     mayoria = distintos(personas.values())
+    asistio = {p["clave"]: {s: l for g in p["votos"].values() for s, l in g.items()} for p in almacen.leer(datos / "asistencias.jsonl")}
+    con_lista = {s for a in asistio.values() for s in a}
+    sesiones = sorted((s for s in almacen.leer(datos / "sesiones.jsonl") if s["clave"] in con_lista),
+                      key=lambda s: (s["fecha"], int(s["clave"])))[::-1]
     cargos = {}
     for i, c in enumerate(comisiones):
         for cargo, lista in (("P", c["presidencia"]), ("S", c["secretarias"]), ("I", c["integrantes"])):
@@ -204,6 +208,8 @@ def armar_diputados(datos, votaciones):
              "v": "".join(donde[v][1] if v in donde else "." for v in orden),
              "x": [i for i, v in enumerate(orden) if v in donde and donde[v][1] in "FCA"
                    and mayoria.get((v, donde[v][0]), donde[v][1]) != donde[v][1]]}
+        if k in asistio:
+            x["q"] = "".join(asistio[k].get(s["clave"], ".") for s in sesiones)
         grupos = list(p["votos"])
         if len(grupos) > 1 or grupos and grupos[0] != x["g"]:      # cambió de grupo en el periodo
             x["gs"], x["gv"] = grupos, "".join(str(grupos.index(donde[v][0])) if v in donde else "." for v in orden)
@@ -211,7 +217,7 @@ def armar_diputados(datos, votaciones):
             x.update(e=d["entidad"], d=d["distrito_o_circunscripcion"], r=int(d["eleccion"].startswith("mayor")),
                      m=d.get("correo", ""), s=d.get("suplente", ""), k=cargos.get(k, []))
         salida.append(x)
-    return {"v": orden, "c": [{"id": c["clave"], "n": c["nombre"]} for c in comisiones], "p": salida}
+    return {"v": orden, "f": [s["fecha"] for s in sesiones], "c": [{"id": c["clave"], "n": c["nombre"]} for c in comisiones], "p": salida}
 
 
 def titular(s):

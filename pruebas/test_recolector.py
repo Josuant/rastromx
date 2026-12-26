@@ -1,6 +1,7 @@
 """Pruebas con páginas reales del SITL (recortadas) y con fallas simuladas. No usan internet."""
 import copy
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -11,10 +12,12 @@ from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
 from recolector.fuentes import leyes_federales as ley
+from recolector.fuentes import sitl_asistencias as asi
 from recolector.fuentes import sitl_comisiones as com
 from recolector.fuentes import sitl_dictamenes as dic
 from recolector.fuentes import sitl_diputados as dip
 from recolector.fuentes import sitl_iniciativas as ini
+from recolector.fuentes import sitl_sesiones as ses
 from recolector.fuentes import sitl_votaciones as vot
 from recolector.fuentes import sitl_votos as nom
 from recolector.red import Cliente, ClienteDeArchivo, ErrorDescarga, Pagina
@@ -459,6 +462,46 @@ def test_publica_personas_con_cambio_de_grupo(tmp_path):
     assert r["v"] == ["2", "1"]                       # la 0 no tiene votos por persona: no se publica
     assert (ana["g"], ana["v"], ana["gs"], ana["gv"]) == ("PRI", "CF", ["MC", "PRI"], "10")
     assert (luz["v"], luz["g"], "e" in luz) == (".N", "PT", False)      # ya no está en funciones
+
+
+# --- Asistencia a sesiones -------------------------------------------------------------
+ASIS_PAN = (MUESTRAS / "asistencias_pan_30.html").read_text(encoding="utf-8")
+
+
+def test_lee_calendario_de_sesiones():
+    r = ses.leer_calendario((MUESTRAS / "calendario.html").read_text(encoding="utf-8"), "P")
+    assert [(x["clave"], x["fecha"]) for x in r[:2]] == [("183", "2026-02-01"), ("184", "2026-02-01")]
+    assert {x["periodo"] for x in r} == {"P"} and r[0]["url"].endswith("asisteinifinsesionnplxvi.php?sesiont=183")
+
+
+def test_lee_asistencias_con_su_motivo():
+    filas_, totales = asi.leer_lista(ASIS_PAN)
+    assert filas_[0] == ("65", "Anaya Llamas José Guillermo", "A") and len(filas_) == 71
+    assert totales == {"A": 68, "C": 0, "O": 1, "P": 0, "J": 2, "I": 0, "V": 0}
+    assert asi.leer_lista(ASIS_PAN.replace("OFICIAL COMISIÓN", "OTRA COSA", 1))[0] != filas_       # nunca se adivina
+
+
+@pytest.mark.parametrize("cambio, guarda", [(("", ""), True), (("Inasistencias justificadas: 2", "Inasistencias justificadas: 3"), False),
+                                            (("OFICIAL COMISIÓN", "OTRA COSA"), False)])
+def test_asistencias_solo_si_dan_los_totales_de_la_pagina(tmp_path, monkeypatch, cambio, guarda):
+    monkeypatch.setattr(asi, "PARTIDOS", {"PAN": 3})
+    monkeypatch.setattr(asi, "MINIMO", 50)
+    almacen.guardar(tmp_path / "sesiones.jsonl", [{"clave": "30", "fecha": "2024-11-20", "periodo": "P", "url": ""}])
+    texto = re.sub(r"\s+", " ", ASIS_PAN)
+    assert cambio[0] in texto
+    r = asi.bajar(Fijo(texto.replace(*cambio) if cambio[0] else texto), [], datos=tmp_path)
+    assert len(r) == (71 if guarda else 0)
+
+
+def test_asistencia_publicada_por_persona(tmp_path):
+    almacen.guardar(tmp_path / "votos.jsonl", [{"clave": "7", "nombre": "Paz Ana", "votos": {"MC": {"1": "N"}}},
+                                               {"clave": "8", "nombre": "Sol Luz", "votos": {"PT": {"1": "F"}}}])
+    almacen.guardar(tmp_path / "sesiones.jsonl", [{"clave": c, "fecha": f, "periodo": "P", "url": ""} for c, f in
+                                                  (("1", "2024-09-01"), ("2", "2024-09-03"), ("3", "2024-09-04"))])
+    almacen.guardar(tmp_path / "asistencias.jsonl", [{"clave": "7", "nombre": "Paz Ana", "votos": {"MC": {"1": "A"}, "PRI": {"2": "J"}}}])
+    r = publicar.armar_diputados(tmp_path, [{"id": "1"}])
+    assert r["f"] == ["2024-09-03", "2024-09-01"]         # la 3 no tiene lista: no se publica
+    assert r["p"][0]["q"] == "JA" and "q" not in r["p"][1]
 
 
 # --- Leyes federales -----------------------------------------------------------------

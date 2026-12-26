@@ -111,7 +111,7 @@ descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
 - **Tu diputado.** La sección o el municipio se convierten en distrito con el catálogo del
   INE. La sección escrita no se guarda ni se manda a ningún lado.
 - **Ausencias.** «Ausente» y «solo asistencia» entre las votaciones en que la persona estaba
-  en funciones. El SITL no distingue las justificadas, y el sitio lo dice.
+  en funciones. Se rotulan «sin votar» (ver sección 16).
 - **Distinto a su grupo.** Votó en otro sentido que más de la mitad de quienes votaron en su
   grupo. No cuentan ausencias, independientes, empates ni grupos con menos de 3 votos. Se usa
   el grupo que tenía el día de la votación.
@@ -137,3 +137,17 @@ descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
   mismo tamaño.
 - **Aprobadas** y **resueltas** son las del periodo, con su estatus a la fecha de consulta.
 - Cada gráfica se descarga como imagen con fuente, periodo y fecha.
+
+## 16. Asistencia a sesiones (corrige una advertencia equivocada)
+
+El sitio decía que el SITL no aclara si una ausencia fue justificada. Eso solo es cierto en las
+listas de votación: la asistencia a sesiones se publica aparte y sí trae el motivo.
+
+- **Sin votar** (antes «ausencias»): votaciones en que el SITL registra a la persona «Ausente» o
+  «solo asistencia». Las cifras no cambiaron; cambió el nombre.
+- **Los días que no votó:** se busca la asistencia de esa persona a las sesiones de la misma
+  fecha. Con una sola falta ese día, cuenta como falta; si no, con un permiso, comisión oficial o
+  justificación, cuenta como justificada; si asistió a todas, como asistencia. El SITL no dice
+  en qué sesión fue cada votación, por eso se compara por día.
+- **Faltas sin justificar:** «inasistencia» y «no presente en votaciones».
+- La Cámara publica la asistencia con meses de retraso; lo que falta se muestra como no publicado.
