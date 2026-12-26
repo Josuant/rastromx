@@ -245,3 +245,15 @@ Segundo repaso de las dos revisiones externas. No cambia datos, conteos, filtros
 - **En la ficha**: un recuadro lleva a la vez anterior o a las siguientes. Los renglones de los recuadros ya abren la ficha; antes no respondían.
 - **Datos**: en `datos.js` se agregan los campos `gm` y `rp`, y cambian `ga` y `gx` en esas iniciativas. No cambian los conteos, los filtros ni el orden.
 - **Límites**: solo se comparan textos legibles, así que puede haber más enlaces equivocados y más repetidas.
+
+## 26. Tercera auditoría externa (26/12/2026)
+
+No cambia conteos, filtros ni orden.
+
+- **Enlaces**: al tocar una búsqueda de ejemplo, la dirección cambia al momento y «Atrás» la quita.
+- **«Qué cambió» y Balance**: cada barra lleva su número. El Balance aclara que cuenta también las ausencias con permiso.
+- **Votaciones**: cada una dice cuántas personas no votaron.
+- **«Quiénes insisten»** ahora es «Quiénes presentan más», con el partido escrito.
+- **Comisiones**: se explica por qué aquí hay 51 y en el filtro 45: 6 no han recibido iniciativas.
+- **Leyes**: se dice y se enlaza de dónde salen las fechas de reforma.
+- **Textos**: singular en «1 dictamen», nombres de comisión completos en la Congeladora, buscador del Balance con lo que sí busca y «Independiente» en lugar de «Dip. sin Partido» en Exhortos (también en su CSV).
