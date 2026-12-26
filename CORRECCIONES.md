@@ -73,3 +73,15 @@ Antes se buscaban pedazos de texto: "IVA" encontraba "iniciativa". Ahora se
 buscan palabras, en singular o plural; las de hasta 3 letras, completas. Entre
 comillas, la frase exacta. Las siglas también buscan el nombre oficial, y se
 puede buscar por expediente. → `terminos(q)` y `SIGLAS`.
+
+## 10. Base completa: 9,363 iniciativas
+
+Desde la consulta del 25-dic-2026, `datos.js` se arma con el recolector. Entran
+969 iniciativas: 496 presentadas hasta el 9 de diciembre que la base anterior
+descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
+
+- Las que el SITL publica sin PDF aparecen como "Sin expediente todavía". Su
+  cita lo dice, y no se supone el periodo legislativo.
+- La fecha de consulta sale de los datos (`DATOS_INFO.corte`).
+- Los enlaces a la Gaceta que traían la dirección repetida quedaron limpios. Los
+  que apuntaban a la portada del SITL se muestran como "Sin liga a Gaceta".
