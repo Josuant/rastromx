@@ -114,14 +114,18 @@ def armar(datos):
     return filas, corte
 
 
+def escribir(ruta, filas, corte):
+    j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+    almacen._escribir(ruta, f"window.DATOS_INFO={j(corte)};\nwindow.DATOS={j(filas)};\n")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="recolector.publicar")
     p.add_argument("--datos", default="datos", type=Path)
     p.add_argument("--salida", required=True, type=Path, help="p. ej. datos.js")
     a = p.parse_args(argv)
     filas, corte = armar(a.datos)
-    j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
-    almacen._escribir(a.salida, f"window.DATOS_INFO={j(corte)};\nwindow.DATOS={j(filas)};\n")
+    escribir(a.salida, filas, corte)
     print(f"{a.salida}: {corte}")
 
 

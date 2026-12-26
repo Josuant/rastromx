@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, publicar
+from recolector import almacen, propuesta, publicar
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import sitl_diputados as dip
@@ -250,3 +250,48 @@ def test_no_publica_sin_corrida_buena(tmp_path):
     correr(ini, Fijo(HTML), tmp_path, HOY)
     with pytest.raises(SystemExit):
         publicar.armar(tmp_path)
+
+
+# --- Propuesta diaria ----------------------------------------------------------
+def sitio_de_prueba(tmp_path, registros, html='DATOS_INFO <script src="datos.js?v=rmx18"></script>'):
+    """Un sitio publicado con `registros` y una carpeta de datos lista para cambiar."""
+    datos, sitio = tmp_path / "datos", tmp_path / "sitio"
+    sitio.mkdir()
+    almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": HOY}])
+    almacen.guardar(datos / "iniciativas.jsonl", registros)
+    publicar.escribir(sitio / "datos.js", *publicar.armar(datos))
+    (sitio / "index.html").write_text(html, encoding="utf-8")
+    return datos, sitio
+
+
+def test_propuesta_sin_cambios_no_toca_el_sitio(tmp_path):
+    datos, sitio = sitio_de_prueba(tmp_path, filas())
+    antes = (sitio / "datos.js").read_bytes()
+    almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": "2027-01-05T05:43:00-06:00"}])
+    assert propuesta.preparar(datos, sitio, filas()) == "el sitio ya tiene estos datos"
+    assert (sitio / "datos.js").read_bytes() == antes and "rmx18" in (sitio / "index.html").read_text()
+
+
+def test_propuesta_espera_al_sitio_adaptado(tmp_path):
+    datos, sitio = sitio_de_prueba(tmp_path, filas()[:-1], html='<script src="datos.js?v=r9"></script>')
+    almacen.guardar(datos / "iniciativas.jsonl", filas())
+    assert "adaptado" in propuesta.preparar(datos, sitio, filas()[:-1])
+
+
+def test_propuesta_describe_los_cambios(tmp_path):
+    ahora = copy.deepcopy(filas())
+    antes = copy.deepcopy(ahora[:-1])                       # la última es nueva
+    pend = next(r for r in antes if r["estatus"] == "Pendiente" and r["expediente"])
+    con_exp = next(r for r in antes if r["expediente"] and r is not pend)
+    nuevo = {r["clave"]: r for r in ahora}
+    nuevo[pend["clave"]].update(estatus="Aprobada", titulo="Avisa a @alguien <b>")
+    nuevo[con_exp["clave"]]["claves_previas"] = ["SP-1"]     # recibió expediente: no es alta ni baja
+    con_exp.update(clave="SP-1", expediente="")
+    datos, sitio = sitio_de_prueba(tmp_path, antes)
+    almacen.guardar(datos / "iniciativas.jsonl", ahora)
+    titulo, cuerpo = propuesta.preparar(datos, sitio, antes)
+    assert titulo == "Datos al 2026-12-25. Nuevas: 1. Cambios de estatus: 1"
+    assert "Pendiente → **Aprobada**" in cuerpo and "Recibieron expediente: 1" in cuerpo
+    assert "Ya no aparecen" not in cuerpo and "@" not in cuerpo and "<b>" not in cuerpo
+    assert len(propuesta.leer_datos_js(sitio / "datos.js")) == len(ahora)
+    assert "datos.js?v=20261225" in (sitio / "index.html").read_text()

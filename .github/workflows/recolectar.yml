@@ -37,7 +37,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m recolector iniciativas diputados
 
-  # Cada día: deja las novedades en la rama «datos-diarios» para revisarlas. Nunca escribe en main.
+  # Cada día: propone los datos nuevos del sitio en un pull request. Nunca escribe en main.
   diario:
     if: github.event_name != 'pull_request'
     needs: pruebas
@@ -45,8 +45,10 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
@@ -54,13 +56,10 @@ jobs:
         run: |
           if git fetch --depth=1 origin datos-diarios; then
             # Solo si main no trae datos más recientes que la rama
-            if [ "$(git show FETCH_HEAD:datos/estado.jsonl | sha1sum)" != "$(sha1sum < datos/estado.jsonl)" ]; then
-              ayer=$(git show FETCH_HEAD:datos/estado.jsonl | grep -o '"corrida":"[^"]*"' | sort | tail -1)
-              hoy=$(grep -o '"corrida":"[^"]*"' datos/estado.jsonl | sort | tail -1)
-              if [[ "$ayer" > "$hoy" ]]; then
-                git checkout FETCH_HEAD -- datos
-                git checkout HEAD -- datos/correcciones.json   # las correcciones siempre salen de main
-              fi
+            corrida() { grep -o '"corrida":"[^"]*"' | sort | tail -1; }
+            if [[ "$(git show FETCH_HEAD:datos/estado.jsonl | corrida)" > "$(corrida < datos/estado.jsonl)" ]]; then
+              git checkout FETCH_HEAD -- datos
+              git checkout HEAD -- datos/correcciones.json   # las correcciones siempre salen de main
             fi
           fi
       - name: Recolectar
@@ -70,16 +69,35 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "paginas-originales", path: cruda, retention-days: 90 }
+      - name: Preparar los datos del sitio
+        run: |
+          mkdir -p "$RUNNER_TEMP/pr"
+          git show HEAD:datos/iniciativas.jsonl > "$RUNNER_TEMP/antes.jsonl"
+          python -m recolector.propuesta --antes "$RUNNER_TEMP/antes.jsonl" --salida "$RUNNER_TEMP/pr" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Guardar en la rama de datos
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add datos
+          git add datos datos.js index.html
           git diff --cached --quiet && exit 0
           git commit -qm "Datos al $(TZ=America/Mexico_City date +%F)"
           git push --force origin HEAD:refs/heads/datos-diarios
+      - name: Abrir o actualizar el pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd "$RUNNER_TEMP/pr"
+          [ -f titulo.txt ] || exit 0
+          abierto=$(gh api "repos/$REPO/pulls?state=open&base=main&head=${REPO%%/*}:datos-diarios" --jq '.[0].number // empty')
+          if [ -n "$abierto" ]; then
+            gh api -X PATCH "repos/$REPO/pulls/$abierto" -f title="$(cat titulo.txt)" -F body=@cuerpo.md --jq .html_url
+          elif ! gh api "repos/$REPO/pulls" -f title="$(cat titulo.txt)" -f head=datos-diarios -f base=main -F body=@cuerpo.md --jq .html_url; then
+            echo "::error::Los datos quedaron en la rama datos-diarios, pero no se pudo abrir el pull request. Revisa Settings > Actions > General > Allow GitHub Actions to create and approve pull requests."
+            exit 1
+          fi
       - name: Avisar si alguna fuente falló
-        if: steps.corrida.outcome == 'failure'
+        if: always() && steps.corrida.outcome == 'failure'
         run: |
           grep -v '"resultado":"ok"' datos/estado.jsonl
           exit 1

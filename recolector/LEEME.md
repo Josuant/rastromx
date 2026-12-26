@@ -60,5 +60,18 @@ vacío); respetar los sitios que bloquean programas y buscar su vía oficial.
 
 ## Corrida automática
 
-`.github/workflows/recolectar.yml` corre a diario y deja las novedades en la rama
-`datos-diarios`. No escribe en `main`.
+`.github/workflows/recolectar.yml` corre a diario:
+
+1. Recolecta todas las fuentes, a partir de lo último guardado.
+2. Si el sitio cambiaría, `propuesta.py` arma `datos.js` y redacta un resumen: totales,
+   cambios de estatus, iniciativas nuevas, bajas y fuentes que fallaron.
+3. Deja todo en la rama `datos-diarios` y abre un pull request. Si ya hay uno abierto, lo
+   actualiza. **Nunca escribe en `main`: el sitio cambia solo cuando alguien lo fusiona.**
+
+Si nada cambió en las iniciativas, no hay pull request ese día.
+
+La rama se rehace en cada corrida, así que no conviene editarla. Las correcciones a mano van
+en `datos/correcciones.json`, en `main`.
+
+Requiere activar una vez, en el repositorio: Settings > Actions > General > *Allow GitHub
+Actions to create and approve pull requests*.
