@@ -1,0 +1,252 @@
+"""Pruebas con páginas reales del SITL (recortadas) y con fallas simuladas. No usan internet."""
+import copy
+import json
+from pathlib import Path
+
+import pytest
+import requests
+
+from recolector import almacen, publicar
+from recolector.__main__ import correr
+from recolector.calidad import Revision
+from recolector.fuentes import sitl_diputados as dip
+from recolector.fuentes import sitl_iniciativas as ini
+from recolector.fuentes import sitl_votaciones as vot
+from recolector.red import Cliente, ClienteDeArchivo, ErrorDescarga, Pagina
+from recolector.texto import fecha_iso
+
+MUESTRAS = Path(__file__).parent / "muestras"
+HTML = (MUESTRAS / "iniciativas.html").read_text(encoding="utf-8")
+
+
+def filas():
+    return ini.poner_claves(ini.leer_pagina(HTML))
+
+
+def por(expediente):
+    return [r for r in filas() if r["expediente"] == expediente]
+
+
+# --- Lectura -----------------------------------------------------------------
+
+def test_todos_los_campos():
+    r = por("1PO1/0001-1PO1-24")[0]
+    assert r["titulo"].startswith("Proyecto de decreto, por el que se reforma el primer párrafo")
+    assert (r["autor"], r["origen"], r["fecha"]) == ("Ejecutivo Federal", "Ejecutivo", "2024-09-08")
+    assert r["comisiones"] == ["Hacienda y Crédito Público"]
+    assert (r["estatus"], r["estatus_fecha"], r["gaceta_fecha"]) == ("Aprobada", "2024-11-26", "2024-09-18")
+    assert r["gaceta_url"] == "https://gaceta.diputados.gob.mx/PDF/66/2024/sep/20240918-I-1.pdf"
+    assert r["pdf_url"].endswith("/LXVI_leg/cuadros_comparativos/1PO1/0001-1PO1-24.pdf")
+
+
+def test_la_opinion_no_es_dictamen():
+    r = por("1PO1/0067-1PO1-24")[0]
+    assert r["opinan"] == ["Presupuesto y Cuenta Pública"] and len(r["comisiones"]) == 1
+
+
+def test_todas_con_opinion_no_deja_sin_comision():
+    assert por("2PO2/0751-2PO2-26")[0]["comisiones"] == ["Igualdad de Género", "Derechos de la Niñez y Adolescencia"]
+
+
+def test_desechada_conserva_motivo_y_fecha():
+    r = next(r for r in filas() if r["estatus"] == "Desechada")
+    assert r["estatus_motivo"] == "art. 89" and r["estatus_fecha"]
+
+
+def test_liga_de_gaceta_repetida_se_limpia():
+    assert por("1PO1/0043-1PO1-24")[0]["gaceta_url"] == \
+        "https://gaceta.diputados.gob.mx/Gaceta/66/2024/oct/20241002-II-4.html#Iniciativa1"
+
+
+@pytest.mark.parametrize("sucia,limpia", [
+    ("https://gaceta.diputados.gob.mx/PDF/66/2025/sep/20250908-F.pdf#page=2 QW",
+     "https://gaceta.diputados.gob.mx/PDF/66/2025/sep/20250908-F.pdf#page=2"),
+    ("https://gaceta.diputados.gob.mx/PDF/66/2026/dic/20261208-I-1.pdf n t",
+     "https://gaceta.diputados.gob.mx/PDF/66/2026/dic/20261208-I-1.pdf"),
+    ("https://gaceta.diputados.gob.mx/Gaceta/66/2025/ago/20250825.html#Iniciativa11 -",
+     "https://gaceta.diputados.gob.mx/Gaceta/66/2025/ago/20250825.html#Iniciativa11"),
+    (". ", ""), ("https://gacet/", "")])
+def test_enlace_gaceta(sucia, limpia):
+    assert ini.enlace_gaceta(sucia) == limpia
+
+
+@pytest.mark.parametrize("ruta,esperado", [
+    ("cuadros_comparativos/1PO1/0258-1PO1-2024.pdf", "1PO1/0258-1PO1-24"),
+    ("cuadros_comparativos/1PO1/0389-1PO1-24 .pdf", "1PO1/0389-1PO1-24"),
+    ("cuadros_comparativos/1PO3/1339 -1PO3-26.pdf", "1PO3/1339-1PO3-26"), ("", "")])
+def test_expediente(ruta, esperado):
+    assert ini.expediente(ruta) == esperado
+
+
+def test_fecha():
+    assert fecha_iso("3 Septiembre 2024") == "2024-09-03" and fecha_iso("con fecha --") is None
+
+
+def test_fila_que_no_se_entiende_detiene():
+    with pytest.raises(ini.PaginaRara):
+        ini.leer_pagina(HTML.replace("<b>3 </b>", "<b>99 </b>"))
+
+
+# --- Claves ------------------------------------------------------------------
+
+def test_claves_unicas_sin_perder_ninguna():
+    f = filas()
+    assert len({r["clave"] for r in f}) == len(f) == HTML.count("Iniciante:")
+    assert len([r for r in f if r["clave"].startswith("1PO1/0157-1PO1-24~")]) == 2   # un PDF, dos iniciativas
+    assert len([r for r in f if r["autor"].startswith("Carrillo Cubillas")]) == 2      # renglón idéntico repetido
+
+
+def test_reconoce_la_que_recibe_expediente():
+    antes = filas()
+    ahora = ini.leer_pagina(HTML)
+    i = next(i for i, r in enumerate(antes) if r["clave"].startswith("SP-") and r["sinopsis"])
+    ahora[i]["expediente"] = "1PO1/7777-1PO1-24"
+    ini.poner_claves(ahora, antes)
+    assert ahora[i]["clave"] == "1PO1/7777-1PO1-24" and ahora[i]["claves_previas"] == [antes[i]["clave"]]
+    # y lo recuerda en las corridas siguientes
+    despues = ini.leer_pagina(HTML)
+    despues[i]["expediente"] = "1PO1/7777-1PO1-24"
+    ini.poner_claves(despues, ahora)
+    assert despues[i]["claves_previas"] == [antes[i]["clave"]]
+
+
+# --- Red ---------------------------------------------------------------------
+
+class Sesion:
+    def __init__(self, *respuestas):
+        self.headers, self.cola, self.llamadas = {}, list(respuestas), 0
+
+    def get(self, url, timeout):
+        self.llamadas += 1
+        r = self.cola.pop(0) if len(self.cola) > 1 else self.cola[0]
+        if isinstance(r, Exception):
+            raise r
+        x = requests.Response()
+        x.status_code, x._content = r
+        return x
+
+
+BUENA = (200, "<html>año SINOPSIS</html>".encode())
+
+
+def cliente(*respuestas, **k):
+    esperas = []
+    c = Cliente(sesion=Sesion(*respuestas), dormir=esperas.append, **k)
+    return c, esperas
+
+
+@pytest.mark.parametrize("falla", [(503, b""), requests.Timeout(), (200, b"<html>cortada"), (200, b"<html>otra cosa</html>")])
+def test_reintenta_y_se_recupera(falla):
+    c, esperas = cliente(falla, falla, BUENA)
+    assert "año" in c.pedir("https://x.mx/a", ("SINOPSIS",)).texto
+    assert c.sesion.llamadas == 3 and max(esperas) > 3
+
+
+def test_no_insiste_si_esta_prohibido():
+    c, _ = cliente((403, b""))
+    with pytest.raises(ErrorDescarga):
+        c.pedir("https://x.mx/a")
+    assert c.sesion.llamadas == 1
+
+
+def test_deja_en_paz_un_sitio_caido():
+    c, _ = cliente((500, b""), intentos=1, fallas_max=2)
+    for _i in range(4):
+        with pytest.raises(ErrorDescarga):
+            c.pedir("https://x.mx/a")
+    assert c.sesion.llamadas == 2
+
+
+def test_la_copia_cruda_se_puede_releer(tmp_path):
+    c, _ = cliente(BUENA, carpeta_cruda=tmp_path)
+    p = c.pedir("https://x.mx/a?b=1")
+    assert ClienteDeArchivo(tmp_path).pedir("https://x.mx/a?b=1") == p
+
+
+# --- Corrida completa --------------------------------------------------------
+
+class Fijo:
+    """Cliente que contesta lo mismo a toda petición."""
+    def __init__(self, texto):
+        self.texto = texto
+
+    def pedir(self, url, debe_tener=(), codificacion="utf-8"):
+        if isinstance(self.texto, Exception):
+            raise self.texto
+        return Pagina(url, self.texto, "", "")
+
+
+HOY = "2026-12-25T10:00:00-06:00"
+
+
+def test_corrida_detecta_cambio_de_estatus(tmp_path):
+    assert correr(ini, Fijo(HTML), tmp_path, HOY)["resultado"] == "ok"
+    otra = HTML.replace("<b>Pendiente</b>", "<b>Retirada</b>", 1)
+    assert otra != HTML
+    r = correr(ini, Fijo(otra), tmp_path, HOY)
+    assert r["cambios"] == {"alta": 0, "cambio": 1, "baja": 0}
+    c = almacen.leer(tmp_path / "cambios" / "iniciativas.jsonl")
+    assert [(c[0]["campo"], c[0]["antes"], c[0]["ahora"])] == [("estatus", "Pendiente", "Retirada")]
+
+
+@pytest.mark.parametrize("malo", [ErrorDescarga("caído"), "<html><table></table></html>",
+                                  HTML.replace("<b>Pendiente</b>", "<b>Traspapelada</b>")])
+def test_si_algo_falla_no_toca_lo_guardado(tmp_path, malo):
+    correr(ini, Fijo(HTML), tmp_path, HOY)
+    antes = (tmp_path / "iniciativas.jsonl").read_bytes()
+    assert correr(ini, Fijo(malo), tmp_path, HOY)["resultado"] in ("error", "detenida")
+    assert (tmp_path / "iniciativas.jsonl").read_bytes() == antes
+
+
+def test_frena_si_desaparecen_muchas():
+    antes = [{**copy.deepcopy(filas()[0]), "clave": f"x{i}"} for i in range(2000)]
+    rev = Revision()
+    ini.revisar(antes[:1950], antes, rev, "2026-12-25")
+    assert any("desaparecieron 50" in a for a in rev.altos)
+
+
+def test_plan_b_por_origen():
+    class PorOrigen(Fijo):
+        def pedir(self, url, *a, **k):
+            if "filit=&" in url:
+                raise ErrorDescarga("muy grande")
+            vacia = "<html>Iniciativas</html>"
+            return Pagina(url, HTML if "filit=1&" in url else vacia, "", "")
+    assert len(ini.bajar(PorOrigen(""))) == HTML.count("Iniciante:")
+
+
+# --- Otras fuentes -----------------------------------------------------------
+
+def test_votacion_cuadra_con_su_total():
+    lista = vot.leer_lista((MUESTRAS / "votaciones_lista.html").read_text(encoding="utf-8"))
+    assert (lista[0]["clave"], lista[0]["fecha"]) == ("2", "2024-09-03") and lista[2]["fecha"] == "2024-09-18"
+    grupos, total = vot.leer_resultado((MUESTRAS / "votacion_2.html").read_text(encoding="utf-8"))
+    assert grupos["MORENA"]["favor"] == 250 and grupos["PAN"]["contra"] == 71
+    assert all(sum(g[c] for g in grupos.values()) == total[c] for c in vot.COLUMNAS)
+
+
+def test_diputados():
+    pagina = ('<table><tr><td colspan=3><img src="images/pri01.png"></td></tr>'
+              '<tr><td><a href="curricula.php?dipt=391">1 Abreu Artiñano Rocío</a></td><td> Campeche</td><td> Circ. 3</td></tr></table>')
+    r = dip.leer_pagina(pagina)[0]
+    assert (r["clave"], r["nombre"], r["grupo"], r["distrito_o_circunscripcion"]) == ("391", "Abreu Artiñano Rocío", "PRI", 3)
+    assert r["eleccion"] == "representación proporcional"
+
+
+# --- Publicación -------------------------------------------------------------
+
+def test_publica_completo_y_con_correcciones(tmp_path):
+    correr_ok = correr(ini, Fijo(HTML), tmp_path, HOY)
+    almacen.guardar(tmp_path / "estado.jsonl", [{**correr_ok, "ultima_buena": HOY}])
+    almacen.guardar_json(tmp_path / "correcciones.json", {"1PO1/0001-1PO1-24": {"fecha": "2024-09-09"}})
+    f, corte = publicar.armar(tmp_path)
+    r = next(x for x in f if x["n"] == "1PO1/0001-1PO1-24.pdf")
+    assert r["f"] == "2024-09-09" and corte["corte"] == "2026-12-25" and corte["total"] == len(f)
+    assert not any(x["t"].endswith("…") or x["td"].endswith("…") for x in f)
+    json.dumps(f)
+
+
+def test_no_publica_sin_corrida_buena(tmp_path):
+    correr(ini, Fijo(HTML), tmp_path, HOY)
+    with pytest.raises(SystemExit):
+        publicar.armar(tmp_path)

@@ -1,0 +1,64 @@
+# Recolector de datos abiertos
+
+Baja datos de sitios oficiales, los revisa y los guarda en `datos/`. Sustituye los
+pasos manuales con los que Hermes armaba `datos.js`.
+
+```
+pip install -r requirements.txt
+python -m recolector                      # todas las fuentes
+python -m recolector iniciativas          # una sola
+python -m recolector --desde-archivo cruda/2026-12-25T220602   # repetir sin internet
+python -m recolector.publicar --salida datos.js                # armar el archivo del sitio
+python -m pytest pruebas
+```
+
+## El recorrido
+
+1. **Bajar** (`red.py`). Una petición por segundo a cada sitio, hasta 4 intentos con
+   espera creciente. Si la página llega cortada o no es la esperada, cuenta como falla.
+   Tras 5 páginas perdidas seguidas se deja de insistir.
+2. **Guardar el original** en `cruda/`, comprimido y con su huella. No se sube al
+   repositorio; la corrida automática lo conserva 90 días.
+3. **Leer** (`fuentes/`). Directo del HTML. Si una fila no se entiende o falta un número
+   en la lista, se detiene: no adivina.
+4. **Revisar** (`calidad.py`). Un **alto** impide guardar; un **aviso** solo se reporta.
+5. **Comparar y guardar** (`almacen.py`). Se reemplaza el archivo completo o nada. Cada
+   alta, baja o cambio queda en `datos/cambios/` con fecha, valor anterior y nuevo.
+6. **Publicar** (`publicar.py`). Aplica `datos/correcciones.json` y arma `datos.js`. Es un
+   paso aparte: recolectar no modifica el sitio.
+
+Si una fuente falla, las demás siguen y lo último bueno queda intacto.
+
+## Archivos
+
+| Archivo | Contenido |
+|---|---|
+| `datos/iniciativas.jsonl` | Una iniciativa por línea, con título y sinopsis completos |
+| `datos/diputados.jsonl` | Diputaciones en funciones |
+| `datos/votaciones.jsonl` | Votaciones del Pleno por grupo parlamentario |
+| `datos/cambios/*.jsonl` | Qué cambió y cuándo se detectó |
+| `datos/estado.jsonl` | Resultado de la última corrida y fecha de la última buena, por fuente |
+| `datos/correcciones.json` | Correcciones a mano, por clave. El dato oficial no se altera |
+
+## La clave de una iniciativa
+
+El SITL no da un identificador a todas. Se usa:
+
+- El **expediente** (`1PO1/0001-1PO1-24`), que sale del nombre del PDF.
+- `SP-…` si todavía **no tiene PDF**: una huella de título, autor y fecha. Cuando recibe
+  expediente se reconoce y la clave anterior queda en `claves_previas`.
+- `…~huella` si el SITL puso **el mismo PDF a dos iniciativas distintas**.
+
+## Agregar una fuente
+
+Un archivo en `fuentes/` con `NOMBRE`, `bajar(cliente, anteriores)` y
+`revisar(registros, anteriores, rev, hoy)`, y su línea en `fuentes/__init__.py`. Reintentos,
+copia cruda, historial y controles ya vienen incluidos. Cada registro lleva `clave` única.
+
+Reglas: solo fuentes oficiales; nunca un valor supuesto cuando falta el dato (se deja
+vacío); respetar los sitios que bloquean programas y buscar su vía oficial.
+
+## Corrida automática
+
+`.github/workflows/recolectar.yml` corre a diario y deja las novedades en la rama
+`datos-diarios`. No escribe en `main`.
