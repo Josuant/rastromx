@@ -682,11 +682,17 @@ a.brand{color:inherit;text-decoration:none}
 .por-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
 .por-c button{border:0;border-top:4px solid var(--tinta);background:none;text-align:left;padding:12px 0 6px;font-size:16.5px;line-height:1.4}
 .por-c b{display:block;font:700 56px/1.15 var(--rotulo)}.por-c button:hover span{text-decoration:underline;text-underline-offset:3px}
+.noti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:22px}
+.noti a,.prensa>a{display:block;color:inherit;text-decoration:none}.noti a{border-top:4px solid var(--tinta);padding:12px 0 6px}
+.noti b{display:block;font-size:19px;line-height:1.35;font-weight:700}.noti span,.prensa span{display:block;color:var(--tinta2);font-size:14.5px;margin-top:6px}
+.noti a:hover b,.prensa a:hover b{text-decoration:underline;text-underline-offset:3px}
+.prensa:empty{display:none}.prensa>a{padding:9px 0;border-top:1px solid var(--filete)}.prensa span{margin-top:2px}.prensa p{color:var(--tinta2)}
 .por-t{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .por-t button{border:0;border-radius:22px;background:var(--anden);min-height:44px;padding:6px 16px;font-weight:600;font-size:15.5px}.por-t button:hover{background:#deded9}
 .por-t span{color:var(--tinta2);font-weight:450;margin-left:8px}.por-t .osc,.por-t .osc:hover{background:var(--tinta);color:#fff}
 @media(max-width:1023px){.por-h{grid-template-columns:minmax(0,1fr);gap:28px}.pm{grid-template-columns:76px minmax(0,1fr) 200px;}.pm .es{grid-column:3;grid-row:1}.pm .vo{grid-column:2/-1}.pm .fe{grid-row:1}.pm .q{grid-column:2;grid-row:1}}
 @media(max-width:767px){
+  .noti{grid-template-columns:minmax(0,1fr);gap:18px}.noti b{font-size:17.5px}
   .v-portada .vis{padding:24px 0 26px}.vis .por-h h1{font-size:33px}#porBaja{font-size:16px;margin-top:10px}
   .por-ple .luces{justify-content:flex-start}.por-ple .luces button{padding:0 13px;font-size:14px}
   .por-s{padding:34px 0}.por-s h2{font-size:26px}.por-dato h2{font-size:33px}
@@ -1834,6 +1840,16 @@ function barraVoto(n,color){
     (n[1]?'<i class="ct" style="width:'+w(n[1])+'"></i>':'')+(n[2]?'<i class="ab" style="width:'+w(n[2])+'"></i>':'')+'</div>';
 }
 var GRUPO={IND:'Independiente'};
+/* Noticias: solo título, medio, fecha y enlace. Si no cargan, el sitio funciona igual */
+var NOTI=null;
+function notaHTML(n){ return /^https:\/\//.test(n[1])?'<a href="'+esc(n[1])+'" target="_blank" rel="noopener"><b>'+esc(n[0])+'</b><span>'+esc(n[2])+', '+fmtFecha(n[3])+'</span></a>':''; }
+function prensaDe(id){ var l=NOTI&&NOTI.v[id]; return l?'<h4>En la prensa</h4>'+l.map(notaHTML).join('')+'<p>'+(l.length===1?'Nota que cita este resultado. RastroMX no la escribe. ':'Notas que citan este resultado. RastroMX no las escribe. ')+'<a href="metodologia.html#noticias">Cómo se ligan</a></p>':''; }
+function pintaNoti(){
+  var c=document.getElementById('porNoti'); if(!NOTI)return;
+  if(c&&NOTI.p.length&&(Date.now()-new Date(NOTI.p[0][3]))/864e5<60){ c.hidden=false; c.querySelector('.noti').innerHTML=NOTI.p.map(notaHTML).join(''); }
+  document.querySelectorAll('.prensa[data-no]').forEach(function(e){ if(!e.innerHTML)e.innerHTML=prensaDe(e.dataset.no); });
+}
+fetch('noticias.json?v='+CORTE.replace(/-/g,'')).then(function(r){ if(!r.ok)throw 0; return r.json(); }).then(function(x){ NOTI=x; pintaNoti(); }).catch(function(){});
 function votoHTML(v,abierto,actual){
   var n=v.t, d=v.d>=0?VOT.d[v.d]:null, asis=n[3]>0;
   function c(x){ return '<td'+(x?'':' class="cero"')+'>'+x+'</td>'; }
@@ -1851,6 +1867,7 @@ function votoHTML(v,abierto,actual){
     (actual&&tot>1?'<p>Se votó un <button type="button" class="glo" data-g="dictamen">dictamen</button> que reúne '+tot+' iniciativas, no solo esta.</p>':'')+
     (!d?'<p>Sin iniciativa ligada: el SITL no la identifica con claridad.</p>':'')+
     (otras.length?'<h4>'+(actual?'Las otras del dictamen':otras.length===1?'Iniciativa del dictamen':'Iniciativas del dictamen')+'</h4>'+otras.map(ontaFila).join(''):'')+
+    '<div class="prensa" data-no="'+esc(v.id)+'">'+prensaDe(v.id)+'</div>'+
     '<div class="pv"><button type="button" class="mas" data-pv="'+esc(v.id)+'">Ver el voto de cada diputado</button></div>'+
     '<p class="acc"><button type="button" class="mas" data-lv="'+esc(v.id)+'">'+ROTULO_ENLACE+'</button><button type="button" class="mas" data-tv="'+esc(v.id)+'">'+ROTULO_IMG+'</button><button type="button" class="mas" data-iv="'+esc(v.id)+'">Insertar en tu sitio</button></p>'+
     '<p><a href="https://sitl.diputados.gob.mx/LXVI_leg/estadistico_votacionnplxvi.php?votaciont='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener">Ver la votación en el SITL</a></p></div></details>';
@@ -2947,12 +2964,13 @@ function verPortada(){
     '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. '+periodoPortada()[1]+'. <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
   por.innerHTML='<section class="por-s neg"><div class="ancho"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos.</p>'+
       movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div></div></section>'+
+    '<section class="por-s" id="porNoti" hidden><div class="ancho"><h2>Noticias del Congreso</h2><p>Los titulares más recientes de Expansión Política, tal como los publica. RastroMX no los escribe ni los elige. <a href="metodologia.html#noticias">Por qué este medio</a></p><div class="noti"></div></div></section>'+
     '<section class="por-s gris por-dato"><div class="ancho" id="porDato"></div></section>'+
     '<section class="por-s" aria-label="Más cifras"><div class="ancho por-c" id="porCifras">'+cifrasPortada()+'</div></section>'+
     '<section class="por-s" style="padding-top:0"><div class="ancho"><h2>Explora por tema</h2><p>Clasificación de RastroMX, no oficial. Una iniciativa puede tener varios temas.</p><div class="por-t">'+
       Object.keys(T).map(function(k){ return T[k]; }).filter(function(x){ return x.k!==SINTEMA; }).sort(function(a,b){ return b.t-a.t||a.n.localeCompare(b.n,'es'); }).slice(0,10).map(function(x){ return '<button type="button" data-tema="'+esc(x.k)+'">'+esc(x.n)+'<span>'+mil(x.t)+'</span></button>'; }).join('')+
       '<button type="button" class="osc" data-ir="temas">Los '+TEMAS.length+' temas</button><button type="button" class="osc" data-ir="todas">Las '+mil(DATOS.length)+' iniciativas</button></div></div></section>';
-  pideSecciones(); pintaDato();
+  pideSecciones(); pintaDato(); pintaNoti();
   cargaDip().then(function(){
     if(VISTA!=='portada')return;
     resumeAnio(periodoPortada()[0]); document.getElementById('porBaja').textContent='Cómo votó, cuánto faltó y qué propuso cada una de las '+DIP.en.length+' diputaciones.';

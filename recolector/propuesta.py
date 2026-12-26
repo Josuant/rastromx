@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 from . import almacen, publicar
+from .fuentes import ACCESORIAS
 from .fuentes.sitl_iniciativas import renombradas
 
 VERSION = re.compile(r"((?:datos|votaciones)\.js\?v=)[\w.-]+")
@@ -115,7 +116,7 @@ def motivos(antes, ahora, corte, estado, votos=None, votos_antes=None):
     est = [c for c in cambios if c.get("campo") == "estatus"]
     n = {"nuevas": tipo["alta"], "bajas": tipo["baja"], "resueltas": sum(c["antes"] == "Pendiente" for c in est),
          "corregidas": sum(c["antes"] != "Pendiente" for c in est)}
-    m = [f"La fuente «{e['fuente']}» falló." for e in estado if e["resultado"] != "ok"]
+    m = [f"La fuente «{e['fuente']}» falló." for e in estado if e["resultado"] != "ok" and e["fuente"] not in ACCESORIAS]
     dice = {"nuevas": "iniciativas nuevas", "bajas": "iniciativas ya no aparecen en el SITL", "resueltas": "iniciativas resueltas de golpe",
             "corregidas": "iniciativas ya resueltas cambiaron de resultado"}
     m += [f"{n[k]:,} {dice[k]}; lo normal es {NORMAL[k]:,} o menos." for k in dice if n[k] > NORMAL[k]]
