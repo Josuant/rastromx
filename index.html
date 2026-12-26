@@ -5,379 +5,347 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RastroMX — investiga el Congreso con datos verificables</title>
 <meta name="description" content="Buscador de 8,394 iniciativas de la Cámara de Diputados de México (LXVI), Ley de Ingresos, IEPS, IEPS. Datos del SITL, cada resultado enlaza al PDF oficial.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 16h16' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='8' cy='16' r='5.5' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='24' cy='16' r='7.5' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preload" href="fuentes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* ===== RUTA: cada iniciativa es un recorrido con estaciones =====
+   Colores de línea por partido, siempre acompañados de sus siglas: el color
+   nunca es la única pista. El rosa se reserva para "Aprobada". */
+@font-face{font-family:"Hanken Grotesk";src:url(fuentes/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Montserrat Alternates";src:url(fuentes/montserrat-alternates-700.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
-  --bg:#f7f7f4; --panel:#ffffff; --tinta:#1a1a18; --tinta2:#5a5a55;
-  --line:#e3e3dd; --line2:#d3d3cc;
-  --acento:#b34700; --acento-soft:#f5e9e0;      /* acento propio: naranja terracota, no el morado generico */
-  --ok:#1a7f37; --warn:#9a6a00; --muted:#8a8a84;
-  --shadow:0 1px 2px rgba(20,20,16,.05),0 4px 14px rgba(20,20,16,.06);
+  --tinta:#111; --tinta2:#565652; --fondo:#fff; --anden:#efefec; --filete:#d5d5d0;
+  --via:#b0b0aa; --aprobada:#e5007d; --aprobada-tx:#b80064; --aprobada-soft:#ffd9ec;
+  --rotulo:"Montserrat Alternates","Hanken Grotesk",system-ui,sans-serif;
+  --texto:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
 }
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--tinta);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.4 var(--texto);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--rotulo);font-weight:700;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
 a{color:inherit}
+:focus-visible{outline:3px solid var(--aprobada);outline-offset:2px}
+.ancho{max-width:1376px;margin:0 auto;padding-left:32px;padding-right:32px}
 
-/* ===== BARRA SUPERIOR COMPACTA (56px) ===== */
-header.bar{
-  position:sticky;top:0;z-index:50;
-  background:var(--panel);border-bottom:1px solid var(--line);
-  display:flex;align-items:center;gap:14px;padding:10px 18px;height:60px;
-  box-shadow:0 1px 0 rgba(20,20,16,.04);
-}
-body{padding-top:12px}
-.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.brand b{font-size:19px;letter-spacing:-.01em}
-.brand .tag{font-size:12.5px;color:var(--tinta2)}
-.bar-search{flex:1;max-width:560px}
-.bar-search .wrap{display:flex;align-items:center;border:1px solid var(--line2);border-radius:9px;background:var(--bg);overflow:hidden}
-.bar-search input{flex:1;border:0;outline:0;background:transparent;padding:9px 6px 9px 12px;font-size:14.5px;color:var(--tinta)}
-.bar-search svg{width:16px;height:16px;margin:0 9px;fill:var(--muted);flex:none}
-.bar-meta{font-size:12px;color:var(--tinta2);white-space:nowrap}
-.bar-meta .cnt{font-variant-numeric:tabular-nums;font-weight:600;color:var(--tinta)}
-.chips{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
-.chips .chip-hint{font-size:11.5px;color:var(--muted)}
-.chips .chip{
-  font-size:12px;border:1px solid var(--line2);background:var(--panel);color:var(--tinta2);
-  border-radius:999px;padding:4px 11px;cursor:pointer;min-height:30px;
-}
-.chips .chip:hover{border-color:var(--acento);color:var(--acento);background:var(--acento-soft)}
-.chips .chip.act{border-color:var(--acento);background:var(--acento);color:#fff}
+/* ----- encabezado ----- */
+header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
+.bar-in{display:flex;align-items:center;gap:26px;padding-top:14px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font:700 23px/1 var(--rotulo);flex:none}
+.wrap{flex:1 1 300px;display:flex;align-items:center;gap:12px;height:50px;border:3px solid var(--tinta);border-radius:25px;padding:0 18px;background:#fff}
+.wrap:focus-within{border-color:var(--aprobada)}
+.wrap svg{flex:none}
+.wrap input{flex:1;width:100%;border:0;outline:0;background:none;font-size:18px;font-weight:650;padding:0}
+.wrap input::placeholder{color:#6d6d68;font-weight:450;font-size:16px}
+.chips{display:flex;gap:6px;flex:none}
+.chips.abajo{display:none}
+.chip{border:0;background:var(--anden);border-radius:20px;padding:0 13px;height:34px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip:hover{background:#deded9}
+.chip.act{background:var(--tinta);color:#fff}
 
-@media(max-width:900px){
-  header.bar{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
-  .brand{width:100%}
-  .bar-search{max-width:none;flex-basis:100%;order:3}
-}
-
-/* ===== FILTROS COMO BOTONES EN UNA FILA ===== */
-.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px;background:var(--bg)}
-.filters .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.ffilter{
-  font-size:13px;border:1px solid var(--line2);background:var(--panel);color:var(--tinta);
-  border-radius:999px;padding:6px 13px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;
-  min-height:34px;
-}
-.ffilter:hover{border-color:var(--muted)}
-.ffilter select{border:0;outline:0;background:transparent;font:inherit;color:var(--tinta);cursor:pointer}
-.ffilter input[type=date]{border:0;outline:0;background:transparent;font:inherit;color:var(--tinta)}
-/* tags activos */
-.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tag{display:inline-flex;align-items:center;gap:5px;background:var(--acento-soft);color:var(--acento);border:1px solid #e5cbb8;border-radius:999px;font-size:12.5px;padding:4px 10px;cursor:pointer}
-.tag .x{font-weight:700;opacity:.75}
-.clear{background:none;border:0;color:var(--acento);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
-.clear:disabled{color:var(--muted);cursor:default;text-decoration:none}
-/* Los 5 filtros (Partido, Estatus, Comisión, Desde, Hasta) quedan SIEMPRE en
-   una sola línea propia: el grupo no se parte entre sí. Si con los filtros
-   activos (tags + 'Limpiar todo') no cabe todo en el ancho disponible, esos
-   chips pasan a su propia línea debajo; cada chip/etiqueta va sin partir su
-   texto (white-space:nowrap). Ya no se fuerza nowrap en TODO el contendor
-   (eso era lo que partía 'Hasta' y los chips a 1440px). */
-.filters .fgroup{flex-wrap:nowrap}
-.filters .fgroup .ffilter{white-space:nowrap}
-.tags .tag{white-space:nowrap}
-.clear{white-space:nowrap}
-
-/* ===== PANORAMA (franja de dato arriba de resultados) ===== */
-.pan{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 18px;margin:0 0 14px;display:none}
-.pan.visible{display:block}
-.pan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 26px;max-width:1200px;margin:0 auto}
-.pan h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta2)}
-.pan .bars{display:flex;flex-direction:column;gap:5px}
-.pan .barrow{display:flex;align-items:center;gap:8px;font-size:12.5px}
-.pan .barrow .lab{flex:0 0 92px;text-align:right;color:var(--tinta2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pan .bar{height:10px;border-radius:3px;min-width:2px;transition:width .3s}
-.pan .barrow .n{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:12px}
-.pan .dots{display:flex;align-items:flex-end;gap:2px;height:96px;padding-top:4px}
-.pan .month{flex:1;display:flex;align-items:flex-end}
-.pan .dots .only{flex:0 0 28px;margin-right:auto}
-.pan .dots .only .segs{width:100%}
-.pan .segs{display:flex;flex-direction:column;justify-content:flex-end;width:100%;align-items:center;height:100%}
-.pan .seg{width:92%;min-height:3px;border-radius:2px 2px 0 0;margin:0;transition:opacity .15s}
-.pan .ax{display:flex;gap:10px;font-size:11px;color:var(--tinta2);justify-content:space-between;margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
-.pan .orags{display:flex;flex-direction:column;gap:6px}
-.pan .og{display:flex;align-items:center;gap:8px;font-size:12.5px}
-.pan .og .bc{width:9px;height:9px;border-radius:2px;flex:none}
-.pan .og .on2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pan .og b{font-variant-numeric:tabular-nums}
-.pan .funnel{display:flex;flex-direction:column;gap:6px}
-.pan .fstep{display:flex;justify-content:space-between;font-size:12.5px;border-bottom:1px dashed var(--line);padding-bottom:4px}
-.pan .fstep b{font-variant-numeric:tabular-nums}
-.pan .fstep .sw{margin-right:5px}
-.pan .fb{height:7px;background:#eee;border-radius:3px;margin:3px 0 8px;overflow:hidden}
-.pan .fbar{height:100%;border-radius:3px}
-.pan .fstep.tot{font-weight:600;border-bottom:2px solid var(--tinta)}
-.pan .ax{display:flex;gap:10px;font-size:11px;color:var(--tinta2);justify-content:space-between;margin-top:6px;border-top:1px solid var(--line);padding-top:4px;white-space:nowrap}
-.pan .ax .ax-y{font-weight:600;color:var(--tinta)}
-.pan .note{font-size:12px;color:var(--tinta2);margin-top:8px}
-.legend{display:flex;gap:12px;font-size:11.5px;color:var(--tinta2);flex-wrap:wrap;margin-top:8px}
-.legend .sw{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:-1px}
-
-/* ===== TABLA DE RESULTADOS (densa, como LegiScan) ===== */
-main{max-width:1200px;margin:0 auto;padding:0 18px 60px}
-.res-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
-table.res{width:100%;border-collapse:collapse;background:var(--panel);box-shadow:var(--shadow);border-radius:10px;overflow:hidden;min-width:840px}
-table.res thead th{
-  text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--tinta2);
-  border-bottom:1px solid var(--line);padding:9px 12px;background:var(--bg);font-weight:600;white-space:nowrap;
-}
-table.res td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
-table.res tbody tr:last-child td{border-bottom:0}
-table.res tbody tr:hover{background:#fafaf7}
-.t-tit{font-weight:600;color:var(--tinta);line-height:1.35}
-.t-tit .hl{background:#ffe9cf;color:var(--acento);border-radius:2px}
-.t-aut{color:var(--tinta2);font-size:12.5px;margin-top:3px}
-.t-orig{font-size:11px;color:var(--muted)}
-.t-num{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--tinta2);white-space:nowrap}
-.sbadge{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
-.s-Aprobada{background:#e3f5e7;color:var(--ok)}
-.s-Pendiente{background:#fff4e0;color:var(--warn)}
-.s-Desechada,.s-Retirada{background:#eee9e4;color:var(--muted)}
-.pdot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.pname{font-size:12.5px;color:var(--tinta2);white-space:nowrap}
-a.doc{color:var(--acento);text-decoration:none;font-size:12.5px;white-space:nowrap}
-a.doc:hover{text-decoration:underline}
-table.res .date{white-space:nowrap;font-size:12.5px;color:var(--tinta2);font-variant-numeric:tabular-nums}
-
-.res-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;flex-wrap:wrap}
-.res-head .cntlo{font-size:14px;color:var(--tinta)}
-.res-head .cntlo b{font-variant-numeric:tabular-nums}
-.csvbtn{
-  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--tinta);
-  font-size:13px;padding:7px 13px;border-radius:8px;cursor:pointer;min-height:38px;box-shadow:var(--shadow);
-}
-.csvbtn:disabled{opacity:.45;cursor:not-allowed}
-.csvbtn .n{font-variant-numeric:tabular-nums;font-weight:600}
-
-.empty{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:30px 22px;text-align:center;color:var(--tinta2)}
-.empty b{color:var(--tinta)}
-.empty .hint{font-size:14px;margin-top:6px}
-
-/* celular: boton filtros empaquetado, resultados arriba */
-@media(max-width:600px){
-  .bar{border-bottom:0}
-  .filters{position:sticky;top:60px;z-index:40;border-bottom:1px solid var(--line);padding:8px 12px;background:var(--bg)}
-  .filters .fgroup{display:none}
-  .filters.open .fgroup{display:flex;flex-direction:column;width:100%;align-items:stretch}
-  .ffilter{justify-content:space-between;border-radius:9px;width:100%}
-  .fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);font-size:13px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:40px}
-  .fbtn .n{background:var(--acento);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
-  table.res{font-size:13px}
-  .res-wrap{overflow-x:auto;max-width:100%}
-  .res-wrap table.res{box-shadow:none}
-  main{padding:0 10px 60px}
-  .t-aut,.pname{white-space:normal}
-}
+/* ----- filtros ----- */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-top:2px;padding-bottom:14px}
+.fgroup{display:flex;gap:22px}
+.ffilter{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tinta2);white-space:nowrap}
+.ffilter select,.ffilter input{border:0;border-bottom:2px solid var(--tinta);border-radius:0;background:none;color:var(--tinta);font-weight:700;height:32px;padding:0;max-width:210px;field-sizing:content;cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border:2px solid var(--tinta);background:none;border-radius:18px;height:32px;padding:0 11px;font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tag:hover{background:var(--anden)}
+.tag .x{font-weight:800;margin-left:5px}
+.clear{border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600;padding:6px 0}
+.clear:disabled{display:none}
 .fbtn{display:none}
-@media(max-width:600px){ .fbtn{display:inline-flex} }
 
-/* panorama: gráficas "de más" (cuándo / quiénes insisten) plegables con botón en celular */
+/* ----- mapa de líneas y recorrido ----- */
+.pan{display:none}
+.pan.visible{display:block}
+.mapa{background:var(--anden);padding:20px 0 12px}
+.mapa-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:12px}
+.mapa h1{font-size:27px;overflow-wrap:anywhere}
+.mapa h1 small{font:500 16px var(--texto);color:var(--tinta2);margin-left:6px}
+.fuente{font-size:13.5px;color:var(--tinta2);flex:none}
+.mapa svg{width:100%;overflow:visible}
+.mapa text{font-family:var(--texto);fill:var(--tinta)}
+.mapa .rot{font-family:var(--rotulo);font-weight:700}
+.linea{transition:opacity .15s}
+.mapa svg.sel .linea:not(.on){opacity:.2}
+.est,.lin-btn{-webkit-tap-highlight-color:transparent}
+.est{cursor:pointer}
+.est:hover .aro{fill:#ffe9f4}
+.est.on .aro{fill:#111}
+.est.on text{fill:#fff}
+.lin-btn{cursor:pointer}
+.lin-btn:focus-visible{outline:none}
+.lin-btn:focus-visible circle{stroke:var(--aprobada);stroke-width:4}
+.detalle{display:flex;align-items:center;gap:14px;min-height:40px;font-size:14.5px;color:var(--tinta2)}
+.detalle b{color:var(--tinta)}
+.detalle button{border:0;border-radius:18px;background:var(--tinta);color:#fff;height:34px;padding:0 15px;font-weight:700;font-size:14px;flex:none}
+.oscuro{background:var(--tinta);color:#fff;padding:20px 0 18px}
+.oscuro-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px}
+.oscuro-in.solo{grid-template-columns:1fr}
+.oscuro h2{font-size:16px;margin-bottom:10px}
+.oscuro svg{width:100%;overflow:visible}
+.oscuro text{font-family:var(--texto);fill:#fff}
+.oscuro .rot{font-family:var(--rotulo);font-weight:700}
+.og{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) 34px;gap:14px;align-items:center;height:26px;font-size:14.5px}
+.og span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.og b{text-align:right}
 .panmore-btn{display:none}
-.pan-more .pan-sec{display:block}
-@media(max-width:639px){
-  .panmore-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--tinta);font-size:13px;padding:8px 14px;border-radius:8px;cursor:pointer;min-height:40px;margin-top:4px}
-  .panmore-btn:hover{border-color:var(--acento);color:var(--acento)}
-  .pan-grid{grid-template-columns:1fr;gap:20px}
-  /* compactar quién-lo-propone y estatus => visibles; lo demás tras el botón */
-  .pan-grid .pan-more{display:none}
-  .pan-grid.pan-open .pan-more{display:block;grid-column:1/-1}
-  .pan-grid.pan-open .panmore-btn{display:none}
-  .pan-more{display:block}
+
+/* ----- resultados ----- */
+.res-head{display:flex;align-items:center;gap:16px;padding-top:18px;padding-bottom:10px}
+.res-head .cntlo{font-size:15px;color:var(--tinta2)}
+.res-head .cntlo b{font:700 20px var(--rotulo);color:var(--tinta)}
+.csvbtn{margin-left:auto;flex:none;border:3px solid var(--tinta);background:#fff;border-radius:22px;height:44px;padding:0 18px;font-weight:700}
+.csvbtn:hover:not(:disabled){background:var(--tinta);color:#fff}
+.csvbtn:disabled{opacity:.4;cursor:not-allowed}
+table.res{width:100%;border-collapse:collapse;table-layout:fixed}
+.res th{text-align:left;font-size:13.5px;font-weight:600;color:var(--tinta2);padding:6px 18px 8px 0;border-bottom:3px solid var(--tinta)}
+.res td{vertical-align:top;padding:13px 18px 12px 0;border-bottom:1px solid var(--filete)}
+.res .c-lin{width:60px}.res .c-com{width:200px}.res .c-fec{width:108px}.res .c-exp{width:128px}.res .c-ava{width:204px}
+.res th:last-child,.res td:last-child{padding-right:0}
+.res tbody tr{cursor:pointer}
+.res tbody tr:hover{background:#f7f7f5}
+.siglas{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 12.5px/1 var(--rotulo);flex:none}
+.t-tit{border:0;background:none;padding:0;text-align:left;font-weight:700;font-size:16.5px;line-height:1.27;display:block}
+.t-tit:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.hl{box-shadow:inset 0 -.42em var(--aprobada-soft)}
+.t-aut{color:var(--tinta2);font-size:14.5px;margin-top:2px}
+.ruta{width:200px}
+.ruta svg{width:200px;height:24px;overflow:visible}
+.ruta b{display:block;font-size:14px;margin-top:1px}
+.ruta.pend b{text-align:center}
+.ruta.fin b{text-align:right}
+.ruta.apro b{color:var(--aprobada-tx)}
+.fichalink{display:block;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.tope{padding:18px 0 0;color:var(--tinta2)}
+.empty{border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;margin-top:8px}
+.empty b{font:700 20px var(--rotulo)}
+.empty .hint{margin-top:6px;max-width:70ch}
+
+footer{margin-top:48px;background:var(--anden);padding:22px 0 30px;font-size:14px;color:var(--tinta2)}
+footer p{max-width:95ch}
+.menu{display:flex;gap:22px;margin-bottom:10px;font-weight:700;color:var(--tinta)}
+.menu a{text-underline-offset:3px;padding:6px 0}
+
+/* ----- ficha ----- */
+.ficha-backdrop{position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:90;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.ficha-panel{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);z-index:100;background:#fff;border-left:14px solid var(--linea,var(--tinta));transform:translateX(100%);visibility:hidden;transition:transform .25s cubic-bezier(.3,0,.1,1),visibility .25s;overflow-y:auto;overscroll-behavior:contain}
+.ficha-panel.open{transform:none;visibility:visible;transition:transform .25s cubic-bezier(.3,0,.1,1),visibility 0s}
+body.ficha-open{overflow:hidden}
+body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
+.ficha-head{display:grid;grid-template-columns:46px 1fr 44px;gap:0 14px;padding:26px 24px 8px 26px}
+.ficha-head .siglas{margin-left:3px}
+.ficha-tit{font-size:26px;line-height:1.14;overflow-wrap:break-word}
+.ficha-tit.largo{font-size:20px;line-height:1.2}
+.ficha-sub{grid-column:2;margin-top:8px}
+.ficha-sub span{display:block;color:var(--tinta2)}
+.ficha-close{grid-column:3;grid-row:1;width:44px;height:44px;border:3px solid var(--tinta);background:#fff;border-radius:50%;display:grid;place-items:center;padding:0}
+.ficha-close:hover{background:var(--tinta);color:#fff}
+.ficha-body{padding:8px 26px 40px}
+.ficha-body h3{font-size:17px}
+.tl{list-style:none;margin:8px 0 18px;padding:0}
+.tl li{position:relative;padding:0 0 22px 60px;min-height:70px}
+.tl li:last-child{min-height:0;padding-bottom:6px}
+.tl li::before{content:"";position:absolute;left:18px;top:23px;height:100%;width:10px;background:var(--linea)}
+.tl li:last-child::before{display:none}
+.tl li.punt::before{background:repeating-linear-gradient(var(--via) 0 7px,transparent 7px 13px)}
+.tl i{position:absolute;left:3px;top:3px;width:40px;height:40px;border-radius:50%;background:#fff;border:7px solid var(--tinta)}
+.tl .ahora i{background:var(--tinta)}
+.tl .apro i{background:var(--aprobada)}
+.tl .cerr i{border-radius:0;left:-1px;width:48px;height:13px;top:16px;border:0;background:var(--tinta)}
+.tl .fut i{border-color:var(--via)}
+.tl b{display:block;font:700 18px/1.2 var(--rotulo);padding-top:10px}
+.tl span{color:var(--tinta2);font-size:14.5px}
+.ficha-panel.open .tl li::before{animation:trazo .35s both;transform-origin:top}
+.ficha-panel.open .tl li:nth-child(2)::before{animation-delay:.2s}
+.ficha-panel.open .tl li:nth-child(3)::before{animation-delay:.4s}
+@keyframes trazo{from{transform:scaleY(0)}}
+.ficha-cita{background:var(--anden);border-radius:20px;padding:18px 20px;margin-bottom:18px}
+.citabox span{white-space:nowrap}
+.citabox{margin:6px 0 12px;font-size:15.5px}
+.copybtn{border:0;background:var(--tinta);color:#fff;border-radius:22px;height:44px;padding:0 22px;font-weight:700}
+.copybtn:hover{background:#333}
+.ficha-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:26px}
+.fbtnlink{border:3px solid var(--tinta);border-radius:22px;height:44px;display:inline-flex;align-items:center;padding:0 16px;font-weight:700;text-decoration:none}
+.fbtnlink:hover{background:var(--tinta);color:#fff}
+.ono{color:var(--tinta2);font-size:14px}
+.hist-via{margin:12px 0 16px}
+.hist-via svg{width:100%;overflow:visible}
+.hist-via text{font-family:var(--texto);font-size:13px;fill:var(--tinta2)}
+.grupo{font-size:14.5px;font-weight:700;padding:12px 0 7px;border-bottom:3px solid var(--tinta)}
+.grupo span{font-weight:500;color:var(--tinta2)}
+.onta{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;width:100%;border:0;border-bottom:1px solid var(--filete);background:none;text-align:left;padding:10px 0;font-size:14.5px}
+.onta:hover{background:#f7f7f5}
+.onta .ot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onta .os{font-weight:700;font-size:14px}
+.onta .os.Aprobada{color:var(--aprobada-tx)}
+.ver-todas{border:3px solid var(--tinta);background:#fff;border-radius:22px;height:44px;padding:0 18px;font-weight:700;margin-top:14px}
+.ver-todas:hover{background:var(--tinta);color:#fff}
+
+@media(max-width:1239px){
+  .bar-in{flex-wrap:wrap;gap:10px 20px}
+  .chips{flex:1 0 100%}
+  .fgroup{gap:16px}
+  .ffilter select{max-width:150px}
+  .oscuro-in{gap:36px}
+  .res .c-com{width:150px}
+}
+@media(max-width:959px){
+  .fgroup{flex-wrap:wrap}
+  .oscuro-in{grid-template-columns:1fr;gap:22px}
 }
 
-/* CELULAR (<640px): tabla como tarjetas apiladas, sin scroll lateral, estatus completo */
-@media(max-width:639px){
-  .res-wrap{overflow:visible}
-  table.res,table.res thead,table.res tbody,table.res tr,table.res td{display:block;width:100%}
-  table.res{min-width:0;box-shadow:var(--shadow)}
-  table.res thead{display:none}
-  table.res tbody tr{
-    display:flex;flex-wrap:wrap;gap:6px 8px;
-    padding:13px 15px;border-bottom:1px solid var(--line);box-shadow:none;
-    background:var(--panel);
-  }
-  table.res tbody tr+tr{border-top:1px solid var(--line);margin-top:10px}
-  table.res td{
-    display:flex;align-items:flex-start;gap:8px;border:0;padding:0;font-size:13px;flex:1 1 100%;
-  }
-  table.res td::before{
-    content:attr(data-lab);flex:0 0 92px;font-weight:600;font-size:11px;
-    text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-top:2px;white-space:normal;
-  }
-  /* Tarjetas de celular, sin sangría. Diseño compacto (~140px la unidad):
-     línea 1 → título (+ autor)
-     línea 2 → partido · comisión
-     línea 3 → fecha · expediente · estatus
-     línea 4 → Ver ficha ›
-     Grilla determinista: las dos líneas de meta SIEMPRE en una sola fila,
-     y los separadores van como ::before (ningún '·' cuelga al final). */
-  table.res{tbody{}}  /* no-op */
-  table.res tbody tr{display:grid;grid-template-columns:auto auto auto auto;align-items:start;gap:2px 6px}
-  table.res td{display:inline;border:0;padding:0;font-size:12px;line-height:1.25;min-width:0}
-  table.res td:nth-child(1){grid-column:1/-1;display:flex;flex-direction:column;gap:1px;margin-bottom:2px;line-height:1.2}
-  table.res td:nth-child(1) div{display:block}
-  /* línea 2 -> partido (col 1) · comisión (col 2-4). La col 1 solo la usa el
-     partido, así no queda un hueco ancho entre "MORENA" y "· Comisión". */
-  table.res td:nth-child(2){grid-column:1;grid-row:2;white-space:nowrap}
-  table.res td:nth-child(3){grid-column:2/5;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* línea 3 -> fecha · expediente · estatus pegados (sin punto suelto): la
-     columna 4 (estatus) va justo después del expediente, no al fondo. */
-  table.res td:nth-child(5){grid-column:1;grid-row:3;white-space:nowrap}
-  table.res td:nth-child(6){grid-column:2;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  table.res td:nth-child(4){grid-column:3;grid-row:3;white-space:nowrap;justify-self:start}
-  table.res td:nth-child(7){grid-column:1/-1;grid-row:4;margin-top:2px}
-  /* separadores COLA (::after del elemento anterior): pegan a su contenido,
-     así el corte de línea NUNCA deja un '·' suelto al inicio. Líneas 2 y 3
-     fluyen como "partido · comisión" y "fecha · expediente · estatus". */
-  table.res td:nth-child(2)::after{content:' · ';color:var(--muted)}
-  table.res td:nth-child(5)::after{content:' · ';color:var(--muted)}
-  table.res td:nth-child(6)::after{content:' · ';color:var(--muted)}
-  /* tarjeta compacta ~140px */
-  table.res tbody tr{padding:6px 10px}
-  .t-tit{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:0;white-space:normal}
-  .t-aut{font-size:11px;margin-top:0;line-height:1.2;white-space:normal}
-  .fichalink{font-size:12px}
-  table.res td.act{white-space:nowrap}
-  /* sin sangría: sin etiquetas en las tarjetas */
-  table.res td::before{content:none}
-  table.res td.act .fichalink{display:inline-block}
-  .t-tit{margin-bottom:1px}
-  .res-head{margin-top:6px}
-}
-.chips .chip:focus{outline:none}
-.chips .chip{-webkit-tap-highlight-color:transparent}
-@media(max-width:639px){ .chips .chip.act{border-color:transparent} }
+/* ----- celular ----- */
+@media(max-width:767px){
+  .ancho{padding-left:16px;padding-right:16px}
+  /* solo el buscador se queda fijo; la marca se va con el scroll */
+  header.bar{top:-42px}
+  .bar-in{gap:8px;padding-top:10px;padding-bottom:8px}
+  .brand{width:100%;font-size:20px;height:26px}
+  .wrap{flex:1 0 100%;height:46px;padding:0 14px}
+  .wrap input{font-size:17px}
+  .chips{display:none}
+  .chips.abajo{display:flex;flex:1 1 0;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding:2px 16px 2px 0}
+  .chips.abajo .chip{height:40px;flex:none}
+  .filters{gap:8px;padding-bottom:10px}
+  .fbtn{display:inline-flex;align-items:center;gap:7px;border:3px solid var(--tinta);background:#fff;border-radius:20px;height:40px;padding:0 13px;font-weight:700;font-size:14.5px}
+  .fbtn .n{background:var(--tinta);color:#fff;border-radius:10px;min-width:20px;padding:0 6px;font-size:13px;line-height:20px;text-align:center}
+  .fgroup{display:none}
+  .filters.open .fgroup{display:grid;flex:1 0 100%;order:3;gap:0}
+  .ffilter{justify-content:space-between;height:48px;border-bottom:1px solid var(--filete);font-size:16px}
+  .ffilter select,.ffilter input{border:0;height:46px;font-size:16px;max-width:230px;text-align:right}
+  .tags,.clear{order:4}
+  /* la búsqueda ya se ve (y se borra) en el buscador fijo */
+  .tag.t-q,.solo-q .clear,.tags:not(:has(.tag:not(.t-q))){display:none}
+  .tags{flex:0 1 auto}
+  .chips.abajo{flex:1 1 calc(100% - 130px)}
+  .mapa h1 small{display:block;margin:3px 0 0;font-size:15px}
+  .tag{height:36px}
+  .mapa{padding:14px 0 8px}
+  .mapa-head{display:block;margin-bottom:8px}
+  .mapa h1{font-size:21px}
+  .fuente{font-size:13px;margin-top:4px}
+  .detalle{font-size:14px;gap:10px;justify-content:space-between}
+  .detalle button{height:40px}
+  .oscuro{padding:14px 0}
+  .og{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 28px;gap:10px;height:30px;font-size:14px}
+  .insisten{display:none}
+  .pan-open .insisten{display:block}
+  .oscuro-in{gap:14px}
+  .panmore-btn{display:block;border:2px solid #fff;background:none;color:#fff;border-radius:20px;height:40px;padding:0 16px;font-weight:700;font-size:14px;justify-self:start}
 
-footer{max-width:1200px;margin:30px auto 0;padding:0 18px 26px;color:var(--muted);font-size:12px;line-height:1.6}
-footer a{color:var(--acento);text-decoration:none}
-footer a:hover{text-decoration:underline}
-.menu{display:flex;gap:18px;margin-bottom:12px}
-.menu a{color:var(--tinta2);text-decoration:none;font-size:13px}
-.menu a:hover{color:var(--acento)}
+  .res-head{padding-top:14px;gap:10px}
+  .res-head .cntlo{font-size:14px;line-height:1.3}
+  .res-head .cntlo b{font-size:18px}
+  .csvbtn{padding:0 14px;font-size:14px;height:42px}
+  .res,.res tbody{display:block}
+  .res thead{display:none}
+  .res tbody{border-top:3px solid var(--tinta)}
+  .res tbody tr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;padding:12px 0 11px;border-bottom:1px solid var(--filete)}
+  .res td{display:block;border:0;padding:0;width:auto!important;font-size:14px;line-height:1.35;color:var(--tinta2)}
+  .res td.c-lin{grid-row:1/4}
+  .res td.c-ini{grid-column:2/4;color:var(--tinta)}
+  .res td.c-com{grid-column:2;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+  .res td.c-fec{grid-column:3;grid-row:2;margin-top:5px;text-align:right}
+  .res td.c-ava{grid-column:2;grid-row:3;margin-top:3px}
+  .res td.c-exp{grid-column:3;grid-row:3;margin-top:3px;text-align:right}
+  .t-tit{font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .t-aut{font-size:14px;margin-top:1px}
+  .fichalink{display:none}
+  .ruta{width:auto;display:flex;align-items:center;gap:10px}
+  .ruta svg{width:84px;height:20px;flex:none}
+  .ruta b{margin:0;color:var(--tinta)}
 
-/* ===== FICHA LIBRO MAYOR LEGISLATIVO ===== */
-table.res tbody tr.row-click{cursor:pointer}
-table.res tbody tr.row-click:hover{background:#f4f4f0}
-.fichalink{color:var(--acento);font-weight:600;font-size:12.5px;white-space:nowrap}
-.fichalink:hover{text-decoration:underline}
-.ficha-backdrop{position:fixed;inset:0;background:rgba(20,20,16,.38);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
-.ficha-panel{
-  position:fixed;top:0;right:0;bottom:0;width:min(520px,94vw);z-index:100;
-  background:var(--panel);box-shadow:-8px 0 30px rgba(20,20,16,.18);
-  transform:translateX(102%);transition:transform .28s cubic-bezier(.4,0,.2,1);
-  display:flex;flex-direction:column;overflow:hidden;
+  .ficha-panel{border-left-width:8px}
+  .ficha-head{padding:16px 14px 6px 14px;gap:0 10px}
+  .ficha-tit{font-size:21px}
+  .ficha-tit.largo{font-size:18px}
+  .ficha-body{padding:6px 14px 36px}
+  .tl li{padding-bottom:16px}
+  .onta{grid-template-columns:80px minmax(0,1fr) auto;gap:8px;padding:12px 0}
 }
-.ficha-panel.open{transform:translateX(0)}
-body.ficha-open .ficha-backdrop{opacity:1;pointer-events:auto}
-.ficha-head{padding:20px 22px;border-bottom:1px solid var(--line);position:relative;flex:none}
-.ficha-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid var(--line2);background:var(--bg);border-radius:8px;font-size:22px;line-height:1;cursor:pointer;color:var(--tinta)}
-.ficha-tit{font-size:17px;font-weight:700;line-height:1.35;padding-right:36px}
-.ficha-sub{margin-top:6px;font-size:13.5px;color:var(--tinta2)}
-.ficha-body{padding:18px 22px 30px;overflow-y:auto}
-.ficha-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-.fm{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
-.fm span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
-.fm b{font-size:12.5px;line-height:1.3}
-.tl h3,.ficha-cita h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta2);margin:0 0 12px}
-.tl{border-left:2px solid var(--line2);margin-left:6px;padding-left:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
-.tl-step{position:relative}
-.tl-dot{position:absolute;left:-23px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
-.tl-step.on .tl-dot{background:var(--acento);border-color:var(--acento)}
-.tl-step.curr .tl-dot{background:#fff;border-color:var(--acento);box-shadow:0 0 0 3px var(--acento-soft)}
-.tl-step.next .tl-dot{border-style:dashed}
-.tl-c b{display:block;font-size:13.5px}
-.tl-f{font-size:12.5px;color:var(--tinta2)}
-.ficha-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.ficha-onta{margin-bottom:22px}
-.ficha-onta h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta2);margin:0 0 10px}
-.ontas{display:flex;flex-direction:column;gap:6px}
-.onta{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
-.onta:hover{border-color:var(--acento)}
-.onta .bc{width:8px;height:8px;border-radius:2px;flex:none}
-.onta .ot{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tinta)}
-.onta .of{font-variant-numeric:tabular-nums;color:var(--tinta2);white-space:nowrap}
-.onta .os{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:999px;white-space:nowrap}
-.onta .os.Aprobada{background:#e3f5e7;color:var(--ok)}
-.onta .os.Pendiente{background:#fff4e0;color:var(--warn)}
-.onta .os.Desechada,.onta .os.Retirada{background:#eee9e4;color:var(--muted)}
-.ono{font-size:12.5px;color:var(--muted)}
-.fbtnlink{display:inline-block;border:1px solid var(--line2);background:var(--bg);color:var(--tinta);font-size:12.5px;padding:7px 13px;border-radius:8px;text-decoration:none;min-height:38px}
-.fbtnlink:hover{border-color:var(--muted)}
-.ficha-cita .citabox{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--acento);border-radius:8px;padding:12px 13px;font-size:13px;line-height:1.55;color:var(--tinta)}
-.cita-actions{margin-top:10px}
-.copybtn{border:1px solid var(--acento);background:var(--acento);color:#fff;font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer;min-height:40px}
-.copybtn:hover{filter:brightness(1.05)}
-.ver-todas{border:1px solid var(--acento);background:none;color:var(--acento);font-size:12.5px;padding:6px 12px;border-radius:7px;cursor:pointer;margin-top:8px;min-height:32px}
-.ver-todas:hover{background:var(--acento-soft)}
-.t-aut{font-size:12.5px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <header class="bar">
-  <div class="brand"><b>Rastro<span style="color:var(--acento)">MX</span></b><span class="tag">Cámara de Diputados · LXVI</span></div>
-  <div class="bar-search">
-    <div class="wrap">
-      <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.3 14l4.35 4.35a1 1 0 001.4-1.4L16.7 14.6A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
-      <input id="q" type="search" placeholder="Ej: IEPS, feminicidio, salud mental, Ley de Ingresos, un nombre…" autocomplete="off">
-    </div>
-    <div class="chips" id="chips">
-      <span class="chip-hint">Prueba:</span>
-      <button class="chip" data-q="IEPS">IEPS</button>
-      <button class="chip" data-q="salud mental">salud mental</button>
-      <button class="chip" data-q="Paquete 2027">Paquete 2027</button>
-      <button class="chip" data-q="feminicidio">feminicidio</button>
-      <button class="chip" data-q="ciberseguridad">ciberseguridad</button>
+  <div class="ancho bar-in">
+    <div class="brand"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#fff" stroke="#111" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7"/></svg>RastroMX</div>
+    <label class="wrap">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+      <input id="q" type="search" aria-label="Buscar iniciativas" placeholder="Tema, ley, comisión o nombre" autocomplete="off">
+    </label>
+    <div class="chips" id="chips" aria-label="Búsquedas de ejemplo">
+      <button class="chip" type="button" data-q="IEPS">IEPS</button>
+      <button class="chip" type="button" data-q="salud mental">salud mental</button>
+      <button class="chip" type="button" data-q="Paquete 2027">Paquete 2027</button>
+      <button class="chip" type="button" data-q="feminicidio">feminicidio</button>
+      <button class="chip" type="button" data-q="ciberseguridad">ciberseguridad</button>
     </div>
   </div>
-  <div class="bar-meta"><span class="cnt" id="tot">…</span> iniciativas · <span>Fuente: SITL · corte 9-dic-2026</span></div>
 </header>
 
-<nav class="filters" id="filters">
-  <button class="fbtn" id="fbtn">Filtros <span class="n" id="fbtnN">0</span></button>
+<nav class="filters ancho" id="filters" aria-label="Filtros">
+  <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="fgroup">Filtros <span class="n" id="fbtnN">0</span></button>
   <div class="fgroup" id="fgroup">
-    <span class="ffilter">Partido <select id="fPartido"></select></span>
-    <span class="ffilter">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></span>
-    <span class="ffilter">Comisión <select id="fCom"><option value="">Todas</option></select></span>
-    <span class="ffilter">Desde <input type="date" id="fDesde"></span>
-    <span class="ffilter">Hasta <input type="date" id="fHasta"></span>
+    <label class="ffilter">Partido <select id="fPartido"></select></label>
+    <label class="ffilter">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></label>
+    <label class="ffilter">Comisión <select id="fCom"><option value="">Todas</option></select></label>
+    <label class="ffilter">Desde <input type="date" id="fDesde"></label>
+    <label class="ffilter">Hasta <input type="date" id="fHasta"></label>
   </div>
   <div class="tags" id="tags"></div>
-  <button class="clear" id="clearBtn" disabled>Limpiar todo</button>
+  <button class="clear" id="clearBtn" type="button" disabled>Limpiar todo</button>
 </nav>
 
 <main>
-  <div class="pan" id="pan">
-    <div class="pan-grid" id="panGrid"></div>
-  </div>
+  <section class="pan" id="pan" aria-label="Panorama de los resultados">
+    <div class="mapa"><div class="ancho">
+      <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: SITL, corte 9 dic 2026. Base: <span id="tot">…</span></div></div>
+      <div id="mapa"></div>
+      <div class="detalle" id="detalle" aria-live="polite"></div>
+    </div></div>
+    <div class="oscuro"><div class="ancho oscuro-in" id="oscuro">
+      <div><h2>Qué tan lejos llegan</h2><div id="flujo"></div></div>
+      <div class="insisten" id="insisten"></div>
+      <button class="panmore-btn" id="panMoreBtn" type="button" aria-expanded="false" aria-controls="insisten">Quiénes insisten</button>
+    </div></div>
+  </section>
 
-  <div class="res-head">
-    <div class="cntlo" id="stats"></div>
-    <button class="csvbtn" id="csvBtn"><span>⬇ Exportar CSV</span> <span class="n" id="csvN">0</span></button>
-  </div>
-  <div class="res-wrap">
+  <div class="ancho">
+    <div class="res-head">
+      <div class="cntlo" id="stats"></div>
+      <button class="csvbtn" id="csvBtn" type="button">Exportar CSV (<span id="csvN">0</span>)</button>
+    </div>
     <table class="res" id="res">
-      <thead><tr><th>Iniciativa</th><th>Partido / origen</th><th>Comisión</th><th>Estatus</th><th>Presentada</th><th>Expediente</th><th>Documento</th></tr></thead>
+      <thead><tr><th class="c-lin">Partido</th><th class="c-ini">Iniciativa</th><th class="c-com">Comisión</th><th class="c-fec">Presentada</th><th class="c-exp">Expediente</th><th class="c-ava">Recorrido</th></tr></thead>
       <tbody></tbody>
     </table>
-  </div>
-  <div class="empty" id="empty" style="display:none">
-    <div><b>Sin resultados.</b></div>
-    <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
+    <p class="tope" id="tope" hidden></p>
+    <div class="empty" id="empty" style="display:none">
+      <b>Sin resultados</b>
+      <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
+    </div>
   </div>
 </main>
 
-<footer>
+<footer><div class="ancho">
   <nav class="menu">
     <a href="#metodologia" onclick="return alert('Metodología: datos del SITL de la Cámara de Diputados (LXVI), extraídos el 25-dic-2026, corte 9-dic-2026. Con búsqueda activa los resultados se ordenan por relevancia (y empates por número de expediente); sin búsqueda, los más recientes van primero. El estatus viene del SITL; \'Aprobada\' no implica publicada en el DOF. Código y base completos abiertos en el repositorio de Datos.')">Metodología</a>
     <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
   </nav>
-  <div>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica. · Revisión de diseño: 25-dic-2026.</div>
-</footer>
+  <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, corte 9-dic-2026. Cada resultado enlaza al PDF oficial para verificación. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica.</p>
+</div></footer>
 
-<!-- FICHA DEL LIBRO MAYOR LEGISLATIVO (off-canvas / panel lateral) -->
-<div id="fichaPanel" class="ficha-panel" role="dialog" aria-label="Ficha de la iniciativa"></div>
+<!-- FICHA (panel lateral) -->
+<div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
 <script src="datos.js?v=rmx16"></script>
@@ -444,9 +412,17 @@ function esBusquedaAutor(autor){
 var DATOS=window.DATOS||[];
 document.getElementById("tot").textContent= DATOS.length.toLocaleString("es-MX");
 
-var PARTYCOL={MORENA:"#b13e3e",PAN:"#0b4d92",PRI:"#0f6b3a",PVEM:"#3a7d3a",PT:"#6b1f7a",MC:"#e67500"};
-var ORIGCOL={"Senado":"#8a8a84","Ejecutivo":"#9c9c96","Congreso Local":"#a99b7a","Diversos Grupos":"#9a8f00","Origen no partidista":"#c0bfba"};
-function colp(p,origen){ return PARTYCOL[p]||ORIGCOL[origen.replace(/Senador/i,'Senado')]||"#9a9a94"; }
+// Líneas por partido u origen: c color, t texto sobre el color, v color sobre
+// fondo negro, s siglas. Varían en claridad además de tono y siempre llevan siglas.
+var LINEAS={
+  MORENA:{c:'#8c1d40',t:'#fff',v:'#d1547c',s:'M'}, PAN:{c:'#1f5fd0',t:'#fff',v:'#5b93f5',s:'PAN'},
+  PRI:{c:'#0a7d4e',t:'#fff',v:'#28b67b',s:'PRI'}, PVEM:{c:'#86bc25',t:'#111',v:'#86bc25',s:'PV'},
+  PT:{c:'#f5c400',t:'#111',v:'#f5c400',s:'PT'}, MC:{c:'#f07d00',t:'#111',v:'#f07d00',s:'MC'},
+  "Ejecutivo":{c:'#3a3a38',t:'#fff',v:'#c9c9c3',s:'EJ'}, "Senado":{c:'#5f5f5b',t:'#fff',v:'#c9c9c3',s:'SEN'},
+  "Congreso Local":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'CL',n:'C. locales'}, "Diversos Grupos":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'DG',n:'Varios'}
+};
+var PARTYCOL={MORENA:1,PAN:1,PRI:1,PVEM:1,PT:1,MC:1};   // los que tienen filtro
+function linea(o){ return LINEAS[o]||{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'NP',n:'Sin partido'}; }
 function label(p,origen){ return p||(origen||"").replace(/Senador/i,'Senado')||"Origen"; }
 
 /* ---- init filtros (solo 6 partidos) ---- */
@@ -569,6 +545,22 @@ function hl(t,terms){
   return out.replace(re,'<span class="hl">$1</span>');
 }
 
+// Recorrido de una iniciativa en tres estaciones: presentada, en comisión y
+// resultado. Es todo lo que el SITL permite afirmar (no trae dictamen ni DOF).
+function ruta(r){
+  var s=r.s||'Pendiente', c=linea(label(r.p,r.or)).c, pend=s==='Pendiente', ap=s==='Aprobada';
+  return '<div class="ruta '+(pend?'pend':ap?'fin apro':'fin')+'"><svg viewBox="0 0 200 24" aria-hidden="true">'+
+    '<path d="M12 12H'+(pend?100:188)+'" stroke="'+c+'" stroke-width="7"/>'+
+    (pend?'<path d="M112 12H182" stroke="#b0b0aa" stroke-width="3" stroke-dasharray="3 5"/>':'')+
+    '<circle cx="12" cy="12" r="7" fill="#fff" stroke="#111" stroke-width="3.5"/>'+
+    '<circle cx="100" cy="12" r="'+(pend?8.5:7)+'" fill="'+(pend?'#111':'#fff')+'" stroke="#111" stroke-width="3.5"/>'+
+    (pend?'<circle cx="189" cy="12" r="6.5" fill="#fff" stroke="#b0b0aa" stroke-width="3"/>':
+      ap?'<circle cx="188" cy="12" r="8.5" fill="#e5007d" stroke="#111" stroke-width="3.5"/>':
+      '<path d="M190 1V23" stroke="#111" stroke-width="7"/>')+
+    '</svg><b>'+esc(s)+'</b></div>';
+}
+function siglas(p,origen){ var o=label(p,origen), L=linea(o); return '<div class="siglas" role="img" aria-label="'+esc(o)+'" title="'+esc(o)+'" style="background:'+L.c+';color:'+L.t+'">'+L.s+'</div>'; }
+
 function renderRows(res,terms){
   var tb=document.querySelector('#res tbody');
   tb.innerHTML='';
@@ -578,6 +570,7 @@ function renderRows(res,terms){
   if(!res.length){
     tb.innerHTML=''; st.textContent='0 resultados de '+DATOS.length.toLocaleString('es-MX');
     empty.style.display='block';
+    document.getElementById('res').hidden=true; document.getElementById('tope').hidden=true;
     // mensaje inteligente: si solo el estatus (u otro filtro) vacía el resultado,
     // contamos los resultados sin ese filtro y lo decimos claro (mantiene el ancho de la tabla)
     var activos=[];
@@ -609,23 +602,21 @@ function renderRows(res,terms){
     return;
   }
   empty.style.display='none';
+  document.getElementById('res').hidden=false;
+  var tope=document.getElementById('tope');
+  tope.hidden=res.length<=200;
+  tope.textContent='Se muestran las primeras 200 de '+mil(res.length)+'. Acota con los filtros o exporta el CSV para verlas todas.';
   res.slice(0,200).forEach(function(r){
     var tr=document.createElement('tr');
-    tr.className='row-click';
-    tr.tabIndex=0;
     tr.innerHTML=
-      '<td data-lab="Iniciativa"><div class="t-tit">'+hl(r.td,qv())+'</div><div class="t-aut">'+esc(r.a||'')+'</div></td>'+
-      '<td data-lab="Partido / origen"><span class="pdot" style="background:'+colp(r.p,r.or)+'"></span><span class="pname">'+esc(label(r.p,r.or))+'</span></td>'+
-      '<td data-lab="Comisión">'+esc(r.c||'—')+'</td>'+
-      '<td data-lab="Estatus"><span class="sbadge s-'+(r.s||'Pendiente')+'">'+esc(r.s||'Pendiente')+'</span></td>'+
-      '<td data-lab="Presentada" class="date">'+fmtFecha(fechaCorregida(r))+'</td>'+
-      '<td data-lab="Expediente" class="t-num" title="'+esc(r.n)+'">'+esc(expCorto(r.n))+'</td>'+
-      '<td data-lab="Documento" class="act" data-id="'+r.id+'"><span class="fichalink" title="Ver ficha">Ver ficha ›</span></td>';
-    tr.addEventListener('click',function(ev){ if(ev.target.closest('.act'))return; openFicha(r); });
-    // el enlace "Ver ficha ›" (y la celda completa) abre la ficha igual que el título
-    var actEl=tr.querySelector('.act');
-    if(actEl)actEl.addEventListener('click',function(ev){ if(ev.target.closest('a'))return; ev.preventDefault(); openFicha(r); });
-    tr.addEventListener('keydown',function(e){ if(e.key==='Enter')openFicha(r); });
+      '<td class="c-lin">'+siglas(r.p,r.or)+'</td>'+
+      '<td class="c-ini"><button type="button" class="t-tit">'+hl(r.td,qv())+'</button><div class="t-aut">'+esc(r.a||'')+'</div></td>'+
+      '<td class="c-com">'+esc(r.c||'—')+'</td>'+
+      '<td class="c-fec">'+fmtFecha(fechaCorregida(r))+'</td>'+
+      '<td class="c-exp" title="'+esc(r.n)+'">'+esc(expCorto(r.n))+'<span class="fichalink">Ver ficha</span></td>'+
+      '<td class="c-ava">'+ruta(r)+'</td>';
+    // toda la fila abre la ficha; el título es el botón para teclado y lectores
+    tr.addEventListener('click',function(){ if(String(getSelection()))return; fichaOrigen=tr.querySelector('.t-tit'); openFicha(r); });
     tb.appendChild(tr);
   });
   setCsv(res.length,false);
@@ -634,7 +625,7 @@ function renderRows(res,terms){
 function dofUrl(tit){ return 'https://www.dof.gob.mx/busqueda_detalle.php?textobusqueda='+encodeURIComponent(nameLey(tit||'')); }
 // Fecha de la Gaceta desde la URL (YYYYMMDD en el path); null si no la trae
 function gacetaDate(u){ if(!u)return null; var m=String(u).match(/(\d{8})(?:[^0-9]|$)/); if(!m)return null; var d=m[1]; return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8); }
-// Abrir la ficha del libro mayor legislativo (panel lateral/off-canvas)
+// Abrir la ficha (panel lateral)
 var fichaAbierta=null;
 function openFicha(r){
   fichaAbierta=r;
@@ -662,25 +653,27 @@ function openFicha(r){
   var tit=(r.td||r.t||'').trim();
   var etiqueta=label(r.p,r.or);
   var st=r.s||'Pendiente';
-  var stcol=(st==='Aprobada')?'#1a7f37':(st==='Pendiente')?'#9a6a00':(st==='Desechada')?'#b3622b':'#8a8a84';
+  p.style.setProperty('--linea',linea(etiqueta).c);
   // Línea de tiempo honesta: solo etapas verificables
+  var cerrada=(st==='Desechada'||st==='Retirada');
+  var dof='<a href="'+dofUrl(tit)+'" target="_blank" rel="noopener">Verificar en el DOF</a>';
   p.innerHTML=''+
-    '<div class="ficha-head">'+
-      '<button class="ficha-close" id="fichaClose" aria-label="Cerrar">×</button>'+
-      '<div class="ficha-tit">'+esc(tit)+'</div>'+
-      '<div class="ficha-sub">'+esc(nn)+' · <span style="color:'+colp(r.p,r.or)+';font-weight:600">'+esc(etiqueta)+'</span></div>'+
+    '<div class="ficha-head">'+siglas(r.p,r.or)+
+      '<h2 class="ficha-tit'+(tit.length>110?' largo':'')+'" id="fichaTit">'+esc(tit)+'</h2>'+
+      '<button class="ficha-close" id="fichaClose" type="button" aria-label="Cerrar ficha"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button>'+
+      '<div class="ficha-sub">'+esc(nn)+(norm(nn)===norm(etiqueta)?'':', '+esc(etiqueta))+'<span>Expediente '+esc(exp)+'</span></div>'+
     '</div>'+
     '<div class="ficha-body">'+
-      '<div class="ficha-meta">'+
-        '<div class="fm"><span>Expediente SITL</span><b>'+esc(exp)+ '</b></div>'+
-        '<div class="fm"><span>Comisión</span><b>'+esc(r.c||'—')+'</b></div>'+
-        '<div class="fm"><span>Estatus</span><b style="color:'+stcol+'">'+esc(st)+'</b></div>'+
-      '</div>'+
-      '<div class="tl"><h3>Avance de la iniciativa</h3>'+
-        '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Presentada</b><span class="tl-f">'+fechas+' · '+esc(perTexto)+'</span></div></div>'+
-        '<div class="tl-step on"><span class="tl-dot"></span><div class="tl-c"><b>Turno a comisión</b><span class="tl-f">'+esc(r.c||'—')+'</span></div></div>'+
-        '<div class="tl-step '+(st!=='Pendiente'?'on':'curr')+'"><span class="tl-dot"></span><div class="tl-c"><b>Estatus actual</b><span class="tl-f">'+esc(st)+(st==='Aprobada'?' (según SITL)':'')+'</span></div></div>'+
-        '<div class="tl-step next"><span class="tl-dot"></span><div class="tl-c"><b>Publicación en el DOF</b><span class="tl-f">'+(st==='Aprobada'?'el estatus Aprobada del SITL aún no confirma su publicación en el Diario Oficial de la Federación':'Aún no se publica')+' <a href="'+dofUrl(tit)+'" target="_blank" rel="noopener">verificar en el DOF ›</a></span></div></div>'+
+      '<ol class="tl" aria-label="Avance de la iniciativa">'+
+        '<li><i></i><b>Presentada</b><span>'+fechas+', '+esc(perTexto)+'</span></li>'+
+        '<li><i></i><b>Turno a comisión</b><span>'+esc(r.c||'—')+'</span></li>'+
+        '<li class="'+(st==='Aprobada'?'apro punt':cerrada?'cerr punt':'ahora punt')+'"><i></i><b>'+esc(st)+'</b><span>'+(st==='Aprobada'?'Según el SITL':'Estatus en el SITL')+' al 9 de diciembre de 2026</span></li>'+
+        '<li class="fut"><i></i><b>Publicación en el DOF</b><span>'+(st==='Aprobada'?'El estatus Aprobada del SITL aún no confirma su publicación en el Diario Oficial de la Federación. ':cerrada?'':'Aún no se publica. ')+dof+'</span></li>'+
+      '</ol>'+
+      '<div class="ficha-cita">'+
+        '<h3>Cita lista para copiar</h3>'+
+        '<div class="citabox">'+esc(cita).replace(esc(exp),'<span>'+esc(exp)+'</span>')+'</div>'+
+        '<button class="copybtn" id="copyCita" type="button">Copiar cita</button>'+
       '</div>'+
       '<div class="ficha-links">'+
         (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'')+
@@ -691,25 +684,22 @@ function openFicha(r){
           // no mostramos 'Publicación en Gaceta' enlazando: escribimos 'sin liga a Gaceta'.
           if(!ga)return '';
           if(!/gaceta\.diputados\.gob\.mx/i.test(ga)){
-            return '<span class="ono" style="display:block;margin-top:6px">sin liga a Gaceta</span>';
+            return '<span class="ono">Sin liga a Gaceta</span>';
           }
           var gd=gacetaDate(ga);
           return '<a class="fbtnlink" href="'+esc(ga)+'" target="_blank" rel="noopener">Publicación en Gaceta</a>'+
-            ((gd&&gd!==r.f)?' <span class="ono" style="display:block;margin-top:6px">fecha de Gaceta por verificar</span>':'');
+            ((gd&&gd!==r.f)?' <span class="ono">Fecha de Gaceta por verificar</span>':'');
         })()+
       '</div>'+
-      '<div class="ficha-onta"><h3>'+esc(esBusquedaAutor(autor)?'Otras iniciativas de '+nn:'Historia de '+nn+' en este tema')+'</h3>'+
-        historia(autor, r.id, r.tc)+
-      '</div>'+
-      '<div class="ficha-cita">'+
-        '<h3>Cita lista para copiar</h3>'+
-        '<div class="citabox">'+esc(cita)+'</div>'+
-        '<div class="cita-actions"><button class="copybtn" id="copyCita">Copiar cita</button></div>'+
+      '<div class="ficha-onta"><h3>'+esc(esBusquedaAutor(autor)?'Otras iniciativas de '+nn:'Historia de '+nn)+'</h3>'+
+        historia(autor, r.id, r.tc, r)+
       '</div>'+
     '</div>';
   p.classList.add('open');
+  p.scrollTop=0;
   document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
+  document.getElementById('fichaClose').focus({preventScroll:true});
   var cp=document.getElementById('copyCita');
   if(cp)cp.addEventListener('click',function(){
     navigator.clipboard.writeText(cita).then(function(){
@@ -719,18 +709,16 @@ function openFicha(r){
 // Otras iniciativas del mismo autor, para la ficha (clicables). Muestra hasta 7
 // y agrega "ver todas (N)" que revela el resto (p. ej. la 1346-1PO3-26).
 function ontaFila(x){
-  var col=PARTYCOL[x.p]||ORIGCOL[x.or]||"#9a9a94";
-  return '<div class="onta" data-id="'+x.id+'" title="'+esc(x.td||x.t||'')+'">'+
-    '<span class="bc" style="background:'+col+'"></span>'+
-    '<span class="ot">'+esc((x.td||x.t||'').slice(0,70))+'</span>'+
+  return '<button type="button" class="onta" data-id="'+x.id+'" title="'+esc(x.td||x.t||'')+'">'+
     '<span class="of">'+fmtFecha(x.f)+'</span>'+
+    '<span class="ot">'+esc(x.td||x.t||'')+'</span>'+
     '<span class="os '+(x.s||'Pendiente')+'">'+esc(x.s||'Pendiente')+'</span>'+
-  '</div>';
+  '</button>';
 }
 // Valor numérico de la fecha de fuente (YYYY-MM-DD) para ordenar por fecha
 // REAL, no por la cadena mostrada (dd/mm/aaaa). -1 si falta/es inválida.
 function fkv(f){ var m=String(f||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?((+m[1])*10000+(+m[2])*100+(+m[3])):-1; }
-function historia(autor, excId, tema){
+function historia(autor, excId, tema, actual){
   if(!autor)return '<div class="ono">Sin autor identificado.</div>';
   // Toda la historia del autor (mismo tema primero, luego el resto). NO se
   // reaplica el filtro de búsqueda (fiOk) aquí: la ficha ya viene del filter
@@ -746,39 +734,71 @@ function historia(autor, excId, tema){
     if(at!==bt)return at-bt;
     return fkv(b.f)-fkv(a.f);  // comparación por fecha real, descendente
   });
-  if(!otras.length)return '<div class="ono">Es su única iniciativa sobre este tema.</div>';
-  var html='<div class="ontas" id="histList">'+otras.slice(0,7).map(ontaFila).join('')+'</div>';
-  if(otras.length>7)html+='<button class="ver-todas" type="button">ver todas ('+otras.length+')</button>';
+  if(!otras.length)return '<div class="ono" style="margin-top:6px">Es su única iniciativa sobre este tema.</div>';
+  // Separación visible entre el grupo del tema y el resto: cada uno va de la
+  // más reciente a la más antigua, por eso las fechas "saltan" entre grupos.
+  var nTema=otras.filter(function(x){ return x.tc&&tema&&x.tc===tema; }).length;
+  function lista(hasta){
+    var h='';
+    otras.slice(0,hasta).forEach(function(x,i){
+      if(i===0&&nTema)h+='<div class="grupo">Del mismo tema <span>('+nTema+')</span></div>';
+      if(i===nTema)h+='<div class="grupo">'+(nTema?'Otros temas':'Todas')+' <span>('+(otras.length-nTema)+')</span></div>';
+      h+=ontaFila(x);
+    });
+    return h;
+  }
+  var html=viaAutor(otras,actual)+'<div class="ontas" id="histList">'+lista(7)+'</div>';
+  if(otras.length>7)html+='<button class="ver-todas" type="button">Ver todas ('+otras.length+')</button>';
   setTimeout(function(){
-    document.querySelectorAll('#histList .onta[data-id]').forEach(function(el){
-      el.addEventListener('click',function(){
-        var id=parseInt(el.getAttribute('data-id'),10);
-        var obj=DATOS.filter(function(z){return z.id===id;})[0];
-        if(obj)openFicha(obj);
-      });
+    var list=document.getElementById('histList'); if(!list)return;
+    list.addEventListener('click',function(ev){
+      var el=ev.target.closest('.onta'); if(!el)return;
+      var id=parseInt(el.getAttribute('data-id'),10);
+      var obj=DATOS.filter(function(z){return z.id===id;})[0];
+      if(obj)openFicha(obj);
     });
     var vt=document.querySelector('#histList ~ .ver-todas');
     if(vt)vt.addEventListener('click',function(){
-      var list=document.getElementById('histList');
-      if(list)list.innerHTML=otras.map(ontaFila).join('');
+      list.innerHTML=lista(otras.length);
       this.remove();
     });
   },0);
   return html;
 }
+// Todas las iniciativas del autor sobre la misma regla de tiempo del mapa
+function viaAutor(otras,actual){
+  var c=linea(label(actual.p,actual.or)).c, x=posFecha(actual.f)*100;
+  var fs=otras.map(function(o){return posFecha(o.f)*100;}).concat(x).sort(function(a,b){return a-b;});
+  var anc=x<8?'start':x>92?'end':'middle';
+  return '<div class="hist-via"><svg height="46" role="img" aria-label="'+(otras.length+1)+' iniciativas en el tiempo; esta es del '+fmtFecha(actual.f)+'">'+
+    '<line x1="0" x2="100%" y1="28" y2="28" stroke="#d5d5d0"/><line x1="'+fs[0]+'%" x2="'+fs[fs.length-1]+'%" y1="28" y2="28" stroke="'+c+'" stroke-width="7"/>'+
+    otras.map(function(o){return '<circle cx="'+posFecha(o.f)*100+'%" cy="28" r="5" fill="#fff" stroke="#111" stroke-width="2"/>';}).join('')+
+    '<circle cx="'+x+'%" cy="28" r="9" fill="#111" stroke="#fff" stroke-width="2"/><text x="'+x+'%" y="13" text-anchor="'+anc+'" style="fill:#111;font-weight:700">Esta</text></svg>'+
+    '<div style="display:flex;justify-content:space-between" class="ono"><span>'+mesAbrev(MESES[0])+'</span><span>'+(otras.length+1)+' iniciativas</span><span>'+mesAbrev(MESES[MESES.length-1])+'</span></div></div>';
+}
+var fichaOrigen=null;
 function closeFicha(){
   var p=document.getElementById('fichaPanel');
-  if(p){p.classList.remove('open');}
+  if(!p.classList.contains('open'))return;
+  p.classList.remove('open');
   document.body.classList.remove('ficha-open');
+  if(fichaOrigen&&fichaOrigen.isConnected)fichaOrigen.focus({preventScroll:true});
+  fichaOrigen=null;
 }
+// Con la ficha abierta, el tabulador no se sale de ella
+document.getElementById('fichaPanel').addEventListener('keydown',function(e){
+  if(e.key!=='Tab')return;
+  var f=this.querySelectorAll('a[href],button'), a=f[0], z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); }
+  else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); }
+});
 
 function qv(){ var terms=F.q?F.q.split(/\s+/).filter(Boolean):[]; return terms; }
 
 function renderStats(res,terms){
   var orden = F.q ? 'por relevancia' : 'los más recientes primero';
   document.getElementById('stats').innerHTML=
-    '<b>'+res.length.toLocaleString('es-MX')+'</b> resultados de '+DATOS.length.toLocaleString('es-MX')+
-    '<span style="color:var(--tinta2)"> · ordenado '+orden+'</span>';
+    '<b>'+mil(res.length)+(res.length===1?' resultado':' resultados')+'</b> de '+mil(DATOS.length)+', '+orden;
   document.getElementById('csvN').textContent=res.length;
 }
 
@@ -789,163 +809,208 @@ function setCsv(n,disabled){
 }
 
 /* ---- PANORAMA ----
-  bars: quien propone (partido + origen) — barras horizontales
-  dots: puntos por mes de presentacion
-  funnel: presentadas -> pendientes en comision -> aprobadas
+  mapa:     una línea por partido u origen, una estación por mes con iniciativas
+  recorrido: presentadas -> pendientes -> aprobadas / retiradas / desechadas
+  insisten: autores que repiten, con sus fechas
 */
-// variable global para resaltado interactivo del panorama
-var panData=null;
-// color de la franja de "qué tan lejos llegan" para el resumen "N de M"
-function bgSt(s){ return {'Pendiente':'#9a6a00','Aprobada':'#1a7f37','Desechada':'#b3622b','Retirada':'#8a8a84'}[s]||'#8a8a84'; }
+var SVGMES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+// Eje común a todas las búsquedas: del primer al último mes de la base. Así dos
+// búsquedas se comparan sobre la misma regla y los meses vacíos se ven.
+var MESES=(function(){
+  var lo='9999',hi='',out=[];
+  DATOS.forEach(function(r){ var m=(r.f||'').slice(0,7); if(m.length===7){ if(m<lo)lo=m; if(m>hi)hi=m; } });
+  if(!hi)return out;
+  var y=+lo.slice(0,4),m=+lo.slice(5,7);
+  while(true){ var k=y+'-'+String(m).padStart(2,'0'); out.push(k); if(k>=hi)break; if(++m>12){m=1;y++;} }
+  return out;
+})();
+function mil(n){ return n.toLocaleString('es-MX'); }
+// posición 0..1 de una fecha en el eje de meses
+function posFecha(f){ var i=MESES.indexOf((f||'').slice(0,7)); return i<0?0:(i+((+f.slice(8,10)||1)-1)/31)/MESES.length; }
+var panData=null, estSel=null;
+
 function renderPan(res,terms){
   var pan=document.getElementById('pan');
-  var grid=document.getElementById('panGrid');
-  if(!res.length){pan.classList.remove('visible');if(grid)grid.innerHTML='';panData=null;return;}
-  grid=grid||document.createElement('div');
+  estSel=null;
+  if(!res.length){ pan.classList.remove('visible'); panData=null; return; }
   pan.classList.add('visible');
-  // conteos
-  var byOrigen={},byMonth={},byMonthOrigen={},stCont={Pendiente:0,Aprobada:0,Desechada:0,Retirada:0},autores={};
+  var byOrigen={},cel={},stCont={Pendiente:0,Aprobada:0,Desechada:0,Retirada:0},autores={};
   res.forEach(function(r){
-    var k=label(r.p,r.or); byOrigen[k]=(byOrigen[k]||0)+1;
-    var f=r.f; if(f&&f.length>=7){
-      var mon=f.slice(0,7);
-      byMonth[mon]=(byMonth[mon]||0)+1;
-      byMonthOrigen[mon]=byMonthOrigen[mon]||{};
-      byMonthOrigen[mon][k]=(byMonthOrigen[mon][k]||0)+1;
-    }
-    var s=r.s||'Pendiente'; if(s in stCont)stCont[s]++; else stCont.Pendiente++;
-    if(r.a)autores[r.a]=(autores[r.a]||0)+1;
+    var k=label(r.p,r.or), m=(r.f||'').slice(0,7), s=r.s||'Pendiente';
+    byOrigen[k]=(byOrigen[k]||0)+1;
+    cel[k]=cel[k]||{};
+    var c=cel[k][m]=cel[k][m]||{n:0,a:0}; c.n++; if(s==='Aprobada')c.a++;
+    if(s in stCont)stCont[s]++; else stCont.Pendiente++;
+    if(r.a)(autores[r.a]=autores[r.a]||[]).push(r);
   });
-  var pares=Object.keys(byOrigen).map(k=>[k,byOrigen[k]]).sort((a,b)=>b[1]-a[1]);
-  var max=Math.max(...pares.map(p=>p[1]),1);
-  if(grid)grid.innerHTML='';
+  var pares=Object.keys(byOrigen).map(function(k){return [k,byOrigen[k]];}).sort(function(a,b){return b[1]-a[1];});
+  // autores con más de una iniciativa; se oculta si la búsqueda es un nombre
+  var insisten=Object.keys(autores).map(function(a){return [a,autores[a]];}).filter(function(x){return x[1].length>1;}).sort(function(a,b){return b[1].length-a[1].length;}).slice(0,6);
+  if(F.q&&esBusquedaNombre())insisten=[];
+  panData={n:res.length,pares:pares,cel:cel,st:stCont,insisten:insisten};
 
-  // quien propone (barras con data-origen para resaltar abajo) — TODOS los origenes para que sumen el total
-  var div=document.createElement('div');
-  div.innerHTML='<h3>Quién lo propone</h3><div class="bars">'+pares.map(function(p0){
-    var col=PARTYCOL[p0[0]]||ORIGCOL[p0[0]]||"#9a9a94";
-    return '<div class="barrow" data-o="'+esc(p0[0])+'" data-n="'+p0[1]+'"><span class="lab" title="'+esc(p0[0])+'">'+esc(p0[0])+'</span><span class="bar" style="width:'+Math.round(p0[1]/max*100)+'%;background:'+col+'" data-o="'+esc(p0[0])+'" data-n="'+p0[1]+'"></span><span class="n">'+p0[1]+'</span></div>';
-  }).join('')+'<div class="barrow tot"><span class="lab">Total</span><span class="bar" style="width:100%;background:var(--tinta)"></span><span class="n">'+res.length+'</span></div></div><div class="note">pasa el cursor o toca una barra para resaltar sus meses</div>';
-  grid.appendChild(div);
-
-  // cuándo: puntos por mes apilados por origen (columna = mes, segmentos de color = origen)
-  // meses vacios entre el primer y el ultimo mes tambien se dibujan en el eje
-  var mkeys=Object.keys(byMonth).sort();
-  var todos=[];  // meses continuos entre min y max
-  if(mkeys.length){
-    var lo=mkeys[0], hi=mkeys[mkeys.length-1];
-    var d=new Date(lo+'-01T00:00:00Z');
-    while(d.toISOString().slice(0,7)<=hi){
-      todos.push(d.toISOString().slice(0,7));
-      d.setUTCMonth(d.getUTCMonth()+1);
-    }
-  }
-  var meses=todos;
-  var mmax=Math.max(...meses.map(m=>byMonth[m]||0),1);
-  var unico=meses.length===1;   // un solo mes: barra delgada con su fecha, no bloque de altura completa
-  // altura total reservada por mes
-  var div2=document.createElement('div');
-  div2.innerHTML='<h3>Cuándo se presentaron</h3><div class="dots">'+meses.map(function(m){
-    var tot=byMonth[m]||0;
-    var hh= tot? (unico?Math.min(34,Math.max(10,Math.round(tot/mmax*90))):Math.max(6,Math.round(tot/mmax*90))) : 4;
-    // segmentos apilados
-    var segs=(byMonthOrigen[m]?Object.keys(byMonthOrigen[m]):[]).map(function(o){
-      var n=byMonthOrigen[m][o];
-      var segH=Math.max(3,Math.round(n/tot*hh));
-      var col=PARTYCOL[o]||ORIGCOL[o]||"#9a9a94";
-      return '<div class="seg" data-o="'+esc(o)+'" style="background:'+col+';height:'+segH+'px;flex:'+n+'"></div>';
-    }).join('');
-    var vacio = tot? '' : ' style="border-bottom:1px dashed var(--line2);opacity:.5"';
-    // etiqueta de cada barra del mes como tooltip y aria-label ("sep 2024 · 4")
-    var etiq = mesAbrev(m)+(tot?' · '+tot:' · sin datos');
-    return '<div class="month'+(unico?' only':'')+'" style="height:'+hh+'px" data-m="'+m+'" title="'+etiq+'" aria-label="'+etiq+'"><div class="segs"'+vacio+'>'+segs+'</div></div>';
-  }).join('')+'</div>'+
-  '<div class="ax">'+(meses.map(function(m,i){
-      var y=m.slice(0,4);
-      if(unico){ var mm={'01':'ene','02':'feb','03':'mar','04':'abr','05':'may','06':'jun','07':'jul','08':'ago','09':'sep','10':'oct','11':'nov','12':'dic'}[m.slice(5,7)]||m.slice(5,7); return '<span class="ax-y">'+mm+' '+y+'</span>'; }
-      // marcar el año solo en la primera columna de cada año (inicio)
-      var show = (i===0) || (i>0 && meses[i-1].slice(0,4)!==y);
-      return '<span'+(show?' class="ax-y"':'')+' style="flex:1">'+(show?y:'')+'</span>';
-    }).join(''))+'</div>'+
-  '<div class="note">por mes de presentación · cada segmento de color es un partido/origen</div>';
-  // envuelve las gráficas "de más" (cuándo + quiénes insisten) en un bloque plegable:
-  // en escritorio siempre visibles; en celular quedan tras el botón "Ver panorama"
-  var panMore=document.createElement('div');
-  panMore.className='pan-more';
-  grid.appendChild(panMore);
-  panMore.appendChild(div2);
-
-  // qué tan lejos: barras que suman TODOS los estatus = total
-  var stOrd=[['Pendiente','#9a6a00'],['Aprobada','#1a7f37'],['Desechada','#b3622b'],['Retirada','#8a8a84']];
-  var estatusUnicos={}; res.forEach(function(r){estatusUnicos[r.s||'Pendiente']=1;});
-  var div3=document.createElement('div');
-  if(Object.keys(estatusUnicos).length<=1){
-    // un solo estatus en TODOS los resultados: la gráfica sería un 100% obvio,
-    // así que en su lugar se muestra una de resumen a todo el ancho ("7 de 7
-    // aprobadas") y los dos bloques restantes no dejan un hueco vacío.
-    var su=Object.keys(estatusUnicos)[0]||'Pendiente';
-    var sn=stCont[su]||0;
-    var sv=su.charAt(0).toLowerCase()+su.slice(1);
-    // sin grid-column:1/-1: el resumen corre como tercera columna junto a
-    // "Quién lo propone" y "Cuándo se presentaron", igual que con varios
-    // estatus (p. ej. 'salud mental'). Forzar ese span era lo que mantenía
-    // vivas las 5 pistas de 205px del grid y encogía los dos bloques a dos
-    // columnas angostas dejando vacía la mitad derecha de la tarjeta.
-    div3.innerHTML='<h3>Qué tan lejos llegan</h3>'+
-      '<div style="display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px">'+
-      '<span style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tinta)">'+sn+'<span style="color:var(--muted);font-size:16px"> / '+res.length+'</span></span>'+
-      '<span style="font-size:13px;color:var(--tinta2)"><b style="color:var(--tinta)">'+sn+' de '+res.length+'</b> '+(sn===1?'iniciativa':'iniciativas')+' '+sv+(sn===1?'':'s')+'.</span>'+
-      '<span class="sw" style="margin-left:auto;width:14px;height:14px;border-radius:3px;background:'+bgSt(su)+'"></span>'+
-      '</div>';
-  } else {
-    div3.innerHTML='<h3>Qué tan lejos llegan · '+res.length+'</h3><div class="funnel">'+
-      stOrd.map(function(par){
-        var s=par[0],col=par[1],n=stCont[s]||0;
-        var pct=res.length?Math.round(n/res.length*100):0;
-        return '<div class="fstep" data-s="'+s+'"><span><span class="sw" style="background:'+col+'"></span>'+s+'</span><b>'+n+' · '+pct+'%</b></div>'+
-          '<div class="fb"><div class="fbar" data-s="'+s+'" style="width:'+pct+'%;background:'+col+'"></div></div>';
-      }).join('')+
-      '<div class="fstep tot"><span>Total</span><b>'+res.length+'</b></div>'+
-      '</div>';
-  }
-  grid.appendChild(div3);
-
-  // quiénes insisten: autores con >1 iniciativa. Se oculta cuando la búsqueda
-  // es el nombre de una persona (ahí el dato carece de sentido).
-  var insisten=Object.keys(autores).map(function(a){return [a,autores[a]];}).filter(function(x){return x[1]>1;}).sort(function(a,b){return b[1]-a[1];});
-  if(insisten.length && !(F.q&&esBusquedaNombre())){
-    var div4=document.createElement('div');
-    div4.style.marginTop='24px';
-    div4.innerHTML='<h3>Quiénes insisten</h3><div class="orags">'+insisten.slice(0,6).map(function(a){
-      return '<div class="og" title="'+esc(a[0])+' · '+a[1]+' iniciativas"><span class="bc" style="background:'+colpa(a[0],res)+'"></span><span class="on2">'+esc(a[0])+'</span><b>'+a[1]+'</b></div>';
-    }).join('')+'</div><div class="note">autores que presentan más de una iniciativa '+pieMotivo()+'</div>';
-    panMore.appendChild(div4);
-  }
-  // botón "Ver panorama": en celular revela las gráficas que quedan ocultas
-  var panBtn=document.createElement('button');
-  panBtn.id='panMoreBtn';
-  panBtn.className='panmore-btn';
-  panBtn.type='button';
-  panBtn.textContent='Ver panorama';
-  panBtn.addEventListener('click',function(){
-    var open=grid.classList.toggle('pan-open');
-    panBtn.textContent=open?'Ocultar panorama':'Ver panorama';
-  });
-  grid.appendChild(panBtn);
-
-  panData={byMonthOrigen:byMonthOrigen,meses:meses};
-  // resaltado interactivo
-  setTimeout(function(){
-    var segs=grid.querySelectorAll('.seg');
-    var bars=grid.querySelectorAll('.barrow[data-o]');
-    function clear(){segs.forEach(function(s){s.style.opacity='1';});}
-    bars.forEach(function(b){
-      b.addEventListener('mouseenter',function(){var o=b.getAttribute('data-o');segs.forEach(function(s){s.style.opacity=(s.getAttribute('data-o')===o)?'1':'.16';});});
-      b.addEventListener('mouseleave',clear);
-      b.addEventListener('click',function(){var o=b.getAttribute('data-o');var msegs=grid.querySelectorAll('.seg');msegs.forEach(function(s){s.style.opacity=(s.getAttribute('data-o')===o)?'1':'.16';});});
-    });
-  },0);
+  var ini=res.length===1?' iniciativa':' iniciativas';
+  document.getElementById('mapaTit').textContent=mil(res.length)+ini+
+    (F.q==='paquete 2027'?' del Paquete 2027':F.q?' con «'+document.getElementById('q').value.trim()+'»':'');
+  document.getElementById('mapaSub').textContent=res.length===1?'quién la propone y cuándo':'quién las propone y cuándo';
+  dibujaPan();
 }
+
+function dibujaPan(){
+  if(!panData)return;
+  dibujaMapa(); dibujaFlujo(); dibujaInsisten(); detalleEst(null);
+}
+
+// Estaciones del mapa: un mes en compu; un trimestre donde el mes no cabría
+var paradas=[];
+function hazParadas(porTrimestre){
+  paradas=[];
+  MESES.forEach(function(m){
+    var t=porTrimestre?m.slice(0,4)+'-'+Math.ceil(+m.slice(5)/3):m, u=paradas[paradas.length-1];
+    if(u&&u.k===t){ u.b=m; u.ms.push(m); } else paradas.push({k:t,a:m,b:m,ms:[m]});
+  });
+}
+function suma(o,q){ var c={n:0,a:0}; q.ms.forEach(function(m){ var x=panData.cel[o][m]; if(x){ c.n+=x.n; c.a+=x.a; } }); return c; }
+
+function dibujaMapa(){
+  var caja=document.getElementById('mapa'), W=caja.clientWidth, d=panData, mob=W<960;
+  hazParadas(mob);
+  var x0=mob?38:62, der=mob?42:150, cw=(W-x0-der)/paradas.length;
+  var muchas=d.pares.length>7, alto=mob?31:(muchas?36:40), sup=24, rB=mob?13:17;
+  var max=1;
+  d.pares.forEach(function(p){ p[2]=paradas.map(function(q){ var c=suma(p[0],q); max=Math.max(max,c.n); return c; }); });
+  // El área crece con el conteo, con un mínimo para que la cifra siempre quepa
+  function radio(n){
+    var tope=mob?14.5:18, cabe=n<2?(mob?5:6.5):n<10?(mob?8:9.5):n<100?(mob?10:12):(mob?13:15);
+    return Math.max(cabe,Math.min(tope,tope*Math.sqrt(n/Math.max(max,20))));
+  }
+  var H=sup+d.pares.length*alto+4, s='';
+  paradas.forEach(function(q,i){
+    var x=x0+i*cw, mm=+q.a.slice(5), nuevo=i===0||mm===1;
+    if(nuevo)s+='<path d="M'+x+' 0V'+H+'" stroke="#c9c9c3"/><text x="'+(x+5)+'" y="12" font-size="14" font-weight="700">'+q.a.slice(0,4)+'</text>';
+    else if(!mob&&(mm===4||mm===7||mm===10&&i>1||i===paradas.length-1))s+='<text x="'+(x+cw/2)+'" y="12" font-size="13" text-anchor="middle" style="fill:#565652">'+SVGMES[mm-1]+'</text>';
+  });
+  d.pares.forEach(function(p,k){
+    var o=p[0], L=linea(o), y=sup+k*alto+alto/2, ult=0;
+    p[2].forEach(function(c,i){ if(c.n)ult=i; });
+    s+='<g class="linea" data-o="'+esc(o)+'">';
+    s+='<path d="M'+(rB+2)+' '+y+'H'+(x0+(ult+.5)*cw)+'" stroke="'+L.c+'" stroke-width="'+(mob?7:10)+'"/>';
+    s+='<g class="lin-btn" tabindex="0" role="button" aria-label="'+esc(o)+', '+mil(p[1])+(p[1]===1?' iniciativa':' iniciativas')+'. Resaltar línea"><circle cx="'+(rB+1)+'" cy="'+y+'" r="'+rB+'" fill="'+L.c+'"/><text class="rot" x="'+(rB+1)+'" y="'+(y+(mob?3.2:4))+'" text-anchor="middle" font-size="'+(mob?9:11.5)+'" style="fill:'+L.t+'">'+L.s+'</text></g>';
+    p[2].forEach(function(c,i){
+      if(!c.n)return;
+      var r=radio(c.n), x=x0+(i+.5)*cw, g=mob?2.2:3;
+      s+='<g class="est" data-i="'+i+'"><circle class="toque" cx="'+x+'" cy="'+y+'" r="'+Math.max(r,Math.min(cw/2,alto/2))+'" fill="transparent"/><circle class="aro" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" stroke="#111" stroke-width="'+g+'"/>';
+      // la parte rosa del aro es la proporción aprobada
+      if(c.a)s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#e5007d" stroke-width="'+(g+1.6)+'" pathLength="100" stroke-dasharray="'+Math.max(5,c.a/c.n*100)+' 100" transform="rotate(-90 '+x+' '+y+')"/>';
+      if(c.n>1)s+='<text x="'+x+'" y="'+(y+(mob?3.9:4.4))+'" text-anchor="middle" font-size="'+(mob?(c.n>99?10:11):12.5)+'" font-weight="800">'+c.n+'</text>';
+      s+='</g>';
+    });
+    if(mob)s+='<text x="'+W+'" y="'+(y+5)+'" text-anchor="end" font-size="14.5" font-weight="800">'+mil(p[1])+'</text>';
+    else s+='<text class="rot" x="'+(W-der+66)+'" y="'+(y+7)+'" text-anchor="end" font-size="18">'+mil(p[1])+'</text><text x="'+(W-der+74)+'" y="'+(y+6)+'" font-size="13.5" style="fill:#565652">'+esc(L.n||o)+'</text>';
+    s+='</g>';
+  });
+  caja.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Iniciativas por partido u origen y fecha de presentación">'+s+'</svg>';
+}
+
+// Franja bajo el mapa: dice qué es la estación apuntada y permite filtrarla
+function detalleEst(e,fija){
+  var el=document.getElementById('detalle');
+  if(!e){
+    var hayA=panData&&panData.st.Aprobada;
+    el.innerHTML='<span>Cada círculo es un '+(paradas.length<MESES.length?'trimestre':'mes')+'.'+(hayA?' La parte rosa del aro son las aprobadas.':'')+' Toca uno para ver el detalle.</span>';
+    return;
+  }
+  var q=paradas[e.i], c=suma(e.o,q);
+  var t='<span><b>'+esc(e.o)+', '+(q.a===q.b?mesAbrev(q.a):SVGMES[+q.a.slice(5)-1]+' a '+mesAbrev(q.b))+':</b> '+mil(c.n)+(c.n===1?' iniciativa':' iniciativas')+(c.a?', '+mil(c.a)+(c.a===1?' aprobada':' aprobadas'):'')+'</span>';
+  // El filtro de partido solo existe para los seis partidos, y Paquete 2027 no
+  // atiende partido ni fechas: ahí se informa, pero no se ofrece filtrar.
+  if(fija&&PARTYCOL[e.o]&&F.q!=='paquete 2027')t+='<button type="button" id="verEst">Ver solo '+(c.n===1?'esta':'estas')+'</button>';
+  el.innerHTML=t;
+  var b=document.getElementById('verEst');
+  if(b)b.addEventListener('click',function(){
+    var fin=new Date(Date.UTC(+q.b.slice(0,4),+q.b.slice(5),0)).toISOString().slice(0,10);
+    // se respeta un rango de fechas más estrecho que ya estuviera puesto
+    var d1=document.getElementById('fDesde'),d2=document.getElementById('fHasta');
+    document.getElementById('fPartido').value=e.o;
+    if(!d1.value||d1.value<q.a+'-01')d1.value=q.a+'-01';
+    if(!d2.value||d2.value>fin)d2.value=fin;
+    src();
+  });
+}
+(function(){
+  var caja=document.getElementById('mapa');
+  function est(t){ var g=t.closest&&t.closest('.est'); return g?{g:g,o:g.parentNode.getAttribute('data-o'),i:+g.getAttribute('data-i')}:null; }
+  function resalta(o){ var svg=caja.querySelector('svg'); if(!svg)return; svg.classList.toggle('sel',!!o); caja.querySelectorAll('.linea').forEach(function(l){ l.classList.toggle('on',l.getAttribute('data-o')===o); }); }
+  function elige(ev){
+    var e=est(ev.target), l=ev.target.closest&&ev.target.closest('.linea');
+    caja.querySelectorAll('.est.on').forEach(function(x){x.classList.remove('on');});
+    var o=l&&l.getAttribute('data-o');
+    if(e){ if(estSel&&estSel.o===e.o&&estSel.i===e.i)estSel=null; else { estSel=e; e.g.classList.add('on'); } }
+    else if(o&&!(estSel&&estSel.o===o&&estSel.i===undefined))estSel={o:o};
+    else estSel=null;
+    resalta(estSel&&estSel.o); pinta();
+  }
+  function pinta(){
+    if(estSel&&estSel.i===undefined){
+      var p=panData.pares.filter(function(x){return x[0]===estSel.o;})[0];
+      document.getElementById('detalle').innerHTML='<span><b>'+esc(p[0])+':</b> '+mil(p[1])+' de '+mil(panData.n)+(panData.n===1?' iniciativa':' iniciativas')+'</span>';
+    } else detalleEst(estSel,true);
+  }
+  caja.addEventListener('click',elige);
+  caja.addEventListener('keydown',function(ev){ if((ev.key==='Enter'||ev.key===' ')&&ev.target.closest('.lin-btn')){ ev.preventDefault(); elige(ev); } });
+  if(matchMedia('(hover:hover)').matches){
+    caja.addEventListener('mouseover',function(ev){ if(estSel)return; var e=est(ev.target); if(e)detalleEst(e); });
+    caja.addEventListener('mouseleave',function(){ if(!estSel)detalleEst(null); });
+  }
+})();
+
+function dibujaFlujo(){
+  var caja=document.getElementById('flujo'), W=caja.clientWidth, mob=W<460, st=panData.st, n=panData.n;
+  var ramas=[['Aprobada','aprobada','aprobadas','#e5007d'],['Retirada','retirada','retiradas','#a9a9a3'],['Desechada','desechada','desechadas','#a9a9a3']];
+  var y0=mob?46:56, H=mob?112:138, r=mob?11:16, G=mob?16:24;
+  var x1=r+3, x2=Math.round(W*(mob?.39:.42)), xb=x2+r+(mob?10:22), x3=Math.round(W*(mob?.62:.7));
+  function pct(v){ return Math.round(v/n*100)+'%'; }
+  // La vía tiene todo el ancho hasta "Pendiente"; cada rama lleva su parte
+  // proporcional, con un mínimo de 3 px para que se vea.
+  var s='<path d="M'+x1+' '+y0+'H'+xb+'" stroke="#fff" stroke-width="'+G+'"/>';
+  ramas.forEach(function(q,i){
+    var v=st[q[0]], y=mob?16+i*36:20+i*44, w=v?Math.max(3,G*v/n):2, dx=mob?14:30;
+    var y1=y0+(i-1)*(G-w)/2;
+    var dd='M'+(xb-1)+' '+y1+'h5'+(y===y1?'':'L'+(xb+dx)+' '+y)+'H'+(x3-8);
+    s+='<path d="'+dd+'" fill="none" stroke="'+(v?q[3]:'#5c5c58')+'" stroke-width="'+w+'"'+(v?'':' stroke-dasharray="2 5"')+' stroke-linejoin="round"/>';
+    s+='<circle cx="'+x3+'" cy="'+y+'" r="'+(mob?6:9)+'" fill="'+(v&&i===0?q[3]:'#111')+'" stroke="'+(v?(i===0?'#fff':q[3]):'#5c5c58')+'" stroke-width="'+(mob?3:4)+'"/>';
+    s+='<text x="'+(x3+(mob?13:20))+'" y="'+(y+(mob?5:7))+'" font-size="'+(mob?13.5:14.5)+'"'+(v?'':' style="fill:#a9a9a3"')+'><tspan class="rot" font-size="'+(mob?15:19)+'">'+mil(v)+'</tspan>  '+(v===1?q[1]:q[2])+(v&&!mob?', '+pct(v):'')+'</text>';
+  });
+  function parada(x,v,t,llena){
+    return '<circle cx="'+x+'" cy="'+y0+'" r="'+r+'" fill="'+(llena?'#111':'#fff')+'" stroke="'+(llena?'#fff':'#111')+'" stroke-width="'+(mob?4:5)+'"/>'+
+      '<text x="'+(x===x1?0:xb)+'" y="'+(y0+r+(mob?22:30))+'"'+(x===x1?'':' text-anchor="end"')+' class="rot" font-size="'+(mob?17:23)+'">'+mil(v)+'</text>'+
+      '<text x="'+(x===x1?0:xb)+'" y="'+(y0+r+(mob?38:49))+'"'+(x===x1?'':' text-anchor="end"')+' font-size="'+(mob?13:14.5)+'">'+t+'</text>';
+  }
+  s+=parada(x1,n,n===1?'presentada':'presentadas',true)+parada(x2,st.Pendiente,(st.Pendiente===1?'pendiente':'pendientes')+(mob||!st.Pendiente?'':', '+pct(st.Pendiente)),true);
+  caja.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+mil(n)+' presentadas: '+mil(st.Pendiente)+' pendientes, '+mil(st.Aprobada)+' aprobadas, '+mil(st.Retirada)+' retiradas y '+mil(st.Desechada)+' desechadas">'+s+'</svg>';
+}
+
+function dibujaInsisten(){
+  var el=document.getElementById('insisten'), l=panData.insisten, caja=document.getElementById('oscuro');
+  caja.classList.toggle('solo',!l.length);
+  document.getElementById('panMoreBtn').hidden=!l.length;
+  if(!l.length){ el.innerHTML=''; el.hidden=true; return; }
+  el.hidden=false;
+  el.innerHTML='<h2>Quiénes insisten '+pieMotivo()+'</h2>'+l.map(function(a){
+    var c=linea(label(a[1][0].p,a[1][0].or)).v;
+    var fs=a[1].map(function(r){return posFecha(r.f)*100;}).sort(function(x,y){return x-y;});
+    return '<div class="og" title="'+esc(a[0])+': '+a[1].length+' iniciativas"><span>'+esc(a[0])+'</span>'+
+      '<svg height="14" aria-hidden="true"><line x1="0" x2="100%" y1="7" y2="7" stroke="#4a4a47"/><line x1="'+fs[0]+'%" x2="'+fs[fs.length-1]+'%" y1="7" y2="7" stroke="'+c+'" stroke-width="5"/>'+
+      fs.map(function(x){return '<circle cx="'+x+'%" cy="7" r="4" fill="#fff" stroke="#111" stroke-width="1.5"/>';}).join('')+'</svg><b>'+a[1].length+'</b></div>';
+  }).join('');
+}
+document.getElementById('panMoreBtn').addEventListener('click',function(){
+  var ab=document.getElementById('oscuro').classList.toggle('pan-open');
+  this.setAttribute('aria-expanded',ab); this.textContent=ab?'Ocultar quiénes insisten':'Quiénes insisten';
+});
+// Los mapas se dibujan al ancho real: se rehacen si cambia (giro del celular)
+var anchoPan=0;
+window.addEventListener('resize',function(){ var w=document.documentElement.clientWidth; if(w!==anchoPan){ anchoPan=w; estSel=null; dibujaPan(); } });
 // Pie de "quiénes insisten": si hay búsqueda se concreta en ella; si solo hay
 // filtros se dice "con estos filtros"; sin nada, "en todo el periodo".
 // ¿la búsqueda actual es (básicamente) el nombre de una persona?
@@ -966,13 +1031,6 @@ function pieMotivo(){
   if(F.p||F.s||F.c||F.d1||F.d2)return 'con estos filtros';
   return 'en todo el periodo';
 }
-// color de partido de un segmento de "quiénes insisten" (por el partido del autor en res)
-function colpa(autor,res){
-  var r=null; for(var i=0;i<res.length;i++){if(res[i].a===autor){r=res[i];break;}}
-  if(r)return PARTYCOL[r.p]||ORIGCOL[r.or]||"#9a9a94";
-  return "#9a9a94";
-}
-
 function exportCSV(){
   if(!lisT.length)return;
   var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte"]];
@@ -992,7 +1050,7 @@ function exportCSV(){
   var ev=(id==='q')?'input':'change';
   el.addEventListener(ev,function(){src();});
 });
-document.querySelector('#fbtn').addEventListener('click',function(){document.getElementById('filters').classList.toggle('open');});
+document.querySelector('#fbtn').addEventListener('click',function(){this.setAttribute('aria-expanded',document.getElementById('filters').classList.toggle('open'));});
 document.getElementById('csvBtn').addEventListener('click',exportCSV);
 document.getElementById('clearBtn').addEventListener('click',function(){
   document.getElementById('q').value='';
@@ -1011,9 +1069,11 @@ function renderActiveFilters(){
   function add(label,val,clearFn){
     if(val==='')return;
     n++;
-    var t=document.createElement('span'); t.className='tag';
-    t.innerHTML=esc(label)+': <b>'+esc(val)+'</b> <span class="x" title="quitar">×</span>';
+    var t=document.createElement('button'); t.type='button'; t.className='tag';
+    t.innerHTML=esc(label)+': <b>'+esc(val)+'</b> <span class="x" aria-hidden="true">×</span>';
+    t.setAttribute('aria-label','Quitar '+label+': '+val);
     t.onclick=function(){clearFn(); src();};
+    if(label==='Búsqueda')t.classList.add('t-q');
     tags.appendChild(t);
   }
   if(F.q){add('Búsqueda',F.q,function(){document.getElementById('q').value='';});}
@@ -1023,12 +1083,14 @@ function renderActiveFilters(){
   if(F.d1)add('Desde',fmtFecha(F.d1),function(){document.getElementById('fDesde').value='';});
   if(F.d2)add('Hasta',fmtFecha(F.d2),function(){document.getElementById('fHasta').value='';});
   var btn=document.getElementById('clearBtn'); btn.disabled=(n===0);
-  var fb=document.getElementById('fbtnN'); if(fb)fb.textContent=n;
+  document.getElementById('filters').classList.toggle('solo-q',n===1&&!!F.q);
+  var fb=document.getElementById('fbtnN'); if(fb){ fb.textContent=n-(F.q?1:0); fb.hidden=fb.textContent==='0'; }
   if(typeof syncChips==='function')syncChips();
 }
 // tecla Enter en el buscador no recarga la pagina
 document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault();});
 // chips de busqueda de ejemplo: ponen la consulta y limpian los demás filtros (partido, estatus, comisión, fechas)
+(function(){ var c=document.getElementById('chips').cloneNode(true); c.id='chipsAbajo'; c.className='chips abajo'; document.getElementById('fbtn').after(c); })();
 document.querySelectorAll('.chip').forEach(function(ch){
   ch.addEventListener('click',function(){
     var q=ch.getAttribute('data-q');
@@ -1052,6 +1114,7 @@ function syncChips(){
 // tecla Escape cierra la ficha
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFicha();});
 
+anchoPan=document.documentElement.clientWidth;
 src();
 </script>
 </body>
