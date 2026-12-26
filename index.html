@@ -352,7 +352,8 @@ table.res{width:100%;border-collapse:collapse;table-layout:fixed}
 .tope .mas{color:var(--tinta);min-height:44px}.cntlo .mas{padding:0;font-size:inherit}
 .ficha-rep .onta:last-child{border-bottom:0}.ficha-rep{margin:18px 0 30px;padding:12px 14px;border:2px solid var(--tinta);border-radius:14px}
 .empty{border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;margin-top:8px}
-.empty b{font:700 20px var(--rotulo)}
+.empty h1{font-size:20px}
+.v-propia .empty h1,.v-congeladora .empty h1,.v-cambios .empty h1{font-size:18px}
 .empty .hint{margin-top:6px;max-width:70ch}
 
 footer{margin-top:48px;background:var(--anden);padding:22px 0 30px;font-size:14px;color:var(--tinta2)}
@@ -545,11 +546,30 @@ button.fbtnlink{background:#fff}
   .tl li{padding-bottom:16px}
   .onta{grid-template-columns:80px minmax(0,1fr) auto;gap:8px;padding:12px 0}
 }
+@media(max-width:767px){
+  .vistas.hay-der{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .vistas.hay-izq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+  .vistas.hay-izq.hay-der{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+  .semanas{gap:0}.semanas button{padding:0 2px}
+}
+.tfe{display:none}
+@media(max-width:767px){.v-cambios .tfe{display:inline}}
+.salta{position:absolute;left:16px;top:-80px;z-index:90;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:20px;font-weight:700}.salta:focus{top:10px}
+#stats:focus{outline:none}#stats{scroll-margin-top:110px}
+.glo{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;min-height:24px;cursor:help}
+#gloCaja{position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 24px));border:3px solid var(--tinta);border-radius:16px;padding:14px 16px;background:#fff;color:var(--tinta);font:400 15px/1.45 var(--texto);text-align:left;white-space:normal}
+#gloCaja a{display:inline-block;padding:8px 0 2px;font-weight:700}
+.mapa-tabla{margin-top:6px;font-size:14px}.mapa-tabla summary{cursor:pointer;font-weight:700;padding:8px 0;width:max-content}
+#mapaT{overflow-x:auto;background:#fff;border-radius:12px;padding:6px 14px 10px}#mapaT table{border-collapse:collapse;white-space:nowrap}#mapaT caption{text-align:left;padding:6px 0;color:var(--tinta2)}
+#mapaT th,#mapaT td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--filete)}#mapaT th:first-child{text-align:left;position:sticky;left:0;background:#fff;padding-left:0}
+.vd p>a,#fichaPanel a:not(.fbtnlink),#personas p>a{display:inline-block;padding:3px 0}
+.t-tit{padding:2px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.vistas{gap:10px}.vistas button{font-size:13px}}
 </style>
 </head>
 <body>
+<a class="salta" href="#stats">Saltar a los resultados</a>
 
 <header class="bar">
   <div class="ancho bar-in">
@@ -599,9 +619,10 @@ button.fbtnlink{background:#fff}
   <section class="vis" id="leyCab" aria-live="polite" hidden><div class="ancho" id="leyIn"></div></section>
   <section class="pan" id="pan" aria-label="Panorama de los resultados">
     <div class="mapa"><div class="ancho">
-      <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: SITL, consultado el <span class="corte"></span>. Base: <span id="tot">…</span></div></div>
+      <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: <button type="button" class="glo" data-g="sitl">SITL</button>, consultado el <span class="corte"></span>. Base: <span id="tot">…</span></div></div>
       <div id="mapa"></div>
       <div class="detalle" id="detalle" aria-live="polite"></div>
+      <details class="mapa-tabla" id="mapaTabla"><summary>Ver estos datos en tabla</summary><div id="mapaT" tabindex="0" role="region" aria-label="Tabla de iniciativas por partido y fecha"></div></details>
     </div></div>
     <div class="oscuro"><div class="ancho oscuro-in" id="oscuro">
       <div><h2>Qué tan lejos llegan</h2><div id="flujo"></div></div>
@@ -614,12 +635,12 @@ button.fbtnlink{background:#fff}
 
   <div class="ancho">
     <div class="res-head">
-      <div class="cntlo" id="stats"></div>
+      <div class="cntlo" id="stats" role="status" tabindex="-1"></div>
       <button class="csvbtn" id="linkBtn" type="button">Copiar enlace</button>
       <button class="csvbtn" id="csvBtn" type="button">Exportar CSV (<span id="csvN">0</span>)</button>
     </div>
     <table class="res" id="res">
-      <thead><tr><th class="c-lin">Partido</th><th class="c-ini">Iniciativa</th><th class="c-com">Comisión</th><th class="c-fec">Presentada</th><th class="c-exp">Expediente</th><th class="c-ava">Recorrido</th></tr></thead>
+      <thead><tr><th class="c-lin">Partido</th><th class="c-ini">Iniciativa</th><th class="c-com">Comisión</th><th class="c-fec">Presentada</th><th class="c-exp"><button type="button" class="glo" data-g="expediente">Expediente</button></th><th class="c-ava">Recorrido</th></tr></thead>
       <tbody></tbody>
     </table>
     <div class="votos" id="votos" hidden></div>
@@ -627,13 +648,14 @@ button.fbtnlink{background:#fff}
     <p class="marca">Fuente: SITL, Cámara de Diputados, consultado el <span class="corte"></span>. <a id="marcaUrl" href="https://josuant.github.io/rastromx/" target="_blank" rel="noopener">Ver en RastroMX</a></p>
     <p class="tope" id="tope" hidden></p>
     <div class="empty" id="empty" style="display:none">
-      <b>Sin resultados</b>
+      <h1>Sin resultados</h1>
       <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
       <button type="button" class="mas" id="limpiaVacio">Limpiar búsqueda y filtros</button>
     </div>
   </div>
 </main>
 
+<div id="gloCaja" popover role="note"><p id="gloTxt"></p><a href="metodologia.html#glosario">Ver el glosario</a></div>
 <footer><div class="ancho">
   <nav class="menu">
     <a href="metodologia.html">Metodología y glosario</a>
@@ -648,8 +670,8 @@ button.fbtnlink{background:#fff}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx23"></script>
-<script src="votaciones.js?v=rmx23"></script>
+<script src="datos.js?v=rmx24"></script>
+<script src="votaciones.js?v=rmx24"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -966,7 +988,7 @@ function renderRows(res,terms){
     emptyHint.textContent=mensaje || (activos.length
       ? ('Quita '+activos.join(', ')+': hay más resultados sin esos filtros.')
       : 'Ajusta la búsqueda o los filtros.');
-    setCsv(0,true);
+    setCsv(null,true);
     return;
   }
   empty.style.display='none';
@@ -978,7 +1000,7 @@ function renderRows(res,terms){
       '<td class="c-lin">'+siglas(r.p,r.or)+'</td>'+
       '<td class="c-ini"><button type="button" class="t-tit">'+hl(r.td,qv())+'</button><div class="t-aut">'+esc(r.a||'')+'</div></td>'+
       '<td class="c-com">'+esc(r.c||'—')+'</td>'+
-      '<td class="c-fec">'+fmtFecha(fechaCorregida(r))+'</td>'+
+      '<td class="c-fec"><span class="tfe">Presentada </span>'+fmtFecha(fechaCorregida(r))+'</td>'+
       '<td class="c-exp" title="'+esc(r.n)+'">'+(esc(expCorto(r.n))||'<span class="sinexp">Sin expediente<span class="tdv"> todavía</span></span>')+'<span class="fichalink">Ver ficha</span></td>'+
       '<td class="c-ava">'+ruta(r,VISTA==='congeladora'?espera(r):VISTA==='cambios'&&r.sf?fmtFecha(r.sf):'')+'</td>';
     // toda la fila abre la ficha; el título es el botón para teclado y lectores
@@ -1040,7 +1062,7 @@ function openFicha(r){
         '<li class="'+(st==='Aprobada'?'apro'+(dic&&(dic.sf||dic.df)?'':' punt'):cerrada?'cerr punt':'ahora punt')+'"><i></i><b>'+esc(st)+'</b><span>'+(r.sf?fmtFecha(r.sf)+', según':st==='Aprobada'?'Según':'Estatus en')+' el SITL al '+fmtFecha(CORTE)+'</span></li>'+
         (dic&&dic.sf?'<li class="apro'+(dic.df?'':' punt')+'"><i></i><b>Aprobada en el Senado</b><span>'+fmtFecha(dic.sf)+', según el SITL</span></li>':'')+
         (dic&&dic.df?'<li class="apro"><i></i><b>Publicada en el DOF</b><span>'+fmtFecha(dic.df)+'. '+(/^https:\/\/(www\.)?dof\.gob\.mx\//.test(dic.du)?'<a href="'+esc(dic.du)+'" target="_blank" rel="noopener">Ver el decreto</a>':dof)+'</span></li>':
-        '<li class="fut"><i></i><b>Publicación en el DOF</b><span>'+(st==='Aprobada'?'El SITL no registra su publicación al '+fmtFecha(CORTE)+'. ':cerrada?'':'Aún no se publica. ')+dof+'</span></li>')+
+        '<li class="fut"><i></i><b>Publicación en el <button type="button" class="glo" data-g="dof">DOF</button></b><span>'+(st==='Aprobada'?'El SITL no registra su publicación al '+fmtFecha(CORTE)+'. ':cerrada?'':'Aún no se publica. ')+dof+'</span></li>')+
       '</ol>'+
       (votos.length?'<div class="ficha-voto"><h3>Cómo votó el Pleno</h3>'+votos.map(function(v,i){ return votoHTML(v,i===0,r); }).join('')+'</div>':'')+
       '<div class="ficha-cita">'+
@@ -1050,7 +1072,7 @@ function openFicha(r){
       '</div>'+
       '<div class="ficha-links">'+
         '<button class="fbtnlink" id="linkFicha" type="button">'+ROTULO_ENLACE+'</button>'+
-        (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'<span class="ono">El SITL aún no publica su PDF.</span> ')+
+        (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'<span class="ono">El SITL aún no publica su PDF'+(r.n?'':' ni su <button type="button" class="glo" data-g="sinexp">expediente</button>')+'.</span> ')+
         (function(){
           var ga=r.ga||'';
           // es una liga real de Gaceta solo si el dominio es gaceta.diputados.gob.mx.
@@ -1188,7 +1210,7 @@ function renderStats(res,terms){
 function setCsv(n,disabled){
   var b=document.getElementById('csvBtn');
   b.disabled=disabled;
-  document.getElementById('csvN').textContent=n.toLocaleString('es-MX');
+  document.getElementById('csvN').textContent=n===null?'…':n.toLocaleString('es-MX');
 }
 
 /* ---- PANORAMA ----
@@ -1278,7 +1300,7 @@ function dibujaMapa(){
     p[2].forEach(function(c,i){ if(c.n)ult=i; });
     s+='<g class="linea" data-o="'+esc(o)+'">';
     s+='<path d="M'+(rB+2)+' '+y+'H'+(x0+(ult+.5)*cw)+'" stroke="'+L.c+'" stroke-width="'+(mob?7:10)+'"/>';
-    s+='<g class="lin-btn" tabindex="0" role="button" aria-label="'+esc(o)+', '+mil(p[1])+(p[1]===1?' iniciativa':' iniciativas')+'. Resaltar línea"><circle cx="'+(rB+1)+'" cy="'+y+'" r="'+rB+'" fill="'+L.c+'"/><text class="rot" x="'+(rB+1)+'" y="'+(y+(mob?3.2:4))+'" text-anchor="middle" font-size="'+(mob?9:11.5)+'" style="fill:'+L.t+'">'+L.s+'</text></g>';
+    s+='<g class="lin-btn" tabindex="0" role="button" aria-label="'+(L.s===o?'':L.s+', ')+esc(o)+', '+mil(p[1])+(p[1]===1?' iniciativa':' iniciativas')+'. Resaltar línea"><circle cx="'+(rB+1)+'" cy="'+y+'" r="'+rB+'" fill="'+L.c+'"/><text class="rot" x="'+(rB+1)+'" y="'+(y+(mob?3.2:4))+'" text-anchor="middle" font-size="'+(mob?9:11.5)+'" style="fill:'+L.t+'">'+L.s+'</text></g>';
     p[2].forEach(function(c,i){
       if(!c.n)return;
       var r=radio(c.n), x=x0+(i+.5)*cw, g=mob?2.2:3;
@@ -1292,7 +1314,15 @@ function dibujaMapa(){
     else s+='<text class="rot" x="'+(W-der+66)+'" y="'+(y+7)+'" text-anchor="end" font-size="18">'+mil(p[1])+'</text><text x="'+(W-der+74)+'" y="'+(y+6)+'" font-size="13.5" style="fill:#565652">'+esc(L.n||o)+'</text>';
     s+='</g>';
   });
-  caja.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Iniciativas por partido u origen y fecha de presentación">'+s+'</svg>';
+  caja.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Iniciativas por partido u origen y fecha de presentación. Los mismos datos están en la tabla de abajo.">'+s+'</svg>';
+  llenaTabla();
+}
+// La misma gráfica en tabla: para teclado, lectores de pantalla y para copiar las cifras
+function llenaTabla(){
+  var t=document.getElementById('mapaTabla'); if(!t.open)return;
+  document.getElementById('mapaT').innerHTML='<table><caption>Iniciativas presentadas por '+(paradas.length<MESES.length?'trimestre':'mes')+'</caption><thead><tr><th scope="col">Partido u origen</th>'+
+    paradas.map(function(q){ return '<th scope="col">'+(q.a===q.b?mesAbrev(q.a):SVGMES[+q.a.slice(5)-1]+' a '+mesAbrev(q.b))+'</th>'; }).join('')+'<th scope="col">Total</th><th scope="col">Aprobadas</th></tr></thead><tbody>'+
+    panData.pares.map(function(p){ return '<tr><th scope="row">'+esc(ORIGENES[p[0]]?label(p[0]):p[0])+'</th>'+p[2].map(function(c){ return '<td>'+c.n+'</td>'; }).join('')+'<td><b>'+mil(p[1])+'</b></td><td>'+mil(p[2].reduce(function(a,c){ return a+c.a; },0))+'</td></tr>'; }).join('')+'</tbody></table>';
 }
 
 // Franja bajo el mapa: dice qué es la estación apuntada y permite filtrarla
@@ -1492,11 +1522,11 @@ function pintaVista(){
   document.body.classList.toggle('v-propia',!!PROPIAS[VISTA]);
   document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones'||VISTA==='leyes'||VISTA==='balance');
   pintaLey();
-  var act=document.querySelector('#vistas [aria-current]'), bar=act.parentNode; if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=act.offsetLeft-bar.offsetLeft-60;
+  var act=document.querySelector('#vistas [aria-current]'), bar=act.parentNode; if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=act.offsetLeft-bar.offsetLeft-60; bordes();
   if(VISTA==='cambios')pintaCambios(); else if(PROPIAS[VISTA])PROPIAS[VISTA].pinta(); else if(VISTA)pintaCongeladora(); else document.getElementById('visIn').innerHTML='';
 }
 function pintaCambios(){
-  var s=visData.s, d=visData.sem[s]||{}, n=innerWidth<768?16:36;
+  var s=visData.s, d=visData.sem[s]||{}, n=innerWidth<768?14:36;
   function cuenta(x,t){ return ((visData.sem[x]||{})[t]||[]).length; }
   // Las semanas que se dibujan terminan en la última de la base, o en la elegida si es más antigua
   var fin=ultimaSem; while(s<=dia(fin,-7*n))fin=dia(fin,-7*(n>>1));
@@ -1506,7 +1536,7 @@ function pintaCambios(){
     '<div class="vis-head"><button class="paso" type="button" data-s="'+dia(s,-7)+'" aria-label="Semana anterior"'+(s<=primeraSem?' disabled':'')+'><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2L4.5 8l6 6"/></svg></button>'+
     '<h1>Del '+semTexto(s)+'</h1>'+
     '<button class="paso" type="button" data-s="'+dia(s,7)+'" aria-label="Semana siguiente"'+(s>=ultimaSem?' disabled':'')+'><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2l6 6-6 6"/></svg></button></div>'+
-    '<p class="vis-nota">Qué se presentó y qué se resolvió'+esc(conQue())+'. La parte rosa de cada barra son las aprobadas. El SITL puede registrar movimientos días después.</p>'+
+    '<p class="vis-nota">Qué se presentó y qué se resolvió'+esc(conQue())+'. La parte rosa de cada barra son las aprobadas. El SITL puede registrar movimientos días después.'+(s>=ultimaSem?' Esta es la semana más reciente con movimientos.':'')+'</p>'+
     '<div class="semanas">'+lista.map(function(x,i){
       var ap=cuenta(x,'Aprobada'), et=semTexto(x)+': '+mil(tot[i])+(tot[i]===1?' movimiento':' movimientos')+(ap?', '+mil(ap)+(ap===1?' aprobada':' aprobadas'):'');
       return '<button type="button" data-s="'+x+'" title="'+et+'" aria-label="Semana del '+et+'"'+(x===s?' class="on" aria-current="date"':'')+'>'+
@@ -1590,9 +1620,9 @@ function votoHTML(v,abierto,actual){
     (actual?'':'<div class="vn">'+fmtFecha(v.f)+'</div>')+
     '<div class="vt"><b>'+(actual?esc(v.e||'Votación')+'</b><span>'+fmtFecha(v.f)+'</span>':esc(v.a)+'</b><span>'+esc(v.e)+'</span>')+'</div>'+
     '<div class="vn">'+barraVoto(n)+'<b>'+n[0]+'</b> a favor, <b>'+n[1]+'</b> en contra, <b>'+n[2]+'</b> '+(n[2]===1?'abstención':'abstenciones')+'</div></summary>'+
-    '<div class="vd"><table><thead><tr><th>Grupo</th><th></th><th>A favor</th><th>Contra</th><th>Abst.</th><th>Ausen.</th></tr></thead><tbody>'+filas+'</tbody></table>'+
+    '<div class="vd"><table><thead><tr><th>Grupo</th><td></td><th>A favor</th><th>Contra</th><th>Abst.</th><th>Ausen.</th></tr></thead><tbody>'+filas+'</tbody></table>'+
     (asis?'<p>'+n[3]+' registraron asistencia pero no votaron; se cuentan como ausentes.</p>':'')+
-    (actual&&tot>1?'<p>Se votó un dictamen que reúne '+tot+' iniciativas, no solo esta.</p>':'')+
+    (actual&&tot>1?'<p>Se votó un <button type="button" class="glo" data-g="dictamen">dictamen</button> que reúne '+tot+' iniciativas, no solo esta.</p>':'')+
     (!d?'<p>Sin iniciativa ligada: el SITL no la identifica con claridad.</p>':'')+
     (otras.length?'<h4>'+(actual?'Las otras del dictamen':otras.length===1?'Iniciativa del dictamen':'Iniciativas del dictamen')+'</h4>'+otras.map(ontaFila).join(''):'')+
     '<div class="pv"><button type="button" class="mas" data-pv="'+esc(v.id)+'">Ver el voto de cada diputado</button></div>'+
@@ -1705,7 +1735,7 @@ function abreDip(b){ fichaOrigen=b; openFicha(porDip[b.dataset.dip]); }
 function noCarga(caja){ caja.innerHTML='<p class="tope">No se pudieron cargar los datos. Revisa tu conexión y recarga la página.</p>'; }
 function esperaDip(caja,ver){
   if(DIP)return false;
-  caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(0,true);
+  caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(null,true);
   document.getElementById('empty').style.display='none'; document.getElementById('tope').hidden=true;
   cargaDip().then(function(){ if(PROPIAS[VISTA]===ver)src(); },function(){ noCarga(caja); });
   return true;
@@ -2206,7 +2236,7 @@ function verLeyes(terms){
   var caja=document.getElementById('personas'); pintaVista();
   document.getElementById('empty').style.display='none'; document.getElementById('tope').hidden=true;
   if(!LEYES){
-    caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(0,true);
+    caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(null,true);
     cargaLeyes().then(function(){ if(VISTA==='leyes')src(); },function(){ if(VISTA==='leyes')noCarga(caja); });
     return;
   }
@@ -2285,7 +2315,7 @@ function verExhortos(terms){
   var caja=document.getElementById('personas'), tope=document.getElementById('tope');
   document.getElementById('empty').style.display='none'; tope.hidden=true;
   if(!EXH){
-    visData=null; pintaVista(); caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(0,true);
+    visData=null; pintaVista(); caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(null,true);
     Promise.all([cargaExh(),cargaDip()]).then(function(){ if(VISTA==='exhortos')src(); },function(){ if(VISTA==='exhortos')noCarga(caja); });
     return;
   }
@@ -2352,7 +2382,7 @@ function verMinutas(terms){
   var caja=document.getElementById('personas'), q=F.q, cs={};
   document.getElementById('empty').style.display='none'; document.getElementById('tope').hidden=true;
   if(!MIN){
-    visData=null; pintaVista(); caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(0,true);
+    visData=null; pintaVista(); caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(null,true);
     cargaMin().then(function(){ if(VISTA==='minutas')src(); },function(){ if(VISTA==='minutas')noCarga(caja); });
     return;
   }
@@ -2557,6 +2587,8 @@ document.getElementById('linkBtn').addEventListener('click',function(){
   comparte(this,una?enlaceA('l',una[1]):uv?enlaceA('v',uv[1]):BASE_URL+u,'RastroMX');
 });
 
+function bordes(){ var v=document.getElementById('vistas'), m=v.scrollWidth-v.clientWidth; v.classList.toggle('hay-izq',v.scrollLeft>4); v.classList.toggle('hay-der',v.scrollLeft<m-4); }
+document.getElementById('vistas').addEventListener('scroll',bordes,{passive:true}); addEventListener('resize',bordes);
 /* events */
 ['q','fPartido','fStatus','fCom','fDesde','fHasta'].forEach(function(id){
   var el=document.getElementById(id);
@@ -2565,12 +2597,31 @@ document.getElementById('linkBtn').addEventListener('click',function(){
 });
 document.querySelector('#fbtn').addEventListener('click',function(){this.setAttribute('aria-expanded',document.getElementById('filters').classList.toggle('open'));});
 document.getElementById('csvBtn').addEventListener('click',exportCSV);
+document.getElementById('mapaTabla').addEventListener('toggle',llenaTabla);
 document.getElementById('tope').addEventListener('click',function(ev){
   if(ev.target.id!=='verMas')return;
   var sel=VISTA==='votaciones'?'#votos > *':VISTA==='diputados'?'#personas .pers:not(.enc)':'#res .t-tit', n=document.querySelectorAll(sel).length;
   VER++; src();
   var x=document.querySelectorAll(sel)[n]; x=x&&(x.matches('button')?x:x.querySelector('button')||x); if(x)x.focus({preventScroll:true});
 });
+var GLO={sitl:'<b>SITL:</b> Sistema de Información Legislativa de la Cámara de Diputados. De ahí salen estos datos.',
+  expediente:'<b>Expediente:</b> número que la Cámara da a cada iniciativa. En 0527-2PO2-26: iniciativa 527, segundo periodo ordinario del segundo año, 2026. «CP» es Comisión Permanente.',
+  sinexp:'<b>Sin expediente:</b> el SITL suele tardar en publicar el número y el PDF de las iniciativas más recientes.',
+  dof:'<b>DOF:</b> Diario Oficial de la Federación. Una reforma entra en vigor después de publicarse ahí.',
+  dictamen:'<b>Dictamen:</b> documento con el que una comisión propone aprobar o rechazar una o varias iniciativas. Es lo que vota el Pleno.'};
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('.glo'); if(!b)return;
+  var c=document.getElementById('gloCaja'); if(!c.showPopover)return;
+  document.getElementById('gloTxt').innerHTML=GLO[b.dataset.g];
+  if(c.matches(':popover-open'))c.hidePopover();
+  b.after(c); c.showPopover();                       // junto al término, para que sea lo siguiente que se lee
+  var q=b.getBoundingClientRect(); c._y=q.top; var w=c.offsetWidth, h=c.offsetHeight;
+  c.style.left=Math.max(12,Math.min(q.left,document.documentElement.clientWidth-w-12))+'px';
+  c.style.top=(q.bottom+h+12>innerHeight?Math.max(12,q.top-h-8):q.bottom+8)+'px';
+});
+document.getElementById('gloCaja').addEventListener('toggle',function(ev){ if(ev.newState==='closed'){ var a=document.activeElement, b=this.previousElementSibling; if(this.contains(a)&&b)b.focus(); } });
+// Si el término se mueve al desplazar la página, la ayuda se cierra
+addEventListener('scroll',function(){ var c=document.getElementById('gloCaja'), b=c.previousElementSibling; if(c.showPopover&&c.matches(':popover-open')&&Math.abs(b.getBoundingClientRect().top-c._y)>40)c.hidePopover(); },{passive:true,capture:true});
 document.getElementById('stats').addEventListener('click',function(ev){ if(ev.target.id!=='exacta')return; var q=document.getElementById('q'); q.value='"'+q.value.trim()+'"'; src(); q.focus(); });
 document.getElementById('limpiaVacio').addEventListener('click',function(){ document.getElementById('clearBtn').click(); document.getElementById('q').focus(); });
 document.getElementById('clearBtn').addEventListener('click',function(){
@@ -2582,6 +2633,8 @@ document.getElementById('clearBtn').addEventListener('click',function(){
   document.getElementById('fDesde').value='';
   document.getElementById('fHasta').value='';
   src();
+  var f=document.getElementById('filters'), b=document.getElementById('fbtn');
+  if(f.classList.contains('open')){ f.classList.remove('open'); b.setAttribute('aria-expanded','false'); if(b.offsetParent)b.focus(); }
 });
 // render filtros activos (tags) + estado del boton Limpiar todo / Filtros (n)
 function renderActiveFilters(){
@@ -2635,7 +2688,7 @@ function syncChips(){
   });
 }
 // tecla Escape cierra la ficha
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFicha();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return; var c=document.getElementById('gloCaja'); if(c.matches&&c.showPopover&&c.matches(':popover-open')){ e.preventDefault(); c.hidePopover(); return; } closeFicha();});
 
 if(/[?&]incrustar=1/.test(location.search)){ document.body.classList.add('incrustada'); document.getElementById('marcaUrl').href=location.href.replace(/[?&]incrustar=1/,''); }
 anchoPan=document.documentElement.clientWidth;
