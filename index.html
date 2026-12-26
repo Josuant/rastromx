@@ -663,6 +663,9 @@ button.fbtnlink:hover{background:var(--tinta)}
 .por-ple .lienzo{position:relative}.por-ple .lienzo::after{position:absolute;right:0;top:0;margin:0}
 /* ----- tarjetas de la portada ----- */
 .tcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.tsel{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-size:15px;font-weight:600;color:var(--tinta2)}.tsel select{height:48px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:16px;font-weight:700;max-width:230px}
+.tg{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:14px}.tg span{display:grid;justify-items:center;gap:3px}.tg .siglas{width:36px;height:36px;font-size:11px}.tg b{font:700 18px/1.2 var(--rotulo)}
+.tv{margin-top:12px}.tv .mas{min-height:44px}
 .tc{background:var(--anden);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;min-height:390px}
 .tc.osc{background:var(--tinta);color:#fff}
 .tc h3{font:700 16px/1.3 var(--rotulo)}
@@ -671,8 +674,8 @@ button.fbtnlink:hover{background:var(--tinta)}
 .tc .td{font-size:14.5px;line-height:1.45;color:var(--tinta2);margin-top:8px}.tc.osc .td,.tc.osc .tf{color:#c9c9c3}
 .tc .tp{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;margin-top:10px;border:0;background:none;color:inherit;text-align:left;padding:0;font-size:14.5px;line-height:1.3}
 .tc .tp b{display:block;font-size:17px}.tc .tp:hover b{text-decoration:underline;text-underline-offset:3px}.tc .tp .siglas{flex:none}
-.tc .tz{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.tc .tf{font-size:13.5px;line-height:1.35;color:var(--tinta2)}
+.tc .tz{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:12px}
+.tc .tf{flex:1 1 124px;font-size:13.5px;line-height:1.35;color:var(--tinta2)}
 .tc .tb{flex:none;border:0;border-radius:22px;background:var(--tinta);color:#fff;font-weight:700;font-size:14.5px;min-height:44px;padding:6px 16px}.tc.osc .tb{background:#fff;color:var(--tinta)}
 @media(max-width:1023px){.tcs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(50% - 50vw);padding-bottom:12px;padding-right:16px}.tc{flex:0 0 min(306px,calc(100vw - 56px));scroll-snap-align:start;min-height:0;padding:20px}.tc .tn{font-size:clamp(46px,15vw,56px)}}
 /* ----- portada ----- */
@@ -2095,7 +2098,7 @@ function muestraDistritos(ds,texto){
   },function(){ h.textContent='No se pudieron cargar los datos. Revisa tu conexión.'; });
 }
 document.getElementById('visIn').addEventListener('change',function(ev){
-  if(ev.target.id==='bEstado'){ DF.e=ev.target.value; ponEstados(); if(VISTA!=='portada')src(); }
+  if(ev.target.id==='bEstado'){ DF.e=ev.target.value; ponEstados(); if(VISTA!=='portada')src(); else if(DIP){ TARE=DF.e; pintaTarjetas(); } }
   if(ev.target.id==='bMunicipio'){
     var m=ev.target.value; document.getElementById('bSeccion').value='';
     if(!m){ document.getElementById('hallado').innerHTML=''; return; }
@@ -3000,17 +3003,58 @@ function lasTarjetas(){
       {k:'Siempre votaron',num:mil(to.length),tit:'personas votaron en las '+mil(N)+' votaciones',nota:'Están en funciones desde el inicio de la Legislatura.',f:'SITL, Cámara de Diputados, al '+corte,arch:'siempre_votaron'})
   ].filter(Boolean);
 }
+/* Las de un estado. Nadie sale por su nombre con menos de 10 faltas: en estados chicos, 2 o 3 ya serían «la cifra más alta» */
+var TARE='', NOMBRA=10;
+function nomEstado(e){ return e==='México'?'el Estado de México':e==='Ciudad de México'?'la Ciudad de México':e; }
+function tarjetasDe(e){
+  var en=DIP.en.filter(function(p){ return p.e===e; }), n=en.length, E=nomEstado(e), corte=fmtFecha(CORTE), S='SITL, Cámara de Diputados, al '+corte, arch=function(a){ return a+'_'+plano(e).trim().replace(/ /g,'_'); };
+  function falta(p){ return (p.q||'').replace(/[^IV]/g,'').length; }
+  function suma(l,k){ return l.reduce(function(s,p){ return s+p[k]; },0); }
+  function mejor(f){ var m=Math.max.apply(null,en.map(f)); return {m:m,l:en.filter(function(p){ return f(p)===m; })}; }
+  function apr(p){ return p.ini.filter(function(r){ return r.s==='Aprobada'; }).length; }
+  var gs={}, plu=en.filter(function(p){ return !p.r; }).length; en.forEach(function(p){ gs[p.g]=(gs[p.g]||0)+1; });
+  var og=Object.keys(gs).sort(function(a,b){ return gs[b]-gs[a]; }), fig=[];
+  og.forEach(function(g,i){ var L=colorDe(g), x=i*146; fig.push({f:'c',x:x+44,y:44,r:44,c:L.c},{f:'t',x:x+44,y:53,t:L.s,s:26,p:700,m:1,a:'middle',c:L.t},{f:'t',x:x+44,y:136,t:mil(gs[g]),s:42,p:700,m:1,a:'middle',c:'#fff'}); });
+  var l=[{k:'Quién representa a '+E,num:mil(n),tit:(n===1?'diputación representa a ':'diputaciones representan a ')+E,nota:plu?mil(n-plu)+' por distrito y '+mil(plu)+(plu===1?' plurinominal registrada':' plurinominales registradas')+' ahí.':'Todas por distrito.',
+    html:'<div class="tg">'+og.map(function(g){ return '<span>'+sig(g)+'<b>'+mil(gs[g])+'</b></span>'; }).join('')+'</div>',fig:fig,h:140,f:S,osc:1,arch:arch('representan')}];
+  // La votación más reciente en que hubo votos en contra
+  var m=movimientos(60).filter(function(x){ return x.v&&x.v.t[1]>0&&DIP.pos[x.v.id]>=0; })[0];
+  if(m){
+    var c={F:0,C:0,A:0,N:0,S:0}, i=DIP.pos[m.v.id], t=0, x=0; en.forEach(function(p){ var q=p.v[i]; if(q&&q!=='.'){ c[q]++; t++; } });
+    var no=c.N+c.S, tt=m.t.length>230?m.t.slice(0,230).replace(/\s+\S*$/,'')+'…':m.t;
+    if(t){
+      var b=[{f:'r',x:0,y:0,w:1060,h:56,c:'#111'},{f:'r',x:4,y:4,w:1052,h:48,c:'#fff'}];
+      [[c.F,'#111'],[c.C,'r'],[c.A,'#b0b0aa']].forEach(function(z){ var w=z[0]/t*1052; if(!w)return; if(z[1]==='r'){ for(var u=0;u<w-3;u+=12)b.push({f:'r',x:4+x+u,y:4,w:4,h:48,c:'#111'}); b.push({f:'r',x:4+x+w-3,y:4,w:3,h:48,c:'#111'}); } else b.push({f:'r',x:4+x,y:4,w:w,h:48,c:z[1]}); x+=w; });
+      l.push({k:'Cómo votó '+E,num:mil(c.F)+' de '+mil(t),tit:'votaron a favor en la votación dividida más reciente',nota:'En contra: '+mil(c.C)+'. Abstenciones: '+mil(c.A)+'. Sin votar: '+mil(no)+'. «'+tt+'»',tim:'diputaciones de '+E+' votaron a favor',html:'<div class="tv">'+barraVoto([c.F,c.C,c.A,0,no,t])+'<button type="button" class="mas" data-voto="'+esc(m.v.id)+'">Ver la votación</button></div>',fig:b,h:56,f:'SITL, Cámara de Diputados, votación del '+fmtFecha(m.v.f),arch:arch('como_voto')});
+    }
+  }
+  var fa=mejor(falta), F='Listas de asistencia de la Cámara, hasta el '+fmtFecha(DIP.f[0]), dela=function(l){ return l.length>2?'Hay '+mil(l.length)+' personas con esa cifra.':'La cifra más alta entre quienes representan a '+E+'.'; };
+  l.push(!fa.m?{k:'Faltas sin justificar',num:'0',tit:'faltas sin justificar entre quienes representan a '+E,nota:'Cuenta toda la Legislatura.',f:F,arch:arch('faltas')}:
+    fa.m<NOMBRA?{k:'Faltas sin justificar',num:mil(fa.m),tit:(fa.m===1?'falta':'faltas')+' sin justificar, la cifra más alta en '+E,nota:'Nadie de ahí llega a '+NOMBRA+' en toda la Legislatura, así que no ponemos nombres.',f:F,arch:arch('faltas')}:
+    {k:'Más faltas sin justificar',num:mil(fa.m),tit:fa.l.length===1?'faltas sin justificar, de '+mil(fa.l[0].q.replace(/\./g,'').length)+' sesiones':'faltas sin justificar cada quien',nota:dela(fa.l),l:fa.l,f:F,arch:arch('faltas')});
+  var tot=suma(en,'tot'), P=function(l){ return Math.round(suma(l,'aus')/suma(l,'tot')*100)+'%'; };
+  if(tot)l.push({k:'Votaciones sin votar',num:P(en),tit:'de los votos que tocaban a las diputaciones de '+E+' no se emitieron',nota:'En todo el país es '+P(DIP.en)+'. No votar no siempre es faltar: puede haber permiso o comisión oficial.',f:S,arch:arch('sin_votar')});
+  var pi=mejor(function(p){ return p.ini.length; });
+  if(pi.m)l.push({k:'Más iniciativas',num:mil(pi.m),tit:pi.m===1?'iniciativa a su nombre':'iniciativas a su nombre',nota:(pi.l.length===1?mil(apr(pi.l[0]))+(apr(pi.l[0])===1?' aprobada':' aprobadas')+' hasta ahora. ':'')+dela(pi.l),l:pi.l,f:S,osc:1,arch:arch('mas_iniciativas')});
+  var ba=en.filter(function(p){ return p.tot>=DIP.v.length/2; }), si=ba.filter(function(p){ return !p.ini.length; }).length;
+  if(ba.length)l.push({k:si?'Sin iniciativas':'Todas con iniciativas',num:si?mil(si)+' de '+mil(ba.length):mil(ba.length),tit:(ba.length===1?'diputación de ':'diputaciones de ')+E+(si?(si===1?' no ha presentado':' no han presentado')+' ninguna iniciativa a su nombre':', todas con al menos una iniciativa a su nombre'),nota:'Entre quienes llevan al menos media Legislatura en funciones.'+(si?' Pueden haberse sumado a las de su grupo.':''),f:S,arch:arch('sin_iniciativas')});
+  l.forEach(function(t){ ['k','tit','tim','nota'].forEach(function(c){ if(t[c])t[c]=t[c].replace(/\ba el Estado/g,'al Estado').replace(/\bde el Estado/g,'del Estado'); }); });
+  return l;
+}
 function pintaTarjetas(){
-  TARJ=lasTarjetas();
-  document.getElementById('porTarj').innerHTML=TARJ.map(function(t,i){
-    return '<article class="tc'+(t.osc?' osc':'')+'"><h3>'+t.k+'</h3><p class="tn">'+t.num+'</p><p class="tq">'+t.tit+'</p><p class="td">'+t.nota+'</p>'+
+  var s=document.getElementById('tEstado'), c=document.getElementById('porTarj');
+  if(s.options.length<2)DIP.en.map(function(p){ return p.e; }).filter(function(e,i,l){ return l.indexOf(e)===i; }).sort(function(a,b){ return a.localeCompare(b,'es'); }).forEach(function(e){ s.add(new Option(e==='México'?'Estado de México':e,e)); });
+  s.disabled=false; s.value=TARE; TARE=s.value;
+  TARJ=TARE?tarjetasDe(TARE):lasTarjetas(); c.scrollLeft=0;
+  c.innerHTML=TARJ.map(function(t,i){
+    return '<article class="tc'+(t.osc?' osc':'')+'"><h3>'+t.k+'</h3><p class="tn">'+t.num+'</p><p class="tq">'+t.tit+'</p><p class="td">'+esc(t.nota)+'</p>'+(t.html||'')+
       (t.l&&t.l.length<3?t.l.map(function(p){ return '<button type="button" class="tp" data-dip="'+esc(p.id)+'">'+sig(p.g)+'<span><b>'+esc(nombreNatural(p.n))+'</b>'+esc(lugarDe(p))+'</span></button>'; }).join(''):'')+
       '<div class="tz"><span class="tf">'+t.f+'</span><button type="button" class="tb" data-tarj="'+i+'" aria-label="'+ROTULO_IMG+': '+t.k+'">'+ROTULO_IMG+'</button></div></article>'; }).join('');
 }
 function compTarjeta(b,t){
-  var f=[], y=0;
+  var f=(t.fig||[]).slice(), y=t.h||0;
   if(t.l&&t.l.length<3)t.l.forEach(function(p){ var L=colorDe(p.g), o=t.osc; f.push({f:'c',x:40,y:y+40,r:40,c:L.c},{f:'t',x:40,y:y+49,t:L.s,s:25,p:700,m:1,a:'middle',c:L.t},{f:'t',x:102,y:y+34,t:nombreNatural(p.n),s:36,p:700,c:o?'#fff':'#111'},{f:'t',x:102,y:y+72,t:lugarDe(p),s:27,c:o?'#c9c9c3':'#565652'}); y+=104; });
-  bajaImagen(b,{num:t.num,tit:t.tit,nota:t.nota+' Fuente: '+t.f+'.',fig:f,w:1060,h:y,osc:t.osc,arch:t.arch,fija:1,junto:1});
+  bajaImagen(b,{num:t.num,tit:t.tim||t.tit,nota:t.nota+' Fuente: '+t.f+'.',fig:f,w:1060,h:y,osc:t.osc,arch:t.arch,fija:1,junto:1});
 }
 function verPortada(){
   pintaVista();
@@ -3023,7 +3067,7 @@ function verPortada(){
     '<div class="por-ple"><div class="luces" role="group" aria-label="Qué se resalta">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===porLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
     '<div class="lienzo" id="porLienzo"></div><div class="detalle bdet" id="porDet" aria-live="polite"></div>'+
     '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. '+periodoPortada()[1]+'. <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
-  por.innerHTML='<section class="por-s"><div class="ancho"><h2>Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
+  por.innerHTML='<section class="por-s"><div class="ancho"><h2>Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
     '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos.</p>'+
       movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div></div></section>'+
     '<section class="por-s" id="porNoti" hidden><div class="ancho"><h2>Noticias del Congreso</h2><p>Los titulares más recientes de Expansión Política, tal como los publica. RastroMX no los escribe ni los elige. <a href="metodologia.html#noticias">Por qué este medio</a></p><div class="noti"></div></div></section>'+
@@ -3047,6 +3091,7 @@ function irDesde(b){
   else if(k==='minutas')saleA('minutas',function(){ MOV='Pendiente'; });
   else if(k)saleA(k==='todas'?'':k,function(){});
 }
+document.getElementById('portada').addEventListener('change',function(ev){ if(ev.target.id==='tEstado'&&DIP){ TARE=ev.target.value; pintaTarjetas(); } });
 document.getElementById('portada').addEventListener('click',function(ev){
   var b=ev.target.closest('button'); if(!b)return; var d=b.dataset;
   if(d.tarj)compTarjeta(b,TARJ[d.tarj]);
