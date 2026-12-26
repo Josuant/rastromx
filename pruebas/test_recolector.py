@@ -288,9 +288,19 @@ def sitio_de_prueba(tmp_path, registros, html='DATOS_INFO <script src="datos.js?
 def test_propuesta_sin_cambios_no_toca_el_sitio(tmp_path):
     datos, sitio = sitio_de_prueba(tmp_path, filas())
     antes = (sitio / "datos.js").read_bytes()
-    almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": "2027-01-05T05:43:00-06:00"}])
+    almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": "2026-12-31T05:43:00-06:00"}])
     assert propuesta.preparar(datos, sitio, filas()) == "el sitio ya tiene estos datos"
     assert (sitio / "datos.js").read_bytes() == antes and "rmx18" in (sitio / "index.html").read_text()
+
+
+def test_propuesta_a_los_siete_dias_sin_cambios_pone_la_fecha(tmp_path):
+    datos, sitio = sitio_de_prueba(tmp_path, filas())
+    antes = propuesta.leer_js(sitio / "datos.js", "DATOS")
+    almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": "2027-01-01T05:43:00-06:00"}])
+    titulo, cuerpo = propuesta.preparar(datos, sitio, filas())
+    assert titulo == "Datos al 2027-01-01. Sin cambios, solo la fecha de consulta" and "desde la consulta del 2026-12-25" in cuerpo
+    assert propuesta.leer_js(sitio / "datos.js", "DATOS_INFO")["corte"] == "2027-01-01"
+    assert propuesta.leer_js(sitio / "datos.js", "DATOS") == antes
 
 
 def test_propuesta_espera_al_sitio_adaptado(tmp_path):

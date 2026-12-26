@@ -9,6 +9,7 @@ import json
 import re
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from . import almacen, publicar
@@ -17,6 +18,7 @@ from .fuentes.sitl_iniciativas import renombradas
 VERSION = re.compile(r"((?:datos|votaciones)\.js\?v=)[\w.-]+")
 ESTATUS = ("Pendiente", "Aprobada", "Desechada", "Retirada")
 TOPE = 40
+DIAS_SIN_CAMBIOS = 7      # si nada cambió en este tiempo, se propone solo la fecha de consulta
 NOMBRES = {"titulo": "título", "comisiones": "comisión", "pdf_url": "enlace al PDF", "gaceta_url": "enlace a la Gaceta",
            "estatus_fecha": "fecha del estatus", "claves_previas": None, "expediente": None, "estatus": None}
 
@@ -108,8 +110,11 @@ def preparar(datos, sitio, antes):
     if len(VERSION.findall(html)) != 2:
         raise SystemExit("index.html no carga datos.js y votaciones.js como se esperaba")
     salida, filas, corte = publicar.archivos(datos)
-    if not cambiaria(sitio, salida):
-        return "el sitio ya tiene estos datos"
+    solo_fecha = not cambiaria(sitio, salida)
+    if solo_fecha:
+        publicada = leer_js(sitio / "datos.js", "DATOS_INFO")["corte"]
+        if (date.fromisoformat(corte["corte"]) - date.fromisoformat(publicada)).days < DIAS_SIN_CAMBIOS:
+            return "el sitio ya tiene estos datos"
     previas = sitio / "votaciones.js"
     votos_antes = leer_js(previas, "VOTACIONES") if previas.exists() else None
     votos = json.loads(salida["votaciones.js"][len("window.VOTACIONES="):].rstrip(";\n"))
@@ -118,6 +123,9 @@ def preparar(datos, sitio, antes):
     for ruta, texto in salida.items():
         almacen._escribir(sitio / ruta, texto)
     almacen._escribir(indice, VERSION.sub(lambda m: m[1] + corte["corte"].replace("-", ""), html))
+    if solo_fecha:
+        return (f"Datos al {corte['corte']}. Sin cambios, solo la fecha de consulta",
+                f"Nada ha cambiado en el sitio desde la consulta del {publicada}. Este cambio solo pone al día la fecha.\n\n{cuerpo}")
     return f"Datos al {corte['corte']}. Nuevas: {altas:,}. Cambios de estatus: {estatus:,}", cuerpo
 
 

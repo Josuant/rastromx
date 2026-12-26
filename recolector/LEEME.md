@@ -140,7 +140,8 @@ vacío); respetar los sitios que bloquean programas y buscar su vía oficial.
 3. Deja todo en la rama `datos-diarios` y abre un pull request. Si ya hay uno abierto, lo
    actualiza. **Nunca escribe en `main`: el sitio cambia solo cuando alguien lo fusiona.**
 
-Si nada cambió, no hay pull request ese día.
+Si nada cambió, no hay pull request ese día. A los 7 días sin cambios se abre uno que solo pone al día la fecha de
+consulta, para que el sitio no parezca abandonado en los recesos (`DIAS_SIN_CAMBIOS` en `propuesta.py`).
 
 La rama se rehace en cada corrida, así que no conviene editarla. Las correcciones a mano van
 en `datos/correcciones.json`, en `main`.
