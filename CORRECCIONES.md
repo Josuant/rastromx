@@ -85,3 +85,15 @@ descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
 - La fecha de consulta sale de los datos (`DATOS_INFO.corte`).
 - Los enlaces a la Gaceta que traían la dirección repetida quedaron limpios. Los
   que apuntaban a la portada del SITL se muestran como "Sin liga a Gaceta".
+
+## 11. Enlaces, «Qué cambió» y «Congeladora»
+
+- **Enlaces.** La dirección de la página guarda búsqueda, filtros, vista y ficha. La
+  ficha se identifica por expediente o, si no tiene, por la clave del recolector (`k`);
+  las claves anteriores (`kp`) siguen funcionando cuando recibe expediente.
+- **Qué cambió.** Agrupa por semana (lunes a domingo) según la fecha oficial de
+  presentación (`f`) o de resolución (`sf`), no la fecha en que se detectó.
+- **Congeladora.** Pendientes en el SITL presentadas más de un año antes de la consulta.
+  El porcentaje compara contra todas las presentadas antes de esa misma fecha.
+- **Fecha del estatus** (`sf`). En 5 de 1,201 resueltas queda vacía: 2 no la traen en el
+  SITL y en 3 es anterior a la presentación. Esas no aparecen como resueltas en «Qué cambió».
