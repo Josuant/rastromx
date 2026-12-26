@@ -37,6 +37,8 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/diputados.jsonl` | Diputaciones en funciones, con correo oficial y suplente |
 | `datos/votaciones.jsonl` | Votaciones del Pleno por grupo parlamentario |
 | `datos/votos.jsonl` | Voto de cada persona en cada votación, separado por el grupo al que pertenecía |
+| `datos/sesiones.jsonl` | Sesiones del Pleno con asistencia publicada |
+| `datos/asistencias.jsonl` | Asistencia de cada persona a cada sesión, con el motivo |
 | `datos/comisiones.jsonl` | Comisiones ordinarias: presidencia, secretarías e integrantes |
 | `datos/leyes.jsonl` | Leyes federales y fecha de su última reforma |
 | `datos/secciones.jsonl` | Distrito federal de cada sección electoral y municipio (INE) |
@@ -69,6 +71,15 @@ El SITL no da un identificador a todas. Se usa:
 - Cada corrida baja hasta 60 votaciones nuevas, primero las más recientes.
 - `F` a favor, `C` en contra, `A` abstención, `S` solo asistencia, `N` ausente.
 - De la ficha de cada persona solo se guardan el correo oficial y el nombre del suplente.
+
+## Asistencia a sesiones
+
+Mismas reglas que el voto por persona: 60 sesiones nuevas por corrida y solo si los nombres dan
+los totales que publica la página. `A` asistencia, `C` por cédula, `O` comisión oficial,
+`P` permiso de la Mesa Directiva, `J` justificada, `I` inasistencia, `V` no presente en votaciones.
+
+Una sesión ya guardada no se vuelve a bajar. Si la Cámara justifica después una falta, hay que quitar
+esa sesión de `asistencias.jsonl` para que la siguiente corrida la lea de nuevo.
 
 ## Secciones electorales
 
