@@ -17,7 +17,7 @@ def correr(modulo, cliente, datos, ahora):
     antes = almacen.leer(ruta)
     informe = {"fuente": modulo.NOMBRE, "corrida": ahora, "registros_antes": len(antes)}
     try:
-        registros = modulo.bajar(cliente, anteriores=antes)
+        registros = modulo.bajar(cliente, anteriores=antes, datos=datos)
         rev = Revision()
         modulo.revisar(registros, antes, rev, ahora[:10])
     except Exception as e:  # una fuente rota no debe tirar a las demás

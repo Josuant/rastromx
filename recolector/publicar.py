@@ -1,9 +1,9 @@
-"""python -m recolector.publicar — arma datos.js para el sitio a partir de datos/iniciativas.jsonl.
+"""python -m recolector.publicar — arma los archivos del sitio a partir de datos/.
 
 Mismos campos que ya usa el sitio, pero sin recortes. Las reglas de título y tema
 vienen de gen_index6.py (Hermes) para que lo ya publicado no cambie de sentido.
-La sinopsis se queda en datos/: publicarla triplicaría el peso de la página y
-cambiaría lo que encuentra la búsqueda.
+La sinopsis va aparte, en resumenes/: dentro de datos.js multiplicaría el peso de la
+página, y no participa en la búsqueda.
 """
 import argparse
 import json
@@ -12,9 +12,12 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from . import almacen
+from . import almacen, cruces
+from .fuentes.sitl_dictamenes import numero
+from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio
 
+GRUPOS = 64        # archivos de resúmenes; index.html usa el mismo número
 PARTIDOS = {"MORENA", "PAN", "PRI", "PVEM", "PT", "MC"}
 ORIGEN = {"Senadores": "Senador", "Ejecutivo": "Ejecutivo", "Congresos Locales": "Congreso Local",
           "Diversos Grupos": "Diversos Grupos", "IND": "Independiente"}
@@ -120,19 +123,79 @@ def armar(datos):
     return filas, corte
 
 
-def escribir(ruta, filas, corte):
-    j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
-    almacen._escribir(ruta, f"window.DATOS_INFO={j(corte)};\nwindow.DATOS={j(filas)};\n")
+def clave_sitio(r):
+    """La misma que calcula claveDe() en index.html: el expediente corto o, si no hay, la clave."""
+    if r["clave"] != r["expediente"]:
+        return r["clave"]
+    return re.sub(r"%20| ", "", r["expediente"]).split("/")[-1]
+
+
+def grupo(clave):
+    """En cuál de los archivos de resúmenes va una iniciativa. Igual que grupoDe() en index.html."""
+    h = 0
+    for c in clave:
+        h = (h * 31 + ord(c)) % 65521
+    return h % GRUPOS
+
+
+def armar_resumenes(registros):
+    """La sinopsis oficial en archivos chicos: la página baja solo el de la ficha abierta."""
+    grupos = [{} for _ in range(GRUPOS)]
+    for r in registros:
+        if len(r["sinopsis"]) >= 10:          # el SITL a veces deja «i» o «.»
+            k = clave_sitio(r)
+            grupos[grupo(k)][k] = r["sinopsis"]
+    return grupos
+
+
+def armar_votaciones(datos, registros):
+    votos, dictamenes = almacen.leer(datos / "votaciones.jsonl"), almacen.leer(datos / "dictamenes.jsonl")
+    union = cruces.votaciones_con_dictamen(votos, dictamenes)
+    lugar = {d["clave"]: i for i, d in enumerate(dictamenes)}
+    claves = {numero(r["dictamen_url"]): clave_sitio(r) for r in registros if r["dictamen_url"]}
+    v = []
+    for x in sorted(votos, key=lambda x: (x["fecha"], int(x["clave"])), reverse=True):
+        titulo, etapa = cruces.partes(x["asunto"])
+        d = lugar.get(union.get(x["clave"]), -1)
+        v.append({"id": x["clave"], "f": x["fecha"], "a": dictamenes[d]["titulo"] if d >= 0 else titulo,
+                  "e": etapa[:1].upper() + etapa[1:].lower(), "d": d, "t": [x["total"][c] for c in COLUMNAS],
+                  "g": {g: [n[c] for c in COLUMNAS] for g, n in x["grupos"].items() if n["total"]}})
+    dd = [{"t": d["titulo"], "s": d["estado"], "f": d["fecha"], "sf": d["senado_fecha"] or "",
+           # Una fecha del DOF anterior a la votación es un error de captura: no se publica
+           "df": d["dof_fecha"] if (d["dof_fecha"] or "") >= d["fecha"] else "",
+           "du": d["dof_url"] if (d["dof_fecha"] or "") >= d["fecha"] else "", "g": d["gaceta_url"],
+           "i": [claves[n] for n in d["iniciativas"] if n in claves]} for d in dictamenes]
+    return {"v": v, "d": dd}
+
+
+def js(x):
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+
+def texto_datos(filas, corte):
+    return f"window.DATOS_INFO={js(corte)};\nwindow.DATOS={js(filas)};\n"
+
+
+def archivos(datos):
+    """Todo lo que el sitio necesita: {ruta: texto}, más las filas y el corte."""
+    filas, corte = armar(datos)
+    registros = almacen.leer(datos / "iniciativas.jsonl")
+    salida = {"datos.js": texto_datos(filas, corte),
+              "votaciones.js": f"window.VOTACIONES={js(armar_votaciones(datos, registros))};\n"}
+    for i, g in enumerate(armar_resumenes(registros)):
+        salida[f"resumenes/{i}.json"] = js(g) + "\n"
+    return salida, filas, corte
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="recolector.publicar")
     p.add_argument("--datos", default="datos", type=Path)
-    p.add_argument("--salida", required=True, type=Path, help="p. ej. datos.js")
+    p.add_argument("--sitio", required=True, type=Path, help="carpeta con index.html")
     a = p.parse_args(argv)
-    filas, corte = armar(a.datos)
-    escribir(a.salida, filas, corte)
-    print(f"{a.salida}: {corte}")
+    salida, _, corte = archivos(a.datos)
+    for ruta, texto in salida.items():
+        almacen._escribir(a.sitio / ruta, texto)
+    print(f"{len(salida)} archivos en {a.sitio}: {corte}")
 
 
 if __name__ == "__main__":

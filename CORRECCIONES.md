@@ -97,3 +97,11 @@ descartaba (sin PDF, o con el mismo PDF que otra) y 473 posteriores.
   El porcentaje compara contra todas las presentadas antes de esa misma fecha.
 - **Fecha del estatus** (`sf`). En 5 de 1,201 resueltas queda vacía: 2 no la traen en el
   SITL y en 3 es anterior a la presentación. Esas no aparecen como resueltas en «Qué cambió».
+
+## 12. Resumen oficial, votaciones y camino hasta el DOF
+
+- **Resumen oficial.** Es la sinopsis del SITL, sin editar. No participa en la búsqueda.
+- **Votaciones.** Son sobre dictámenes, no sobre iniciativas: la ficha avisa cuando el
+  dictamen reúne varias. Las que no se pueden ligar con certeza se muestran sin iniciativa.
+- **Senado y DOF.** Fechas y enlace del listado de dictámenes del SITL. En un dictamen la
+  fecha del DOF es anterior a la votación (error de captura) y no se muestra.

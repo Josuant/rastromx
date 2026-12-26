@@ -6,9 +6,10 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, propuesta, publicar
+from recolector import almacen, cruces, propuesta, publicar
 from recolector.__main__ import correr
 from recolector.calidad import Revision
+from recolector.fuentes import sitl_dictamenes as dic
 from recolector.fuentes import sitl_diputados as dip
 from recolector.fuentes import sitl_iniciativas as ini
 from recolector.fuentes import sitl_votaciones as vot
@@ -263,13 +264,14 @@ def test_publica_fecha_de_estatus_y_clave_para_enlaces():
 
 
 # --- Propuesta diaria ----------------------------------------------------------
-def sitio_de_prueba(tmp_path, registros, html='DATOS_INFO <script src="datos.js?v=rmx18"></script>'):
+def sitio_de_prueba(tmp_path, registros, html='DATOS_INFO <script src="datos.js?v=rmx18"></script><script src="votaciones.js?v=rmx18"></script>'):
     """Un sitio publicado con `registros` y una carpeta de datos lista para cambiar."""
     datos, sitio = tmp_path / "datos", tmp_path / "sitio"
     sitio.mkdir()
     almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": HOY}])
     almacen.guardar(datos / "iniciativas.jsonl", registros)
-    publicar.escribir(sitio / "datos.js", *publicar.armar(datos))
+    for ruta, texto in publicar.archivos(datos)[0].items():
+        almacen._escribir(sitio / ruta, texto)
     (sitio / "index.html").write_text(html, encoding="utf-8")
     return datos, sitio
 
@@ -303,5 +305,82 @@ def test_propuesta_describe_los_cambios(tmp_path):
     assert titulo == "Datos al 2026-12-25. Nuevas: 1. Cambios de estatus: 1"
     assert "Pendiente → **Aprobada**" in cuerpo and "Recibieron expediente: 1" in cuerpo
     assert "Ya no aparecen" not in cuerpo and "@" not in cuerpo and "<b>" not in cuerpo
-    assert len(propuesta.leer_datos_js(sitio / "datos.js")) == len(ahora)
-    assert "datos.js?v=20261225" in (sitio / "index.html").read_text()
+    assert len(propuesta.leer_js(sitio / "datos.js", "DATOS")) == len(ahora)
+    html = (sitio / "index.html").read_text()
+    assert "datos.js?v=20261225" in html and "votaciones.js?v=20261225" in html
+
+
+def test_propuesta_por_solo_un_cambio_en_votaciones(tmp_path):
+    datos, sitio = sitio_de_prueba(tmp_path, filas())
+    almacen.guardar(datos / "votaciones.jsonl", [votacion("7", "DECRETO X (EN LO GENERAL)", 300, 100)])
+    titulo, cuerpo = propuesta.preparar(datos, sitio, filas())
+    assert "| Votaciones del Pleno | 0 | 1 |" in cuerpo
+
+
+# --- Dictámenes y su cruce con votaciones -----------------------------------------
+DICTAMENES = (MUESTRAS / "dictamenes.html").read_text(encoding="utf-8")
+
+
+def votacion(clave, asunto, favor, contra, fecha="2025-04-23", abst=0):
+    n = {"favor": favor, "contra": contra, "abstencion": abst, "solo_asistencia": 0,
+         "ausente": 500 - favor - contra - abst, "total": 500}
+    return {"clave": clave, "fecha": fecha, "asunto": asunto, "total": n, "grupos": {"MORENA": n}, "cuadra": True}
+
+
+def test_lee_dictamenes():
+    armas, derechos, rechazado, _ = dic.leer_pagina(DICTAMENES)
+    assert armas["fecha"] == "2025-04-23" and armas["senado_fecha"] == "2025-04-30" and armas["dof_fecha"] == "2025-05-29"
+    assert armas["dof_url"].startswith("https://www.dof.gob.mx/") and armas["comisiones"] == ["Defensa Nacional"]
+    assert derechos["titulo"].startswith("Decreto") and rechazado["estado"] == "Rechazado"
+
+
+class PorIniciativa:
+    """El listado completo y, con init=N, el dictamen de una iniciativa. Cuenta las peticiones."""
+    def __init__(self, falla=()):
+        self.pedidas, self.falla = [], falla
+
+    def pedir(self, url, *_):
+        n = dic.numero(url)
+        self.pedidas.append(n)
+        if n in self.falla:
+            raise ErrorDescarga(url)
+        if not n:
+            return Pagina(url, DICTAMENES, HOY, "")
+        fila = DICTAMENES.split("<tr bgcolor")[1]
+        return Pagina(url, "<table><tr bgcolor" + fila + "</table>", HOY, "")
+
+
+def test_vincula_una_sola_vez_y_reintenta_lo_que_fallo(tmp_path):
+    liga = dic.URL + "&init="
+    almacen.guardar(tmp_path / "iniciativas.jsonl", [{"dictamen_url": liga + "2"}, {"dictamen_url": liga + "9"}, {"dictamen_url": ""}])
+    uno = PorIniciativa(falla=("9",))
+    r = dic.bajar(uno, datos=tmp_path)
+    assert uno.pedidas == ["", "2", "9"] and r[0]["iniciativas"] == ["2"]
+    dos = PorIniciativa()
+    r = dic.bajar(dos, anteriores=r, datos=tmp_path)
+    assert dos.pedidas == ["", "9"] and r[0]["iniciativas"] == ["2", "9"]
+    rev = Revision()
+    dic.revisar(r, r, rev, HOY[:10])
+    assert not rev.altos
+
+
+def test_cruce_solo_une_lo_seguro():
+    d = dic.leer_pagina(DICTAMENES)
+    armas, bis = d[0]["clave"], d[3]
+    asunto = "DECRETO POR EL QUE SE REFORMAN, ADICIONAN Y DEROGAN DIVERSAS DISPOSICIONES DE LA LEY FEDERAL DE ARMAS DE FUEGO Y EXPLOSIVOS (EN LO GENERAL)"
+    u = cruces.votaciones_con_dictamen([
+        votacion("1", asunto, 476, 0, abst=2),
+        votacion("2", asunto.replace("GENERAL", "PARTICULAR"), 300, 100),             # mismo asunto, otros votos
+        votacion("3", asunto, 476, 0, fecha="2025-04-24", abst=2),                    # otro día
+        votacion("4", "ACUERDO POR EL QUE SE DESIGNA A UNA PERSONA", 476, 0, abst=2),  # mismos votos, otro tema
+        votacion("5", "DECRETO DE LA LEY FEDERAL DEL TRABAJO", 300, 1, fecha=bis["fecha"])], d)
+    assert u == {"1": armas, "2": armas}
+    assert cruces.partes(asunto)[1] == "EN LO GENERAL"
+
+
+def test_resumenes_repartidos_y_sin_basura():
+    r = [{**x, "sinopsis": "Texto oficial de prueba"} for x in filas()]
+    r[0]["sinopsis"] = "i"
+    g = publicar.armar_resumenes(r)
+    assert sum(map(len, g)) == len(r) - 1 and len(g) == publicar.GRUPOS
+    assert publicar.grupo("0001-1PO1-24") == 8          # el mismo que calcula index.html
