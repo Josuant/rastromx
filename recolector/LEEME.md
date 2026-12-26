@@ -67,6 +67,15 @@ La carpeta `significado/` alimenta la lista del mismo nombre en el sitio. Solo s
 La tabla de palabras sale del modelo abierto [potion-multilingual-128M](https://huggingface.co/minishlab/potion-multilingual-128M)
 (licencia MIT). La lista de palabras usuales es de [wordfreq](https://github.com/rspeer/wordfreq) (datos CC BY-SA 4.0).
 
+## Temas
+
+`temas/temas.txt` dice qué leyes y qué palabras indican cada tema. Se edita a mano; sus instrucciones están al principio
+del archivo. `recolector/temas.py` lo aplica al publicar y deja hasta tres temas por iniciativa en `datos.js` (campo `m`).
+
+- **Después de cambiarlo:** corre `python3 -m pytest pruebas` y `python3 -m recolector.publicar --sitio .`.
+- **La prueba** compara con 480 iniciativas clasificadas a mano (`pruebas/muestras/temas_a_mano.jsonl`) y falla si acierta menos del 95 %.
+- **Para corregir una sola**, agrega `"temas": ["vivienda"]` a su clave en `datos/correcciones.json`.
+
 ## La clave de una iniciativa
 
 El SITL no da un identificador a todas. Se usa:

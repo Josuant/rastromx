@@ -5,7 +5,7 @@ on:
     - cron: "43 11 * * *"      # 5:43 a. m. del centro de México
   workflow_dispatch:
   pull_request:
-    paths: ["recolector/**", "pruebas/**", "requirements.txt", ".github/workflows/recolectar.yml"]
+    paths: ["recolector/**", "pruebas/**", "temas/**", "requirements.txt", ".github/workflows/recolectar.yml"]
 
 permissions:
   contents: read

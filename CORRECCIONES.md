@@ -225,3 +225,12 @@ Segundo repaso de las dos revisiones externas. No cambia datos, conteos, filtros
 - **Prueba**: 70 búsquedas escritas como habla la gente, calificadas a mano. Con 30 se eligió el método; en las otras 40, 36 traen al menos una iniciativa útil entre las 5 primeras. Sin el diccionario eran 30.
 - **Límite**: el diccionario se escribió conociendo las 70 búsquedas, y todo es del mismo autor. Con búsquedas reales el acierto puede ser menor.
 - **Corrección**: sin resultados, «Exportar CSV» vuelve a decir 0. Desde la sección 22 se quedaba en «…».
+
+## 24. Clasificación por tema (26/12/2026)
+
+- **Dato nuevo, propio y no oficial**: cada iniciativa lleva hasta tres de 25 temas (campo `m` en `datos.js`). Los demás campos no cambian.
+- **Cómo se asigna**: reglas públicas de leyes y palabras (`temas/temas.txt`) sobre el título y el resumen oficiales. Si no alcanzan, queda «Sin clasificar» (678 de 9,363).
+- **En el sitio**: filtro «Tema», vista «Temas» y los temas en cada ficha, siempre rotulados. Sin usar el filtro, el conteo y el orden son los de antes.
+- **CSV**: se agrega al final la columna `temas_rastromx`.
+- **Prueba**: 480 iniciativas al azar clasificadas a mano. En las últimas 120, con las reglas ya cerradas, da tema a 112 y acierta en 110. Encuentra unos 6 de cada 10 temas secundarios.
+- **Límite**: las reglas y la clasificación a mano son del mismo autor. Las cifras por tema son aproximadas.
