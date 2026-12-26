@@ -774,3 +774,33 @@ def test_diccionario_coloquial_bien_escrito():
         if l and l[0] != "#":
             izq, der = l.split(" = ")
             assert der.strip() and all(k.strip("* ") for g in izq.split("|") for k in g.split("+")), l
+
+
+# --- Temas ----------------------------------------------------------------------
+def test_temas_palabras_completas():
+    """«Guardia Nacional» no es un «día nacional» ni «administrativa» trae el IVA."""
+    from recolector.temas import clasifica
+    assert clasifica("Reforma la Ley de la Guardia Nacional", "") == ["seguridad"]
+    assert "impuestos" not in clasifica("Reforma la Ley Orgánica del Tribunal Federal de Justicia Administrativa", "")
+    assert clasifica("Declara el 2 de febrero de cada año como el Día Nacional de los Humedales", "")[0] == "homenajes"
+    assert clasifica("Reforma el artículo 4o. de la Constitución Política", "") == []
+
+
+@pytest.mark.parametrize("termino,si,no", [
+    ("escolar*", "planta escolarizada", "preescolar"), ("vivienda", "las viviendas", "viviendero"),
+    ("derecho .. al agua", "derecho de las personas al agua", "derecho al trabajo")])
+def test_temas_terminos(termino, si, no):
+    from recolector.temas import busca
+    assert busca([termino]).search(si) and not busca([termino]).search(no)
+
+
+def test_temas_aciertan_en_lo_clasificado_a_mano():
+    from recolector import temas
+    regs = {k: r for r in almacen.leer(Path("datos/iniciativas.jsonl")) for k in (r["clave"], *r["claves_previas"])}
+    claves = {t["clave"] for t in temas.reglas()}
+    casos = [json.loads(l) for l in (MUESTRAS / "temas_a_mano.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert all(set(c["temas"]) <= claves | {"otro"} for c in casos)
+    dados = [(c, temas.clasifica(regs[c["clave"]]["titulo"], regs[c["clave"]]["sinopsis"])) for c in casos if c["clave"] in regs]
+    con = [(c, t) for c, t in dados if t]
+    assert len(con) >= len(dados) * .9
+    assert sum(t[0] in c["temas"] for c, t in con) >= len(con) * .95

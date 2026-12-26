@@ -1,0 +1,113 @@
+# Temas de RastroMX. Clasificación propia, no oficial. Se edita a mano.
+#
+# [clave] Nombre del tema
+# leyes:    si el título las nombra, el tema es ese (3 puntos).
+# palabras: 2 puntos si están en el título (hasta 4) y 1 si están en el resumen oficial (hasta 3).
+# peso:     multiplica los puntos. Solo lo usan los días nacionales, para que ganen siempre.
+#
+# Una iniciativa recibe hasta tres temas: los que juntan al menos 2 puntos y la mitad de los del primero.
+# Si ninguno llega a 2, queda sin clasificar.
+#
+# Los términos van separados por punto y coma, sin importar acentos ni mayúsculas. Vale también el plural.
+# Un * es cualquier terminación: «escolar*» encuentra «escolarizado». Dos puntos «..» son hasta seis palabras en medio.
+# Al cambiar algo aquí hay que correr las pruebas (python3 -m pytest) y volver a publicar.
+
+[seguridad] Seguridad y delitos
+leyes: Código Penal Federal; Sistema Nacional de Seguridad Pública; delincuencia organizada; armas de fuego; Guardia Nacional; uso de la fuerza; Ley General para Prevenir .. delitos; secuestro; extorsión; Código de Justicia Militar
+palabras: años de prisión; delito; delictiv*; policía; policial; reclutamiento; seguridad pública; narcotráfico; robo
+
+[salud] Salud
+leyes: Ley General de Salud; Ley General de Cáncer; control del tabaco
+palabras: salubridad; salud mental; medicamento; hospital*; enfermedad; cáncer; paciente; médico; médica; adicción; vacuna*; donación de órganos; diabetes; obesidad
+
+[impuestos] Impuestos y presupuesto
+leyes: impuesto; Código Fiscal; Coordinación Fiscal; Ley Federal de Derechos; Ley de Ingresos; Presupuesto y Responsabilidad; Disciplina Financiera; Presupuesto de Egresos; deuda pública; Ley Aduanera; fiscalización
+palabras: estímulo fiscal; estímulos fiscales; deducci*; deducible; tasa del 0; tasa 0; IEPS; IVA; presupuest*; contribuyente; exentar; exención
+
+[ninez] Niñez y juventudes
+leyes: derechos de niñas niños; Instituto Mexicano de la Juventud; centros de atención .. infantil; Ley General de Juventud
+palabras: niñas niños; niñas y niños; menores de edad; infancia; adolescente; adopción; patria potestad; joven; jóvenes; juventud; paternidad
+
+[ambiente] Medio ambiente y animales
+leyes: equilibrio ecológico; vida silvestre; cambio climático; gestión integral de los residuos; desarrollo forestal; economía circular; sanidad animal; responsabilidad ambiental; Ley General de Bienes Nacionales
+palabras: ambient*; medioambient*; biodiversidad; residuo; contaminación; ecosistema; especies; maltrato animal; animal; plástico; bosque; playa
+
+[justicia] Justicia y derechos
+leyes: Procedimientos Penales; Procedimientos Civiles; Poder Judicial; Ley de Amparo; Ejecución Penal; Código Civil; Comisión Nacional de los Derechos Humanos; Ley General de Víctimas; mecanismos alternativos; justicia penal; desaparición forzada; discriminación; Código Militar
+palabras: Ministerio Público; juez; jueces; magistrad*; víctima; libertad de expresión; presunción de inocencia; prisión preventiva; derecho de petición; protesta pacífica
+
+[educacion] Educación y ciencia
+leyes: Ley General de Educación; Carrera de las Maestras; Ley General en Materia de Humanidades; para el Ejercicio de las Profesiones; Universidad Autónoma
+palabras: planteles; escolar; educativ*; docente; maestras y maestros; beca; estudiante; universidad*; investigación científica
+
+[gobierno] Gobierno, Congreso y anticorrupción
+leyes: Congreso General; Administración Pública Federal; Responsabilidades Administrativas; anticorrupción; Adquisiciones Arrendamientos; Obras Públicas; Asociaciones Público; Transparencia y Acceso; Ley General de Archivos; Cámara de Diputados; Responsabilidades de los Servidores; Servicio Profesional de Carrera; austeridad; Remuneraciones de los Servidores
+palabras: servidor público; servidores públicos; servidora pública; servidoras públicas; corrupción; transparencia; municipio; titular del ejecutivo; Presidente de la República; legislador*; parlament*; fuero; informe
+
+[economia] Economía, bancos y consumo
+leyes: Protección al Consumidor; Instituciones de Crédito; servicios financieros; Sociedades de Información Crediticia; Títulos y Operaciones; Micro Pequeña; Competencia Económica; Propiedad Industrial; Instituciones de Seguros; Sociedades Mercantiles; Código de Comercio; Inversión Extranjera; Juegos y Sorteos; Sociedades Cooperativas; Economía Social; Infraestructura de la Calidad; inclusión financiera; Comercio Exterior
+palabras: consumidor*; crédito; emprende*; empresa; boleto; comercio electrónico; bancari*; aseguradora; proveedor*
+
+[trabajo] Trabajo y salarios
+leyes: Ley Federal del Trabajo; Trabajadores al Servicio del Estado
+palabras: salario mínimo; jornada laboral; jornada de trabajo; días de descanso; teletrabajo; trabajadoras del hogar; sindica*; aguinaldo; despido; personas empleadoras; horas extra; tiempo extraordinario; primer empleo; vacaciones; lactancia .. trabajadora
+
+[tecnologia] Tecnología, internet y medios
+leyes: telecomunicaciones; datos personales; derecho de autor; ciberseguridad; inteligencia artificial; radiodifusión
+palabras: internet; plataforma digital; plataformas digitales; redes sociales; digital; digitales; digitaliza*; algorit*; teletrabajo; cibernétic*
+
+[mujeres] Mujeres e igualdad
+leyes: acceso de las mujeres; acceso a las mujeres; igualdad entre mujeres; igualdad sustantiva entre mujeres; Instituto Nacional de las Mujeres; personas trans
+palabras: violencia vicaria; feminicid*; igualdad sustantiva; perspectiva de género; paridad; igualdad salarial; menstrua*; maternidad; embaraz*; violencia de género; mujer; diversidad sexual; identidad de género; lenguaje inclu*
+
+[transporte] Transporte y movilidad
+leyes: Movilidad y Seguridad Vial; Caminos Puentes; aviación; aeropuerto; Servicio Ferroviario; Registro Público Vehicular; Seguridad Carretera; Ley de Navegación; Ley de Puertos; Vías Generales
+palabras: transporte; motocicl*; vehículo; carretera; autotransporte; peaje; ferroviari*; aerolínea; seguridad vial; ciclista
+
+[cultura] Cultura, deporte y turismo
+leyes: Cultura Física y Deporte; Ley General de Turismo; Cultura y Derechos Culturales; cinematografía; Monumentos y Zonas; Fomento para la Lectura; patrimonio cultural
+palabras: deport*; turis*; cultural; culturales; artesan*; cinematogr*; música
+
+[homenajes] Días nacionales y homenajes
+leyes: se declara .. día; se declara .. año; declara .. Día Nacional; Día Nacional de; Día Nacional del; Día Nacional contra; Día Nacional por; como Día; como el Día; letras de oro; letras doradas; Muro de Honor; moneda conmemorativa; monedas conmemorativas; Escudo la Bandera
+peso: 2.5
+
+[cuidados] Personas mayores, discapacidad y cuidados
+leyes: Personas Adultas Mayores; Inclusión de las Personas con Discapacidad; espectro autista; Sistema Nacional de Cuidados
+palabras: adultos mayores; personas mayores; discapacidad; neurodiverg*; autis*; personas cuidadoras; envejecimiento; perro guía
+
+[campo] Campo y alimentación
+leyes: Desarrollo Rural; Ley Agraria; Pesca y Acuacultura; Caña de Azúcar; cafeticultura; Organizaciones Ganaderas; Alimentación Adecuada; maíz; Sanidad Vegetal; productos orgánicos
+palabras: campesin*; agrícola; ganader*; ejid*; pesquer*; agropecuari*; productores; alimentaria; desperdicio de alimentos; sector agrario
+
+[pensiones] Pensiones y seguridad social
+leyes: Ley del Seguro Social; Instituto de Seguridad y Servicios Sociales; Ahorro para el Retiro; Seguridad Social para las Fuerzas
+palabras: pensión por; pensiones por; pensión de; pensiones de; pensión no contributiva; jubilación; jubilaciones; cesantía; guardería; seguridad social; derechohabiente; subcuenta
+
+[vivienda] Vivienda y ciudades
+leyes: Ley de Vivienda; Asentamientos Humanos; Fondo Nacional de la Vivienda
+palabras: vivienda; arrendamiento de; arrendatari*; desarrollo urbano; condominio; catastr*; usucapión; inmobiliari*
+
+[elecciones] Elecciones y partidos
+leyes: Procedimientos Electorales; Partidos Políticos; Consulta Popular; Revocación de Mandato; Medios de Impugnación en Materia Electoral
+palabras: electoral*; candidat*; partidos políticos; elección popular; elecciones; voto; representación proporcional
+
+[indigenas] Pueblos indígenas y afromexicanos
+leyes: pueblos indígenas; comunidades indígenas
+palabras: indígena; afromexican*; pueblos originarios
+
+[migracion] Migración y relaciones exteriores
+leyes: Ley de Migración; refugiado; nacionalidad; Servicio Exterior; celebración de tratados
+palabras: migra*; mexicanos en el exterior; extranjer*; residentes en el exterior; consular*; repatri*
+
+[agua] Agua
+leyes: Aguas Nacionales; Ley General de Aguas
+palabras: agua potable; saneamiento; recursos hídricos; hídric*; acuífero; captación de agua; derecho .. al agua
+
+[energia] Energía y minería
+leyes: Sector Eléctrico; hidrocarburos; Ley Minera; Ley de Minería; Comisión Federal de Electricidad; Petróleos Mexicanos; Transición Energética; Geotermia; biocombustible
+palabras: energía eléctrica; electricidad; gas LP; miner*; combustible; energías renovables; energétic*
+
+[proteccion-civil] Protección civil
+leyes: Protección Civil
+palabras: desastre; sismo; pirotécni*; gestión integral de riesgos; incendio

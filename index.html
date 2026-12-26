@@ -224,6 +224,25 @@ button.ley:hover{background:#f7f7f5}
 #leyIn .acc a{font-weight:700;font-size:14.5px;padding:8px 0}
 .leyes-f{display:flex;flex-direction:column;align-items:flex-start}
 .leyes-f button{border:0;background:none;padding:5px 0;text-align:left;font-size:15px;text-decoration:underline;text-decoration-color:var(--via);text-underline-offset:3px}
+/* ----- temas ----- */
+.tm{display:grid;width:100%;grid-template-columns:minmax(0,1.25fr) minmax(0,1.4fr) 96px 96px 120px;gap:4px 20px;align-items:center;border:0;border-bottom:1px solid var(--filete);background:none;text-align:left;padding:10px 0;min-height:56px}
+button.tm:hover{background:#f7f7f5}
+.tm.enc{padding:6px 0 8px;min-height:0;border-bottom:3px solid var(--tinta);font-size:13.5px;font-weight:600;color:var(--tinta2)}
+.tm .tn b{font-size:16.5px;line-height:1.27;display:block}
+.tm small{font-size:13.5px;color:var(--tinta2)}
+.tm .ln{text-align:right;white-space:nowrap}
+.tb{position:relative;display:block;height:16px}
+.tb i{display:block;height:100%;min-width:3px;background:var(--tinta)}
+.tb u{display:block;height:100%;background:var(--aprobada)}
+.tb s{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--tinta);outline:2px solid #fff}
+.tpar{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:8px}
+#visIn .luces{margin:12px 0}
+.tpar>div{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--tinta2)}
+.tpar .siglas{width:34px;height:34px;font-size:11px}
+.tpar b{color:var(--tinta)}
+.ficha-temas{margin:0 0 20px}
+.ficha-temas .ono{display:block}
+.ficha-temas button{border:0;background:none;padding:6px 0;margin-right:12px;text-decoration:underline;text-decoration-color:var(--via);text-underline-offset:3px;text-align:left}
 /* ----- personas y comisiones ----- */
 .v-gente .chips{display:none!important}
 .pers{width:100%;border:0;border-bottom:1px solid var(--filete);background:none;text-align:left;display:grid;grid-template-columns:40px minmax(0,1fr) 190px 100px 100px 90px;gap:4px 18px;align-items:center;padding:10px 0;min-height:62px}
@@ -484,6 +503,19 @@ button.fbtnlink{background:#fff}
   .ley{grid-template-columns:minmax(0,1fr) 84px}
   .ley .ap,.ley.enc .lr{display:none}
   .ley .lr{grid-column:1;grid-row:2;text-align:left}
+  .tm{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;padding:12px 0}
+  .tm.enc{display:none}
+  .tpar{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 10px}
+  .ficha-temas button{padding:11px 0}
+  .tm .tn{grid-column:1/-1}
+  .tm .tb{grid-column:1/-1;margin:3px 0}
+  .tm .ln{text-align:left;font-size:14.5px}
+  .tm .ln::after{content:" iniciativas"}
+  .tm .ln:nth-child(4)::after{content:" pendientes"}
+  .tm .ln:nth-child(5)::after{content:" aprobadas"}
+  .tm.uno .ln::after{content:" suyas"}
+  .tm.uno .ln:nth-child(4)::after{content:" de lo suyo"}
+  .tm.uno .ln:nth-child(5)::after{content:" de todas"}
   .pers{grid-template-columns:40px minmax(0,1fr) 78px;gap:2px 12px}
   .pers .vb,.pers .num:nth-child(n+4),.pers.enc span:nth-child(n+4){display:none}
   .o-faltas .pers>:nth-child(3),.o-distintos .pers>:nth-child(3),.o-iniciativas .pers>:nth-child(3){display:none}
@@ -601,6 +633,7 @@ button.fbtnlink{background:#fff}
   <button type="button" data-v="diputados">Tu diputado</button>
   <button type="button" data-v="balance">Balance</button>
   <button type="button" data-v="votaciones">Votaciones</button>
+  <button type="button" data-v="temas">Temas</button>
   <button type="button" data-v="comisiones">Comisiones</button>
   <button type="button" data-v="leyes">Leyes</button>
   <button type="button" data-v="minutas">Del Senado</button>
@@ -613,6 +646,7 @@ button.fbtnlink{background:#fff}
   <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="fgroup">Filtros <span class="n" id="fbtnN">0</span></button>
   <div class="fgroup" id="fgroup">
     <label class="ffilter">Partido u origen <select id="fPartido"></select></label>
+    <label class="ffilter">Tema <select id="fTema"><option value="">Todos</option></select></label>
     <label class="ffilter f-est">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></label>
     <label class="ffilter">Comisión <select id="fCom"><option value="">Todas</option></select></label>
     <label class="ffilter f-fec">Desde <input type="date" id="fDesde"></label>
@@ -678,8 +712,8 @@ button.fbtnlink{background:#fff}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx25"></script>
-<script src="votaciones.js?v=rmx25"></script>
+<script src="datos.js?v=rmx26"></script>
+<script src="votaciones.js?v=rmx26"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -827,8 +861,14 @@ Object.keys(PARTYCOL).forEach(function(k){
 })();
 Object.keys(cs).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;document.getElementById('fCom').appendChild(o);});
 
+// Clasificación propia, no oficial: reglas públicas en temas/temas.txt
+var TEMAS=window.TEMAS||[], SINTEMA='sin-clasificar', temaPor={};
+TEMAS.concat([[SINTEMA,'Sin clasificar']]).forEach(function(t){ temaPor[t[0]]=t[1]; });
+Object.keys(temaPor).sort(function(a,b){ return (a===SINTEMA)-(b===SINTEMA)||temaPor[a].localeCompare(temaPor[b],'es'); }).forEach(function(k){ document.getElementById('fTema').appendChild(new Option(temaPor[k],k)); });
+function enTema(r,k){ return k===SINTEMA?!(r.m||[]).length:(r.m||[]).indexOf(k)>=0; }
+
 /* ---- estado de filtros ---- */
-var F={p:'',s:'',c:'',d1:'',d2:'',q:''};
+var F={p:'',t:'',s:'',c:'',d1:'',d2:'',q:''};
 var lisT=[];
 // Cuántas filas se ven; vuelve al principio cuando cambia lo que se busca
 var VER=1, verDe='';
@@ -840,6 +880,7 @@ function ponTope(n,paso,consejo){
 
 function getF(){
   F.p=document.getElementById('fPartido').value;
+  F.t=document.getElementById('fTema').value;
   F.s=document.getElementById('fStatus').value;
   F.c=document.getElementById('fCom').value;
   F.d1=document.getElementById('fDesde').value;
@@ -881,6 +922,7 @@ function fiOk(r){
   if(esPaq()){ if(!esPaquete2027(r))return false; }
   else if(F.q && !coincide(r,terminos(F.q)))return false;
   if(F.c && r.c!==F.c)return false;
+  if(F.t && !enTema(r,F.t))return false;
   if(F.s && r.s!==F.s)return false;
   if(F.d1 && (r.f||'')<F.d1)return false;
   if(F.d2 && (r.f||'')>F.d2)return false;
@@ -1032,6 +1074,7 @@ function renderRows(res,terms){
     var activos=[];
     if(F.p)activos.push((PARTYCOL[F.p]?'el partido':'el origen')+' "'+(ORIGENES[F.p]||F.p)+'"');
     if(F.s&&F.s!=='')activos.push('el estatus "'+F.s+'"');
+    if(F.t)activos.push('el tema "'+temaPor[F.t]+'"');
     if(F.c)activos.push('la comisión "'+F.c+'"');
     if(F.q)activos.push('la búsqueda "'+(esPaq()?'Paquete 2027':F.q)+'"');
     if(F.d1)activos.push('fecha desde '+fmtFecha(F.d1));
@@ -1122,6 +1165,7 @@ function openFicha(r){
     '</div>'+
     '<div class="ficha-body">'+
       '<div class="ficha-res"><h3>Resumen oficial</h3><p class="ono" id="resumen">Cargando…</p></div>'+
+      '<p class="ficha-temas">'+(r.m&&r.m.length?'<b>'+(r.m.length===1?'Tema':'Temas')+':</b> '+r.m.map(function(k){ return '<button type="button" data-tema="'+esc(k)+'">'+esc(temaPor[k])+'</button>'; }).join(''):'<b>Tema:</b> sin clasificar.')+' <span class="ono">Clasificación de RastroMX, no oficial. <a href="metodologia.html#temas">Cómo se hace</a></span></p>'+
       '<div class="ficha-sec" id="fichaLeyes" hidden></div>'+
       '<ol class="tl" aria-label="Avance de la iniciativa">'+
         '<li><i></i><b>Presentada</b><span>'+fechas+(perTexto?', '+esc(perTexto):'')+'</span></li>'+
@@ -1509,16 +1553,16 @@ function esBusquedaNombre(){
 }
 function pieMotivo(){
   if(F.q)return esBusquedaNombre()?'con estos filtros':'en esta búsqueda';
-  if(F.p||F.s||F.c||F.d1||F.d2)return 'con estos filtros';
+  if(F.p||F.t||F.s||F.c||F.d1||F.d2)return 'con estos filtros';
   return 'en todo el periodo';
 }
 function exportCSV(){
   if(PROPIAS[VISTA])return PROPIAS[VISTA].csv();
   if(!lisT.length)return;
-  var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte","fecha_estatus"]];
+  var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte","fecha_estatus","temas_rastromx"]];
   lisT.forEach(function(r){
     rows.push([r.n||'Sin expediente todavía',(r.td||r.t).replace(/"/g,'""'),r.p||'',r.or||'',(r.a||'').replace(/"/g,'""'),
-      r.f||'',(r.c||'').replace(/"/g,'""'),r.s||'',r.u||r.ga||'',CORTE,r.sf||'']);
+      r.f||'',(r.c||'').replace(/"/g,'""'),r.s||'',r.u||r.ga||'',CORTE,r.sf||'',(r.m||[]).map(function(k){ return temaPor[k]; }).join('; ')]);
   });
   bajaCSV(rows,'rastromx_resultados.csv');
 }
@@ -1588,7 +1632,7 @@ function pintaVista(){
   document.querySelectorAll('#vistas button').forEach(function(b){ if(b.dataset.v===VISTA)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   caja.hidden=!VISTA;
   document.body.classList.toggle('v-propia',!!PROPIAS[VISTA]);
-  document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones'||VISTA==='leyes'||VISTA==='balance');
+  document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones'||VISTA==='leyes'||VISTA==='temas'||VISTA==='balance');
   pintaLey();
   var act=document.querySelector('#vistas [aria-current]'), bar=act.parentNode; if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=act.offsetLeft-bar.offsetLeft-60; bordes();
   if(VISTA==='cambios')pintaCambios(); else if(PROPIAS[VISTA])PROPIAS[VISTA].pinta(); else if(VISTA)pintaCongeladora(); else document.getElementById('visIn').innerHTML='';
@@ -1645,14 +1689,14 @@ document.getElementById('visIn').addEventListener('click',function(ev){
   src();
   var f=this.querySelector(sel)||this.querySelector('button:not(:disabled)'); if(f)f.focus({preventScroll:true});   // se redibujó: el foco no se pierde
 });
-var BUSCA_NOMBRE={diputados:1,comisiones:1,leyes:1};
-var QUE_BUSCA={diputados:['Buscar diputaciones','Nombre, estado, distrito o partido'],comisiones:['Buscar comisiones','Comisión o nombre de quien la integra'],leyes:['Buscar leyes','Nombre de la ley'],
+var BUSCA_NOMBRE={temas:1,diputados:1,comisiones:1,leyes:1};
+var QUE_BUSCA={temas:['Buscar temas','Nombre del tema'],diputados:['Buscar diputaciones','Nombre, estado, distrito o partido'],comisiones:['Buscar comisiones','Comisión o nombre de quien la integra'],leyes:['Buscar leyes','Nombre de la ley'],
   votaciones:['Buscar votaciones','Tema o expediente'],exhortos:['Buscar exhortos','Tema, comisión o nombre'],minutas:['Buscar minutas','Tema o comisión']};
 function ponVista(v){
   var q=document.getElementById('q'), t=QUE_BUSCA[v]||['Buscar iniciativas','Tema, ley, comisión o nombre']; q.setAttribute('aria-label',t[0]); q.placeholder=t[1];
-  VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; MIA=''; VOTO=''; DF={e:'',g:'',o:'',a:''}; todasCom=false;
+  VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; MIA=''; VOTO=''; TMG=''; DF={e:'',g:'',o:'',a:''}; todasCom=false;
   // Estas vistas ya fijan estatus y fechas: un filtro oculto confundiría
-  (PROPIAS[v]?['fStatus','fDesde','fHasta','fPartido','fCom']:v?['fStatus','fDesde','fHasta']:[]).forEach(function(id){ document.getElementById(id).value=''; });
+  (PROPIAS[v]?['fStatus','fDesde','fHasta','fPartido','fCom','fTema']:v?['fStatus','fDesde','fHasta']:[]).forEach(function(id){ document.getElementById(id).value=''; });
 }
 document.querySelectorAll('#vistas button').forEach(function(b){
   b.addEventListener('click',function(){ var v=b.dataset.v; if(v===VISTA)return;
@@ -2017,7 +2061,7 @@ function saleA(vista,ajusta){
   fichaAbierta=null; fichaOrigen=null;
   document.getElementById('fichaPanel').classList.remove('open'); document.body.classList.remove('ficha-open');
   document.getElementById('q').value=''; LEY=null; ponVista(vista);
-  ['fPartido','fStatus','fCom','fDesde','fHasta'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['fPartido','fTema','fStatus','fCom','fDesde','fHasta'].forEach(function(id){ document.getElementById(id).value=''; });
   ajusta(); guardaURL(true); src(); scrollTo(0,0);
 }
 
@@ -2323,8 +2367,9 @@ function pintaLeyes(){
   document.getElementById('visIn').innerHTML='<h1>Qué leyes quieren cambiar</h1><p class="vis-nota">Las leyes federales, su última reforma publicada y las iniciativas de esta Legislatura que las nombran en su título. Elige una para ver sus iniciativas.</p>';
 }
 function pintaLey(){
-  var c=document.getElementById('leyCab'), x=LEY&&!PROPIAS[VISTA]?LEY:null; c.hidden=!x;
-  if(!x){ document.getElementById('leyIn').innerHTML=''; return; }
+  var c=document.getElementById('leyCab'), x=LEY&&!PROPIAS[VISTA]?LEY:null, tm=!x&&F.t&&!PROPIAS[VISTA]?F.t:''; c.hidden=!x&&!tm;
+  if(!x){ var ti=document.getElementById('leyIn'); if(ti.dataset.t!==tm||!tm){ ti.innerHTML=tm?temaHTML(tm):''; ti.dataset.t=tm; } return; }
+  document.getElementById('leyIn').dataset.t='';
   var cs=Object.keys(x.com).sort(function(a,b){ return x.com[b]-x.com[a]; });
   document.getElementById('leyIn').innerHTML='<h1>'+esc(x.n)+'</h1>'+
     '<p class="vis-nota">Publicada el '+fmtFecha(x.p)+'. '+esc(reformaDe(x))+(x.o?'. '+esc(x.o.replace(/[()]/g,'')):'')+'.</p>'+
@@ -2332,7 +2377,7 @@ function pintaLey(){
     (cs.length?'<p class="vis-nota">Pendientes en '+cs.slice(0,3).map(function(k){ return esc(k)+' ('+x.com[k]+')'; }).join('; ')+(cs.length>3?'; y '+(cs.length-3)+(cs.length===4?' comisión más':' comisiones más'):'')+'.</p>':'')+
     '<p class="acc"><a href="'+esc(x.pdf)+'" target="_blank" rel="noopener">Leer la ley (PDF)</a><a href="'+esc(x.r)+'" target="_blank" rel="noopener">Todas sus reformas</a><button type="button" class="mas" id="masLeyes">Ver otras leyes</button></p>';
 }
-document.getElementById('leyIn').addEventListener('click',function(ev){ if(ev.target.id==='masLeyes')saleA('leyes',function(){}); });
+document.getElementById('leyIn').addEventListener('click',function(ev){ if(ev.target.id==='masLeyes')saleA('leyes',function(){}); if(ev.target.id==='masTemas')saleA('temas',function(){}); });
 document.getElementById('personas').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-ley]'); if(b)saleA('',function(){ LEY=leyPor[b.dataset.ley]; });
 });
@@ -2349,6 +2394,80 @@ function csvLeyes(){
     return [x.n,x.p,x.u||x.x,x.o,x.t,x.p1,x.v1,x.a,x.r,CORTE]; })),'rastromx_leyes.csv');
 }
 
+/* ---- TEMAS ----
+  De qué trata cada iniciativa según las reglas públicas de temas/temas.txt (r.m, hasta tres claves).
+  Es una clasificación propia: siempre se rotula, y sus cifras no se suman entre sí. */
+var TMG='', temaLista=[], temaRes=null;
+function resumeTemas(){
+  if(temaRes)return temaRes;
+  var lim=hoyMenos(1), tot={}, por={};
+  Object.keys(temaPor).forEach(function(k){ por[k]={k:k,n:temaPor[k],_t:plano(temaPor[k]),t:0,p:0,v:0,a:0,d:0,r:0,g:{},com:{},f:{}}; });
+  DATOS.forEach(function(r){
+    var g=label(r.p,r.or); tot[g]=(tot[g]||0)+1;
+    ((r.m||[]).length?r.m:[SINTEMA]).forEach(function(k){
+      var x=por[k]; if(!x)return; x.t++; x.g[g]=(x.g[g]||0)+1; if(r.c)x.com[r.c]=(x.com[r.c]||0)+1;
+      if(r.s==='Pendiente'){ x.p++; if(r.f&&r.f<lim)x.v++; }
+      else if(r.s==='Aprobada'){ x.a++; if(r.sf)x.f[r.sf]=(x.f[r.sf]||0)+1; }
+      else if(r.s==='Desechada')x.d++; else if(r.s==='Retirada')x.r++;
+    });
+  });
+  return temaRes={por:por,tot:tot};
+}
+function pct(n,t){ var x=t?n/t*100:0; return (x&&x<10?(Math.round(x*10)/10).toLocaleString('es-MX'):Math.round(x))+'%'; }
+// Muchas aprobadas el mismo día suelen venir de un solo dictamen: sin decirlo, el tema parecería avanzar más
+function unSoloDia(x){
+  var d=Object.keys(x.f).sort(function(a,b){ return x.f[b]-x.f[a]; })[0];
+  return d&&x.a>=10&&x.f[d]*2>x.a?mil(x.f[d])+' de las '+mil(x.a)+' aprobadas tienen la misma fecha: '+fmtFecha(d)+'.':'';
+}
+function verTemas(terms){
+  var caja=document.getElementById('personas'), R=resumeTemas(), g=TMG; pintaVista();
+  function cuantas(x){ return g?x.g[g]||0:x.t; }
+  temaLista=Object.keys(R.por).map(function(k){ return R.por[k]; }).filter(function(x){ return !F.q||!esPaq()&&terms.every(function(alt){ return hay(x._t,alt); }); })
+    .sort(function(a,b){ return (a.k===SINTEMA)-(b.k===SINTEMA)||cuantas(b)-cuantas(a)||a.n.localeCompare(b.n,'es'); });
+  var n=temaLista.length, nt=temaLista.filter(function(x){ return x.k!==SINTEMA; }).length, N=R.tot[g]||0, L=g?linea(g):null, todas=Object.keys(R.por).map(function(k){ return R.por[k]; }),
+    max=Math.max.apply(null,todas.map(function(x){ return g?Math.max((x.g[g]||0)/N,x.t/DATOS.length):x.t; }));
+  document.getElementById('stats').innerHTML='<b>'+nt+(nt===1?' tema':' temas')+'</b>'+(nt<n?' y las que quedaron sin clasificar':'')+', '+(g?'primero lo que más presenta '+esc(g):'primero los que tienen más iniciativas');
+  caja.innerHTML=n?'<div class="tm enc'+(g?' uno':'')+'"><span>Tema</span><span></span>'+(g?'<span class="ln">Suyas</span><span class="ln">De lo suyo</span><span class="ln">De todas</span>':'<span class="ln">Iniciativas</span><span class="ln">Pendientes</span><span class="ln">Aprobadas</span>')+'</div>'+temaLista.map(function(x){
+    var c=cuantas(x), a=g?c/N/max:x.t/max, b=x.t/DATOS.length/max, un=g?'':unSoloDia(x);
+    return '<button type="button" class="tm'+(g?' uno':'')+'" data-tema="'+esc(x.k)+'"><span class="tn"><b>'+esc(x.n)+'</b>'+(un?'<small>'+un+'</small>':'')+'</span>'+
+      '<span class="tb" aria-hidden="true"><i style="width:'+a*100+'%'+(g?';background:'+L.c:'')+'">'+(!g&&x.a?'<u style="width:'+x.a/x.t*100+'%"></u>':'')+'</i>'+(g?'<s style="left:'+b*100+'%"></s>':'')+'</span>'+
+      '<span class="ln"><b>'+mil(c)+'</b></span>'+(g?'<span class="ln"><b>'+pct(c,N)+'</b></span><span class="ln">'+pct(x.t,DATOS.length)+'</span>':'<span class="ln">'+mil(x.p)+'</span><span class="ln">'+mil(x.a)+' <small>('+pct(x.a,x.t)+')</small></span>')+'</button>';
+  }).join(''):'';
+  document.getElementById('tope').hidden=true;
+  document.getElementById('empty').style.display=n?'none':'block';
+  document.getElementById('emptyHint').textContent='Ningún tema tiene esas palabras en su nombre. Para buscar en las iniciativas, ve a «Todas».';
+  setCsv(n,!n);
+}
+function pintaTemas(){
+  var R=resumeTemas(), g=TMG, N=R.tot[g]||0;
+  // En qué se aparta más del total: diferencia en puntos, solo temas con 20 suyas o más
+  var mas=g?Object.keys(R.por).map(function(k){ return R.por[k]; }).filter(function(x){ return x.k!==SINTEMA&&(x.g[g]||0)>=20; })
+    .sort(function(a,b){ return (b.g[g]/N-b.t/DATOS.length)-(a.g[g]/N-a.t/DATOS.length); })[0]:null;
+  document.getElementById('visIn').innerHTML='<h1>De qué tratan las iniciativas</h1><p class="vis-nota">Clasificación de RastroMX, no oficial, según las palabras del título y del resumen. Una iniciativa puede tener hasta tres temas, así que no se suman. <a href="metodologia.html#temas">Cómo se hace</a></p>'+
+    '<div class="luces" role="group" aria-label="De quién">'+[''].concat(Object.keys(PARTYCOL)).map(function(k){ return '<button type="button" data-tmg="'+k+'" aria-pressed="'+(g===k)+'">'+(k||'Todos')+'</button>'; }).join('')+'</div>'+
+    '<p class="vis-nota">'+(g?'Barra: qué parte de las '+mil(N)+' iniciativas '+(g==='MORENA'||g==='MC'?'de ':'del ')+esc(g)+' toca cada tema. Raya negra: la misma proporción entre todas.'+(mas&&mas.g[g]/N>mas.t/DATOS.length?' Donde más se aparta del total: <b>'+esc(mas.n)+'</b>, '+pct(mas.g[g],N)+' contra '+pct(mas.t,DATOS.length)+'.':''):
+      'La parte rosa de cada barra son las aprobadas. Elige un partido para ver qué temas presenta más, o un tema para ver sus iniciativas.')+'</p>';
+}
+function temaHTML(k){
+  var x=resumeTemas().por[k], R=temaRes, cs=Object.keys(x.com).sort(function(a,b){ return x.com[b]-x.com[a]||(a<b?-1:1); }), un=unSoloDia(x);
+  return '<h1>'+esc(x.n)+'</h1><p class="vis-nota">'+(k===SINTEMA?'Su título y su resumen no traen palabras suficientes para decir de qué tratan. Preferimos no adivinar.':'Clasificación de RastroMX, no oficial.')+' <a href="metodologia.html#temas">Cómo se hace</a></p>'+
+    '<div class="cifras"><div><b>'+mil(x.p)+'</b>'+(x.p===1?'pendiente':'pendientes')+' de '+mil(x.t)+' presentadas</div><div><b>'+mil(x.v)+'</b>de ellas llevan más de un año</div><div><b>'+mil(x.a)+'</b>'+(x.a===1?'aprobada':'aprobadas')+' ('+pct(x.a,x.t)+')</div></div>'+
+    (un?'<p class="vis-nota">'+un+'</p>':'')+
+    '<p class="vis-nota">'+(cs.length===1?'Se turnaron a una comisión: ':'Se turnaron a '+cs.length+' comisiones. Las que más recibieron: ')+cs.slice(0,3).map(function(c){ return esc(c)+' ('+mil(x.com[c])+')'; }).join('; ')+'.</p>'+
+    '<p class="vis-nota">De lo que presenta cada partido, cuánto toca este tema:</p><div class="tpar">'+Object.keys(PARTYCOL).map(function(g){ return '<div>'+siglas(g,'')+'<span><b>'+pct(x.g[g]||0,R.tot[g])+'</b> ('+mil(x.g[g]||0)+')</span></div>'; }).join('')+'</div>'+
+    '<p class="acc"><button type="button" class="mas" id="masTemas">Ver otros temas</button></p>';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-tema],[data-tmg]'); if(!b)return;
+  if(b.dataset.tmg!==undefined){ TMG=b.dataset.tmg; src(); var x=document.querySelector('[data-tmg="'+TMG+'"]'); if(x)x.focus({preventScroll:true}); return; }
+  var g=b.classList.contains('tm')?TMG:'';
+  saleA('',function(){ document.getElementById('fTema').value=b.dataset.tema; if(g)document.getElementById('fPartido').value=g; });
+});
+function csvTemas(){
+  var ps=Object.keys(PARTYCOL);
+  bajaCSV([['tema','iniciativas','pendientes','pendientes_mas_de_un_anio','aprobadas','desechadas','retiradas'].concat(ps.map(function(g){ return g.toLowerCase(); }),['nota','fecha_corte'])].concat(temaLista.map(function(x){
+    return [x.n,x.t,x.p,x.v,x.a,x.d,x.r].concat(ps.map(function(g){ return x.g[g]||0; }),['Clasificación de RastroMX, no oficial. Una iniciativa puede tener hasta tres temas.',CORTE]); })),'rastromx_temas.csv');
+}
 /* ---- EXHORTOS ----
   Proposiciones con punto de acuerdo. No cambian leyes y nunca se suman a las iniciativas.
   La lista va en exhortos.json; el texto de cada una, en 64 archivos chicos. */
@@ -2520,7 +2639,7 @@ function csvComisiones(){
     return [x.n,x.o.P.map(function(p){ return p.n; }).join('; '),x.o.P.map(function(p){ return p.g; }).join('; '),x.t,x.p,x.v,x.a,j(x.o.S),j(x.o.I),CORTE];
   })),'rastromx_comisiones.csv');
 }
-var PROPIAS={balance:{ver:verBalance,pinta:pintaBalance,csv:csvDiputados},votaciones:{ver:verVotaciones,pinta:pintaVotaciones,csv:csvVotos},diputados:{ver:verDiputados,pinta:pintaDiputados,csv:csvDiputados},
+var PROPIAS={temas:{ver:verTemas,pinta:pintaTemas,csv:csvTemas},balance:{ver:verBalance,pinta:pintaBalance,csv:csvDiputados},votaciones:{ver:verVotaciones,pinta:pintaVotaciones,csv:csvVotos},diputados:{ver:verDiputados,pinta:pintaDiputados,csv:csvDiputados},
   minutas:{ver:verMinutas,pinta:pintaMinutas,csv:csvMinutas},exhortos:{ver:verExhortos,pinta:pintaExhortos,csv:csvExhortos},leyes:{ver:verLeyes,pinta:pintaLeyes,csv:csvLeyes},comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
 
 /* ---- RESUMEN OFICIAL ----
@@ -2553,7 +2672,7 @@ var BASE_URL=location.href.split(/[?#]/)[0];
 var ROTULO_IMG=navigator.canShare&&matchMedia('(pointer:coarse)').matches?'Compartir imagen':'Descargar imagen';
 var ROTULO_ENLACE=navigator.share&&matchMedia('(pointer:coarse)').matches?'Compartir':'Copiar enlace';
 document.getElementById('linkBtn').textContent=ROTULO_ENLACE;
-var CAMPOS=[['q','q'],['partido','fPartido'],['estatus','fStatus'],['comision','fCom'],['desde','fDesde'],['hasta','fHasta']];
+var CAMPOS=[['q','q'],['partido','fPartido'],['tema','fTema'],['estatus','fStatus'],['comision','fCom'],['desde','fDesde'],['hasta','fHasta']];
 // Expedientes que el SITL usa en más de un registro. No se juntan: se cuentan como los cuenta el SITL
 var porExp={}; DATOS.forEach(function(r){ if(r.n)(porExp[r.n]=porExp[r.n]||[]).push(r); });
 function repetido(r){
@@ -2579,6 +2698,7 @@ function direccion(conFicha){
   if(VISTA==='votaciones'&&VOTO)p.set('voto',VOTO);
   if(VISTA==='exhortos'){ if(EXG)p.set('grupo',EXG); if(EXA)p.set('exhorto',EXA); }
   if(VISTA==='minutas'&&MIA)p.set('minuta',MIA);
+  if(VISTA==='temas'&&TMG)p.set('grupo',TMG);
   if(VISTA==='balance'&&DF.a)p.set('anio',DF.a);
   if(VISTA==='diputados')[['entidad','e'],['grupo','g'],['orden','o'],['anio','a']].forEach(function(c){ if(DF[c[1]])p.set(c[0],DF[c[1]]); });
   if(conFicha&&fichaAbierta)p.set(fichaAbierta.v?'diputado':'ficha',fichaAbierta.v?fichaAbierta.id:claveDe(fichaAbierta));
@@ -2607,7 +2727,7 @@ function leeURL(){
   ponVista(voto?'votaciones':v==='cambios'||v==='congeladora'||PROPIAS[v]?v:'');
   CAMPOS.forEach(function(c){
     var el=document.getElementById(c[1]); el.value=p.get(c[0])||'';
-    if(p.get(c[0])&&!el.value)malos.push(({comision:'la comisión',partido:'el partido',estatus:'el estatus'}[c[0]]||c[0])+' «'+p.get(c[0])+'»');
+    if(p.get(c[0])&&!el.value)malos.push(({tema:'el tema',comision:'la comisión',partido:'el partido',estatus:'el estatus'}[c[0]]||c[0])+' «'+p.get(c[0])+'»');
     if(el.selectedIndex===-1)el.value='';      // valor que no existe en la lista
   });
   if(VISTA)ponVista(VISTA);
@@ -2622,6 +2742,7 @@ function leeURL(){
   if(VISTA==='exhortos'){ EXG=p.get('grupo')||''; EXA=p.get('exhorto')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='minutas'){ MIA=p.get('minuta')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='balance')DF.a=p.get('anio')||'';
+  if(VISTA==='temas'){ TMG=p.get('grupo')||''; if(TMG&&!PARTYCOL[TMG]){ malos.push('el partido «'+TMG+'»'); TMG=''; } }
   SENTIDO=p.get('significado')==='1';
   if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||''};
   src();
@@ -2663,7 +2784,7 @@ document.getElementById('linkBtn').addEventListener('click',function(){
 function bordes(){ var v=document.getElementById('vistas'), m=v.scrollWidth-v.clientWidth; v.classList.toggle('hay-izq',v.scrollLeft>4); v.classList.toggle('hay-der',v.scrollLeft<m-4); }
 document.getElementById('vistas').addEventListener('scroll',bordes,{passive:true}); addEventListener('resize',bordes);
 /* events */
-['q','fPartido','fStatus','fCom','fDesde','fHasta'].forEach(function(id){
+['q','fPartido','fTema','fStatus','fCom','fDesde','fHasta'].forEach(function(id){
   var el=document.getElementById(id);
   var ev=(id==='q')?'input':'change';
   el.addEventListener(ev,function(){VOTO='';src();});
@@ -2701,6 +2822,7 @@ document.getElementById('clearBtn').addEventListener('click',function(){
   LEY=null;
   document.getElementById('q').value='';
   document.getElementById('fPartido').value='';
+  document.getElementById('fTema').value='';
   document.getElementById('fStatus').value='';
   document.getElementById('fCom').value='';
   document.getElementById('fDesde').value='';
@@ -2727,6 +2849,7 @@ function renderActiveFilters(){
   if(F.q){add('Búsqueda',F.q,function(){document.getElementById('q').value='';});}
   if(LEY)add('Ley',LEY.n,function(){LEY=null;});
   add(ORIGENES[F.p]?'Origen':'Partido',ORIGENES[F.p]||F.p,function(){document.getElementById('fPartido').value='';});
+  add('Tema',F.t?temaPor[F.t]:'',function(){document.getElementById('fTema').value='';});
   add('Estatus',F.s,function(){document.getElementById('fStatus').value='';});
   add('Comisión',F.c,function(){document.getElementById('fCom').value='';});
   if(F.d1)add('Desde',fmtFecha(F.d1),function(){document.getElementById('fDesde').value='';});
@@ -2745,6 +2868,7 @@ document.querySelectorAll('.chip').forEach(function(ch){
     var q=ch.getAttribute('data-q');
     document.getElementById('q').value=q;
     document.getElementById('fPartido').value='';
+    document.getElementById('fTema').value='';
     document.getElementById('fStatus').value='';
     document.getElementById('fCom').value='';
     document.getElementById('fDesde').value='';

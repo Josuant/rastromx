@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, cruces, significado
+from . import almacen, cruces, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -111,6 +111,7 @@ def fila(i, r, correcciones):
         "td": r.get("td") or titulo_descriptivo(r["titulo"]), "t": r["titulo"], "tc": tema(r["titulo"]),
         "a": r["autor"] or r["origen"], "p": partido, "or": "" if partido else ORIGEN.get(r["origen"], r["origen"]),
         "c": com, "s": r["estatus"], "sf": sf, "f": r["fecha"] or "",
+        "m": r["temas"] if "temas" in r else temas.clasifica(r["titulo"], r["sinopsis"]),
         "u": r["pdf_url"], "ga": r["gaceta_url"],
         "w": limpio(siglas + " " + base), **extra,
     }
@@ -311,7 +312,7 @@ def js(x):
 
 
 def texto_datos(filas, corte, propios={}):
-    return f"window.DATOS_INFO={js(corte)};\nwindow.NOMBRES={js(propios)};\nwindow.DATOS={js(filas)};\n"
+    return f"window.DATOS_INFO={js(corte)};\nwindow.NOMBRES={js(propios)};\nwindow.TEMAS={js([[t["clave"], t["nombre"]] for t in temas.reglas()])};\nwindow.DATOS={js(filas)};\n"
 
 
 def armar_leyes(datos, filas):
