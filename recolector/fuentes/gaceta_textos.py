@@ -34,6 +34,11 @@ def direcciones(iniciativas, anexos):
     return {r["clave"]: u for r in iniciativas if (u := r["gaceta_url"] or halladas.get(r["clave"], ""))}
 
 
+def _iniciativas(datos):
+    from ..enlaces import sin_ajenas      # aquí y no arriba: enlaces.py usa este módulo
+    return sin_ajenas(datos, almacen.leer(datos / "iniciativas.jsonl"))
+
+
 def partes(url):
     ruta, _, ancla = url.replace(SITIO, "").partition("#")
     dia = re.search(r"(\d{8})", ruta)
@@ -130,7 +135,7 @@ def pendientes(dirs, tengo):
 
 def bajar(cliente, anteriores=(), datos=None, tope=TOPE, **_):
     tengo = {r["clave"]: r for r in anteriores}
-    dirs = direcciones(almacen.leer(datos / "iniciativas.jsonl"), almacen.leer(datos / "gaceta.jsonl"))
+    dirs = direcciones(_iniciativas(datos), almacen.leer(datos / "gaceta.jsonl"))
     pedidos = 0
     for dia, rutas in pendientes(dirs, tengo).items():
         if pedidos >= tope:
@@ -176,7 +181,7 @@ def revisar(registros, anteriores, rev, hoy):
 def de_iniciativas(datos):
     """Recorre (clave, texto) de las iniciativas que lo tienen. Para los análisis."""
     por_dia = defaultdict(list)
-    for k, u in direcciones(almacen.leer(datos / "iniciativas.jsonl"), almacen.leer(datos / "gaceta.jsonl")).items():
+    for k, u in direcciones(_iniciativas(datos), almacen.leer(datos / "gaceta.jsonl")).items():
         por_dia[partes(u)[2]].append((k, u.replace(SITIO, "")))
     for dia, l in sorted(por_dia.items()):
         textos = leer_dia(datos, dia)

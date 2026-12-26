@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, cruces, propuesta, publicar
+from recolector import almacen, cruces, enlaces, propuesta, publicar, repetidas
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -814,3 +814,60 @@ def test_temas_aciertan_en_lo_clasificado_a_mano():
     con = [(c, t) for c, t in dados if t]
     assert len(con) >= len(dados) * .9
     assert sum(t[0] in c["temas"] for c, t in con) >= len(con) * .95
+
+
+# --- Señales: enlaces a otro documento y textos que se vuelven a presentar -------------
+def _caso(datos, iniciativas, textos):
+    almacen.guardar(datos / "iniciativas.jsonl", iniciativas)
+    por_dia = {}
+    for u, t in textos.items():
+        por_dia.setdefault(gaceta_textos.partes(u)[2], {})[u] = t
+    for dia, t in por_dia.items():
+        gaceta_textos.guardar_dia(datos, dia, t)
+
+
+AGUA = "Establecer la medición obligatoria de pozos, acuíferos y concesiones para riego agrícola."
+VEJEZ = "Garantizar pensiones, geriatría y cuidados para personas adultas mayores en hospitales públicos."
+
+
+def _reg(clave, titulo, resumen, autor, dia, ancla, fecha=None):
+    return {"clave": clave, "titulo": titulo, "sinopsis": resumen, "autor": autor, "origen": "PAN", "fecha": fecha or f"{dia[:4]}-{dia[4:6]}-{dia[6:]}",
+            "gaceta_fecha": "", "gaceta_url": f"https://gaceta.diputados.gob.mx/Gaceta/66/{dia[:4]}/x/{dia}-II-2.html#{ancla}"}
+
+
+def test_detecta_el_enlace_que_abre_otra_iniciativa(tmp_path):
+    t1, t2 = "Proyecto de decreto que reforma la Ley de Aguas Nacionales, en materia de pozos agrícolas", "Proyecto de decreto que reforma la Ley General de Salud, en materia de geriatría"
+    doc = lambda t, quien, r: (t + ", a cargo de la diputada " + quien + ". " + (r + " ") * 30)
+    l = [_reg("a", t1, AGUA, "Sol Paz Ana", "20260203", "Iniciativa1"),             # el suyo
+         _reg("b", t2, VEJEZ, "Mar Ríos Eva", "20260203", "Iniciativa1")]           # abre el de «a»
+    _caso(tmp_path, l, {"/Gaceta/66/2026/x/20260203-II-2.html#Iniciativa1": doc(t1, "Ana Sol Paz", AGUA)})
+    assert enlaces.ajenas(tmp_path) == {"b"}
+    limpias = {r["clave"]: r for r in enlaces.sin_ajenas(tmp_path, l)}
+    assert limpias["a"]["gaceta_url"] and limpias["b"]["gaceta_url"] == "" and limpias["b"]["gaceta_fecha"] == "2026-02-03"
+    # Una corrección a mano manda sobre lo detectado
+    (tmp_path / "correcciones.json").write_text('{"b": {"gaceta_url": "https://gaceta.diputados.gob.mx/x"}}', encoding="utf-8")
+    assert {r["clave"]: r["gaceta_url"] for r in enlaces.sin_ajenas(tmp_path, l)}["b"].endswith("/x")
+
+
+def test_un_documento_ilegible_o_corto_no_se_juzga(tmp_path):
+    l = [_reg("b", "Proyecto de decreto que reforma la Ley General de Salud, en materia de geriatría", VEJEZ, "Mar Ríos Eva", "20260203", "Iniciativa1")]
+    u = "/Gaceta/66/2026/x/20260203-II-2.html#Iniciativa1"
+    _caso(tmp_path, l, {u: "Otra cosa muy corta."})
+    assert not enlaces.ajenas(tmp_path)
+    gaceta_textos.guardar_dia(tmp_path, "20260203", {u: "xqtr wprlk zzgth " * 300})
+    enlaces._ajenas.cache_clear()
+    assert not enlaces.ajenas(tmp_path)
+
+
+def test_presentada_otra_vez(tmp_path):
+    t = "Proyecto de decreto que reforma la Ley de Aguas Nacionales, en materia de pozos agrícolas"
+    texto = t + " " + " ".join(f"palabra{i} {AGUA}" for i in range(60))
+    l = [_reg("a", t, AGUA, "Sol Paz Ana", "20250204", "Iniciativa1"), _reg("a2", t, AGUA, "Sol Paz Ana", "20250204", "Iniciativa2"),
+         _reg("b", t, AGUA, "Sol Paz Ana", "20250909", "Iniciativa1"), _reg("c", t, AGUA, "Sol Paz Ana", "20260203", "Iniciativa1"),
+         _reg("d", t, AGUA, "Mar Ríos Eva", "20260203", "Iniciativa2"), _reg("e", t, AGUA, "Sol Paz Ana", "20260301", "Iniciativa1")]
+    dd = {"/Gaceta/66/%s/x/%s-II-2.html#%s" % (d[:4], d, a): texto for d, a in
+          (("20250204", "Iniciativa1"), ("20250204", "Iniciativa2"), ("20250909", "Iniciativa1"), ("20260203", "Iniciativa1"), ("20260203", "Iniciativa2"))}
+    dd["/Gaceta/66/2026/x/20260301-II-2.html#Iniciativa1"] = t + " " + " ".join(f"distinta{i} {VEJEZ}" for i in range(60))
+    _caso(tmp_path, l, dd)
+    m = repetidas.anteriores(tmp_path)
+    assert m == {"b": "a2", "c": "b"}        # ni las del mismo día, ni las de otra persona, ni un texto distinto

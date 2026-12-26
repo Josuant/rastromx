@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, cruces, significado, temas
+from . import almacen, cruces, enlaces, repetidas, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -129,10 +129,20 @@ def armar(datos):
         raise SystemExit("no hay una corrida buena de iniciativas; no se publica")
     filas = [fila(i, r, correcciones) for i, r in enumerate(registros)]
     # Donde el SITL no enlaza la Gaceta, el enlace que hallamos ahí, marcado como nuestro
-    halladas = cruces.gaceta_de_iniciativas(registros, almacen.leer(datos / "gaceta.jsonl"))
+    # Donde el enlace del SITL abre otro documento (gm), el correcto o ninguno
+    malas, limpias = enlaces.ajenas(datos), enlaces.sin_ajenas(datos, registros)
+    halladas = cruces.gaceta_de_iniciativas(limpias, almacen.leer(datos / "gaceta.jsonl"))
+    halladas.update({r["clave"]: r["gaceta_url"] for r in limpias if r["clave"] in malas and r["gaceta_url"]})
     for f, r in zip(filas, registros):
-        if r["clave"] in halladas:
+        if r["clave"] in malas:
+            f.update(ga=halladas.get(r["clave"], ""), gm=1)
+        elif r["clave"] in halladas:
             f.update(ga=halladas[r["clave"]], gx=1)
+    sitio = {r["clave"]: clave_sitio(r) for r in registros}
+    previa = repetidas.anteriores(datos)
+    for f, r in zip(filas, registros):
+        if r["clave"] in previa:
+            f["rp"] = sitio[previa[r["clave"]]]
     corte = {"corte": estado["ultima_buena"][:10], "total": len(filas),
              "ultima_presentada": max(f["f"] for f in filas)}
     return filas, corte
