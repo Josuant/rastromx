@@ -78,6 +78,9 @@ Mismas reglas que el voto por persona: 60 sesiones nuevas por corrida y solo si 
 los totales que publica la página. `A` asistencia, `C` por cédula, `O` comisión oficial,
 `P` permiso de la Mesa Directiva, `J` justificada, `I` inasistencia, `V` no presente en votaciones.
 
+Una sesión ya guardada no se vuelve a bajar. Si la Cámara justifica después una falta, hay que quitar
+esa sesión de `asistencias.jsonl` para que la siguiente corrida la lea de nuevo.
+
 ## Secciones electorales
 
 Cambian pocas veces al año y no se bajan a diario. Para actualizarlas:
