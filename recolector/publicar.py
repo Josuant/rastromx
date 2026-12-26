@@ -149,6 +149,18 @@ def armar_resumenes(registros):
     return grupos
 
 
+def armar_exhortos(datos):
+    """(lista para buscar, [textos completos en archivos chicos]): lo que se pide y lo que se aprobó."""
+    lista, grupos = [], [{} for _ in range(GRUPOS)]
+    for r in reversed(almacen.leer(datos / "proposiciones.jsonl")):
+        k = r["clave"]
+        lista.append({"k": k, "t": r["titulo"], "a": r["autor"], "g": r["origen"], "f": r["fecha"], "c": "; ".join(r["comisiones"]),
+                      "s": r["estatus"], "sf": r["estatus_fecha"] or "", "m": r["estatus_motivo"],
+                      "u": r["gaceta_url"], "d": r["dictamen_url"]})
+        grupos[grupo(k)][k] = [r["pide"], r["aprobado"]]
+    return lista, grupos
+
+
 def armar_votaciones(datos, registros):
     votos, dictamenes = almacen.leer(datos / "votaciones.jsonl"), almacen.leer(datos / "dictamenes.jsonl")
     union = cruces.votaciones_con_dictamen(votos, dictamenes)
@@ -199,6 +211,11 @@ def armar_diputados(datos, votaciones):
             for x in lista:
                 if x["id"]:
                     cargos.setdefault(x["id"], []).append([i, cargo])
+    exhortos = {}
+    for r in almacen.leer(datos / "proposiciones.jsonl"):
+        n = exhortos.setdefault(llano(r["autor"]), [0, 0])
+        n[0] += 1
+        n[1] += r["estatus"] == "Aprobada"
     salida = []
     for k in sorted(set(personas) | set(enfunciones), key=int):
         d, p = enfunciones.get(k), personas.get(k, {"votos": {}})
@@ -208,6 +225,8 @@ def armar_diputados(datos, votaciones):
              "v": "".join(donde[v][1] if v in donde else "." for v in orden),
              "x": [i for i, v in enumerate(orden) if v in donde and donde[v][1] in "FCA"
                    and mayoria.get((v, donde[v][0]), donde[v][1]) != donde[v][1]]}
+        if llano(x["n"]) in exhortos:
+            x["h"] = exhortos[llano(x["n"])]
         if k in asistio:
             x["q"] = "".join(asistio[k].get(s["clave"], ".") for s in sesiones)
         grupos = list(p["votos"])
@@ -269,6 +288,10 @@ def archivos(datos):
               "diputados.json": js(armar_diputados(datos, votaciones["v"])) + "\n",
               "secciones.json": js(armar_secciones(datos)) + "\n",
               "leyes.json": js(armar_leyes(datos, filas)) + "\n"}
+    exhortos, textos = armar_exhortos(datos)
+    salida["exhortos.json"] = js(exhortos) + "\n"
+    for i, g in enumerate(textos):
+        salida[f"exhortos/{i}.json"] = js(g) + "\n"
     for i, g in enumerate(armar_resumenes(registros)):
         salida[f"resumenes/{i}.json"] = js(g) + "\n"
     return salida, filas, corte

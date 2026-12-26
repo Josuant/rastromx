@@ -138,6 +138,20 @@ button.hb:hover span:first-child{text-decoration:underline;text-underline-offset
 .ficha-res{margin:4px 0 20px}
 .ficha-res p{margin-top:5px;font-size:15.5px;line-height:1.5;overflow-wrap:break-word}
 .ficha-res .corto{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+/* ----- exhortos ----- */
+.ex{border-bottom:1px solid var(--filete)}
+.exb{width:100%;border:0;background:none;display:grid;grid-template-columns:40px minmax(0,1fr) 110px;gap:4px 18px;text-align:left;padding:13px 0;align-items:start}
+.exb>div>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.3}
+.ab .exb>div>b{display:block}
+.exb>div>span{display:block;color:var(--tinta2);font-size:14.5px;margin-top:3px}
+.exb .os{font-weight:700;font-size:14.5px;text-align:right}
+.exb .os.Aprobada{color:var(--aprobada-tx)}
+.exd{padding:0 128px 18px 58px;font-size:15.5px;line-height:1.5}
+.exd h3{font:700 16px/1.3 var(--rotulo);margin:12px 0 4px}
+.exd .acc{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:none}
+.exd .acc a{font-weight:700}
+.exd p{margin:0 0 8px;max-width:75ch;overflow-wrap:anywhere}
+@media(max-width:760px){.exb{grid-template-columns:34px minmax(0,1fr);gap:4px 12px}.exb .os{grid-column:2;text-align:left}.exd{padding:0 0 16px 0}}
 /* ----- asistencia ----- */
 .dias{display:flex;height:22px;border:2px solid var(--tinta);margin:12px 0 8px;background:repeating-linear-gradient(135deg,#d5d5d0 0 2px,#fff 2px 6px)}
 .dias i{display:block;flex:none}
@@ -544,6 +558,7 @@ button.fbtnlink{background:#fff}
   <button type="button" data-v="votaciones">Votaciones</button>
   <button type="button" data-v="comisiones">Comisiones</button>
   <button type="button" data-v="leyes">Leyes</button>
+  <button type="button" data-v="exhortos">Exhortos</button>
   <button type="button" data-v="cambios">Qué cambió</button>
   <button type="button" data-v="congeladora">Congeladora</button>
 </nav>
@@ -1496,7 +1511,7 @@ document.getElementById('visIn').addEventListener('click',function(ev){
   var f=this.querySelector(sel)||this.querySelector('button:not(:disabled)'); if(f)f.focus({preventScroll:true});   // se redibujó: el foco no se pierde
 });
 function ponVista(v){
-  VISTA=v; SEMANA=''; MOV=''; VOTO=''; DF={e:'',g:'',o:'',a:''}; todasCom=false;
+  VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; VOTO=''; DF={e:'',g:'',o:'',a:''}; todasCom=false;
   // Estas vistas ya fijan estatus y fechas: un filtro oculto confundiría
   (PROPIAS[v]?['fStatus','fDesde','fHasta','fPartido','fCom']:v?['fStatus','fDesde','fHasta']:[]).forEach(function(id){ document.getElementById(id).value=''; });
 }
@@ -1797,6 +1812,7 @@ function fichaDip(p,panel){
       (p.tot?'<div class="ficha-sec"><h3>Cómo ha votado</h3><div class="vfil"><input id="vBusca" type="search" placeholder="Tema: agua, salud, vivienda…" aria-label="Buscar en sus votos">'+
         '<select id="vTipo" aria-label="Qué votos ver"><option value="">Todos</option><option value="x">Distinto a su grupo</option><option value="F">A favor</option><option value="C">En contra</option><option value="A">Abstención</option><option value="N">Ausente</option></select></div><div id="vLista" aria-live="polite"></div></div>':'')+
       '<div class="ficha-sec"><h3>Lo que ha propuesto</h3>'+(p.ini.length?p.ini.slice(0,5).map(ontaFila).join('')+(p.ini.length>5?'<button type="button" class="mas" id="vTodas">Ver las '+p.ini.length+' iniciativas</button>':''):'<p>Ninguna iniciativa como proponente principal al '+fmtFecha(CORTE)+'. Puede haberse sumado a las de su grupo.</p>')+'</div>'+
+      exhDe(p)+
       (p.e?'<div class="ficha-sec"><h3>Contacto y elección de 2027</h3><ul>'+(p.m?'<li>Correo oficial: <a href="mailto:'+esc(p.m)+'">'+esc(p.m)+'</a></li>':'')+(p.s?'<li>Suplente: '+esc(p.s)+'</li>':'')+
         '<li><a href="https://eleccionconsecutiva2026-2027.diputados.gob.mx/home" target="_blank" rel="noopener">Consulta si busca reelegirse</a> en la lista oficial de la Cámara</li></ul></div>':'')+
       '<div class="ficha-links"><button class="fbtnlink" id="linkFicha" type="button">'+ROTULO_ENLACE+'</button><a class="fbtnlink" href="'+SITL_DIP+esc(p.id)+'" target="_blank" rel="noopener">Ficha en el SITL</a></div>'+
@@ -1819,6 +1835,8 @@ function fichaDip(p,panel){
   }
   var todas=document.getElementById('vTodas');
   if(todas)todas.addEventListener('click',function(){ saleA('',function(){ document.getElementById('q').value=nn; }); });
+  var ext=document.getElementById('exTodos');
+  if(ext)ext.addEventListener('click',function(){ saleA('exhortos',function(){ document.getElementById('q').value=nn; }); });
   document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,BASE_URL+'?diputado='+p.id,nn); });
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   panel.classList.add('open'); panel.scrollTop=0; document.body.classList.add('ficha-open');
@@ -2116,6 +2134,87 @@ function csvLeyes(){
     return [x.n,x.p,x.u||x.x,x.o,x.t,x.p1,x.v1,x.a,x.r,CORTE]; })),'rastromx_leyes.csv');
 }
 
+/* ---- EXHORTOS ----
+  Proposiciones con punto de acuerdo. No cambian leyes y nunca se suman a las iniciativas.
+  La lista va en exhortos.json; el texto de cada una, en 64 archivos chicos. */
+var EXH=null, exPide=null, exPor={}, exLista=[], exVer=50, EXG='', EXA='', exTxt={};
+var EXS=[['Pendiente','pendiente','pendientes'],['Aprobada','aprobada','aprobadas'],['Desechada','desechada','desechadas'],['otras','atendida o retirada','atendidas o retiradas']];
+function exTipo(x){ return x.s==='Atendida'||x.s==='Retirada'?'otras':x.s; }
+function cargaExh(){
+  return exPide=exPide||pideJSON('exhortos.json').then(function(l){
+    l.forEach(function(x){ exPor[x.k]=x; x._t=plano(x.t+' '+x.a+' '+nombreNatural(x.a)+' '+x.c); });
+    return EXH=l;
+  }).catch(function(e){ exPide=null; throw e; });
+}
+function exFila(x){
+  var ab=x.k===EXA;
+  return '<div class="ex'+(ab?' ab':'')+'"><button type="button" class="exb" data-ex="'+esc(x.k)+'" aria-expanded="'+ab+'">'+sig(x.g)+'<div><b>'+esc(x.t)+'</b><span>'+esc(x.g==='Senadores'?x.a+' (Senado)':nombreNatural(x.a))+' · '+fmtFecha(x.f)+'</span></div><span class="os '+esc(x.s)+'">'+esc(x.s)+'</span></button>'+(ab?'<div class="exd" id="exd"><p>Cargando…</p></div>':'')+'</div>';
+}
+function exParrafos(t){ return t.split('\n').map(function(p){ return '<p>'+esc(p)+'</p>'; }).join(''); }
+function exDetalle(x){
+  var g=grupoDe(x.k); if(!exTxt[g])exTxt[g]=pideJSON('exhortos/'+g+'.json');
+  exTxt[g].then(function(m){ pon(m[x.k]||['','']); },function(){ delete exTxt[g]; pon(null); });
+  function pon(t){
+    var c=document.getElementById('exd'); if(!c||EXA!==x.k)return;
+    var p=(typeof DIP!=='undefined'&&DIP)?DIP.p.filter(function(p){ return plano(p.n)===plano(x.a); })[0]:null;
+    c.innerHTML='<h3>Qué pide</h3>'+(t?t[0]?exParrafos(t[0]):'<p>El SITL aún no publica el texto.</p>':'<p>No se pudo cargar. Revisa tu conexión y vuelve a abrirlo.</p>')+
+      (t&&(t[1]||x.s==='Aprobada')?'<h3>Qué se aprobó</h3>'+(t[1]?exParrafos(t[1]):'<p>El SITL no publica el texto aprobado.</p>'):'')+
+      '<h3>Trámite</h3><p>Turnada a: '+esc(x.c)+'.<br><b>'+esc(x.s)+'</b>'+(x.sf?' el '+fmtFecha(x.sf):'')+(x.m?' ('+esc(x.m)+')':'')+'.</p>'+
+      '<p class="acc">'+(x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">Leerla en la Gaceta</a>':'')+(x.d?'<a href="'+esc(x.d)+'" target="_blank" rel="noopener">Dictamen</a>':'')+(p?'<button type="button" class="mas" data-dip="'+esc(p.id)+'">Ficha de '+esc(nombreNatural(p.n))+'</button>':'')+'<button type="button" class="mas" id="exLink">'+ROTULO_ENLACE+'</button></p>';
+    document.getElementById('exLink').addEventListener('click',function(){ comparte(this,BASE_URL+'?vista=exhortos&exhorto='+encodeURIComponent(x.k),x.t); });
+  }
+}
+function verExhortos(terms){
+  var caja=document.getElementById('personas'), tope=document.getElementById('tope');
+  document.getElementById('empty').style.display='none'; tope.hidden=true;
+  if(!EXH){
+    visData=null; pintaVista(); caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(0,true);
+    Promise.all([cargaExh(),cargaDip()]).then(function(){ if(VISTA==='exhortos')src(); },function(){ if(VISTA==='exhortos')noCarga(caja); });
+    return;
+  }
+  var gs={}, cs={}, q=F.q, base=EXH.filter(function(x){ return !q||!esPaq()&&terms.every(function(alt){ return hay(x._t,alt); }); });
+  base.forEach(function(x){ gs[x.g]=(gs[x.g]||0)+1; });
+  if(EXG&&!EXH.some(function(x){ return x.g===EXG; }))EXG='';
+  if(EXG)base=base.filter(function(x){ return x.g===EXG; });
+  base.forEach(function(x){ var t=exTipo(x); cs[t]=(cs[t]||0)+1; });
+  visData={n:base.length,c:cs}; exLista=MOV?base.filter(function(x){ return exTipo(x)===MOV; }):base;
+  // El enlace a una sola la muestra primero, aunque sea antigua
+  var sola=EXA&&exPor[EXA], i=sola?exLista.indexOf(sola):-1, v=exLista.slice(0,exVer); if(i>=exVer)v.unshift(sola);
+  if(i<0)EXA='';
+  pintaVista();
+  var n=exLista.length;
+  function op(v,t){ return '<option value="'+esc(v)+'"'+(v===EXG?' selected':'')+'>'+esc(t)+'</option>'; }
+  if(EXG&&!gs[EXG])gs[EXG]=0;
+  document.getElementById('stats').innerHTML='<b>'+mil(n)+(n===1?' exhorto':' exhortos')+'</b> de '+mil(EXH.length)+', los más recientes primero';
+  caja.innerHTML='<div class="ordenes"><label class="ffilter">De quién <select id="exGrupo">'+op('','Todos')+Object.keys(gs).sort(function(a,b){ return gs[b]-gs[a]; }).map(function(g){ return op(g,(GRUPO[g]||g)+' ('+mil(gs[g])+')'); }).join('')+'</select></label></div>'+
+    v.map(exFila).join('')+(n>exVer?'<button type="button" class="mas" id="exMas">Ver más ('+mil(n-exVer)+')</button>':'');
+  document.getElementById('empty').style.display=n?'none':'block';
+  document.getElementById('emptyHint').textContent='Ningún exhorto coincide. Se busca en el título, el nombre de quien lo presentó y la comisión.';
+  setCsv(n,!n); if(EXA)exDetalle(sola);
+}
+function pintaExhortos(){
+  var d=visData&&visData.c?visData:{n:0,c:{}};
+  document.getElementById('visIn').innerHTML='<h1>Exhortos'+esc(conQue())+'</h1><p class="vis-nota">Proposiciones con punto de acuerdo turnadas a comisión: piden a una autoridad que haga o informe algo, pero no cambian leyes ni obligan. No se cuentan como iniciativas. Las de senadores son las que se presentaron en la Comisión Permanente.</p>'+
+    '<div class="movs" role="group" aria-label="Estatus">'+EXS.map(function(t){ var c=d.c[t[0]]||0;
+      return '<button type="button" class="m-'+t[0]+'" data-m="'+t[0]+'" aria-pressed="'+(MOV===t[0])+'"'+(c||MOV===t[0]?'':' disabled')+'><b>'+mil(c)+'</b>'+(c===1?t[1]:t[2])+'</button>'; }).join('')+'</div>';
+}
+document.getElementById('personas').addEventListener('click',function(ev){
+  if(VISTA!=='exhortos')return;
+  var b=ev.target.closest('[data-ex]');
+  if(b){ var k=b.dataset.ex; EXA=EXA===k?'':k; guardaURL(false); src(); var e=document.querySelector('[data-ex="'+k+'"]'); if(e){ e.focus({preventScroll:true}); var y=e.getBoundingClientRect().top; if(y<90)scrollBy(0,y-110); } return; }
+  if(ev.target.id==='exMas'){ var n=exVer; exVer+=50; src(); var l=document.querySelectorAll('.exb')[n]; if(l)l.focus({preventScroll:true}); }
+});
+document.getElementById('personas').addEventListener('change',function(ev){ if(ev.target.id==='exGrupo'){ EXG=ev.target.value; EXA=''; exVer=50; guardaURL(true); src(); document.getElementById('exGrupo').focus(); } });
+function csvExhortos(){
+  bajaCSV([['fecha','titulo','proponente','origen','comision','estatus','fecha_estatus','motivo','gaceta','dictamen','fecha_corte']].concat(exLista.map(function(x){ return [x.f,x.t,x.a,x.g,x.c,x.s,x.sf,x.m,x.u,x.d,CORTE]; })),'rastromx_exhortos.csv');
+}
+// En la ficha de una persona: cuántos suyos hay, aparte de sus iniciativas
+function exhDe(p){
+  var n=p.h?p.h[0]:0, a=p.h?p.h[1]:0;
+  return '<div class="ficha-sec"><h3>Sus exhortos</h3>'+(n?'<p>'+mil(n)+(n===1?' proposición':' proposiciones')+' con punto de acuerdo, '+mil(a)+(a===1?' aprobada':' aprobadas')+'. Piden algo a una autoridad; no son iniciativas.</p><button type="button" class="mas" id="exTodos">'+(n===1?'Verlo':'Ver los '+mil(n)+' exhortos')+'</button>'
+    :'<p>Ninguna proposición con punto de acuerdo a su nombre al '+fmtFecha(CORTE)+'.</p>')+'</div>';
+}
+
 /* -- Comisiones -- */
 var comLista=[];
 function verComisiones(terms){
@@ -2154,7 +2253,7 @@ function csvComisiones(){
   })),'rastromx_comisiones.csv');
 }
 var PROPIAS={balance:{ver:verBalance,pinta:pintaBalance,csv:csvDiputados},votaciones:{ver:verVotaciones,pinta:pintaVotaciones,csv:csvVotos},diputados:{ver:verDiputados,pinta:pintaDiputados,csv:csvDiputados},
-  leyes:{ver:verLeyes,pinta:pintaLeyes,csv:csvLeyes},comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
+  exhortos:{ver:verExhortos,pinta:pintaExhortos,csv:csvExhortos},leyes:{ver:verLeyes,pinta:pintaLeyes,csv:csvLeyes},comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
 
 /* ---- RESUMEN OFICIAL ----
   Sinopsis del SITL, sin editar. Vive en 64 archivos chicos y se baja al abrir la ficha. */
@@ -2199,6 +2298,7 @@ function direccion(conFicha){
   if(LEY&&!PROPIAS[VISTA])p.set('ley',LEY.k);
   CAMPOS.forEach(function(c){ var v=document.getElementById(c[1]).value.trim(); if(v)p.set(c[0],v); });
   if(VISTA==='votaciones'&&VOTO)p.set('voto',VOTO);
+  if(VISTA==='exhortos'){ if(EXG)p.set('grupo',EXG); if(EXA)p.set('exhorto',EXA); }
   if(VISTA==='balance'&&DF.a)p.set('anio',DF.a);
   if(VISTA==='diputados')[['entidad','e'],['grupo','g'],['orden','o'],['anio','a']].forEach(function(c){ if(DF[c[1]])p.set(c[0],DF[c[1]]); });
   if(conFicha&&fichaAbierta)p.set(fichaAbierta.v?'diputado':'ficha',fichaAbierta.v?fichaAbierta.id:claveDe(fichaAbierta));
@@ -2236,6 +2336,7 @@ function leeURL(){
     if(TIPOS.some(function(x){ return x[0]===t; }))MOV=t;
   }
   if(VISTA==='votaciones'){ if(t==='divididas'||t==='unanimes')MOV=t; VOTO=voto; }
+  if(VISTA==='exhortos'){ EXG=p.get('grupo')||''; EXA=p.get('exhorto')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='balance')DF.a=p.get('anio')||'';
   if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||''};
   src();
