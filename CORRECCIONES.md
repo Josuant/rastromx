@@ -257,3 +257,9 @@ No cambia conteos, filtros ni orden.
 - **Comisiones**: se explica por qué aquí hay 51 y en el filtro 45: 6 no han recibido iniciativas.
 - **Leyes**: se dice y se enlaza de dónde salen las fechas de reforma.
 - **Textos**: singular en «1 dictamen», nombres de comisión completos en la Congeladora, buscador del Balance con lo que sí busca y «Independiente» en lugar de «Dip. sin Partido» en Exhortos (también en su CSV).
+
+## 27. Las secciones, en cuatro grupos (26/12/2026)
+
+Las 12 pestañas se agrupan en Iniciativas, Diputados, Otros asuntos y Señales.
+Al elegir un grupo se abre su primera sección y las demás quedan en una segunda
+fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.

@@ -65,11 +65,17 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .clear:disabled{display:none}
 .fbtn{display:none}
 
-/* ----- vistas: Todas, Qué cambió, Congeladora ----- */
-.vistas{display:flex;gap:26px;padding-bottom:12px}
-.vistas button{border:0;border-bottom:4px solid transparent;background:none;padding:4px 0 5px;font:700 16px/1.3 var(--rotulo);color:var(--tinta2);white-space:nowrap}
+/* ----- vistas: cuatro grupos y, debajo, las secciones del grupo elegido ----- */
+.vistas button{border:0;background:none;color:var(--tinta2);white-space:nowrap}
 .vistas button:hover{color:var(--tinta)}
-.vistas [aria-current]{color:var(--tinta);border-color:var(--tinta)}
+.g1{display:flex;gap:34px;padding-bottom:12px}
+.g1 button{border-bottom:4px solid transparent;padding:4px 0 5px;font:700 19px/1.3 var(--rotulo)}
+.g1 [aria-current]{color:var(--tinta);border-color:var(--tinta)}
+.g2{display:flex;gap:8px;padding-bottom:14px}
+.g2[hidden]{display:none}
+.g2 button{padding:7px 15px;border-radius:20px;font-size:15px;line-height:1.3;font-weight:600}
+.g2 button:hover{background:var(--anden)}
+.g2 [aria-current],.g2 [aria-current]:hover{background:var(--tinta);color:#fff}
 .v-cambios .f-est,.v-cambios .f-fec,.v-congeladora .f-est,.v-congeladora .f-fec{display:none}
 .vis{background:var(--anden);padding:20px 0 18px}
 .vis-head{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
@@ -499,8 +505,10 @@ button.fbtnlink{background:#fff}
   .chips.abajo{flex:1 1 calc(100% - 130px)}
   .mapa h1 small{display:block;margin:3px 0 0;font-size:15px}
   .tag{height:36px}
-  .vistas{gap:14px;justify-content:space-between;padding-bottom:10px}
-  .vistas button{min-height:40px;font-size:14px;flex:none}
+  .g1{gap:8px;justify-content:space-between;padding-bottom:8px}
+  .g1 button{min-height:44px;font-size:14.5px;flex:none}
+  .g2{gap:2px;margin-right:-16px;padding-right:16px;padding-bottom:10px}
+  .g2 button{min-height:40px;padding:8px 10px;font-size:14.5px;flex:none}
   .vis{padding:14px 0 16px}
   .vis h1{font-size:20px;flex:1}
   .vis-nota{font-size:14px}
@@ -510,7 +518,7 @@ button.fbtnlink{background:#fff}
   .movs b{font-size:21px}
   .hielo{grid-template-columns:1fr}
   .hb{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 42px 42px;gap:9px;min-height:40px;font-size:14px}
-  .vistas{overflow-x:auto;scrollbar-width:none}
+  .g1,.g2{overflow-x:auto;scrollbar-width:none}
   .tarjs,.bdos{grid-template-columns:minmax(0,1fr)}
   .tarj svg{max-width:310px}
   .bsec h2{font-size:21px}
@@ -602,9 +610,9 @@ button.fbtnlink{background:#fff}
   .onta{grid-template-columns:80px minmax(0,1fr) auto;gap:8px;padding:12px 0}
 }
 @media(max-width:767px){
-  .vistas.hay-der{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
-  .vistas.hay-izq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
-  .vistas.hay-izq.hay-der{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+  .g2.hay-der{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .g2.hay-izq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+  .g2.hay-izq.hay-der{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
   .semanas{gap:0}.semanas button{padding:19px 2px 0}
 }
 .tfe{display:none}
@@ -620,7 +628,8 @@ button.fbtnlink{background:#fff}
 .vd p>a,#fichaPanel a:not(.fbtnlink),#personas p>a{display:inline-block;padding:3px 0}
 .t-tit{padding:2px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:380px){.vistas{gap:10px}.vistas button{font-size:13px}}
+@media(max-width:380px){.g1 button{font-size:13px}.g2 button{padding:8px;font-size:14px}}
+@media(max-width:345px){.g1{flex-wrap:wrap;justify-content:flex-start;gap:0 18px}}
 </style>
 </head>
 <body>
@@ -644,19 +653,30 @@ button.fbtnlink{background:#fff}
 </header>
 
 <p class="aviso" id="aviso" role="status" hidden><span class="ancho" style="display:block"></span></p>
-<nav class="vistas ancho" id="vistas" aria-label="Vistas">
-  <button type="button" data-v="">Todas</button>
-  <button type="button" data-v="diputados">Tu diputado</button>
-  <button type="button" data-v="balance">Balance</button>
-  <button type="button" data-v="votaciones">Votaciones</button>
-  <button type="button" data-v="temas">Temas</button>
-  <button type="button" data-v="comisiones">Comisiones</button>
-  <button type="button" data-v="leyes">Leyes</button>
-  <button type="button" data-v="minutas">Del Senado</button>
-  <button type="button" data-v="exhortos">Exhortos</button>
-  <button type="button" data-v="cambios">Qué cambió</button>
-  <button type="button" data-v="congeladora">Congeladora</button>
-  <button type="button" data-v="senales">Señales</button>
+<nav class="vistas ancho" id="vistas" aria-label="Secciones">
+  <div class="g1">
+    <button type="button" data-g="0">Iniciativas</button>
+    <button type="button" data-g="1">Diputados</button>
+    <button type="button" data-g="2">Otros asuntos</button>
+    <button type="button" data-v="senales">Señales</button>
+  </div>
+  <div class="g2" id="g0" role="group" aria-label="Iniciativas">
+    <button type="button" data-v="">Todas</button>
+    <button type="button" data-v="temas">Temas</button>
+    <button type="button" data-v="leyes">Leyes</button>
+    <button type="button" data-v="cambios">Qué cambió</button>
+    <button type="button" data-v="congeladora">Congeladora</button>
+  </div>
+  <div class="g2" id="g1" role="group" aria-label="Diputados" hidden>
+    <button type="button" data-v="diputados">Tu diputado</button>
+    <button type="button" data-v="votaciones">Votaciones</button>
+    <button type="button" data-v="balance">Balance</button>
+    <button type="button" data-v="comisiones">Comisiones</button>
+  </div>
+  <div class="g2" id="g2" role="group" aria-label="Otros asuntos" hidden>
+    <button type="button" data-v="minutas">Del Senado</button>
+    <button type="button" data-v="exhortos">Exhortos</button>
+  </div>
 </nav>
 
 <nav class="filters ancho" id="filters" aria-label="Filtros">
@@ -729,8 +749,8 @@ button.fbtnlink{background:#fff}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx28"></script>
-<script src="votaciones.js?v=rmx28"></script>
+<script src="datos.js?v=rmx29"></script>
+<script src="votaciones.js?v=rmx29"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -1646,12 +1666,14 @@ function pintaVista(){
   var caja=document.getElementById('vis');
   document.body.classList.toggle('v-cambios',VISTA==='cambios');
   document.body.classList.toggle('v-congeladora',VISTA==='congeladora');
-  document.querySelectorAll('#vistas button').forEach(function(b){ if(b.dataset.v===VISTA)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#vistas [data-v]').forEach(function(b){ if(b.dataset.v===VISTA)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   caja.hidden=!VISTA;
   document.body.classList.toggle('v-propia',!!PROPIAS[VISTA]);
   document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones'||VISTA==='leyes'||VISTA==='temas'||VISTA==='balance');
   pintaLey();
-  var act=document.querySelector('#vistas [aria-current]'), bar=act.parentNode; if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=act.offsetLeft-bar.offsetLeft-60; bordes();
+  var act=document.querySelector('#vistas [data-v][aria-current]'), bar=act.parentNode;
+  document.querySelectorAll('#vistas .g2').forEach(function(g,i){ var b=document.querySelector('#vistas [data-g="'+i+'"]'); g.hidden=g!==bar; if(g===bar)b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+  var iz=act.offsetLeft-bar.offsetLeft; bar.scrollLeft=iz+act.offsetWidth>bar.clientWidth-20?iz-60:0; bordes();
   if(VISTA==='cambios')pintaCambios(); else if(PROPIAS[VISTA])PROPIAS[VISTA].pinta(); else if(VISTA)pintaCongeladora(); else document.getElementById('visIn').innerHTML='';
 }
 function pintaCambios(){
@@ -1715,7 +1737,11 @@ function ponVista(v){
   // Estas vistas ya fijan estatus y fechas: un filtro oculto confundiría
   (PROPIAS[v]?['fStatus','fDesde','fHasta','fPartido','fCom','fTema']:v?['fStatus','fDesde','fHasta']:[]).forEach(function(id){ document.getElementById(id).value=''; });
 }
-document.querySelectorAll('#vistas button').forEach(function(b){
+// Un grupo abre su primera sección
+document.querySelectorAll('#vistas [data-g]').forEach(function(b){
+  b.addEventListener('click',function(){ document.querySelector('#g'+b.dataset.g+' button').click(); });
+});
+document.querySelectorAll('#vistas [data-v]').forEach(function(b){
   b.addEventListener('click',function(){ var v=b.dataset.v; if(v===VISTA)return;
     // En estas se busca un nombre, no un tema: la búsqueda de una no sirve en la otra
     if(BUSCA_NOMBRE[v]||BUSCA_NOMBRE[VISTA])document.getElementById('q').value='';
@@ -2896,8 +2922,8 @@ document.getElementById('linkBtn').addEventListener('click',function(){
   comparte(this,una?enlaceA('l',una[1]):uv?enlaceA('v',uv[1]):BASE_URL+u,'RastroMX');
 });
 
-function bordes(){ var v=document.getElementById('vistas'), m=v.scrollWidth-v.clientWidth; v.classList.toggle('hay-izq',v.scrollLeft>4); v.classList.toggle('hay-der',v.scrollLeft<m-4); }
-document.getElementById('vistas').addEventListener('scroll',bordes,{passive:true}); addEventListener('resize',bordes);
+function bordes(){ document.querySelectorAll('#vistas .g2:not([hidden])').forEach(function(v){ var m=v.scrollWidth-v.clientWidth; v.classList.toggle('hay-izq',v.scrollLeft>4); v.classList.toggle('hay-der',v.scrollLeft<m-4); }); }
+document.querySelectorAll('#vistas .g2').forEach(function(v){ v.addEventListener('scroll',bordes,{passive:true}); }); addEventListener('resize',bordes);
 /* events */
 ['q','fPartido','fTema','fStatus','fCom','fDesde','fHasta'].forEach(function(id){
   var el=document.getElementById(id);
