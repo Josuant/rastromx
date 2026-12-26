@@ -29,11 +29,12 @@ def paginas(sitio):
     """[(dirección, lo que debe leerse)] según los datos que se van a publicar."""
     filas = leer_js(sitio / "datos.js", "DATOS")
     votos = leer_js(sitio / "votaciones.js", "VOTACIONES")["v"]
-    persona = next(p for p in json.loads((sitio / "diputados.json").read_text(encoding="utf-8"))["p"] if p.get("e"))
+    gente = [p for p in json.loads((sitio / "diputados.json").read_text(encoding="utf-8"))["p"] if p.get("e")]
+    persona = gente[0]
     ley = next(l for l in json.loads((sitio / "leyes.json").read_text(encoding="utf-8")) if l["i"])
     f = filas[-1]
     clave = f.get("k") or f["n"].split("/")[-1][:-4]
-    return [("", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
+    return [("", f"cada una de las {len(gente)} diputaciones"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
             ("?diputado=" + persona["id"], "Cómo ha votado"), ("?ley=" + ley["k"], ley["n"])]
 
 
