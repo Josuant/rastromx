@@ -169,3 +169,13 @@ listas de votación: la asistencia a sesiones se publica aparte y sí trae el mo
   dice 89 licencias y el cuadro oficial 90. En los datos se conservan ambas.
 - Dos movimientos no traen fecha: aparecen como «Sin fecha» y solo en «Toda la legislatura».
 - «Como suplente de…» sale de la columna de suplentes de las licencias, solo si no hay duda.
+
+## 19. Vista previa de enlaces y tarjetas
+
+- WhatsApp, X y otras apps no ejecutan el sitio: solo leen la página del enlace. Por eso cada
+  iniciativa, votación, diputación y ley tiene una página mínima (`i/`, `v/`, `d/`, `l/`) con su
+  título y descripción, que al abrirse lleva a la ficha. Los enlaces de antes siguen sirviendo.
+- Esas páginas no dicen el estatus ni porcentajes: las apps guardan la vista previa y quedaría vieja.
+- La imagen de la vista previa (`vista-previa.png`) es la misma para todas.
+- Si una clave cambia, la página vieja se conserva. Los exhortos usan la vista previa general.
+- Las tarjetas de persona y de votación se dibujan en el navegador con los datos de la ficha.
