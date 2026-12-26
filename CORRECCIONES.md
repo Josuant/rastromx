@@ -275,3 +275,9 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - **Qué avisa**: iniciativas nuevas, aprobadas, desechadas y retiradas; en las diputaciones, también sus votos por día y sus licencias.
 - **Archivos nuevos** en `avisos/`, que se rehacen con cada actualización. Un aviso no se repite aunque cambie la clave de la iniciativa.
 - No cambian datos, conteos, filtros ni orden.
+
+## 29. La actualización diaria se fusiona sola (26/12/2026)
+
+- **En un día normal**, los datos nuevos se publican sin esperar a nadie, después de revisar las cifras y abrir el sitio en Chrome.
+- **Espera a una persona** si falla una fuente, si el sitio no abre bien o si hay cambios fuera de lo común. El pull request dice por qué. Los límites están en `recolector/LEEME.md`.
+- **Avisos**: cada archivo cambia solo cuando hay algo nuevo; antes habría cambiado cada día.

@@ -18,6 +18,10 @@ from .fuentes.sitl_iniciativas import renombradas
 VERSION = re.compile(r"((?:datos|votaciones)\.js\?v=)[\w.-]+")
 ESTATUS = ("Pendiente", "Aprobada", "Desechada", "Retirada")
 TOPE = 40
+# Hasta aquí es un día normal; con más, el pull request espera a que alguien lo revise.
+# El día con más movimiento hasta 2026 tuvo 571 iniciativas nuevas y 155 resueltas
+NORMAL = {"nuevas": 700, "resueltas": 300, "bajas": 5, "corregidas": 5, "editadas": 200, "votos": 3}
+FIJOS = ("titulo", "autor", "origen", "fecha", "sinopsis")      # lo que casi nunca cambia después de publicado
 DIAS_SIN_CAMBIOS = 7      # si nada cambió en este tiempo, se propone solo la fecha de consulta
 NOMBRES = {"titulo": "título", "comisiones": "comisión", "pdf_url": "enlace al PDF", "gaceta_url": "enlace a la Gaceta",
            "estatus_fecha": "fecha del estatus", "claves_previas": None, "expediente": None, "estatus": None}
@@ -101,8 +105,32 @@ def redactar(viejas, filas, antes, ahora, corte, estado, votos=None, votos_antes
     return "\n".join(t) + "\n", len(de("alta")), len(est)
 
 
+def motivos(antes, ahora, corte, estado, votos=None, votos_antes=None):
+    """Por qué no debe fusionarse solo. Vacío: es un día normal."""
+    nuevas = renombradas(ahora)
+    cambios = almacen.comparar([{**a, "clave": nuevas.get(a["clave"], a["clave"])} for a in antes], ahora, corte)
+    tipo = Counter(c["tipo"] for c in cambios)
+    est = [c for c in cambios if c.get("campo") == "estatus"]
+    n = {"nuevas": tipo["alta"], "bajas": tipo["baja"], "resueltas": sum(c["antes"] == "Pendiente" for c in est),
+         "corregidas": sum(c["antes"] != "Pendiente" for c in est)}
+    m = [f"La fuente «{e['fuente']}» falló." for e in estado if e["resultado"] != "ok"]
+    dice = {"nuevas": "iniciativas nuevas", "bajas": "iniciativas ya no aparecen en el SITL", "resueltas": "iniciativas resueltas de golpe",
+            "corregidas": "iniciativas ya resueltas cambiaron de resultado"}
+    m += [f"{n[k]:,} {dice[k]}; lo normal es {NORMAL[k]:,} o menos." for k in dice if n[k] > NORMAL[k]]
+    for campo in FIJOS:
+        x = sum(c.get("campo") == campo for c in cambios)
+        if x > NORMAL["editadas"]:
+            m.append(f"Cambió «{NOMBRES.get(campo) or campo}» en {x:,} iniciativas ya publicadas.")
+    if votos and votos_antes:
+        v = {x["id"]: x["t"] for x in votos["v"]}
+        perdidas, otras = sum(x["id"] not in v for x in votos_antes["v"]), sum(v.get(x["id"], x["t"]) != x["t"] for x in votos_antes["v"])
+        m += [f"Se perdieron {perdidas:,} votaciones."] if perdidas else []
+        m += [f"Cambió el resultado de {otras:,} votaciones ya publicadas."] if otras > NORMAL["votos"] else []
+    return m
+
+
 def preparar(datos, sitio, antes):
-    """Devuelve (título, descripción), o el motivo (texto) por el que no hay nada que proponer."""
+    """Devuelve (título, descripción, motivos para no fusionarlo solo), o el motivo (texto) por el que no hay nada que proponer."""
     indice = sitio / "index.html"
     html = indice.read_text(encoding="utf-8")
     if "DATOS_INFO" not in html:
@@ -118,15 +146,18 @@ def preparar(datos, sitio, antes):
     previas = sitio / "votaciones.js"
     votos_antes = leer_js(previas, "VOTACIONES") if previas.exists() else None
     votos = json.loads(salida["votaciones.js"][len("window.VOTACIONES="):].rstrip(";\n"))
-    cuerpo, altas, estatus = redactar(leer_js(sitio / "datos.js", "DATOS"), filas, antes, almacen.leer(datos / "iniciativas.jsonl"), corte,
-                                      almacen.leer(datos / "estado.jsonl"), votos, votos_antes)
+    ahora, estado = almacen.leer(datos / "iniciativas.jsonl"), almacen.leer(datos / "estado.jsonl")
+    cuerpo, altas, estatus = redactar(leer_js(sitio / "datos.js", "DATOS"), filas, antes, ahora, corte, estado, votos, votos_antes)
+    alto = motivos(antes, ahora, corte["corte"], estado, votos, votos_antes)
+    if alto:
+        cuerpo = "\n".join(["## Espera tu revisión", "", "No se fusiona solo porque algo no es normal:", "", *(f"- {seguro(x, 300)}" for x in alto), "", cuerpo])
     for ruta, texto in salida.items():
         almacen._escribir(sitio / ruta, texto)
     almacen._escribir(indice, VERSION.sub(lambda m: m[1] + corte["corte"].replace("-", ""), html))
     if solo_fecha:
         return (f"Datos al {corte['corte']}. Sin cambios, solo la fecha de consulta",
-                f"Nada ha cambiado en el sitio desde la consulta del {publicada}. Este cambio solo pone al día la fecha.\n\n{cuerpo}")
-    return f"Datos al {corte['corte']}. Nuevas: {altas:,}. Cambios de estatus: {estatus:,}", cuerpo
+                f"Nada ha cambiado en el sitio desde la consulta del {publicada}. Este cambio solo pone al día la fecha.\n\n{cuerpo}", alto)
+    return f"Datos al {corte['corte']}. Nuevas: {altas:,}. Cambios de estatus: {estatus:,}", cuerpo, alto
 
 
 def main(argv=None):
@@ -134,7 +165,7 @@ def main(argv=None):
     p.add_argument("--datos", default="datos", type=Path)
     p.add_argument("--sitio", default=".", type=Path, help="carpeta con index.html y datos.js")
     p.add_argument("--antes", required=True, type=Path, help="iniciativas.jsonl como está en main")
-    p.add_argument("--salida", required=True, type=Path, help="carpeta donde dejar titulo.txt y cuerpo.md")
+    p.add_argument("--salida", required=True, type=Path, help="carpeta donde dejar titulo.txt, cuerpo.md y, si es un día normal, normal.txt")
     a = p.parse_args(argv)
     r = preparar(a.datos, a.sitio, almacen.leer(a.antes))
     if isinstance(r, str):
@@ -142,7 +173,11 @@ def main(argv=None):
         return
     almacen._escribir(a.salida / "titulo.txt", r[0])
     almacen._escribir(a.salida / "cuerpo.md", r[1])
+    if not r[2]:
+        almacen._escribir(a.salida / "normal.txt", "si\n")
     print(r[0])
+    for x in r[2]:
+        print("Espera revisión:", x)
 
 
 if __name__ == "__main__":

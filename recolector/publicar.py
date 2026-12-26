@@ -440,7 +440,7 @@ def archivos(datos):
               "secciones.json": js(armar_secciones(datos)) + "\n",
               "leyes.json": js(leyes) + "\n"}
     salida.update(armar_enlaces(datos, filas, votaciones, gente["p"]))
-    salida.update(avisos.armar(datos, filas, corte["corte"], votaciones, gente, leyes, lambda n: nombre_natural(n, propios), SITIO))
+    salida.update(avisos.armar(datos, filas, votaciones, gente, leyes, lambda n: nombre_natural(n, propios), SITIO))
     salida["minutas.json"] = js(armar_minutas(datos)) + "\n"
     exhortos, textos = armar_exhortos(datos)
     salida["exhortos.json"] = js(exhortos) + "\n"

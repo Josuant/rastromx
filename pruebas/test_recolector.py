@@ -298,7 +298,7 @@ def test_propuesta_a_los_siete_dias_sin_cambios_pone_la_fecha(tmp_path):
     datos, sitio = sitio_de_prueba(tmp_path, filas())
     antes = propuesta.leer_js(sitio / "datos.js", "DATOS")
     almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": "2027-01-01T05:43:00-06:00"}])
-    titulo, cuerpo = propuesta.preparar(datos, sitio, filas())
+    titulo, cuerpo, alto = propuesta.preparar(datos, sitio, filas())
     assert titulo == "Datos al 2027-01-01. Sin cambios, solo la fecha de consulta" and "desde la consulta del 2026-12-25" in cuerpo
     assert propuesta.leer_js(sitio / "datos.js", "DATOS_INFO")["corte"] == "2027-01-01"
     assert propuesta.leer_js(sitio / "datos.js", "DATOS") == antes
@@ -321,8 +321,8 @@ def test_propuesta_describe_los_cambios(tmp_path):
     con_exp.update(clave="SP-1", expediente="")
     datos, sitio = sitio_de_prueba(tmp_path, antes)
     almacen.guardar(datos / "iniciativas.jsonl", ahora)
-    titulo, cuerpo = propuesta.preparar(datos, sitio, antes)
-    assert titulo == "Datos al 2026-12-25. Nuevas: 1. Cambios de estatus: 1"
+    titulo, cuerpo, alto = propuesta.preparar(datos, sitio, antes)
+    assert titulo == "Datos al 2026-12-25. Nuevas: 1. Cambios de estatus: 1" and alto == [] and "Espera tu revisión" not in cuerpo
     assert "Pendiente → **Aprobada**" in cuerpo and "Recibieron expediente: 1" in cuerpo
     assert "Ya no aparecen" not in cuerpo and "@" not in cuerpo and "<b>" not in cuerpo
     assert len(propuesta.leer_js(sitio / "datos.js", "DATOS")) == len(ahora)
@@ -333,7 +333,7 @@ def test_propuesta_describe_los_cambios(tmp_path):
 def test_propuesta_por_solo_un_cambio_en_votaciones(tmp_path):
     datos, sitio = sitio_de_prueba(tmp_path, filas())
     almacen.guardar(datos / "votaciones.jsonl", [votacion("7", "DECRETO X (EN LO GENERAL)", 300, 100)])
-    titulo, cuerpo = propuesta.preparar(datos, sitio, filas())
+    titulo, cuerpo, alto = propuesta.preparar(datos, sitio, filas())
     assert "| Votaciones del Pleno | 0 | 1 |" in cuerpo
 
 
@@ -964,7 +964,37 @@ def test_votos_del_dia_en_un_solo_aviso():
 def test_rss_valido_y_sin_perder_un_dia_cargado():
     import xml.etree.ElementTree as ET
     l = [avisos._aviso(f"a{i}", "2026-03-01", "", "Nueva: <A> & B\x07", "x", "u") for i in range(90)] + [avisos._aviso("viejo", "2025-01-01", "", "t", "d", "u")]
-    q = avisos.recientes(l, "2026-03-10")
-    assert len(q) == 90 and len(avisos.recientes(l[-1:], "2026-03-10")) == 1
+    q = avisos.recientes(l)
+    assert len(q) == 90 and len(avisos.recientes(l[-1:])) == 1
     x = ET.fromstring(avisos.rss("T & Z", "d", "p", "r", q).encode())
     assert x.find("channel/item/title").text == "Nueva: <A> & B" and x.find("channel/item/pubDate").text == "Sun, 01 Mar 2026 18:00:00 +0000"
+
+
+# --- Cuándo la actualización diaria se fusiona sola -------------------------------------
+def test_un_dia_raro_espera_revision():
+    bien, r = [{"fuente": "iniciativas", "resultado": "ok"}], lambda i, **x: {"clave": str(i), "claves_previas": [], "titulo": "T", "estatus": "Pendiente", **x}
+    base = [r(i) for i in range(1000)]
+    m = lambda ahora, estado=bien, **v: propuesta.motivos(base, ahora, "2027-01-01", estado, **v)
+    assert m(base) == [] and m(base + [r(i) for i in range(1000, 1500)]) == [] and m(base[5:]) == []
+    assert "falló" in m(base, [{"fuente": "leyes", "resultado": "error"}])[0]
+    assert "ya no aparecen" in m(base[6:])[0]
+    assert "800 iniciativas nuevas" in m(base + [r(i) for i in range(1000, 1800)])[0]
+    assert "resueltas de golpe" in m([r(i, estatus="Desechada") if i < 400 else x for i, x in enumerate(base)])[0]
+    assert "«título»" in m([r(i, titulo="t") if i < 201 else x for i, x in enumerate(base)])[0]
+    resueltas = [r(i, estatus="Aprobada") for i in range(1000)]
+    assert "cambiaron de resultado" in propuesta.motivos(resueltas, [r(i) if i < 6 else x for i, x in enumerate(resueltas)], "2027-01-01", bien)[0]
+    v = lambda *t: {"v": [{"id": str(i), "t": x} for i, x in enumerate(t)]}
+    assert "perdieron 1" in m(base, votos=v([1]), votos_antes=v([1], [2]))[0]
+
+
+def test_una_fuente_caida_se_explica_en_el_pull_request(tmp_path):
+    datos, sitio = sitio_de_prueba(tmp_path, filas()[:-1])
+    almacen.guardar(datos / "iniciativas.jsonl", filas())
+    almacen.guardar(datos / "estado.jsonl", [{"fuente": "iniciativas", "resultado": "ok", "ultima_buena": HOY}, {"fuente": "leyes", "resultado": "error", "motivo": "x"}])
+    _, cuerpo, alto = propuesta.preparar(datos, sitio, filas()[:-1])
+    assert len(alto) == 1 and cuerpo.startswith("## Espera tu revisión") and "leyes" in cuerpo[:200]
+
+
+def test_prueba_del_sitio_no_confunde_el_codigo_con_lo_que_se_lee():
+    from recolector import prueba_sitio
+    assert prueba_sitio.texto("<script>var a='Cómo ha votado'</script><p>Hola\n <b>a &amp; b</b></p>").split() == ["Hola", "a", "&", "b"]

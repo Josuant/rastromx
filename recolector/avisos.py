@@ -14,7 +14,7 @@ from urllib.parse import quote
 from . import almacen, temas
 from .texto import llano
 
-DIAS, MINIMO = 45, 20      # cada archivo lleva lo de los últimos 45 días o, si es poco, los 20 avisos más recientes
+DIAS, MINIMO = 45, 20      # cada archivo lleva 45 días hasta su último aviso o, si es poco, los 20 avisos más recientes
 JORNADAS = 6               # días de votación que lleva cada diputación
 VOTO = {"F": "A favor", "C": "En contra", "A": "Abstención", "S": "Solo asistencia", "N": "Ausente"}
 CUENTA = {"F": ("a favor",) * 2, "C": ("en contra",) * 2, "A": ("abstención", "abstenciones"), "S": ("solo asistencia",) * 2, "N": ("ausencia", "ausencias")}
@@ -82,9 +82,10 @@ def de_movimiento(m, nombre, url):
     return _aviso(f"{tipo}-{id_}-{fecha}", fecha, "", t, f"{dia(fecha)}, según la Cámara de Diputados.", url)
 
 
-def recientes(avisos, corte):
-    limite = (date.fromisoformat(corte) - timedelta(days=DIAS)).isoformat()
+def recientes(avisos):
+    """Se cuenta desde el último aviso, no desde hoy: así el archivo solo cambia cuando hay algo nuevo."""
     l = sorted(avisos, key=lambda a: (a["f"], a["o"], a["id"]), reverse=True)
+    limite = (date.fromisoformat(l[0]["f"]) - timedelta(days=DIAS)).isoformat() if l else ""
     return [a for i, a in enumerate(l) if i < MINIMO or a["f"] >= limite]
 
 
@@ -100,7 +101,7 @@ def rss(titulo, texto, pagina, propia, avisos):
             + "</channel></rss>\n")
 
 
-def armar(datos, filas, corte, votaciones, gente, leyes, nombre, sitio):
+def armar(datos, filas, votaciones, gente, leyes, nombre, sitio):
     """{ruta: rss} de cada tema, ley y diputación."""
     vistos, por = detectados(datos), {}
     registros = almacen.leer(datos / "iniciativas.jsonl")
@@ -117,7 +118,7 @@ def armar(datos, filas, corte, votaciones, gente, leyes, nombre, sitio):
 
     def pon(tipo, k, titulo, texto, pagina, avisos):
         ruta = f"avisos/{tipo}/{k}.xml"
-        salida[ruta] = rss(titulo, texto, sitio + pagina, sitio + ruta, recientes(avisos, corte))
+        salida[ruta] = rss(titulo, texto, sitio + pagina, sitio + ruta, recientes(avisos))
 
     for t in temas.reglas():
         pon("tema", t["clave"], t["nombre"], "Iniciativas nuevas y resueltas de este tema en la Cámara de Diputados. Clasificación de RastroMX, no oficial.",
