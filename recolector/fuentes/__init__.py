@@ -1,6 +1,6 @@
 """Registro de fuentes. Agregar una = un archivo con NOMBRE, bajar() y revisar()."""
-from . import gaceta, ine_secciones, leyes_federales, sitl_asistencias, sitl_comisiones, sitl_dictamenes, sitl_diputados, sitl_iniciativas, sitl_minutas, sitl_movimientos, sitl_proposiciones, sitl_sesiones, sitl_votaciones, sitl_votos
+from . import gaceta, gaceta_textos, ine_secciones, leyes_federales, sitl_asistencias, sitl_comisiones, sitl_dictamenes, sitl_diputados, sitl_iniciativas, sitl_minutas, sitl_movimientos, sitl_proposiciones, sitl_sesiones, sitl_votaciones, sitl_votos
 
-FUENTES = {m.NOMBRE: m for m in (sitl_iniciativas, gaceta, sitl_diputados, sitl_movimientos, sitl_votaciones, sitl_votos, sitl_minutas, sitl_proposiciones, sitl_sesiones, sitl_asistencias, sitl_dictamenes,
+FUENTES = {m.NOMBRE: m for m in (sitl_iniciativas, gaceta, gaceta_textos, sitl_diputados, sitl_movimientos, sitl_votaciones, sitl_votos, sitl_minutas, sitl_proposiciones, sitl_sesiones, sitl_asistencias, sitl_dictamenes,
                                    sitl_comisiones, leyes_federales, ine_secciones)}
 DIARIAS = [n for n, m in FUENTES.items() if not getattr(m, "OCASIONAL", False)]
