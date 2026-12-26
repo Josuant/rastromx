@@ -2,6 +2,8 @@
 
 Mismos campos que ya usa el sitio, pero sin recortes. Las reglas de título y tema
 vienen de gen_index6.py (Hermes) para que lo ya publicado no cambie de sentido.
+La sinopsis se queda en datos/: publicarla triplicaría el peso de la página y
+cambiaría lo que encuentra la búsqueda.
 """
 import argparse
 import json
@@ -15,7 +17,7 @@ from .texto import limpio
 
 PARTIDOS = {"MORENA", "PAN", "PRI", "PVEM", "PT", "MC"}
 ORIGEN = {"Senadores": "Senador", "Ejecutivo": "Ejecutivo", "Congresos Locales": "Congreso Local",
-          "Diversos Grupos": "Diversos Grupos"}
+          "Diversos Grupos": "Diversos Grupos", "IND": "Independiente"}
 TEMAS = {
     "ley del impuesto especial sobre produccion y servicios": "IEPS",
     "impuesto especial sobre produccion y servicios": "IEPS",
@@ -80,19 +82,19 @@ def tema(t):
 def fila(i, r, correcciones):
     r = {**r, **correcciones.get(r["clave"], {})}
     partido = r["origen"] if r["origen"] in PARTIDOS else ""
-    com = r["comisiones"][0] if r["comisiones"] else ""
-    base = nf(" ".join([r["titulo"], r["autor"], " ".join(r["comisiones"]), r["origen"]]), 400)
+    # El SITL a veces deja «e» en lugar de la comisión: se publica vacía
+    com = next((c for c in r["comisiones"] if len(c) >= 5), "")
+    base = nf(" ".join([r["titulo"], r["autor"], com, r["origen"]]), 400)
     siglas = " ".join(s for k, s in SIGLAS.items() if k in base)
     return {
         "id": i,
         "n": r["expediente"] + ".pdf" if r["expediente"] else "",
         "nseq": r["expediente"].split("/")[-1].split("-")[0] if r["expediente"] else "",
-        "k": r["clave"],
         "td": r.get("td") or titulo_descriptivo(r["titulo"]), "t": r["titulo"], "tc": tema(r["titulo"]),
         "a": r["autor"] or r["origen"], "p": partido, "or": "" if partido else ORIGEN.get(r["origen"], r["origen"]),
-        "c": com, "cs": r["comisiones"][1:], "s": r["estatus"], "sf": r["estatus_fecha"] or "", "f": r["fecha"] or "",
-        "u": r["pdf_url"] or r["gaceta_url"], "ga": r["gaceta_url"],
-        "w": limpio(siglas + " " + base), "ws": r["sinopsis"],
+        "c": com, "s": r["estatus"], "f": r["fecha"] or "",
+        "u": r["pdf_url"], "ga": r["gaceta_url"],
+        "w": limpio(siglas + " " + base),
     }
 
 
