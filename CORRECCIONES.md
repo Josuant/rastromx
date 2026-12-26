@@ -268,3 +268,10 @@ No cambia conteos, filtros ni orden.
 Las 12 pestañas se agrupan en Iniciativas, Diputados, Otros asuntos y Señales.
 Al elegir un grupo se abre su primera sección y las demás quedan en una segunda
 fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
+
+## 28. Avisos (26/12/2026)
+
+- **Botón «Seguir»** en cada tema, ley y diputación: da un enlace RSS, sin correo ni registro.
+- **Qué avisa**: iniciativas nuevas, aprobadas, desechadas y retiradas; en las diputaciones, también sus votos por día y sus licencias.
+- **Archivos nuevos** en `avisos/`, que se rehacen con cada actualización. Un aviso no se repite aunque cambie la clave de la iniciativa.
+- No cambian datos, conteos, filtros ni orden.
