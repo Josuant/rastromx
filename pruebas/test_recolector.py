@@ -584,6 +584,24 @@ def test_movimientos_publicados(tmp_path):
     assert [(m[1], m[2], m[6]) for m in r] == [("protesta", "", "Paz Ana"), ("licencia", "7", "Sol Luz")]     # la repetida, una vez
 
 
+# --- Páginas para la vista previa de los enlaces --------------------------------------------
+def test_pagina_de_enlace_no_deja_pasar_codigo():
+    p = publicar.pagina_enlace('Ley "A" <script>x</script>', "B & C", "?ficha=a%2Fb")
+    assert "<script>x" not in p and "&quot;A&quot;" in p and "B &amp; C" in p
+    assert p.count("<script>") == 1 and 'location.replace("../?ficha=a%2Fb")' in p
+
+
+def test_enlaces_de_claves_viejas_siguen_sirviendo(tmp_path):
+    almacen.guardar(tmp_path / "diputados.jsonl", [{"clave": "7", "entidad": "Jalisco"}])
+    almacen.guardar(tmp_path / "leyes.jsonl", [{"clave": "lgs", "nombre": "Ley General de Salud"}])
+    filas = [{"k": "1PO1/0157-1PO1-24~96b086", "kp": ["SP-abc"], "n": "", "t": "Título", "a": "Paz Ana", "p": "MC", "f": "2024-10-02"}]
+    votos = {"v": [{"id": "9", "a": "Decreto", "f": "2024-10-03", "t": [3, 1, 1, 1, 2, 8]}]}
+    r = publicar.armar_enlaces(tmp_path, filas, votos, [{"id": "7", "n": "Paz Sol Ana Luz"}])
+    assert set(r) == {"i/1PO1_0157-1PO1-24~96b086.html", "i/SP-abc.html", "v/9.html", "d/7.html", "l/lgs.html"}
+    assert r["i/SP-abc.html"] == r["i/1PO1_0157-1PO1-24~96b086.html"] and "02/10/2024" in r["i/SP-abc.html"]
+    assert "3 a favor, 1 en contra, 1 abstención y 3 sin votar" in r["v/9.html"] and "Ana Luz Paz Sol" in r["d/7.html"]
+
+
 # --- Leyes federales -----------------------------------------------------------------
 def test_lee_leyes():
     l = {r["clave"]: r for r in ley.leer_pagina((MUESTRAS / "leyes.html").read_text(encoding="utf-8"))}

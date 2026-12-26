@@ -11,7 +11,9 @@ import re
 import sys
 import unicodedata
 from collections import Counter
+from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from . import almacen, cruces
 from .fuentes.sitl_dictamenes import numero
@@ -306,15 +308,72 @@ def armar_leyes(datos, filas):
             for r in leyes]
 
 
+SITIO = "https://josuant.github.io/rastromx/"
+
+
+def pagina_enlace(titulo, detalle, destino):
+    """Página mínima para que WhatsApp, X y otros muestren de qué trata un enlace; al abrirla lleva al sitio.
+
+    Solo lleva datos que no cambian de un día a otro: esas apps guardan la vista previa por mucho tiempo.
+    """
+    t, d, u = (escape(x, quote=True) for x in (titulo, detalle, "../" + destino))
+    return ('<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+            f'<title>{t} | RastroMX</title><meta name="description" content="{d}">'
+            f'<meta property="og:type" content="article"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">'
+            f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">'
+            f'<meta property="og:image" content="{SITIO}vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            '<meta name="twitter:card" content="summary_large_image">'
+            f'<script>location.replace({json.dumps("../" + destino)})</script></head><body><p><a href="{u}">{t}</a></p></body></html>\n')
+
+
+def nombre_natural(n):
+    """Igual que el sitio: el SITL escribe primero los apellidos; con otra cantidad de palabras no se adivina."""
+    w = n.split()
+    return " ".join([*w[2:], *w[:2]]) if len(w) in (3, 4) else n
+
+
+def fecha_mx(f):
+    return "/".join(reversed(f.split("-"))) if f else ""
+
+
+def armar_enlaces(datos, filas, votaciones, personas):
+    """{ruta: página} de cada iniciativa, votación, diputación y ley. Las claves viejas conservan la suya."""
+    salida = {}
+    for f in filas:
+        k = f.get("k") or f["n"].split("/")[-1][:-4]
+        de = " · ".join(x for x in (f.get("a"), f.get("p")) if x)
+        pag = pagina_enlace(corta(f.get("td") or f["t"], 150), f"Iniciativa presentada el {fecha_mx(f['f'])}. Proponente: {de}. "
+                            "Su trámite, documentos y votación.", "?ficha=" + quote(k, safe=""))
+        for c in [k, *f.get("kp", [])]:
+            salida[f"i/{c.replace('/', '_')}.html"] = pag
+    for v in votaciones["v"]:
+        t = v["t"]
+        salida[f"v/{v['id']}.html"] = pagina_enlace(
+            corta("Votación: " + v["a"], 150), f"{fecha_mx(v['f'])}. {t[0]} a favor, {t[1]} en contra, {t[2]} "
+            f"{'abstención' if t[2] == 1 else 'abstenciones'} y {t[3] + t[4]} sin votar. Cómo votó cada quien.", "?voto=" + quote(v["id"]))
+    natural = {d["clave"]: d for d in almacen.leer(datos / "diputados.jsonl")}
+    for p in personas:
+        d = natural.get(p["id"])
+        lugar = f", {d['entidad']}" if d else ""
+        salida[f"d/{p['id']}.html"] = pagina_enlace(
+            nombre_natural(p["n"]), f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"])
+    for r in almacen.leer(datos / "leyes.jsonl"):
+        salida[f"l/{r['clave']}.html"] = pagina_enlace(
+            r["nombre"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(r["clave"]))
+    return salida
+
+
 def archivos(datos):
     """Todo lo que el sitio necesita: {ruta: texto}, más las filas y el corte."""
     filas, corte = armar(datos)
     registros = almacen.leer(datos / "iniciativas.jsonl")
     votaciones = armar_votaciones(datos, registros)
+    gente = armar_diputados(datos, votaciones["v"])
     salida = {"datos.js": texto_datos(filas, corte), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
-              "diputados.json": js(armar_diputados(datos, votaciones["v"])) + "\n",
+              "diputados.json": js(gente) + "\n",
               "secciones.json": js(armar_secciones(datos)) + "\n",
               "leyes.json": js(armar_leyes(datos, filas)) + "\n"}
+    salida.update(armar_enlaces(datos, filas, votaciones, gente["p"]))
     exhortos, textos = armar_exhortos(datos)
     salida["exhortos.json"] = js(exhortos) + "\n"
     for i, g in enumerate(textos):

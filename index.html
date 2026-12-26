@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RastroMX — investiga el Congreso con datos verificables</title>
 <meta name="description" content="Buscador de iniciativas de la Cámara de Diputados de México (LXVI). Datos del SITL con enlace a los documentos oficiales.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">
+<meta property="og:title" content="RastroMX: qué hace la Cámara de Diputados">
+<meta property="og:description" content="Busca una iniciativa, una ley, una votación o a quien te representa. Datos oficiales, con enlace a cada documento.">
+<meta property="og:image" content="https://josuant.github.io/rastromx/vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 16h16' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='8' cy='16' r='5.5' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='24' cy='16' r='7.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preload" href="fuentes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -1049,7 +1054,7 @@ function openFicha(r){
   document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   document.getElementById('fichaClose').focus({preventScroll:true});
-  document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,BASE_URL+'?ficha='+encodeURIComponent(claveDe(r)),tit); });
+  document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,enlaceA('i',claveDe(r)),tit); });
   var cp=document.getElementById('copyCita');
   if(cp)cp.addEventListener('click',function(){
     navigator.clipboard.writeText(cita).then(function(){
@@ -1561,7 +1566,7 @@ function votoHTML(v,abierto,actual){
     (!d?'<p>Sin iniciativa ligada: el SITL no la identifica con claridad.</p>':'')+
     (otras.length?'<h4>'+(actual?'Las otras del dictamen':otras.length===1?'Iniciativa del dictamen':'Iniciativas del dictamen')+'</h4>'+otras.map(ontaFila).join(''):'')+
     '<div class="pv"><button type="button" class="mas" data-pv="'+esc(v.id)+'">Ver el voto de cada diputado</button></div>'+
-    '<p class="acc"><button type="button" class="mas" data-lv="'+esc(v.id)+'">'+ROTULO_ENLACE+'</button><button type="button" class="mas" data-iv="'+esc(v.id)+'">Insertar en tu sitio</button></p>'+
+    '<p class="acc"><button type="button" class="mas" data-lv="'+esc(v.id)+'">'+ROTULO_ENLACE+'</button><button type="button" class="mas" data-tv="'+esc(v.id)+'">'+ROTULO_IMG+'</button><button type="button" class="mas" data-iv="'+esc(v.id)+'">Insertar en tu sitio</button></p>'+
     '<p><a href="https://sitl.diputados.gob.mx/LXVI_leg/estadistico_votacionnplxvi.php?votaciont='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener">Ver la votación en el SITL</a></p></div></details>';
 }
 function verVotaciones(terms){
@@ -1851,7 +1856,7 @@ function fichaDip(p,panel){
       exhDe(p)+
       (p.e?'<div class="ficha-sec"><h3>Contacto y elección de 2027</h3><ul>'+(p.m?'<li>Correo oficial: <a href="mailto:'+esc(p.m)+'">'+esc(p.m)+'</a></li>':'')+(p.s?'<li>Suplente: '+esc(p.s)+'</li>':'')+
         '<li><a href="https://eleccionconsecutiva2026-2027.diputados.gob.mx/home" target="_blank" rel="noopener">Consulta si busca reelegirse</a> en la lista oficial de la Cámara</li></ul></div>':'')+
-      '<div class="ficha-links"><button class="fbtnlink" id="linkFicha" type="button">'+ROTULO_ENLACE+'</button><a class="fbtnlink" href="'+SITL_DIP+esc(p.id)+'" target="_blank" rel="noopener">Ficha en el SITL</a></div>'+
+      '<div class="ficha-links"><button class="fbtnlink" id="linkFicha" type="button">'+ROTULO_ENLACE+'</button><button class="fbtnlink" id="tarFicha" type="button">'+ROTULO_IMG+'</button><a class="fbtnlink" href="'+SITL_DIP+esc(p.id)+'" target="_blank" rel="noopener">Ficha en el SITL</a></div>'+
     '</div>';
   var ver=8;
   function lista(){
@@ -1871,9 +1876,10 @@ function fichaDip(p,panel){
   }
   var todas=document.getElementById('vTodas');
   if(todas)todas.addEventListener('click',function(){ saleA('',function(){ document.getElementById('q').value=nn; }); });
+  document.getElementById('tarFicha').addEventListener('click',function(){ tarjetaDip(this,p); });
   var ext=document.getElementById('exTodos');
   if(ext)ext.addEventListener('click',function(){ saleA('exhortos',function(){ document.getElementById('q').value=nn; }); });
-  document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,BASE_URL+'?diputado='+p.id,nn); });
+  document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,enlaceA('d',p.id),nn); });
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   panel.classList.add('open'); panel.scrollTop=0; document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').focus({preventScroll:true});
@@ -1892,7 +1898,8 @@ function clicVoto(ev){
   var b=ev.target.closest('button'); if(!b)return false;
   var d=b.dataset;
   if(d.pv){ porPersona(b.parentNode,d.pv); return true; }
-  if(d.lv){ comparte(b,BASE_URL+'?voto='+d.lv,'Votación en la Cámara de Diputados'); return true; }
+  if(d.lv){ comparte(b,enlaceA('v',d.lv),'Votación en la Cámara de Diputados'); return true; }
+  if(d.tv){ tarjetaVoto(b,votoPorId[d.tv]); return true; }
   if(d.iv){ comparteCodigo(b,'<iframe src="'+BASE_URL+'?voto='+d.iv+'&incrustar=1" title="Votación en la Cámara de Diputados" width="100%" height="620" style="border:0" loading="lazy"></iframe>'); return true; }
   if(d.dip){ if(!fichaAbierta)fichaOrigen=b; openFicha(porDip[d.dip]); return true; }
   if(d.voto){ saleA('votaciones',function(){ VOTO=d.voto; }); return true; }
@@ -1957,12 +1964,53 @@ function bajaImagen(b,d){
     x.textAlign='start'; x.fillStyle=gris; x.font='500 25px "Hanken Grotesk",sans-serif'; nota.forEach(function(t,i){ x.fillText(t,M,yN+i*34); });
     x.fillStyle=tinta; x.font='700 26px "Montserrat Alternates",sans-serif'; x.fillText('RastroMX',M,cv.height-44);
     x.font='500 22px "Hanken Grotesk",sans-serif'; x.fillStyle=gris; x.textAlign='end'; x.fillText(BASE_URL.replace(/^https?:\/\//,'').replace(/(index\.html|\/)$/,''),W-M,cv.height-44);
-    cv.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='rastromx_'+d.arch+(DF.a?'_'+DF.a:'')+'.png'; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); });
+    cv.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='rastromx_'+d.arch+(DF.a&&!d.fija?'_'+DF.a:'')+'.png';
+      function baja(){ a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); }
+      var ar=ROTULO_IMG==='Compartir imagen'&&new File([bl],a.download,{type:'image/png'});
+      if(ar&&navigator.canShare({files:[ar]}))navigator.share({files:[ar]}).catch(function(e){ if(e.name!=='AbortError')baja(); }); else baja();
+    });
   });
 }
 function mediana(l){ l=l.slice().sort(function(a,b){ return a-b; }); var n=l.length; return n?n%2?l[n>>1]:(l[n/2-1]+l[n/2])/2:0; }
 function colorDe(g){ return (LINEAS[g]||{c:'#6f6f6a',t:'#fff',s:'IND'}); }
 var GRUPOS_BAL=['MORENA','PAN','PVEM','PT','PRI','MC'];
+// Tarjetas para compartir: una persona o una votación, con lo mismo que dice su ficha
+function cifrasFig(f,y,l){
+  l.forEach(function(c,i){ var x=i*363; f.push({f:'r',x:x,y:y,w:334,h:5,c:'#111'},{f:'t',x:x-3,y:y+92,t:c[0],s:84,p:700,m:1},{f:'t',x:x,y:y+132,t:c[1],s:25,c:'#565652'},{f:'t',x:x,y:y+164,t:c[2]||'',s:25,c:'#565652'}); });
+}
+function tarjetaDip(b,p){
+  var f=[], L=colorDe(p.g), y=300, c=cuentaDias(p), t=0, x=0, q=p.q||'', n=0, a=0, i, apr=p.ini.filter(function(r){ return r.s==='Aprobada'; }).length;
+  f.push({f:'c',x:34,y:34,r:34,c:L.c},{f:'t',x:34,y:42,t:L.s,s:22,p:700,m:1,a:'middle',c:L.t},{f:'t',x:86,y:28,t:GRUPO[p.g]||p.g,s:28,p:700},{f:'t',x:86,y:62,t:lugarDe(p),s:25,c:'#565652'});
+  cifrasFig(f,108,[[p.tot?p.pct+'%':'–','de las votaciones sin votar','('+p.aus+' de '+p.tot+')'],[mil(p.x.length),p.x.length===1?'vez votó distinto':'veces votó distinto','a su grupo'],[mil(p.ini.length),p.ini.length===1?'iniciativa a su nombre,':'iniciativas a su nombre,',mil(apr)+(apr===1?' aprobada':' aprobadas')]]);
+  DIAS.forEach(function(d){ t+=c[d[0]]||0; });
+  if(t){
+    y+=48; f.push({f:'t',x:0,y:y,t:'Qué registró la Cámara los días en que no votó',s:27,p:700}); y+=20;
+    f.push({f:'r',x:0,y:y,w:1060,h:40,c:'#111'},{f:'r',x:3,y:y+3,w:1054,h:34,c:'#fff'});
+    DIAS.forEach(function(d){ var w=(c[d[0]]||0)/t*1054; if(w&&d[2])f.push({f:'r',x:3+x,y:y+3,w:w,h:34,c:d[2]}); x+=w; }); y+=76;
+    DIAS.forEach(function(d){ var k=c[d[0]]; if(!k)return; f.push({f:'r',x:0,y:y-18,w:20,h:20,c:'#111'},{f:'r',x:2,y:y-16,w:16,h:16,c:d[2]||'#fff'},{f:'t',x:32,y:y,t:d[1]+': '+mil(k),s:25}); y+=36; });
+  }
+  for(i=0;i<q.length;i++)if(q[i]!=='.'){ n++; if(q[i]==='A'||q[i]==='C')a++; }
+  if(n){
+    y+=34; f.push({f:'t',x:0,y:y,t:'Asistió a '+mil(a)+' de '+n+(n===1?' sesión':' sesiones')+' (publicado hasta el '+fmtFecha(DIP.f[0])+')',s:27,p:700}); y+=20; n=0;
+    for(i=q.length-1;i>=0;i--)if(q[i]!=='.'){ var tp=ASIS[q[i]][1]; f.push({f:'r',x:n%50*21.2,y:y+Math.floor(n/50)*32,w:18,h:28,c:tp==='a'?'#111':tp==='j'?'#b0b0aa':'#e5007d'}); n++; }
+    y+=Math.ceil(n/50)*32;
+  }
+  bajaImagen(b,{tit:nombreNatural(p.n),nota:'Toda la legislatura, mientras estuvo en funciones. No votar no siempre es faltar. Fuente: SITL, Cámara de Diputados, consultado el '+fmtFecha(CORTE)+'.',fig:f,w:1060,h:y,arch:plano(p.n).trim().replace(/ /g,'_'),fija:1});
+}
+function tarjetaVoto(b,v){
+  var f=[], t=v.t, y=246;
+  f.push({f:'t',x:0,y:10,t:fmtFecha(v.f)+(v.e?' · '+v.e:''),s:25,c:'#565652'});
+  cifrasFig(f,42,[[mil(t[0]),'a favor'],[mil(t[1]),'en contra'],[mil(t[3]+t[4]),'sin votar',t[2]?'y '+mil(t[2])+(t[2]===1?' abstención':' abstenciones'):'']]);
+  Object.keys(v.g).sort(function(a,b){ return v.g[b][5]-v.g[a][5]; }).forEach(function(g){
+    var n=v.g[g], L=colorDe(g), w=function(k){ return k/n[5]*620; }, a=w(n[0]), c=w(n[1]), s=w(n[2]);
+    f.push({f:'c',x:26,y:y+26,r:26,c:L.c},{f:'t',x:26,y:y+32,t:L.s,s:17,p:700,m:1,a:'middle',c:L.t},{f:'r',x:70,y:y+8,w:620,h:36,c:'#fff'});
+    if(a)f.push({f:'r',x:70,y:y+8,w:a,h:36,c:L.c});
+    if(c){ f.push({f:'r',x:70+a,y:y+8,w:c,h:36,c:L.c}); if(c>8)f.push({f:'r',x:74+a,y:y+12,w:c-8,h:28,c:'#efefec'}); }
+    if(s)f.push({f:'r',x:70+a+c,y:y+8,w:s,h:36,c:'#b0b0aa'});
+    f.push({f:'t',x:712,y:y+35,t:mil(n[0])+' a favor, '+mil(n[1])+' en contra',s:25,p:600}); y+=64;
+  });
+  bajaImagen(b,{tit:v.a.length>210?v.a.slice(0,210).replace(/\s+\S*$/,'')+'…':v.a,nota:'Color lleno, a favor; contorno, en contra; gris, abstención; blanco, sin votar. Fuente: SITL, Cámara de Diputados, consultado el '+fmtFecha(CORTE)+'.',fig:f,w:1060,h:y-8,arch:'votacion_'+v.id,fija:1});
+}
 function notaPer(){ return periodoDe(DF.a)[1]+'. Fuente: SITL, Cámara de Diputados, consultado el '+fmtFecha(CORTE)+'.'; }
 
 function calculaBalance(){
@@ -2318,6 +2366,7 @@ function ponResumen(r){
   vista y ficha. La ficha se identifica por expediente, o por la clave del
   recolector si no tiene; las claves anteriores siguen funcionando. */
 var BASE_URL=location.href.split(/[?#]/)[0];
+var ROTULO_IMG=navigator.canShare&&matchMedia('(pointer:coarse)').matches?'Compartir imagen':'Descargar imagen';
 var ROTULO_ENLACE=navigator.share&&matchMedia('(pointer:coarse)').matches?'Compartir':'Copiar enlace';
 document.getElementById('linkBtn').textContent=ROTULO_ENLACE;
 var CAMPOS=[['q','q'],['partido','fPartido'],['estatus','fStatus'],['comision','fCom'],['desde','fDesde'],['hasta','fHasta']];
@@ -2397,6 +2446,8 @@ function leeURL(){
   leyendoURL=false;
 }
 window.addEventListener('popstate',function(){ if(location.search!==direccion(true))leeURL(); });
+// Página propia de cada cosa: al pegar el enlace, WhatsApp y X muestran de qué trata
+function enlaceA(tipo,k){ return BASE_URL.replace(/[^\/]*$/,'')+tipo+'/'+encodeURIComponent(k.replace(/\//g,'_'))+'.html'; }
 function comparte(boton,url,titulo){
   if(ROTULO_ENLACE==='Compartir'){ navigator.share({title:titulo,url:url}).catch(function(){}); return; }
   navigator.clipboard.writeText(url).then(function(){
@@ -2407,7 +2458,8 @@ document.getElementById('linkBtn').addEventListener('click',function(){
   var u=direccion(false);
   // «Qué cambió» sin semana elegida es la más reciente: el enlace fija la que se ve
   if(VISTA==='cambios'&&!SEMANA){ var p=new URLSearchParams(u); p.set('semana',visData.s); u='?'+p; }
-  comparte(this,BASE_URL+u,'RastroMX');
+  var una=/^\?ley=([\w-]+)$/.exec(u), uv=/^\?vista=votaciones&voto=(\d+)$/.exec(u);
+  comparte(this,una?enlaceA('l',una[1]):uv?enlaceA('v',uv[1]):BASE_URL+u,'RastroMX');
 });
 
 /* events */
