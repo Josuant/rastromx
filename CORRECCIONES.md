@@ -160,3 +160,12 @@ listas de votación: la asistencia a sesiones se publica aparte y sí trae el mo
 - Incluyen las de senadores presentadas en la Comisión Permanente, rotuladas como tales.
 - El SITL no les da número: el enlace de cada una sale de su título, proponente y fecha. Si el
   SITL corrige alguno de esos datos, su enlace cambia.
+
+## 18. Licencias y cambios de grupo
+
+- Salen de los movimientos que publica la Cámara. Solo se guardan si los nombres dan los cinco
+  totales de su cuadro oficial.
+- El SITL repite una licencia en dos periodos (31/08/2025): el sitio la muestra una vez, por eso
+  dice 89 licencias y el cuadro oficial 90. En los datos se conservan ambas.
+- Dos movimientos no traen fecha: aparecen como «Sin fecha» y solo en «Toda la legislatura».
+- «Como suplente de…» sale de la columna de suplentes de las licencias, solo si no hay duda.

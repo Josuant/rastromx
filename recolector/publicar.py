@@ -236,7 +236,34 @@ def armar_diputados(datos, votaciones):
             x.update(e=d["entidad"], d=d["distrito_o_circunscripcion"], r=int(d["eleccion"].startswith("mayor")),
                      m=d.get("correo", ""), s=d.get("suplente", ""), k=cargos.get(k, []))
         salida.append(x)
-    return {"v": orden, "f": [s["fecha"] for s in sesiones], "c": [{"id": c["clave"], "n": c["nombre"]} for c in comisiones], "p": salida}
+    return {"v": orden, "f": [s["fecha"] for s in sesiones], "c": [{"id": c["clave"], "n": c["nombre"]} for c in comisiones], "p": salida,
+            "mv": armar_movimientos(datos, salida)}
+
+
+def armar_movimientos(datos, personas):
+    """Los más recientes primero, con el id de la persona si su nombre es el mismo. Cada hecho una vez."""
+    ids = {}
+    for p in personas:
+        ids.setdefault(llano(p["n"]), []).append(p["id"])
+    filas = almacen.leer(datos / "movimientos.jsonl")
+    titular_de = {}
+    for r in filas:
+        if r["tipo"] == "licencia" and r["suplente"]:
+            titular_de.setdefault(llano(r["suplente"]), {})[llano(r["nombre"])] = r["nombre"]
+    salida, vistos = [], set()
+    for r in sorted(filas, key=lambda r: r["fecha"] or "", reverse=True):
+        quien = llano(r["nombre"])
+        k = (r["tipo"], quien, r["fecha"])
+        if r["fecha"] and k in vistos:        # el SITL repite algunos en dos periodos
+            continue
+        vistos.add(k)
+        otro = r["suplente"] if r["tipo"] == "licencia" else ""
+        if r["tipo"] == "protesta" and len(titular_de.get(quien, {})) == 1:
+            otro = next(iter(titular_de[quien].values()))
+        id_ = ids.get(quien, [])
+        salida.append([r["fecha"] or "", r["tipo"], id_[0] if len(id_) == 1 else "", r["nombre"], r["grupo"],
+                       r["grupo_anterior"], otro, r["entidad"]])
+    return salida
 
 
 def titular(s):

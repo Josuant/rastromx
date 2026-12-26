@@ -38,6 +38,7 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/votaciones.jsonl` | Votaciones del Pleno por grupo parlamentario |
 | `datos/votos.jsonl` | Voto de cada persona en cada votación, separado por el grupo al que pertenecía |
 | `datos/proposiciones.jsonl` | Proposiciones con punto de acuerdo: qué piden, qué se aprobó y su trámite |
+| `datos/movimientos.jsonl` | Licencias, protestas, regresos, salidas y cambios de grupo |
 | `datos/sesiones.jsonl` | Sesiones del Pleno con asistencia publicada |
 | `datos/asistencias.jsonl` | Asistencia de cada persona a cada sesión, con el motivo |
 | `datos/comisiones.jsonl` | Comisiones ordinarias: presidencia, secretarías e integrantes |

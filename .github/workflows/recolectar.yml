@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
-      - run: python -m recolector iniciativas diputados dictamenes comisiones leyes sesiones proposiciones
+      - run: python -m recolector iniciativas diputados dictamenes comisiones leyes sesiones proposiciones movimientos
 
   # Cada día: propone los datos nuevos del sitio en un pull request. Nunca escribe en main.
   diario:

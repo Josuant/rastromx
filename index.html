@@ -138,6 +138,15 @@ button.hb:hover span:first-child{text-decoration:underline;text-underline-offset
 .ficha-res{margin:4px 0 20px}
 .ficha-res p{margin-top:5px;font-size:15.5px;line-height:1.5;overflow-wrap:break-word}
 .ficha-res .corto{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+/* ----- movimientos ----- */
+ul.movl{list-style:none;margin:0;padding:0}
+.movl li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:4px 0}
+.movl span{color:var(--tinta2)}
+ul.flujos{display:flex;flex-wrap:wrap;gap:12px 30px;list-style:none;margin:16px 0 14px;padding:0}
+.flujos li{display:flex;align-items:center;gap:7px}
+.flujos b{font:700 22px/1 var(--rotulo);margin-left:5px}
+.movt{max-width:760px}
+.luces button:disabled{opacity:.45;cursor:default}
 /* ----- exhortos ----- */
 .ex{border-bottom:1px solid var(--filete)}
 .exb{width:100%;border:0;background:none;display:grid;grid-template-columns:40px minmax(0,1fr) 110px;gap:4px 18px;text-align:left;padding:13px 0;align-items:start}
@@ -1787,6 +1796,32 @@ var SITL_DIP='https://sitl.diputados.gob.mx/LXVI_leg/curricula.php?dipt=';
 
 /* -- Ficha de una persona -- */
 function cuentaDias(p){ var c={}; Object.keys(p.dia).forEach(function(i){ c[p.dia[i]]=(c[p.dia[i]]||0)+1; }); return c; }
+// Movimientos: [fecha, tipo, id, nombre, grupo, grupo anterior, la otra persona, entidad]
+var MOVS={cambio:['Cambios de grupo','cambio de grupo'],licencia:['Licencias','licencia'],protesta:['Rindieron protesta','protesta'],regreso:['Regresaron','regreso'],salida:['Salieron de funciones','salida']}, balMov='cambio', movVer=8;
+function movTexto(m){
+  var o=m[6]?esc(nombreNatural(m[6])):'';
+  return m[1]==='cambio'?'Pasó de '+esc(GRUPO[m[5]]||m[5])+' a '+esc(GRUPO[m[4]]||m[4]):m[1]==='licencia'?'Pidió licencia'+(o?'. Suplente: '+o:''):
+    m[1]==='protesta'?'Rindió protesta'+(o?' como suplente de '+o:''):m[1]==='regreso'?'Regresó al cargo':'Salió de funciones';
+}
+function movFecha(m){ return m[0]?fmtFecha(m[0]):'Sin fecha'; }
+function movsDe(p){
+  var l=DIP.mv.filter(function(m){ return m[2]===p.id; }); if(!l.length)return '';
+  return '<div class="ficha-sec"><h3>Licencias y cambios de grupo</h3><ul class="movl">'+l.map(function(m){ return '<li><span>'+movFecha(m)+'</span>'+movTexto(m)+'</li>'; }).join('')+'</ul></div>';
+}
+function seccionMovs(){
+  var per=periodoDe(DF.a), l=DIP.mv.filter(function(m){ return !DF.a||m[0]&&m[0]>=per[2]&&m[0]<=per[3]; }), n={}, fl={};
+  if(!l.length)return '';
+  l.forEach(function(m){ n[m[1]]=(n[m[1]]||0)+1; if(m[1]==='cambio'){ var k=m[5]+'>'+m[4]; fl[k]=(fl[k]||0)+1; } });
+  BAL.mov=l; if(!n[balMov])balMov=Object.keys(MOVS).filter(function(k){ return n[k]; })[0];
+  var v=l.filter(function(m){ return m[1]===balMov; });
+  return '<section class="bsec" id="movs"><h2>Quién entró, quién salió y quién cambió de grupo</h2><div class="luces">'+Object.keys(MOVS).map(function(k){ return '<button type="button" data-mov="'+k+'" aria-pressed="'+(k===balMov)+'"'+(n[k]?'':' disabled')+'>'+MOVS[k][0]+' ('+(n[k]||0)+')</button>'; }).join('')+'</div>'+
+    (balMov==='cambio'?'<ul class="flujos">'+Object.keys(fl).sort(function(a,b){ return fl[b]-fl[a]; }).map(function(k){ var g=k.split('>'); return '<li>'+sig(g[0])+'<svg width="26" height="14" viewBox="0 0 26 14" aria-label="a" role="img"><path d="M0 7h23M17 1l6 6-6 6" fill="none" stroke="#111" stroke-width="3"/></svg>'+sig(g[1])+'<b>'+fl[k]+'</b></li>'; }).join('')+'</ul>':'')+
+    '<div class="movt">'+v.slice(0,movVer).map(function(m){ var t='<span><b>'+esc(nombreNatural(m[3]))+'</b>'+movTexto(m)+'</span><em>'+movFecha(m)+'</em>'; return m[2]?'<button type="button" class="fb" data-dip="'+esc(m[2])+'">'+sig(m[4])+t+'</button>':'<div class="fb">'+sig(m[4])+t+'</div>'; }).join('')+'</div>'+
+    '<div class="acc">'+(v.length>movVer?'<button type="button" class="mas" data-movmas="1">Ver más ('+(v.length-movVer)+')</button>':'')+'<button type="button" class="mas" data-movcsv="1">Exportar los '+l.length+' movimientos (CSV)</button></div><p class="ono">Según la Cámara. Una misma persona puede aparecer varias veces.</p></section>';
+}
+function csvMovs(){
+  bajaCSV([['fecha','movimiento','nombre','grupo','grupo_anterior','suplente_o_propietario','entidad','fecha_corte']].concat(BAL.mov.map(function(m){ return [m[0],MOVS[m[1]][1],m[3],m[4],m[5],m[6],m[7],CORTE]; })),'rastromx_movimientos.csv');
+}
 var ASIS={A:['Asistencia','a'],C:['Asistencia por cédula','a'],O:['Comisión oficial','j'],P:['Permiso de la Mesa Directiva','j'],J:['Falta justificada','j'],I:['Inasistencia','i'],V:['No presente en votaciones','i']};
 function asistenciaHTML(p){
   var q=p.q||'', c={}, t=0, d='';
@@ -1808,6 +1843,7 @@ function fichaDip(p,panel){
         '<p>Votaciones del Pleno mientras estuvo en funciones.</p></div>'+
       (p.aus?'<div class="ficha-sec"><h3>'+(p.aus===1?'La votación en que no votó':'Las '+mil(p.aus)+' votaciones en que no votó')+'</h3>'+barraDias(cuentaDias(p))+'<p>Según la lista de asistencia de cada día. El SITL no dice en qué sesión del día fue cada votación.</p></div>':'')+
       asistenciaHTML(p)+
+      movsDe(p)+
       (cs.length?'<div class="ficha-sec"><h3>Comisiones</h3><ul>'+cs.map(function(x){ return '<li>'+esc(DIP.c[x[0]].n)+({P:', <b>preside</b>',S:', secretaría'}[x[1]]||'')+'</li>'; }).join('')+'</ul></div>':'')+
       (p.tot?'<div class="ficha-sec"><h3>Cómo ha votado</h3><div class="vfil"><input id="vBusca" type="search" placeholder="Tema: agua, salud, vivienda…" aria-label="Buscar en sus votos">'+
         '<select id="vTipo" aria-label="Qué votos ver"><option value="">Todos</option><option value="x">Distinto a su grupo</option><option value="F">A favor</option><option value="C">En contra</option><option value="A">Abstención</option><option value="N">Ausente</option></select></div><div id="vLista" aria-live="polite"></div></div>':'')+
@@ -2026,6 +2062,7 @@ function verBalance(){
       '<div class="lienzo" data-g="vias"><svg width="'+b.vias.w+'" height="'+b.vias.h+'" role="img" aria-label="Porcentaje de votaciones sin votar de cada persona, por grupo. La lista completa está en el botón de abajo.">'+svgDe(b.vias.fig)+'<g class="mk">'+marcas(b.vias,hal)+'</g></svg></div><div class="detalle bdet" aria-live="polite"></div>'+
       '<div class="acc">'+bot('vias')+lista('ausencias','Ver la lista completa')+'</div>'+(fuera?'<p class="ono">No se '+(fuera===1?'dibuja a 1 persona':'dibujan '+fuera+' personas')+': sin grupo, o con menos de '+b.min+' votaciones en el periodo.</p>':'')+'</section>':'')+
     seccionDias(b)+
+    seccionMovs()+
     '<section class="bsec"><h2>El Pleno, persona por persona</h2><div class="luces">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===balLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
       '<div class="lienzo" data-g="pleno"><svg width="'+b.pleno.w+'" height="'+b.pleno.h+'" role="img" aria-label="'+b.pleno.n+' de '+DIP.en.length+': '+LUCES[balLuz][0]+'">'+svgDe(b.pleno.fig)+'<g class="mk">'+marcas(b.pleno,hal)+'</g></svg></div><div class="detalle bdet" aria-live="polite"></div>'+
       '<div class="acc">'+bot('pleno')+lista(LUCES[balLuz][4],'Ver la lista completa')+'</div><p class="ono">Agrupadas por partido: no es el asiento real de cada quien. '+(balLuz==='ini'?'Cuentan las iniciativas a su nombre, no aquellas a las que se sumó.':balLuz==='aus'?'No votar no siempre es faltar: arriba está qué registró la Cámara esos días.':'')+'</p></section>'+
@@ -2055,6 +2092,8 @@ document.getElementById('personas').addEventListener('click',function(ev){
     balSel=m&&m.id; pintaSel(l.dataset.g); return;
   }
   if(!b)return;
+  if(b.dataset.mov||b.dataset.movmas){ var nv=movVer; if(b.dataset.mov){ balMov=b.dataset.mov; movVer=8; } else movVer+=30; verBalance(); var fo=b.dataset.mov?document.querySelector('[data-mov="'+balMov+'"]'):document.querySelectorAll('#movs .fb')[nv]; if(fo)fo.focus({preventScroll:true}); return; }
+  if(b.dataset.movcsv){ csvMovs(); return; }
   if(b.dataset.luz){ balLuz=b.dataset.luz; verBalance(); document.querySelector('[data-luz="'+balLuz+'"]').focus({preventScroll:true}); }
   else if(b.dataset.voto)saleA('votaciones',function(){ VOTO=b.dataset.voto; });
   else if(b.dataset.lista){ var a=DF.a; saleA('diputados',function(){ DF.o=b.dataset.lista; DF.a=a; }); }
