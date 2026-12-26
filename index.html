@@ -353,6 +353,13 @@ table.res{width:100%;border-collapse:collapse;table-layout:fixed}
 .ficha-rep .onta:last-child{border-bottom:0}.ficha-rep{margin:18px 0 30px;padding:12px 14px;border:2px solid var(--tinta);border-radius:14px}
 .empty{border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;margin-top:8px}
 .empty h1{font-size:20px}
+.sentido{background:var(--anden);border-radius:22px;padding:20px 24px;margin:12px 0 10px}
+.sentido h2{font:700 20px/1.25 var(--rotulo)}.sentido h2:focus{outline:none}.sentido p{margin:6px 0 12px;max-width:80ch;color:var(--tinta2);font-size:14.5px}.sentido p b{color:var(--tinta)}
+.sen-cab{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.sentido ol{list-style:none;margin:0;padding:0}.sentido li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #c9c9c3}
+.sentido li span{font-size:14px;color:var(--tinta2)}.sentido li b{color:var(--tinta)}.sentido li b.Aprobada{color:var(--aprobada-tx)}
+.sentido .t-tit{-webkit-line-clamp:2}.sentido .sen-res{margin:4px 0;font-size:14.5px;color:var(--tinta);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sentido .sen-res:empty{min-height:1.45em}
+@media(max-width:767px){.sentido{padding:16px;margin-left:-6px;margin-right:-6px}.sentido li{grid-template-columns:36px minmax(0,1fr);gap:10px}}
 .v-propia .empty h1,.v-congeladora .empty h1,.v-cambios .empty h1{font-size:18px}
 .empty .hint{margin-top:6px;max-width:70ch}
 
@@ -555,7 +562,7 @@ button.fbtnlink{background:#fff}
 .tfe{display:none}
 @media(max-width:767px){.v-cambios .tfe{display:inline}}
 .salta{position:absolute;left:16px;top:-80px;z-index:90;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:20px;font-weight:700}.salta:focus{top:10px}
-#stats:focus{outline:none}#stats{scroll-margin-top:110px}
+#stats .mas{padding:3px 0}.sen-cab .mas{flex:none}.sentido p a{display:inline-block;padding:3px 0}#stats:focus{outline:none}#stats{scroll-margin-top:110px}
 .glo{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;min-height:24px;cursor:help}
 #gloCaja{position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 24px));border:3px solid var(--tinta);border-radius:16px;padding:14px 16px;background:#fff;color:var(--tinta);font:400 15px/1.45 var(--texto);text-align:left;white-space:normal}
 #gloCaja a{display:inline-block;padding:8px 0 2px;font-weight:700}
@@ -639,6 +646,12 @@ button.fbtnlink{background:#fff}
       <button class="csvbtn" id="linkBtn" type="button">Copiar enlace</button>
       <button class="csvbtn" id="csvBtn" type="button">Exportar CSV (<span id="csvN">0</span>)</button>
     </div>
+    <div class="empty" id="empty" style="display:none">
+      <h1>Sin resultados</h1>
+      <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
+      <button type="button" class="mas" id="limpiaVacio">Limpiar búsqueda y filtros</button>
+    </div>
+    <section class="sentido" id="sentido" aria-labelledby="sentidoTit" hidden></section>
     <table class="res" id="res">
       <thead><tr><th class="c-lin">Partido</th><th class="c-ini">Iniciativa</th><th class="c-com">Comisión</th><th class="c-fec">Presentada</th><th class="c-exp"><button type="button" class="glo" data-g="expediente">Expediente</button></th><th class="c-ava">Recorrido</th></tr></thead>
       <tbody></tbody>
@@ -647,11 +660,6 @@ button.fbtnlink{background:#fff}
     <div id="personas" hidden></div>
     <p class="marca">Fuente: SITL, Cámara de Diputados, consultado el <span class="corte"></span>. <a id="marcaUrl" href="https://josuant.github.io/rastromx/" target="_blank" rel="noopener">Ver en RastroMX</a></p>
     <p class="tope" id="tope" hidden></p>
-    <div class="empty" id="empty" style="display:none">
-      <h1>Sin resultados</h1>
-      <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
-      <button type="button" class="mas" id="limpiaVacio">Limpiar búsqueda y filtros</button>
-    </div>
   </div>
 </main>
 
@@ -670,8 +678,8 @@ button.fbtnlink{background:#fff}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx24"></script>
-<script src="votaciones.js?v=rmx24"></script>
+<script src="datos.js?v=rmx25"></script>
+<script src="votaciones.js?v=rmx25"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -911,9 +919,68 @@ function src(){
   pintaVista();
   renderPan(VISTA?[]:res,terms);
   renderRows(res,terms);
+  pintaSentido(res);
   renderActiveFilters();
   guardaURL(false);
 }
+
+/* ---- RELACIONADAS POR SIGNIFICADO ----
+  Va aparte de los resultados: no cambia su conteo, su orden ni el CSV. Solo se
+  descarga y calcula si alguien lo pide (significado/buscar.js). */
+var SENTIDO=false, senLista=null, senMas=false, senDe='', senEspera=0;
+function puedeSentido(){ return !VISTA&&!esPaq()&&/[a-zñ]{3}/.test(F.q.replace(/\b\S*\d\S*/g,'')); }
+function cargaSentido(){
+  if(senLista)return senLista;
+  var v='?v='+CORTE.replace(/-/g,'');
+  function pide(f,como){ return fetch('significado/'+f+v).then(function(x){ if(!x.ok)throw 0; return x[como](); }); }
+  senLista=Promise.all([pide('palabras.txt','text'),pide('palabras.bin','arrayBuffer'),pide('coloquial.txt','text'),pide('iniciativas.bin','arrayBuffer'),
+    new Promise(function(si,no){ var e=document.createElement('script'); e.src='significado/buscar.js'+v; e.onload=si; e.onerror=no; document.head.appendChild(e); })
+  ]).then(function(x){ SIGNIFICADO.prepara(x[0],x[1],x[2],x[3]); if(SIGNIFICADO.total()!==DATOS.length)throw 0; });
+  senLista.catch(function(){ senLista=null; });
+  return senLista;
+}
+function pintaSentido(res){
+  var el=document.getElementById('sentido'), q=document.getElementById('q').value.trim();
+  clearTimeout(senEspera);
+  if(!puedeSentido()){ el.hidden=true; el.innerHTML=''; return; }
+  if(!SENTIDO){
+    el.hidden=!!res.length;
+    el.innerHTML=res.length?'':'<h2 id="sentidoTit">¿Lo dirías de otra forma?</h2><p>También podemos buscar iniciativas del mismo tema, aunque usen otras palabras. Baja unos 6 MB, una sola vez.</p><button type="button" class="csvbtn" data-sen="si">Buscar por significado</button>';
+    return;
+  }
+  var de=JSON.stringify([F,LEY&&LEY.k]); if(de!==senDe){ senDe=de; senMas=false; }
+  el.hidden=false;
+  if(!document.getElementById('sentidoLis'))el.innerHTML='<div class="sen-cab"><h2 id="sentidoTit">Relacionadas por significado</h2><button type="button" class="mas" data-sen="no">Ocultar</button></div><div id="sentidoLis" role="status"><p>Buscando…</p></div>';
+  senEspera=setTimeout(function(){
+    cargaSentido().then(function(){ if(SENTIDO&&senDe===de)listaSentido(res,q); },function(){
+      if(senDe===de)document.getElementById('sentidoLis').innerHTML='<p>No se pudo cargar. Revisa tu conexión.</p><button type="button" class="mas" data-sen="si">Intentar de nuevo</button>'; });
+  },250);
+}
+function listaSentido(res,q){
+  var el=document.getElementById('sentidoLis'); if(!el)return;
+  var x=SIGNIFICADO.busca(q), ya=new Set(res), qq=F.q, l=[];
+  if(x){
+    F.q='';                                   // los demás filtros sí aplican
+    for(var i=0;i<Math.min(x.orden.length,qq?3000:0)&&l.length<20;i++){ var r=DATOS[x.orden[i]]; if(!ya.has(r)&&fiOk(r))l.push(r); }
+    F.q=qq;
+  }
+  if(!l.length){ el.innerHTML='<p>'+(x?'No hay otras con estos filtros.':'No reconocimos estas palabras. Prueba con otras.')+'</p>'; return; }
+  var n=senMas?l.length:Math.min(5,l.length);
+  el.innerHTML='<p>'+(x.terminos.length?'También comparamos con: <b>'+esc(x.terminos.join(', '))+'</b>. ':'')+'La lista es automática y puede equivocarse. No cuenta en los resultados ni en el CSV. <a href="metodologia.html#significado">Cómo se hace</a></p>'+
+    '<ol>'+l.slice(0,n).map(function(r){
+      return '<li>'+siglas(r.p,r.or)+'<div><button type="button" class="t-tit" data-id="'+r.id+'">'+esc(r.td||r.t)+'</button><p class="sen-res" data-k="'+esc(claveDe(r))+'"></p>'+
+        '<span>'+fmtFecha(r.f)+' · '+esc(r.c||'Sin comisión')+' · <b class="'+(r.s||'Pendiente')+'">'+esc(r.s||'Pendiente')+'</b></span></div></li>';
+    }).join('')+'</ol>'+(n<l.length?'<button type="button" class="mas" data-sen="mas">Ver '+(l.length-n)+' más</button>':'');
+  // Los títulos suelen ser genéricos: el resumen oficial dice de qué trata cada una
+  el.querySelectorAll('.sen-res').forEach(function(p){ pideResumen(p.dataset.k).then(function(t){ p.textContent=t; },function(){}); });
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-sen],#porSentido,#sentido .t-tit'); if(!b)return;
+  if(b.classList.contains('t-tit')){ fichaOrigen=b; openFicha(DATOS[+b.dataset.id]); return; }
+  if(b.dataset.sen==='mas'){ senMas=true; listaSentido(lisT,document.getElementById('q').value.trim()); var t=document.querySelectorAll('#sentido .t-tit')[5]; if(t)t.focus({preventScroll:true}); return; }
+  SENTIDO=b.dataset.sen!=='no'; document.getElementById('sentido').innerHTML=''; src();
+  var h=document.getElementById(SENTIDO?'sentidoTit':'q'); if(SENTIDO&&h)h.tabIndex=-1; if(h)h.focus({preventScroll:!SENTIDO});
+});
 
 // Resalta lo encontrado comparando sin acentos y pintando el texto original.
 function hl(t,terms){
@@ -988,7 +1055,7 @@ function renderRows(res,terms){
     emptyHint.textContent=mensaje || (activos.length
       ? ('Quita '+activos.join(', ')+': hay más resultados sin esos filtros.')
       : 'Ajusta la búsqueda o los filtros.');
-    setCsv(null,true);
+    setCsv(0,true);
     return;
   }
   empty.style.display='none';
@@ -1203,7 +1270,8 @@ function renderStats(res,terms){
     : VISTA==='congeladora' ? 'las más antiguas primero'
     : F.q ? 'por relevancia' : 'los más recientes primero';
   document.getElementById('stats').innerHTML=
-    '<b>'+mil(res.length)+(res.length===1?' resultado':' resultados')+'</b> de '+mil(DATOS.length)+', '+orden+(F.q.indexOf(' ')>0&&!/["“”«»]/.test(F.q)&&!esPaq()&&res.length?'. <button type="button" class="mas" id="exacta">Buscar la frase exacta</button>':'');
+    '<b>'+mil(res.length)+(res.length===1?' resultado':' resultados')+'</b> de '+mil(DATOS.length)+', '+orden+(F.q.indexOf(' ')>0&&!/["“”«»]/.test(F.q)&&!esPaq()&&res.length?'. <button type="button" class="mas" id="exacta">Buscar la frase exacta</button>':'')+
+    (puedeSentido()&&!SENTIDO&&res.length?(F.q.indexOf(' ')>0&&!/["“”«»]/.test(F.q)?' · ':'. ')+'<button type="button" class="mas" id="porSentido">Buscar por significado</button>':'');
   document.getElementById('csvN').textContent=res.length;
 }
 
@@ -2459,10 +2527,13 @@ var PROPIAS={balance:{ver:verBalance,pinta:pintaBalance,csv:csvDiputados},votaci
   Sinopsis del SITL, sin editar. Vive en 64 archivos chicos y se baja al abrir la ficha. */
 var resCache={};
 function grupoDe(k){ var h=0; for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%65521; return h%64; }
-function ponResumen(r){
-  var k=claveDe(r), g=grupoDe(k);
+function pideResumen(k){
+  var g=grupoDe(k);
   resCache[g]=resCache[g]||fetch('resumenes/'+g+'.json?v='+CORTE.replace(/-/g,'')).then(function(x){ if(!x.ok)throw 0; return x.json(); });
-  resCache[g].then(function(m){ pon(m[k]||''); },function(){ delete resCache[g]; pon(null); });
+  return resCache[g].then(function(m){ return m[k]||''; },function(e){ delete resCache[g]; throw e; });
+}
+function ponResumen(r){
+  pideResumen(claveDe(r)).then(pon,function(){ pon(null); });
   function pon(t){
     var el=document.getElementById('resumen'); if(!el||fichaAbierta!==r)return;
     if(!t){ el.textContent=t===null?'No se pudo cargar. Revisa tu conexión y vuelve a abrir la ficha.':'El SITL aún no lo publica.'; return; }
@@ -2504,6 +2575,7 @@ function direccion(conFicha){
   if(VISTA&&MOV)p.set('tipo',MOV);
   if(LEY&&!PROPIAS[VISTA])p.set('ley',LEY.k);
   CAMPOS.forEach(function(c){ var v=document.getElementById(c[1]).value.trim(); if(v)p.set(c[0],v); });
+  if(SENTIDO&&puedeSentido())p.set('significado','1');
   if(VISTA==='votaciones'&&VOTO)p.set('voto',VOTO);
   if(VISTA==='exhortos'){ if(EXG)p.set('grupo',EXG); if(EXA)p.set('exhorto',EXA); }
   if(VISTA==='minutas'&&MIA)p.set('minuta',MIA);
@@ -2550,6 +2622,7 @@ function leeURL(){
   if(VISTA==='exhortos'){ EXG=p.get('grupo')||''; EXA=p.get('exhorto')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='minutas'){ MIA=p.get('minuta')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='balance')DF.a=p.get('anio')||'';
+  SENTIDO=p.get('significado')==='1';
   if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||''};
   src();
   var k=p.get('ficha'), r=k&&buscaClave(k), av=document.getElementById('aviso');

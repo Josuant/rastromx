@@ -1,0 +1,123 @@
+# Habla común = términos de las iniciativas. Una regla por renglón.
+# A la izquierda, «|» separa opciones, «+» pide que estén todas y «*» acepta cualquier final.
+# Se editan aquí mismo; no hay que publicar de nuevo los datos.
+# Vivienda
+renta+cara|renta+casa|renta+subi*|renta+alta|rentas+altas|casero|casera|inquilino|rentar = arrendamiento, alquiler, arrendatario
+desaloj*|sacar+casa|echar+casa = desalojo, arrendamiento
+comprar+casa|casa+propia|hipoteca = crédito, vivienda, adquisición, infonavit
+# Servicios
+recibo+luz|subi*+luz|cara+luz|luz+cara|pagar+luz|cobro+luz|tarifa+luz = tarifas eléctricas, suministro básico, energía eléctrica
+apagon|va+luz|fue+luz|sin+luz = interrupción, suministro eléctrico
+falta+agua|sin+agua|hay+agua|cortan+agua|cae+agua = derecho humano al agua, acceso, suministro de agua, consumo doméstico
+bache|baches = conservación, mantenimiento, carreteras, infraestructura vial
+internet+lento|sin+internet|va+internet|falla+internet = servicio de internet, telecomunicaciones, calidad del servicio, usuarios
+gasolina+cara|subi*+gasolina|gasolinazo = precio, combustibles, ieps, gasolina
+robar+gasolina|roban+gasolina|huachicol = sustracción ilícita, hidrocarburos
+gas+caro = precio, gas lp
+# Trabajo
+corrieron|correr+trabajo|corren+trabajo|despidieron|despido = despido injustificado, indemnización, trabajador
+jefe|patron = patrones, personas empleadoras, trabajadores
+horas+extra = tiempo extraordinario, jornada
+no+pagan+sueldo|salario+bajo|mal+pagado|gana+poco|ganar+mas|sueldo+bajo = salario mínimo, remuneración
+vacaciones = vacaciones, días de descanso
+home+office|trabajar+casa = teletrabajo
+acoso+trabajo|jefe+acosa = hostigamiento, acoso laboral
+repartidor|repartidores|uber|didi|rappi = plataformas digitales, trabajo, reparto
+trabajadora+casa|empleada+casa|muchacha = personas trabajadoras del hogar
+jubilar|jubilarse|jubilacion|retirarse = pensión, jubilación, cesantía, edad avanzada
+afore = subcuenta de retiro, ahorro
+ambulante|vende+calle|venden+calle|vendedor+calle|puesto+calle = comercio ambulante, vía pública, personas trabajadoras no asalariadas
+campesino|jornalero|jornaleros = personas trabajadoras del campo, jornaleros agrícolas
+ganan+menos|gana+menos|misma+paga = brecha salarial, igualdad salarial
+# Dinero
+banco+cobr*|cobros+banco|cajero+cobra|cajeros+cobran|comision+cajero = comisiones, instituciones de crédito, cajeros automáticos
+clonar+tarjeta|clonaron+tarjeta|robaron+tarjeta|hackearon = clonación, tarjetas de crédito, fraude, usurpación, identidad
+cobranza|cobradores = despachos de cobranza, extrajudicial
+buro = historial crediticio, sociedades de información crediticia
+estafa|estafaron|fraude|transa = fraude, engaño
+remesa|remesas|mandan+dinero|manda+dinero = remesas, migrantes
+changarro|negocio+chico|negocito|pyme = micro pequeñas medianas empresas
+impuesto+sueldo = impuesto sobre la renta, salarios
+apuesta|apuestas|casino = juegos y sorteos, apuestas
+# Familia
+ex+pension|ex+paga|pension+hijo|papa+paga|padre+paga|manutencion = pensión alimenticia, deudor alimentario, obligaciones alimentarias
+quitar+hijo|quitaron+hijo|custodia = guarda y custodia, patria potestad, violencia vicaria
+divorcio|divorciar = divorcio
+bebe|recien+nacido|embarazo|embarazada = maternidad, paternidad, licencia, lactancia
+papa+bebe|papas+bebe|padre+bebe = licencia de paternidad, permiso
+guarderia|guarderias = centros de educación y cuidado infantil, guarderías
+adoptar|adopcion = adopción, niñas niños adolescentes
+abuelo|abuela|abuelito|abuelita|abuelitos|abuelos|viejito|viejitos|ancianos|tercera+edad = personas adultas mayores
+dinero+abuel*|apoyo+abuel*|dinero+viejit*|dinero+ancian*|pension+abuel* = pensión, personas adultas mayores, no contributiva
+cuidar+enfermo|cuidar+familiar|cuidar+mama|cuidar+papa = personas cuidadoras, licencia de cuidados
+gay|gays|homosexual|lesbiana|trans = diversidad sexual, orientación sexual, identidad de género
+# Violencia y seguridad
+borracho|borrachos|borracha|ebrio|alcoholizado = estado de ebriedad, alcohol, conducir, influencia
+robaron+celular|robo+celular|roban+celular = robo, teléfono celular, equipo móvil, bloqueo, imei
+asalto|asaltos|asaltan|asaltaron|ratero|rateros = robo con violencia
+asalto+camion|asalto+transporte|asaltos+transporte|asaltan+camion = robo, transporte público, pasajeros
+narco|sicario|carteles = delincuencia organizada
+secuestro|levantaron = secuestro, privación de la libertad
+golpea*+mujer|pega+esposa|marido+golpea*|novio+golpea*|noviazgo = violencia familiar, de género contra las mujeres
+foto+intima|fotos+intimas|pack|nudes|pasaron+fotos = violación a la intimidad sexual, contenido íntimo
+video+falso|videos+falsos|deepfake|deepfakes|voz+clonada = inteligencia artificial, contenido manipulado, alterado
+desaparecido|desaparecida|desaparecidos = desaparición de personas, búsqueda, no localizadas
+extorsion|cobro+piso = extorsión
+bullying|molestan+escuela = acoso escolar
+violador|violadores = violación, abuso sexual
+fuero = inmunidad procesal, declaración de procedencia
+corrupto|corruptos|rateros+politico|corrupcion = corrupción, responsabilidades administrativas
+politicos+ganan|diputados+ganan|sueldo+diputado|sueldo+politico = remuneraciones, servidores públicos, austeridad
+policia+abusa|policias+abusan = uso de la fuerza, instituciones policiales
+# Salud
+medicina|medicinas|medicamento = medicamentos, abasto, desabasto, insumos
+doctor|doctores = personal médico, médicos
+suicidio|suicidar|depresion|ansiedad = salud mental, prevención del suicidio
+droga|drogas|adicto|adictos = adicciones, sustancias psicoactivas
+mariguana|marihuana|mota|weed = cannabis
+vapeador|vapeadores|vape|vapes = cigarrillos electrónicos, vapeadores
+aborto|abortar = interrupción del embarazo, aborto
+chatarra|refresco|refrescos|gordo|gordos|obesidad = bebidas saborizadas azucaradas, alimentos bajo valor nutrimental, obesidad
+donar+organos|donacion+organos|trasplante = donación de órganos, tejidos, trasplantes
+cancer = cáncer, oncológico
+toalla+sanitaria|toallas|tampones = menstruación, gestión menstrual
+eutanasia|morir+dignamente = eutanasia, muerte digna, voluntad anticipada
+seguro+social|imss = instituto mexicano del seguro social
+# Escuela
+maestro|maestra|maestros|profe|profes|profesores = docentes, maestras y maestros
+maestro+pagado|maestros+pagados|sueldo+maestro|profesores+ganan = salario, remuneración, personal docente
+colegiatura|colegiaturas|escuela+cara = colegiaturas, escuelas particulares
+beca|becas = becas, estudiantes
+celular+escuela|pegados+celular|celular+niño = teléfonos celulares, dispositivos electrónicos, escuelas
+redes+sociales+niño|niños+tiktok|tiktok|instagram = redes sociales, menores de edad, plataformas digitales
+# Ciudad, transporte
+moto|motos|motociclista = motocicletas, personas motociclistas, casco
+chofer|choferes = conductores, operadores, autotransporte
+trailer|traileros|trailers = autotransporte de carga, doble remolque
+camion|micro|combi|metro = transporte público, pasajeros
+multa+transito|multas+transito|multan = infracciones, tránsito, sanciones
+caseta|casetas = peaje, autopistas
+vuelo|vuelos|avion|aerolinea = aerolíneas, pasajeros, servicio al público de transporte aéreo
+ciclista|bici|bicicleta = ciclistas, bicicletas, movilidad
+seguro+coche|seguro+carro|aseguradora = aseguradoras, contrato de seguro, vehículos
+estacionamiento = estacionamientos
+ruido|musica+fuerte|escandalo = contaminación acústica por ruido
+# Animales y ambiente
+perro|perros|gato|gatos|mascota|mascotas = animales de compañía, domésticos
+golpe+perro|golpean+perro|matan+perro|maltrat*+animal|pega+perro = maltrato animal, crueldad
+perro+guia = perro guía, animal de servicio, asistencia, discapacidad
+toros|gallos|corridas = corridas de toros, peleas de gallos, espectáculos con animales
+basura = residuos sólidos
+plastico|plasticos|popotes|bolsas = plásticos de un solo uso, residuos
+tirar+comida|desperdici*+comida|sobra+comida = desperdicio de alimentos, donación
+incendio|incendios|quemas = incendios forestales, manejo del fuego
+sargazo = sargazo, zona costera
+transgenico|transgenicos|maiz = maíz nativo, organismos genéticamente modificados
+contaminacion+aire|smog = calidad del aire, emisiones
+calor|sequia|cambio+clima = cambio climático
+# Consumo
+boleto|boletos|concierto|conciertos|ticketmaster|reventa = espectáculos públicos, reventa, boletos
+llaman|llamadas+spam|llamadas+banco|llamadas+molestas = llamadas, publicidad no solicitada
+carisimo|carisimos|caro|caros|precios+altos|todo+caro = precios
+canasta|despensa|super+caro = canasta básica, alimentos, precios
+profeco|garantia = protección al consumidor

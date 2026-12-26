@@ -742,3 +742,35 @@ def test_solo_faltan_los_textos_que_no_se_han_leido():
     tengo = {g[len("https://gaceta.diputados.gob.mx"):]: {"textos": [{"ancla": "Iniciativa1"}]}}
     f = gaceta_textos.pendientes({"a": g + "#Iniciativa1", "b": g + "#Iniciativa2"}, tengo)
     assert f == {"20261208": {"/Gaceta/66/2026/dic/20261208-II-1.html": {"Iniciativa2"}}}
+
+
+# --- Relacionadas por significado ----------------------------------------------
+def test_significado_python_y_navegador_coinciden(tmp_path):
+    """El sitio hace las mismas cuentas: si una palabra se corta distinto, no se encuentra."""
+    import json
+    import shutil
+    import subprocess
+    from recolector import significado as s
+    if not shutil.which("node"):
+        pytest.skip("sin node")
+    regs = [{"clave": str(i), "titulo": t, "sinopsis": ""} for i, t in enumerate([
+        "Declara el Día Nacional del Maíz", "Reforma el Código Civil Federal, en materia de pensión alimenticia a cargo de deudores",
+        "Regula el arrendamiento de inmuebles y el incremento de rentas", "Prohíbe corridas de toros"])]
+    b = s.armar(tmp_path, regs)
+    assert b == s.armar(tmp_path, regs)
+    (tmp_path / "i.bin").write_bytes(b)
+    prueba = tmp_path / "p.js"
+    prueba.write_text("""const fs=require('fs');global.window={};const d=process.argv[2]+'/';eval(fs.readFileSync(d+'buscar.js','utf8'));
+const ab=f=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}, S=window.SIGNIFICADO;
+S.prepara(fs.readFileSync(d+'palabras.txt','utf8'),ab(d+'palabras.bin'),fs.readFileSync(d+'coloquial.txt','utf8'),ab(process.argv[3]));
+console.log(JSON.stringify([S.total(),['mi ex no paga la pensión','renta cara','toros','qwrtz'].map(q=>S.busca(q)&&S.busca(q).orden[0])]))""")
+    r = subprocess.run(["node", str(prueba), str(s.CARPETA), str(tmp_path / "i.bin")], capture_output=True, text=True, check=True)
+    assert json.loads(r.stdout) == [4, [1, 2, 3, None]]
+
+
+def test_diccionario_coloquial_bien_escrito():
+    from recolector.significado import CARPETA
+    for l in (CARPETA / "coloquial.txt").read_text(encoding="utf-8").splitlines():
+        if l and l[0] != "#":
+            izq, der = l.split(" = ")
+            assert der.strip() and all(k.strip("* ") for g in izq.split("|") for k in g.split("+")), l
