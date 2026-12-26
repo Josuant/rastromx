@@ -1,1 +1,5 @@
 node_modules/
+cruda/
+__pycache__/
+.pytest_cache/
+*.tmp

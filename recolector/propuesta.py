@@ -1,0 +1,123 @@
+"""python -m recolector.propuesta — prepara el pull request diario con los datos nuevos del sitio.
+
+Compara lo recolectado con lo que hay en main. Si el sitio cambiaría, escribe datos.js,
+renueva su versión en index.html (para que nadie vea una copia vieja) y redacta la
+descripción. No habla con GitHub: de eso se encarga el flujo de trabajo.
+"""
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+from . import almacen, publicar
+from .fuentes.sitl_iniciativas import renombradas
+
+VERSION = re.compile(r"(datos\.js\?v=)[\w.-]+")
+ESTATUS = ("Pendiente", "Aprobada", "Desechada", "Retirada")
+TOPE = 40
+NOMBRES = {"titulo": "título", "comisiones": "comisión", "pdf_url": "enlace al PDF", "gaceta_url": "enlace a la Gaceta",
+           "estatus_fecha": "fecha del estatus", "claves_previas": None, "expediente": None, "estatus": None}
+
+
+def leer_datos_js(ruta):
+    texto = Path(ruta).read_text(encoding="utf-8")
+    return json.JSONDecoder().raw_decode(texto[texto.index("window.DATOS=") + len("window.DATOS="):].lstrip())[0]
+
+
+def seguro(s, n=140):
+    """Texto oficial dentro de la descripción: sin menciones, enlaces ni formato accidental."""
+    s = re.sub(r"[<>|`*_\[\]\\#@]", " ", s or "")
+    return publicar.corta(re.sub(r"\s+", " ", s), n)
+
+
+def nombre(r):
+    exp = (r["expediente"] or "").split("/")[-1] or "sin expediente"
+    return f"{exp}: {seguro(r['titulo'])}"
+
+
+def lista(renglones):
+    extra = [f"- … y {len(renglones) - TOPE:,} más"] if len(renglones) > TOPE else []
+    return [f"- {x}" for x in renglones[:TOPE]] + extra
+
+
+def redactar(viejas, filas, antes, ahora, corte, estado):
+    """Descripción del pull request: primero lo que un periodista querría verificar."""
+    nuevas = renombradas(ahora)
+    previos = [{**a, "clave": nuevas.get(a["clave"], a["clave"])} for a in antes]
+    cambios = almacen.comparar(previos, ahora, corte["corte"])
+    a, b = {r["clave"]: r for r in previos}, {r["clave"]: r for r in ahora}
+    de = lambda tipo: [c["clave"] for c in cambios if c["tipo"] == tipo]
+    campos = [c for c in cambios if c["tipo"] == "cambio"]
+    ca, cb = Counter(f["s"] for f in viejas), Counter(f["s"] for f in filas)
+
+    t = [f"Datos del SITL consultados el {corte['corte']}. **Al fusionar se actualiza el sitio.**", "",
+         "| | En el sitio | Con este cambio |", "|---|---|---|",
+         f"| Total | {len(viejas):,} | {len(filas):,} |"]
+    t += [f"| {s} | {ca[s]:,} | {cb[s]:,} |" for s in ESTATUS]
+
+    fallas = [e for e in estado if e["resultado"] != "ok"]
+    if fallas:
+        t += ["", "## Fuentes que fallaron", "", "Se conserva su última versión buena."]
+        t += lista([f"{e['fuente']}: {seguro(e.get('motivo') or '; '.join(e.get('altos', [])), 300)}" for e in fallas])
+    if de("baja"):
+        t += ["", f"## Ya no aparecen en el SITL ({len(de('baja')):,})", ""] + lista([nombre(a[k]) for k in de("baja")])
+    est = [c for c in campos if c["campo"] == "estatus"]
+    if est:
+        t += ["", f"## Cambiaron de estatus ({len(est):,})", ""]
+        t += lista([f"{c['antes']} → **{c['ahora']}** · {nombre(b[c['clave']])}" for c in est])
+    if de("alta"):
+        t += ["", f"## Nuevas ({len(de('alta')):,})", ""] + lista([nombre(b[k]) for k in de("alta")])
+    exp = sum(c["campo"] == "expediente" for c in campos)
+    otros = Counter(NOMBRES.get(c["campo"], c["campo"]) for c in campos)
+    otros.pop(None, None)
+    if exp or otros:
+        t += ["", "## Otros cambios", ""]
+        t += [f"- Recibieron expediente: {exp:,}"] if exp else []
+        t += [f"- {k[0].upper() + k[1:]}: {v:,}" for k, v in otros.most_common()]
+    avisos = [x for e in estado for x in e.get("avisos", [])]
+    if avisos:
+        t += ["", "## Avisos de la revisión", ""] + lista([seguro(x, 200) for x in avisos])
+    t += ["", "---", "Se rehace en cada corrida diaria: no edites esta rama. "
+          "Las correcciones a mano van en `datos/correcciones.json`, en `main`."]
+    return "\n".join(t) + "\n", len(de("alta")), len(est)
+
+
+def preparar(datos, sitio, antes):
+    """Devuelve (título, descripción), o el motivo (texto) por el que no hay nada que proponer."""
+    indice = sitio / "index.html"
+    html = indice.read_text(encoding="utf-8")
+    if "DATOS_INFO" not in html:
+        return "el sitio en main todavía no está adaptado a la base completa"
+    if len(VERSION.findall(html)) != 1:
+        raise SystemExit("index.html no carga datos.js como se esperaba")
+    filas, corte = publicar.armar(datos)
+    viejas = leer_datos_js(sitio / "datos.js")
+    if viejas == filas:
+        return "el sitio ya tiene estos datos"
+    cuerpo, altas, estatus = redactar(viejas, filas, antes, almacen.leer(datos / "iniciativas.jsonl"), corte,
+                                      almacen.leer(datos / "estado.jsonl"))
+    publicar.escribir(sitio / "datos.js", filas, corte)
+    almacen._escribir(indice, VERSION.sub(lambda m: m[1] + corte["corte"].replace("-", ""), html))
+    return f"Datos al {corte['corte']}. Nuevas: {altas:,}. Cambios de estatus: {estatus:,}", cuerpo
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="recolector.propuesta")
+    p.add_argument("--datos", default="datos", type=Path)
+    p.add_argument("--sitio", default=".", type=Path, help="carpeta con index.html y datos.js")
+    p.add_argument("--antes", required=True, type=Path, help="iniciativas.jsonl como está en main")
+    p.add_argument("--salida", required=True, type=Path, help="carpeta donde dejar titulo.txt y cuerpo.md")
+    a = p.parse_args(argv)
+    r = preparar(a.datos, a.sitio, almacen.leer(a.antes))
+    if isinstance(r, str):
+        print(f"Sin propuesta: {r}.")
+        return
+    almacen._escribir(a.salida / "titulo.txt", r[0])
+    almacen._escribir(a.salida / "cuerpo.md", r[1])
+    print(r[0])
+
+
+if __name__ == "__main__":
+    sys.exit(main())
