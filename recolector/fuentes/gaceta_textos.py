@@ -3,13 +3,18 @@
 Los textos pesan mucho para un solo archivo: van en `datos/textos/AAAAMMDD.jsonl.gz`, uno por día de la
 Gaceta, y casi nunca se reescriben. El registro (`datos/textos.jsonl`) dice qué documentos se leyeron y
 qué tan completo quedó cada texto. Se guardan por su dirección en la Gaceta, no por la clave del SITL.
+
+Las páginas escaneadas como imagen se leen con tesseract. Ese texto trae errores (notas al pie, números romanos,
+firmas): sirve para buscar y comparar, no para citar. `escaneadas` cuenta las páginas leídas así.
 """
 import gzip
 import json
 import os
 import re
+import shutil
 import subprocess
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 from lxml import html
 
@@ -21,6 +26,8 @@ from .gaceta import SITIO, leer_contenido
 
 NOMBRE = "textos"
 TOPE = 60
+TOPE_ESCANEADAS = 1200      # páginas por corrida, unos diez minutos
+CONFIANZA = 70               # de 0 a 100, según tesseract: con menos, son firmas o sellos
 SIN_BITACORA = ("textos",)
 # Donde empieza cada asunto de la página. Las notas al pie también son anclas y no deben cortar el texto
 ASUNTO = re.compile(r"""<a\s+(?:id="[^"]*"\s+)?name="((?:Iniciativa|Proposici|Comunicaci|Minuta|Dictamen|Convocatoria|Invitaci|Excitativa|Acuerdo|Acta"""
@@ -80,21 +87,63 @@ def paginas(contenido):
     return r.stdout.decode("utf-8", "replace").rstrip("\f").split("\f")
 
 
-def leer_pdf(pags, anclas):
-    """{ancla: texto} desde su página hasta donde empieza la siguiente iniciativa."""
+def tramos(pags, anclas):
+    """{ancla: páginas que le tocan}, desde la suya hasta donde empieza la siguiente iniciativa."""
     def num(a):
         m = re.fullmatch(r"page=(\d+)", a)
         return int(m[1]) if m else 2
     inicios = {num(a) for a in anclas} | {int(k.split("=")[1]) for k, _ in leer_contenido("\n".join(pags[:3])) if "=" in k}
+    fin = lambda ini: min((x for x in inicios if x > ini), default=len(pags) + 1)
+    return {a: t for a in anclas if (t := range(num(a), min(fin(num(a)), len(pags) + 1)))}
+
+
+def es_imagen(p):
+    return len(re.sub(r"\s", "", p)) < POCO
+
+
+def leer_pdf(pags, anclas, leidas=None):
+    """{ancla: texto}. `leidas` = {página: texto} de las escaneadas; None si no se intentó leerlas."""
     salida = {}
-    for a in anclas:
-        ini = num(a)
-        fin = min((x for x in inicios if x > ini), default=len(pags) + 1)
-        suyas = pags[ini - 1:fin - 1]
-        if suyas:
-            salida[a] = {"texto": "\n".join(filter(None, map(_pagina, suyas))), "paginas": len(suyas),
-                         "sin_texto": sum(len(re.sub(r"\s", "", p)) < POCO for p in suyas)}
+    for a, t in tramos(pags, anclas).items():
+        suyas = [(leidas or {}).get(n) or pags[n - 1] for n in t]
+        salida[a] = {"texto": "\n".join(filter(None, map(_pagina, suyas))), "paginas": len(suyas), "sin_texto": sum(map(es_imagen, suyas))}
+        if leidas is not None:
+            salida[a]["escaneadas"] = sum(n in leidas for n in t)
     return salida
+
+
+def puede_leer_imagenes():
+    return bool(shutil.which("tesseract") and shutil.which("pdftoppm"))
+
+
+def leer_imagenes(contenido, numeros):
+    """{página: texto} de las que se alcanzan a leer. Las vacías y las que solo traen firmas no salen."""
+    env = {**os.environ, "OMP_THREAD_LIMIT": "1"}
+
+    def una(n):
+        try:
+            img = subprocess.run(["pdftoppm", "-r", "200", "-gray", "-f", str(n), "-l", str(n), "-"], input=contenido, capture_output=True, timeout=120).stdout
+            tsv = subprocess.run(["tesseract", "-", "-", "-l", "spa", "tsv"], input=img, capture_output=True, timeout=180, env=env).stdout if img else b""
+        except subprocess.TimeoutExpired:
+            return n, ""
+        return n, texto_tsv(tsv.decode("utf-8", "replace"))
+
+    with ThreadPoolExecutor(os.cpu_count() or 2) as hilos:
+        return {n: t for n, t in hilos.map(una, numeros) if t}
+
+
+def texto_tsv(tsv):
+    """El texto de una página, con un párrafo por bloque, o "" si tesseract no está seguro de lo que leyó."""
+    parrafos_, peso, letras = defaultdict(list), 0, 0
+    for l in tsv.split("\n")[1:]:
+        c = l.split("\t")
+        if len(c) == 12 and c[11].strip() and float(c[10]) >= 0:
+            peso, letras = peso + float(c[10]) * len(c[11]), letras + len(c[11])
+            parrafos_[int(c[2]), int(c[3])].append((int(c[4]), int(c[5]), c[11]))
+    if letras < POCO or peso / letras < CONFIANZA:
+        return ""
+    unidos = (" ".join(w for *_, w in sorted(p, key=lambda x: x[:2])) for _, p in sorted(parrafos_.items()))
+    return "\n\n".join(re.sub(r"(?<=[a-záéíóúñü])- (?=[a-záéíóúñü])", "", p) for p in unidos)
 
 
 def _pagina(p):
@@ -123,22 +172,25 @@ def guardar_dia(datos, dia, textos):
     os.replace(tmp, p)
 
 
-def pendientes(dirs, tengo):
-    """{día: {ruta: [anclas]}} de lo que falta leer, del más reciente al más viejo."""
+def pendientes(dirs, tengo, imagenes=False):
+    """{día: {ruta: [anclas]}} de lo que falta leer, del más reciente al más viejo.
+    Con `imagenes`, también lo que tiene páginas escaneadas que nunca se intentaron leer."""
+    listo = lambda t: not (imagenes and t.get("sin_texto") and "escaneadas" not in t)
     faltan = defaultdict(lambda: defaultdict(set))
     for u in dirs.values():
         ruta, ancla, dia = partes(u)
-        if dia and ancla not in {t["ancla"] for t in tengo.get(ruta, {}).get("textos", [])}:
+        if dia and ancla not in {t["ancla"] for t in tengo.get(ruta, {}).get("textos", []) if listo(t)}:
             faltan[dia][ruta].add(ancla)
     return dict(sorted(faltan.items(), reverse=True))
 
 
-def bajar(cliente, anteriores=(), datos=None, tope=TOPE, **_):
+def bajar(cliente, anteriores=(), datos=None, tope=TOPE, tope_escaneadas=TOPE_ESCANEADAS, **_):
     tengo = {r["clave"]: r for r in anteriores}
     dirs = direcciones(_iniciativas(datos), almacen.leer(datos / "gaceta.jsonl"))
-    pedidos = 0
-    for dia, rutas in pendientes(dirs, tengo).items():
-        if pedidos >= tope:
+    imagenes = puede_leer_imagenes()
+    pedidos = escaneadas = 0
+    for dia, rutas in pendientes(dirs, tengo, imagenes).items():
+        if pedidos >= tope or escaneadas >= tope_escaneadas:
             break
         textos, leidos = leer_dia(datos, dia), {}
         for ruta, nuevas in sorted(rutas.items()):
@@ -146,7 +198,13 @@ def bajar(cliente, anteriores=(), datos=None, tope=TOPE, **_):
             pedidos += 1
             try:
                 if ruta.lower().endswith(".pdf"):
-                    r = leer_pdf(paginas(cliente.pedir_pdf(SITIO + ruta)), anclas)
+                    pdf = cliente.pedir_pdf(SITIO + ruta)
+                    pags, leidas = paginas(pdf), None
+                    if imagenes:
+                        mudas = sorted({n for t in tramos(pags, anclas).values() for n in t if es_imagen(pags[n - 1])})
+                        leidas = leer_imagenes(pdf, mudas)
+                        escaneadas += len(mudas)
+                    r = leer_pdf(pags, anclas, leidas)
                 else:
                     r = leer_html(cliente.pedir(SITIO + ruta, codificacion="latin-1").texto, anclas)
             except NoExiste:
@@ -161,7 +219,7 @@ def bajar(cliente, anteriores=(), datos=None, tope=TOPE, **_):
                 x = r.get(a, {"texto": ""})
                 if x["texto"]:
                     textos[ruta + "#" + a if a else ruta] = x["texto"]
-                fichas.append({"ancla": a, "letras": len(x["texto"]), **{k: x[k] for k in ("paginas", "sin_texto") if k in x}})
+                fichas.append({"ancla": a, "letras": len(x["texto"]), **{k: x[k] for k in ("paginas", "sin_texto", "escaneadas") if k in x}})
             leidos[ruta] = {"clave": ruta, "dia": dia, "textos": fichas}
         guardar_dia(datos, dia, textos)
         tengo.update(leidos)
@@ -174,8 +232,8 @@ def revisar(registros, anteriores, rev, hoy):
     vacios = [c + "#" + x["ancla"] for c, x in t if not x["letras"]]
     rev.exige(len(vacios) <= max(20, len(t) * 0.1), f"{len(vacios)} de {len(t)} textos vacíos: cambió la forma de la Gaceta")
     rev.avisa(not vacios, f"{len(vacios)} de {len(t)} sin texto: {vacios[-3:]}")
-    parte = sum(bool(x.get("sin_texto")) for _, x in t)
-    rev.avisa(not parte, f"{parte} con páginas escaneadas como imagen, sin texto")
+    parte = sum(bool(x.get("sin_texto")) and "escaneadas" not in x for _, x in t)
+    rev.avisa(not parte, f"{parte} con páginas escaneadas como imagen, por leer")
 
 
 def de_iniciativas(datos):

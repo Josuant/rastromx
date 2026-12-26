@@ -154,3 +154,11 @@ Actions to create and approve pull requests*.
 - `enlaces.py` detecta los enlaces del SITL que abren el documento de otra iniciativa: el título y el resumen oficiales no aparecen en el texto. Esos documentos se buscan otra vez en la Gaceta por título y autor. Los que la búsqueda no distingue se ponen a mano en `datos/correcciones.json`, con `gaceta_url`.
 - `repetidas.py` encuentra textos casi iguales de la misma persona o grupo, con 30 días o más entre uno y otro.
 - En `datos.js`: `gm` = el enlace del SITL era de otra iniciativa (`ga` trae el correcto, o va vacío); `rp` = clave de la vez anterior.
+
+## Páginas escaneadas
+
+- `textos` lee con tesseract las páginas de la Gaceta que son una imagen. Necesita `poppler-utils`, `tesseract-ocr` y `tesseract-ocr-spa`; sin ellos, las deja pendientes.
+- Lee hasta 1,200 páginas por corrida, unos diez minutos. Cada página se intenta una sola vez.
+- En `datos/textos.jsonl`, `escaneadas` dice cuántas páginas se leyeron así y `sin_texto`, cuántas quedaron vacías o ilegibles.
+- Ese texto no se muestra en el sitio: sirve para buscar y comparar.
+- `partir.sh` junta los datos de `main` con los de la rama diaria, archivo por archivo. Si `main` cambió uno después de esa corrida, se queda el de `main`.

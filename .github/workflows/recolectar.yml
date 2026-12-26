@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils   # lee los PDF de la Gaceta
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils tesseract-ocr tesseract-ocr-spa   # leen los PDF de la Gaceta
       - run: pip install -r requirements.txt
       - run: python -m recolector iniciativas diputados dictamenes comisiones leyes sesiones proposiciones movimientos minutas gaceta textos
 
@@ -53,18 +53,11 @@ jobs:
         with: { ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils   # lee los PDF de la Gaceta
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils tesseract-ocr tesseract-ocr-spa   # leen los PDF de la Gaceta
       - run: pip install -r requirements.txt
       - name: Partir de lo último recolectado
         run: |
-          if git fetch --depth=1 origin datos-diarios; then
-            # Solo si main no trae datos más recientes que la rama
-            corrida() { grep -o '"corrida":"[^"]*"' | sort | tail -1; }
-            if [[ "$(git show FETCH_HEAD:datos/estado.jsonl | corrida)" > "$(corrida < datos/estado.jsonl)" ]]; then
-              git checkout FETCH_HEAD -- datos
-              git checkout HEAD -- datos/correcciones.json   # las correcciones siempre salen de main
-            fi
-          fi
+          if git fetch --depth=2 origin datos-diarios; then bash recolector/partir.sh FETCH_HEAD; fi
       - name: Recolectar
         id: corrida
         run: python -m recolector
