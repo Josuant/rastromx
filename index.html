@@ -138,6 +138,19 @@ button.hb:hover span:first-child{text-decoration:underline;text-underline-offset
 .ficha-res{margin:4px 0 20px}
 .ficha-res p{margin-top:5px;font-size:15.5px;line-height:1.5;overflow-wrap:break-word}
 .ficha-res .corto{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+/* ----- leyes ----- */
+.ley{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 170px 100px 100px;gap:4px 20px;border:0;border-bottom:1px solid var(--filete);background:none;text-align:left;padding:12px 0;min-height:56px;align-items:start}
+button.ley:hover{background:#f7f7f5}
+.ley b{font-size:16.5px;line-height:1.27}
+.ley .ln{text-align:right}
+.ley span{color:var(--tinta2);font-size:14.5px}
+.ley.enc{padding:6px 0 8px;min-height:0;border-bottom:3px solid var(--tinta);font-size:13.5px;font-weight:600;color:var(--tinta2)}
+.ley.enc span{font-size:13.5px}
+#leyIn .cifras{max-width:820px;margin-top:14px}
+#leyIn .acc{margin-top:6px}
+#leyIn .acc a{font-weight:700;font-size:14.5px;padding:8px 0}
+.leyes-f{display:flex;flex-direction:column;align-items:flex-start}
+.leyes-f button{border:0;background:none;padding:5px 0;text-align:left;font-size:15px;text-decoration:underline;text-decoration-color:var(--via);text-underline-offset:3px}
 /* ----- personas y comisiones ----- */
 .v-gente .chips{display:none!important}
 .pers{width:100%;border:0;border-bottom:1px solid var(--filete);background:none;text-align:left;display:grid;grid-template-columns:40px minmax(0,1fr) 220px 110px 110px;gap:4px 18px;align-items:center;padding:10px 0;min-height:62px}
@@ -380,6 +393,9 @@ button.fbtnlink{background:#fff}
   .hielo{grid-template-columns:1fr}
   .hb{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 42px 42px;gap:9px;min-height:40px;font-size:14px}
   .vistas{overflow-x:auto;scrollbar-width:none}
+  .ley{grid-template-columns:minmax(0,1fr) 84px}
+  .ley .ap,.ley.enc .lr{display:none}
+  .ley .lr{grid-column:1;grid-row:2;text-align:left}
   .pers{grid-template-columns:40px minmax(0,1fr) 78px;gap:2px 12px}
   .pers .vb,.pers .num:nth-child(n+4),.pers.enc span:nth-child(n+4){display:none}
   .com summary,.com-enc{grid-template-columns:minmax(0,1fr) 74px 14px!important;gap:10px!important}
@@ -476,6 +492,7 @@ button.fbtnlink{background:#fff}
   <button type="button" data-v="diputados">Tu diputado</button>
   <button type="button" data-v="votaciones">Votaciones</button>
   <button type="button" data-v="comisiones">Comisiones</button>
+  <button type="button" data-v="leyes">Leyes</button>
   <button type="button" data-v="cambios">Qué cambió</button>
   <button type="button" data-v="congeladora">Congeladora</button>
 </nav>
@@ -494,6 +511,7 @@ button.fbtnlink{background:#fff}
 </nav>
 
 <main>
+  <section class="vis" id="leyCab" aria-live="polite" hidden><div class="ancho" id="leyIn"></div></section>
   <section class="pan" id="pan" aria-label="Panorama de los resultados">
     <div class="mapa"><div class="ancho">
       <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: SITL, consultado el <span class="corte"></span>. Base: <span id="tot">…</span></div></div>
@@ -724,6 +742,7 @@ function periodoTexto(n){
 
 function esPaq(){ return /^paquete (economico )?2027$/.test(F.q); }
 function fiOk(r){
+  if(LEY&&!LEY.set.has(claveDe(r)))return false;
   if(F.p && r.p!==F.p)return false;
   // Paquete 2027: las iniciativas del Ejecutivo del 8 de septiembre de 2026
   if(esPaq()){ if(!esPaquete2027(r))return false; }
@@ -749,7 +768,7 @@ function src(){
   var terms=F.q&&!esPaq()?terminos(F.q):[];
   document.getElementById('votos').hidden=VISTA!=='votaciones';
   document.getElementById('personas').hidden=!PROPIAS[VISTA]||VISTA==='votaciones';
-  if(PROPIAS[VISTA]){ lisT=[]; renderPan([],terms); PROPIAS[VISTA].ver(terms); renderActiveFilters(); guardaURL(false); return; }
+  if(PROPIAS[VISTA]){ LEY=null; lisT=[]; renderPan([],terms); PROPIAS[VISTA].ver(terms); renderActiveFilters(); guardaURL(false); return; }
   // Siempre se parte de la base completa: guardar aquí el resultado de la última
   // búsqueda hacía que, al quitar un filtro, el conteo se quedara corto.
   var res=DATOS.filter(fiOk);
@@ -912,6 +931,7 @@ function openFicha(r){
     '</div>'+
     '<div class="ficha-body">'+
       '<div class="ficha-res"><h3>Resumen oficial</h3><p class="ono" id="resumen">Cargando…</p></div>'+
+      '<div class="ficha-sec" id="fichaLeyes" hidden></div>'+
       '<ol class="tl" aria-label="Avance de la iniciativa">'+
         '<li><i></i><b>Presentada</b><span>'+fechas+(perTexto?', '+esc(perTexto):'')+'</span></li>'+
         '<li><i></i><b>Turno a comisión</b><span>'+esc(r.c||'—')+'</span></li>'+
@@ -950,7 +970,7 @@ function openFicha(r){
   p.querySelectorAll('.voto').forEach(function(d){ d.classList.add('en-ficha'); });
   p.classList.add('open');
   p.scrollTop=0;
-  ponResumen(r);
+  ponResumen(r); ponLeyes(r);
   document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   document.getElementById('fichaClose').focus({preventScroll:true});
@@ -1367,7 +1387,8 @@ function pintaVista(){
   document.querySelectorAll('#vistas button').forEach(function(b){ if(b.dataset.v===VISTA)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   caja.hidden=!VISTA;
   document.body.classList.toggle('v-propia',!!PROPIAS[VISTA]);
-  document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones');
+  document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones'||VISTA==='leyes');
+  pintaLey();
   var act=document.querySelector('#vistas [aria-current]'), bar=act.parentNode; if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=act.offsetLeft-bar.offsetLeft-60;
   if(VISTA==='cambios')pintaCambios(); else if(PROPIAS[VISTA])PROPIAS[VISTA].pinta(); else if(VISTA)pintaCongeladora(); else document.getElementById('visIn').innerHTML='';
 }
@@ -1718,7 +1739,7 @@ function fichaDip(p,panel){
 function saleA(vista,ajusta){
   fichaAbierta=null; fichaOrigen=null;
   document.getElementById('fichaPanel').classList.remove('open'); document.body.classList.remove('ficha-open');
-  document.getElementById('q').value=''; ponVista(vista);
+  document.getElementById('q').value=''; LEY=null; ponVista(vista);
   ['fPartido','fStatus','fCom','fDesde','fHasta'].forEach(function(id){ document.getElementById(id).value=''; });
   ajusta(); guardaURL(true); src(); scrollTo(0,0);
 }
@@ -1751,6 +1772,74 @@ function porPersona(caja,id){
       ord.map(function(g){ return '<details class="pp"><summary>'+esc(GRUPO[g]||g)+': nombre por nombre</summary>'+Object.keys(SENT).filter(function(l){ return gs[g][l]; }).map(function(l){
         return '<h5>'+SENT[l]+' ('+gs[g][l].length+')</h5>'+nombres(gs[g][l].sort(function(a,b){ return a.n.localeCompare(b.n,'es'); })); }).join('')+'</details>'; }).join('');
   },function(){ caja.innerHTML='<p>No se pudo cargar. Revisa tu conexión y recarga la página.</p>'; });
+}
+
+/* ---- LEYES ----
+  leyes.json: catálogo oficial de leyes federales; `i` son las claves de las iniciativas cuyo
+  título nombra la ley completa. LEY es la ley elegida: filtra la lista como un filtro más. */
+var LEY=null, LEYES=null, leyPide=null, leyPor={}, leyDe={}, leyLista=[];
+function cargaLeyes(){
+  return leyPide=leyPide||pideJSON('leyes.json').then(function(l){
+    var lim=hoyMenos(1);
+    l.forEach(function(x){
+      leyPor[x.k]=x; x.set=new Set(x.i); x._t=plano(x.n); x.t=x.p1=x.a=x.v1=0; x.com={};
+      x.i.forEach(function(k){
+        var r=porClaveSitio.get(k); (leyDe[k]=leyDe[k]||[]).push(x); if(!r)return;
+        x.t++; if(r.s==='Aprobada')x.a++;
+        if(r.s==='Pendiente'){ x.p1++; if(r.f&&r.f<lim)x.v1++; if(r.c)x.com[r.c]=(x.com[r.c]||0)+1; }
+      });
+    });
+    return LEYES=l;
+  }).catch(function(e){ leyPide=null; throw e; });
+}
+function reformaDe(x){ return x.u?'Última reforma: '+fmtFecha(x.u):x.x==='Sin reforma'?'Sin reformas desde '+x.p.slice(0,4):x.x; }
+function verLeyes(terms){
+  var caja=document.getElementById('personas'); pintaVista();
+  document.getElementById('empty').style.display='none'; document.getElementById('tope').hidden=true;
+  if(!LEYES){
+    caja.innerHTML='<p class="tope">Cargando…</p>'; document.getElementById('stats').textContent=''; setCsv(0,true);
+    cargaLeyes().then(function(){ if(VISTA==='leyes')src(); },function(){ if(VISTA==='leyes')noCarga(caja); });
+    return;
+  }
+  leyLista=LEYES.filter(function(x){ return !F.q||!esPaq()&&terms.every(function(alt){ return hay(x._t,alt); }); })
+    .sort(function(a,b){ return b.p1-a.p1||b.t-a.t||a.n.localeCompare(b.n,'es'); });
+  var n=leyLista.length;
+  document.getElementById('stats').innerHTML='<b>'+n+(n===1?' ley':' leyes')+'</b> de '+LEYES.length+', las que tienen más iniciativas pendientes primero';
+  caja.innerHTML=n?'<div class="ley enc"><span>Ley</span><span class="lr">Última reforma</span><span class="ln">Pendientes</span><span class="ln ap">Aprobadas</span></div>'+leyLista.map(function(x){
+    return '<button type="button" class="ley" data-ley="'+esc(x.k)+'"><b>'+esc(x.n)+'</b><span class="lr">'+esc(x.u?fmtFecha(x.u):x.x)+'</span><div class="ln"><b>'+mil(x.p1)+'</b></div><div class="ln ap"><b>'+mil(x.a)+'</b></div></button>';
+  }).join(''):'';
+  document.getElementById('empty').style.display=n?'none':'block';
+  document.getElementById('emptyHint').textContent='Ninguna ley federal vigente tiene esas palabras en su nombre.';
+  setCsv(n,!n);
+}
+function pintaLeyes(){
+  document.getElementById('visIn').innerHTML='<h1>Qué leyes quieren cambiar</h1><p class="vis-nota">Las leyes federales, su última reforma publicada y las iniciativas de esta Legislatura que las nombran en su título. Elige una para ver sus iniciativas.</p>';
+}
+function pintaLey(){
+  var c=document.getElementById('leyCab'), x=LEY&&!PROPIAS[VISTA]?LEY:null; c.hidden=!x;
+  if(!x){ document.getElementById('leyIn').innerHTML=''; return; }
+  var cs=Object.keys(x.com).sort(function(a,b){ return x.com[b]-x.com[a]; });
+  document.getElementById('leyIn').innerHTML='<h1>'+esc(x.n)+'</h1>'+
+    '<p class="vis-nota">Publicada el '+fmtFecha(x.p)+'. '+esc(reformaDe(x))+(x.o?'. '+esc(x.o.replace(/[()]/g,'')):'')+'.</p>'+
+    '<div class="cifras"><div><b>'+mil(x.p1)+'</b>'+(x.p1===1?'iniciativa pendiente':'iniciativas pendientes')+' que la nombran</div><div><b>'+mil(x.v1)+'</b>de ellas llevan más de un año</div><div><b>'+mil(x.a)+'</b>'+(x.a===1?'aprobada':'aprobadas')+' de '+mil(x.t)+' presentadas</div></div>'+
+    (cs.length?'<p class="vis-nota">Pendientes en '+cs.slice(0,3).map(function(k){ return esc(k)+' ('+x.com[k]+')'; }).join('; ')+(cs.length>3?'; y '+(cs.length-3)+(cs.length===4?' comisión más':' comisiones más'):'')+'.</p>':'')+
+    '<p class="acc"><a href="'+esc(x.pdf)+'" target="_blank" rel="noopener">Leer la ley (PDF)</a><a href="'+esc(x.r)+'" target="_blank" rel="noopener">Todas sus reformas</a><button type="button" class="mas" id="masLeyes">Ver otras leyes</button></p>';
+}
+document.getElementById('leyIn').addEventListener('click',function(ev){ if(ev.target.id==='masLeyes')saleA('leyes',function(){}); });
+document.getElementById('personas').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-ley]'); if(b)saleA('',function(){ LEY=leyPor[b.dataset.ley]; });
+});
+function ponLeyes(r){
+  cargaLeyes().then(function(){
+    var c=document.getElementById('fichaLeyes'), l=leyDe[claveDe(r)]; if(fichaAbierta!==r||!c||!l)return;
+    c.hidden=false;
+    c.innerHTML='<h3>'+(l.length===1?'Ley que nombra':'Leyes que nombra')+'</h3><div class="leyes-f">'+l.map(function(x){ return '<button type="button" data-ley="'+esc(x.k)+'">'+esc(x.n)+'</button><span class="ono">'+esc(reformaDe(x))+'</span>'; }).join('')+'</div>';
+    c.addEventListener('click',function(ev){ var b=ev.target.closest('[data-ley]'); if(b)saleA('',function(){ LEY=leyPor[b.dataset.ley]; }); });
+  },function(){});
+}
+function csvLeyes(){
+  bajaCSV([['ley','publicada','ultima_reforma','nota','iniciativas','pendientes','pendientes_mas_de_un_anio','aprobadas','reformas','fecha_corte']].concat(leyLista.map(function(x){
+    return [x.n,x.p,x.u||x.x,x.o,x.t,x.p1,x.v1,x.a,x.r,CORTE]; })),'rastromx_leyes.csv');
 }
 
 /* -- Comisiones -- */
@@ -1791,7 +1880,7 @@ function csvComisiones(){
   })),'rastromx_comisiones.csv');
 }
 var PROPIAS={votaciones:{ver:verVotaciones,pinta:pintaVotaciones,csv:csvVotos},diputados:{ver:verDiputados,pinta:pintaDiputados,csv:csvDiputados},
-  comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
+  leyes:{ver:verLeyes,pinta:pintaLeyes,csv:csvLeyes},comisiones:{ver:verComisiones,pinta:pintaComisiones,csv:csvComisiones}};
 
 /* ---- RESUMEN OFICIAL ----
   Sinopsis del SITL, sin editar. Vive en 64 archivos chicos y se baja al abrir la ficha. */
@@ -1833,6 +1922,7 @@ function direccion(conFicha){
   if(VISTA)p.set('vista',VISTA);
   if(VISTA==='cambios'&&SEMANA)p.set('semana',SEMANA);
   if(VISTA&&MOV)p.set('tipo',MOV);
+  if(LEY&&!PROPIAS[VISTA])p.set('ley',LEY.k);
   CAMPOS.forEach(function(c){ var v=document.getElementById(c[1]).value.trim(); if(v)p.set(c[0],v); });
   if(VISTA==='votaciones'&&VOTO)p.set('voto',VOTO);
   if(VISTA==='diputados')[['entidad','e'],['grupo','g'],['orden','o'],['anio','a']].forEach(function(c){ if(DF[c[1]])p.set(c[0],DF[c[1]]); });
@@ -1863,6 +1953,9 @@ function leeURL(){
     if(el.selectedIndex===-1)el.value='';      // valor que no existe en la lista
   });
   if(VISTA)ponVista(VISTA);
+  var kl=PROPIAS[VISTA]?'':p.get('ley'); LEY=LEYES&&kl&&leyPor[kl]||null;
+  if(kl&&!LEYES)cargaLeyes().then(function(){ if(new URLSearchParams(location.search).get('ley')===kl)leeURL(); },function(){
+    var a=document.getElementById('aviso'); a.hidden=false; a.firstElementChild.textContent='No se pudo cargar la ley de este enlace. Revisa tu conexión y recarga la página.'; });
   if(VISTA==='cambios'){
     if(/^\d{4}-\d\d-\d\d$/.test(s||'')&&!isNaN(new Date(s+'T00:00:00Z'))&&lunes(s)>=primeraSem&&lunes(s)<=ultimaSem)SEMANA=lunes(s);
     if(TIPOS.some(function(x){ return x[0]===t; }))MOV=t;
@@ -1873,6 +1966,7 @@ function leeURL(){
   var k=p.get('ficha'), r=k&&buscaClave(k), av=document.getElementById('aviso');
   av.hidden=!k||!!r;
   av.firstElementChild.textContent=k&&!r?'No encontramos la iniciativa de este enlace. Búscala por título, autor o expediente.':'';
+  if(kl&&LEYES&&!LEY){ av.hidden=false; av.firstElementChild.textContent='No encontramos la ley de este enlace. Búscala en «Leyes».'; }
   var kd=p.get('diputado');
   if(kd&&!r){
     cargaDip().then(function(){
@@ -1909,6 +2003,7 @@ document.getElementById('linkBtn').addEventListener('click',function(){
 document.querySelector('#fbtn').addEventListener('click',function(){this.setAttribute('aria-expanded',document.getElementById('filters').classList.toggle('open'));});
 document.getElementById('csvBtn').addEventListener('click',exportCSV);
 document.getElementById('clearBtn').addEventListener('click',function(){
+  LEY=null;
   document.getElementById('q').value='';
   document.getElementById('fPartido').value='';
   document.getElementById('fStatus').value='';
@@ -1933,6 +2028,7 @@ function renderActiveFilters(){
     tags.appendChild(t);
   }
   if(F.q){add('Búsqueda',F.q,function(){document.getElementById('q').value='';});}
+  if(LEY)add('Ley',LEY.n,function(){LEY=null;});
   add('Partido',F.p,function(){document.getElementById('fPartido').value='';});
   add('Estatus',F.s,function(){document.getElementById('fStatus').value='';});
   add('Comisión',F.c,function(){document.getElementById('fCom').value='';});

@@ -10,6 +10,7 @@ from recolector import almacen, cruces, propuesta, publicar
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
+from recolector.fuentes import leyes_federales as ley
 from recolector.fuentes import sitl_comisiones as com
 from recolector.fuentes import sitl_dictamenes as dic
 from recolector.fuentes import sitl_diputados as dip
@@ -458,3 +459,31 @@ def test_publica_personas_con_cambio_de_grupo(tmp_path):
     assert r["v"] == ["2", "1"]                       # la 0 no tiene votos por persona: no se publica
     assert (ana["g"], ana["v"], ana["gs"], ana["gv"]) == ("PRI", "CF", ["MC", "PRI"], "10")
     assert (luz["v"], luz["g"], "e" in luz) == (".N", "PT", False)      # ya no está en funciones
+
+
+# --- Leyes federales -----------------------------------------------------------------
+def test_lee_leyes():
+    l = {r["clave"]: r for r in ley.leer_pagina((MUESTRAS / "leyes.html").read_text(encoding="utf-8"))}
+    c = l["cpeum"]
+    assert (c["nombre"], c["publicada"], c["ultima_reforma"]) == ("Constitución Política de los Estados Unidos Mexicanos", "1917-02-05", "2026-10-07")
+    assert c["pdf_url"] == "https://www.diputados.gob.mx/LeyesBiblio/pdf/CPEUM.pdf" and c["vigente"]
+    assert l["lgamvlv"]["nombre"].endswith("Vida Libre de Violencias") and l["lgamvlv"]["antes"].endswith("Vida Libre de Violencia")
+    assert l["lical"]["ultima_reforma"] == "" and l["lical"]["ultima_texto"] == "Sin reforma" and not l["lfc"]["vigente"]
+
+
+@pytest.mark.parametrize("titulo, esperado", [
+    ("que reforma el artículo 3 de la Ley General de Salud.", ["lgs"]),
+    ("que expide la Ley General de Salud Mental", []),
+    ("que expide la Ley General de Salud y Bienestar", []),
+    ("que expide la Ley General de Salud y se abroga la anterior", ["lgs"]),
+    ("que reforma la Ley de Planeación y Transición Energética", ["lpte"]),
+    ("que reforma la Ley de Planeación y la Ley General de Salud, en materia de agua", ["lp", "lgs"]),
+    ("que reforma la Ley de la Libre Violencia", ["lv"]),
+    ("que reforma la Ley Reglamentaria del artículo 5o. de la Constitución Política", []),
+    ("que declara el 3 de mayo Día Nacional del Agua", []),
+])
+def test_leyes_que_nombra_un_titulo(titulo, esperado):
+    r = lambda k, n, antes="": {"clave": k, "nombre": n, "antes": antes, "publicada": "2000-01-01"}
+    nombra = cruces.leyes_en_titulo([r("lp", "Ley de Planeación"), r("lpte", "Ley de Planeación y Transición Energética"), r("lgs", "Ley General de Salud"),
+                                     r("lv", "Ley de la Libre Violencias", "Ley de la Libre Violencia"), r("cpeum", "Constitución Política")])
+    assert nombra("Proyecto de decreto " + titulo) == esperado

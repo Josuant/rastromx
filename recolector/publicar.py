@@ -241,6 +241,19 @@ def texto_datos(filas, corte):
     return f"window.DATOS_INFO={js(corte)};\nwindow.DATOS={js(filas)};\n"
 
 
+def armar_leyes(datos, filas):
+    """Cada ley con las claves (las de los enlaces del sitio) de las iniciativas que la nombran."""
+    leyes = almacen.leer(datos / "leyes.jsonl")
+    nombra = cruces.leyes_en_titulo(leyes)
+    por = {}
+    for f in filas:
+        for k in nombra(f["t"]):
+            por.setdefault(k, []).append(f.get("k") or f["n"].split("/")[-1][:-4])
+    return [{"k": r["clave"], "n": r["nombre"], "p": r["publicada"], "u": r["ultima_reforma"], "x": r["ultima_texto"],
+             "o": r["nota"], "v": int(r["vigente"]), "r": r["reformas_url"], "pdf": r["pdf_url"], "i": por.get(r["clave"], [])}
+            for r in leyes]
+
+
 def archivos(datos):
     """Todo lo que el sitio necesita: {ruta: texto}, más las filas y el corte."""
     filas, corte = armar(datos)
@@ -248,7 +261,8 @@ def archivos(datos):
     votaciones = armar_votaciones(datos, registros)
     salida = {"datos.js": texto_datos(filas, corte), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
               "diputados.json": js(armar_diputados(datos, votaciones["v"])) + "\n",
-              "secciones.json": js(armar_secciones(datos)) + "\n"}
+              "secciones.json": js(armar_secciones(datos)) + "\n",
+              "leyes.json": js(armar_leyes(datos, filas)) + "\n"}
     for i, g in enumerate(armar_resumenes(registros)):
         salida[f"resumenes/{i}.json"] = js(g) + "\n"
     return salida, filas, corte
