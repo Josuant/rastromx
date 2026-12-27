@@ -1,7 +1,7 @@
 /* Cuenta visitas sin cookies y sin identificar a nadie. Qué se manda y qué no: metodologia.html#privacidad
    CUENTA es el nombre de la cuenta en goatcounter.com. Vacía, no se manda nada. */
 (function(){
-  var CUENTA='rastromx', SITIO='rastromx.com', NO='rastromx-no-contar', ya={};
+  var CUENTA='rastromx', SITIO='rastromx.com', NO='rastromx-no-contar', MINIMO=5000, ya={};
   function guardado(){ try{ return localStorage.getItem(NO)==='1'; }catch(e){ return false; } }
   // También se respeta a quien pide en su navegador que no lo rastreen
   function apagado(){ return !CUENTA||location.hostname!==SITIO||window!==window.top||navigator.webdriver||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||guardado(); }
@@ -17,7 +17,15 @@
     if(!evento)desde='';                                // el origen cuenta solo en la primera página
     try{ navigator.sendBeacon('https://'+CUENTA+'.goatcounter.com/count?'+q); }catch(e){}
   }
-  window.medir={activa:!!CUENTA,pagina:function(r,t){ manda(r,t,false); },accion:function(n){ manda(n,'',true); },
+  // GoatCounter cuenta «visita» una vez por persona cada pocas horas; su total general suma páginas y descargas, y no sirve para esto
+  manda('visita','Visitas al sitio',true);
+  // El total se muestra desde MINIMO, y solo si la cuenta permite consultarlo
+  function visitas(listo){
+    if(apagado())return;
+    fetch('https://'+CUENTA+'.goatcounter.com/counter/visita.json').then(function(r){ return r.ok?r.json():{}; }).then(function(d){
+      var n=+String(d.count||'').replace(/\D/g,''); if(n>=MINIMO)listo(n); }).catch(function(){});
+  }
+  window.medir={visitas:visitas,activa:!!CUENTA,pagina:function(r,t){ manda(r,t,false); },accion:function(n){ manda(n,'',true); },
     deja:function(no){ try{ no?localStorage.setItem(NO,'1'):localStorage.removeItem(NO); }catch(e){} return guardado(); },fuera:guardado};
   if(document.currentScript.hasAttribute('data-pagina'))manda(location.pathname,document.title,false);
 })();
