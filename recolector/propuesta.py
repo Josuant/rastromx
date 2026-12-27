@@ -142,7 +142,7 @@ def preparar(datos, sitio, antes):
         return "el sitio en main todavía no está adaptado a la base completa"
     if len(VERSION.findall(html)) != 2:
         raise SystemExit("index.html no carga datos.js y votaciones.js como se esperaba")
-    salida, filas, corte = publicar.archivos(datos)
+    salida, filas, corte = publicar.archivos(datos, publicar.con_foto(sitio))
     solo_fecha = not cambiaria(sitio, salida)
     if solo_fecha:
         publicada = leer_js(sitio / "datos.js", "DATOS_INFO")["corte"]
