@@ -1608,4 +1608,4 @@ def test_boletin_semanal_cuenta_lo_mismo_que_los_datos(monkeypatch):
     t = boletin.html(e)
     assert "La votación más dividida" in t and "<svg" not in t and len(re.sub(r"base64,[^)]+", "", t)) < 100_000
     sin = boletin.html(boletin.Semana(raiz, "2026-12-14"))              # una semana sin votaciones
-    assert "votación más" not in sin and "También se votó" not in sin and "iniciativas nuevas" in sin
+    assert "votación más" not in sin and "También se votó" not in sin and "iniciativas registradas" in sin

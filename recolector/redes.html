@@ -1,0 +1,57 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../fuentes/montserrat-alternates-700.woff2)}
+@font-face{font-family:L;font-weight:400 800;src:url(../fuentes/hanken-grotesk.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;overflow:hidden;background:#111;font:500 38px/1.35 L;color:#111}
+.l{position:relative;width:1080px;height:1350px;overflow:hidden;padding:96px 84px}
+.n{background:#111;color:#fff}.r{background:#e5007d;color:#fff}.b{background:#fff}.g{background:#efefec}
+h1{font:700 104px/1.04 T;letter-spacing:-2px;text-wrap:balance}h2{font:700 74px/1.1 T;letter-spacing:-1px;text-wrap:balance}
+p{text-wrap:pretty}b{font-weight:800}
+.pie{position:absolute;left:84px;right:84px;bottom:58px;display:flex;justify-content:space-between;align-items:center;font:600 27px/1.3 L}
+.pie .m{font:700 38px T;display:flex;gap:14px;align-items:center}.pie span{text-align:right;opacity:.86}
+/* la línea sigue de una lámina a otra */
+.via{position:absolute;left:0;right:0;bottom:148px;height:44px}
+/* video */
+#v{position:relative;width:1080px;height:1920px;overflow:hidden;background:#111;color:#fff}
+#v .e{position:absolute;left:84px;right:150px;top:250px}#v h1{font-size:112px}
+</style><body><script>
+var COL={PT:'#f5c400',MORENA:'#d1547c',PVEM:'#86bc25',IND:'#c9c9c3',MC:'#f07d00',PRI:'#28b67b',PAN:'#5b93f5'},ARCO=Object.keys(COL),
+    NOM={PT:'PT',MORENA:'Morena',PVEM:'PVEM',MC:'MC',PRI:'PRI',PAN:'PAN'};
+function marca(t,h,w){return '<svg width="'+w+'" viewBox="0 0 44 22"><path d="M9 11H35" stroke="'+(t=='#fff'&&h=='#e5007d'?'#fff':'#e5007d')+'" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="'+h+'" stroke="'+t+'" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7" fill="'+t+'"/></svg>'}
+function asientos(n){var F=10,r=[],s=0,k=[],q=[],P=[];for(var i=0;i<F;i++){r[i]=172+174*i/9;s+=r[i]}
+  for(i=0;i<F;i++){k[i]=Math.floor(n*r[i]/s);q.push(i)}q.sort(function(a,b){return (k[a]-n*r[a]/s)-(k[b]-n*r[b]/s)});
+  var falta=n-k.reduce(function(a,b){return a+b});for(i=0;i<falta;i++)k[q[i]]++;
+  for(i=0;i<F;i++)for(var j=0;j<k[i];j++)P.push([Math.PI*(1-j/(k[i]-1)),r[i]]);
+  return P.sort(function(a,b){return b[0]-a[0]||a[1]-b[1]}).map(function(p){return [p[1]*Math.cos(p[0]),-p[1]*Math.sin(p[0])]})}
+/* ve: de 0 a 1, cuánto se ha encendido */
+function hemi(v,ve,centro,ola){var s='',i=0,P=asientos(500),n=0;
+  ARCO.forEach(function(g){var x=v.g[g];if(!x)return;for(var k=0;k<x[5];k++,i++){var p=P[i],on=i/500<ve,c=COL[g];n+=on&&k<x[0];
+    s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" '+(on&&k<x[0]?'r="6.6" fill="'+c+'"':on&&k<x[0]+x[1]?'r="5.2" fill="none" stroke="'+c+'" stroke-width="2.6"':ola!=null&&!on?'r="'+(2.6+5*Math.exp(-Math.pow((i/500-ola)*9,2))).toFixed(1)+'" fill="#d9d9d4"':'r="2.6" fill="#8b8b86"')+'/>'}});
+  return '<svg viewBox="-354 -356 708 366" style="display:block;width:100%">'+s+(centro?'<text text-anchor="middle" y="-46" fill="#fff" style="font:700 104px T">'+n+'</text><text text-anchor="middle" y="-8" fill="#fff" style="font:700 27px L">a favor</text>':'')+'</svg>'}
+function leyenda(){return '<div style="display:flex;gap:28px;font:600 30px L">'+Object.keys(NOM).map(function(g){return '<span style="white-space:nowrap"><i style="display:inline-block;width:22px;height:22px;border-radius:50%;background:'+COL[g]+';margin-right:9px;vertical-align:-2px"></i>'+NOM[g]+'</span>'}).join('')+'</div>'}
+function lamina(i,cl,cuerpo,fuente){var t=cl=='n'||cl=='r'?'#fff':'#111',f={n:'#111',r:'#e5007d',b:'#fff',g:'#efefec'}[cl],via=cl=='r'?'#fff':'#e5007d',N=6;
+  return '<section class="l '+cl+'">'+cuerpo+'<svg class="via" viewBox="0 0 1080 44"><path d="M'+(i?0:106)+' 22H'+(i==N-1?974:1080)+'" stroke="'+via+'" stroke-width="14"/><circle cx="'+(i?i==N-1?974:540:106)+'" cy="22" r="16" fill="'+(i==N-1?t:f)+'" stroke="'+t+'" stroke-width="10"/></svg><div class="pie"><div class="m">'+marca(t,f,72)+'RastroMX</div><span>'+fuente+'</span></div></section>'}
+function hoja(c){return '<svg viewBox="0 0 60 76"><path d="M3 3H40L57 20V73H3Z" fill="'+c+'"/><path d="M40 3V20H57" fill="#fff" opacity=".45"/><path d="M14 34H46M14 46H46M14 58H34" stroke="#fff" stroke-width="5"/></svg>'}
+/* D: datos de la edición. Las frases son fijas; lo único que cambia es lo que va entre signos de más */
+function laminas(D){var U=D.unanime,V=D.dividida,P=D.persona,A=D.antes;return [
+  lamina(0,'n','<h1 style="font-size:122px">¿Qué hizo tu Cámara esta semana?</h1><p style="margin-top:34px;font-size:44px">'+D.rango+'</p><div style="position:absolute;left:0;width:1080px;bottom:206px">'+hemi(U,1)+'</div>','Desliza'),
+  lamina(1,'n','<h2>En esto votaron igual todos los partidos</h2><div style="margin:52px -30px 34px">'+hemi(U,1,1)+'</div><p style="font-size:46px;line-height:1.25"><b>'+U.tema+'</b></p><p style="margin-top:16px">Nadie votó en contra. '+(500-U.t[0]-U.t[1])+' no votaron. '+U.sigue+'</p>',D.fuente),
+  lamina(2,'b','<h2>'+V.tema+' dividieron a la Cámara</h2><div style="display:flex;align-items:flex-end;gap:36px;margin-top:64px;height:650px">'+[[V.t[0],'a favor','#111',0],[V.t[1],'en contra','#e5007d',1]].map(function(x){return '<div style="flex:1"><div style="font:700 128px/1 T">'+x[0]+'</div><div style="font:700 38px/1.5 L">'+x[1]+'</div><div style="background:'+x[2]+';height:'+Math.round(440*x[0]/V.t[0])+'px"></div></div>'}).join('')+'</div><p style="margin-top:34px"><b>A favor:</b> '+V.favor+'. <b>En contra:</b> '+V.contra+'. '+V.sigue+'</p>',D.fuente),
+  lamina(3,'g','<h2>Una sola persona, '+P.n+' iniciativas, un mismo día</h2><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:16px;margin:56px 0 44px">'+Array(P.n+1).join(hoja('#111'))+'</div><p style="font-size:44px;line-height:1.3">A nombre de <b>'+P.nombre+'</b> ('+P.partido+'), en la Gaceta del '+P.dia+'.</p><p style="margin-top:18px">'+P.van+'</p>','Fuente: Gaceta Parlamentaria<br>y SITL, Cámara de Diputados'),
+  lamina(4,'n','<h2>¿Te suena? Ya la habían propuesto</h2><p style="font-size:46px;line-height:1.28;margin-top:44px"><b>'+A.tema+'</b></p><div style="position:relative;margin-top:70px;padding-left:96px">'+
+    '<i style="position:absolute;left:25px;top:28px;height:262px;width:14px;background:#e5007d"></i>'+[[A.y1,A.que1,'#111'],[A.y2,A.que2,'#fff']].map(function(x,i){return '<div style="position:relative;height:262px"><i style="position:absolute;left:-92px;top:0;width:56px;height:56px;border-radius:50%;border:12px solid #fff;background:'+x[2]+'"></i><div style="font:700 92px/.7 T">'+x[0]+'</div><p style="margin-top:38px;font-size:42px">'+x[1]+'</p></div>'}).join('')+'</div>',D.fuente),
+  lamina(5,'r','<h1>¿Y quien te representa, cómo votó?</h1><p style="font-size:50px;line-height:1.3;margin-top:44px">Búscalo con tu estado y la sección de tu credencial. Es gratis y no pide registro.</p><div style="margin-top:70px;background:#fff;color:#111;border-radius:70px;padding:34px 50px;font:700 44px/1.2 T;display:inline-block">josuant.github.io/rastromx</div><p style="margin-top:56px;font-size:42px"><b>Mándaselo a quien siempre pregunta qué hacen los diputados.</b></p>','Datos oficiales,<br>sin partido')]}
+/* un cuadro del video: t en segundos, E = inicio de cada escena */
+function suave(x){x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)}
+function cuadro(D,E,t){var U=D.unanime,i=0;while(i<5&&t>=E[i+1])i++;var u=t-E[i],o=i?suave(u/.35):1,sube=(1-o)*50;
+  var luz=i<2?0:i==2?suave(u/2.6):1,txt=[
+   '<h1>¿En qué votaron igual todos los partidos?</h1>',
+   '<h1 style="font-size:92px">8 de diciembre. Se vota un cambio a la ley del consumidor.</h1>',
+   '<h1>'+(u>2.6?'Nadie votó en contra':'A favor…')+'</h1><p style="font-size:46px;margin-top:26px">'+(u>2.6?(500-U.t[0])+' no votaron':'&nbsp;')+'</p>',
+   '<p style="font-size:50px;font-weight:700;color:#ff6fb8">El tema</p><h1 style="font-size:90px;margin-top:12px">'+U.tema+'</h1>',
+   '<h1>Todavía no es ley</h1><p style="font-size:50px;margin-top:26px">Ahora la tiene el Senado, al '+D.corte+'.</p>',
+   '<h1>¿Y quien te representa, cómo votó?</h1><p style="font-size:52px;margin-top:34px">Búscalo gratis:</p><div style="margin-top:20px;background:#fff;color:#111;border-radius:60px;padding:26px 40px;font:700 44px/1.2 T;display:inline-block">josuant.github.io/rastromx</div>'][i];
+  var abajo=i==4?'<svg viewBox="0 0 860 330" style="width:860px;margin-left:30px">'+'<path d="M70 70H790" stroke="#4a4a47" stroke-width="22"/><path d="M70 70H'+(70+360*suave((u-.4)/1.3))+'" stroke="#e5007d" stroke-width="22"/>'+[['Diputados',70,1],['Senado',430,u>1.5],['Diario Oficial',790,0]].map(function(x){return '<circle cx="'+x[1]+'" cy="70" r="36" fill="'+(x[2]?'#fff':'#111')+'" stroke="'+(x[2]?'#fff':'#8b8b86')+'" stroke-width="16"/><text x="'+x[1]+'" y="172" text-anchor="'+(x[1]==70?'start':x[1]==790?'end':'middle')+'" dx="'+(x[1]==70?-44:x[1]==790?44:0)+'" fill="#fff" style="font:700 42px L">'+x[0]+'</text>'}).join('')+'</svg>'
+    :hemi(U,luz,i>1&&i<4,i<2?(t/1.9)%1.4-.2:null)+'<div style="margin-top:34px;opacity:'+(i>1?Math.min(1,luz*2):0)+'">'+leyenda()+'</div>';
+  document.body.innerHTML='<div id="v"><div style="position:absolute;left:84px;top:140px;font:700 40px T;display:flex;gap:14px;align-items:center">'+marca('#fff','#111',78)+'RastroMX</div><div class="e" style="opacity:'+o+';transform:translateY('+sube+'px)">'+txt+'</div><div style="position:absolute;left:60px;width:900px;top:'+(i==4?860:900)+'px">'+abajo+'</div>'+
+   '<div style="position:absolute;left:84px;bottom:390px;font:600 28px L;color:#c9c9c3">Fuente: SITL, Cámara de Diputados. Votación del '+U.dia+'.</div><div style="position:absolute;left:0;bottom:0;height:14px;background:#e5007d;width:'+(t/E[6]*100)+'%"></div></div>'}
+</script></body></html>

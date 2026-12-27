@@ -63,6 +63,9 @@ class Semana:
         c = Counter(origen(f) if f["p"] else "" for f in self.nuevas)
         self.fuera = c.pop("", 0)                                     # las que no vienen de un grupo de la Cámara
         self.partidos = c.most_common()
+        # muchas llegan al SITL semanas después de publicarse en la Gaceta: decirlo evita contarlas como de esta semana
+        gaceta = [re.search(r"/(\d{8})", f.get("ga") or "") for f in self.nuevas]
+        self.antes = sum(bool(g) and g[1] < lunes.replace("-", "") for g in gaceta)
         nombres = {t["clave"]: t["nombre"] for t in temas.reglas()}
         self.temas = [(m, nombres[m], n) for m, n in Counter(m for f in self.nuevas for m in f["m"]).most_common(6)]
         self.personas = [(nombre_natural(a, propios), p, n) for (a, p), n in Counter((f["a"], f["p"]) for f in self.nuevas if f["p"]).most_common(3)]
@@ -90,7 +93,7 @@ class Semana:
         """El asunto del correo."""
         n = len(self.asuntos) + len(self.solemnes)
         votos = f"{n} asunto{'s' * (n != 1)} votado{'s' * (n != 1)} y " if n else ""
-        return f"{votos}{mil(len(self.nuevas))} iniciativas nuevas en la Cámara".replace(" 1 iniciativas nuevas", " 1 iniciativa nueva")
+        return f"{votos}{mil(len(self.nuevas))} iniciativas registradas en la Cámara".replace(" 1 iniciativas registradas", " 1 iniciativa registrada")
 
 
 def imagen(cuerpo, ancho, alto, css=""):
@@ -176,7 +179,7 @@ def html(e):
     s = (f'<tr><td class="m" bgcolor="{NEGRO}" style="padding:28px 32px 34px"><a href="{RASTRO}">{img(blanco, 170, "RastroMX")}</a>'
          f'<h1 class="h" style="{TITULAR}margin:26px 0 0;font-size:42px;line-height:48px;color:#ffffff">La semana en la Cámara</h1>'
          f'<div style="{LETRA}font-size:17px;line-height:24px;color:#c9c9c3;padding:6px 0 26px">Diputados, {rango(e.ini, e.fin)}</div>'
-         + tabla("<tr>" + cifra(len(e.nuevas), "iniciativas presentadas") + cifra(n, f"asunto{'s' * (n != 1)} votado{'s' * (n != 1)}") + cifra(e.exhortos, "exhortos presentados") + "</tr>") + "</td></tr>")
+         + tabla("<tr>" + cifra(len(e.nuevas), "iniciativas registradas") + cifra(n, f"asunto{'s' * (n != 1)} votado{'s' * (n != 1)}") + cifra(e.exhortos, "exhortos presentados") + "</tr>") + "</td></tr>")
     if e.asuntos:
         a, resto = e.asuntos[0], e.asuntos[1:]
         v = a["v"][0]
@@ -205,7 +208,7 @@ def html(e):
         c += f'<div style="{LETRA}font-size:14px;line-height:20px;color:{TENUE};padding-top:6px">Los {len(e.temas)} temas con más iniciativas. Una puede contar en varios.</div>'
         c += sub("Las leyes que más se propuso cambiar") + filas_barra([(t, liga(ley=k, desde=e.ini, hasta=e.fin), x, NEGRO) for x, t, k in e.leyes if x])
         c += sub("Quién presentó más a su nombre") + filas_barra([(f"{a} ({linea(p)[4]})", "", x, linea(p)[0]) for a, p, x in e.personas])
-        s += seccion(f"{mil(len(e.nuevas))} iniciativas nuevas", c + boton("Ver todas las de la semana", liga(desde=e.ini, hasta=e.fin)), "Iniciativas presentadas por semana. La fecha es el lunes.")
+        s += seccion(f"{mil(len(e.nuevas))} iniciativas registradas", c + boton("Ver todas las de la semana", liga(desde=e.ini, hasta=e.fin)), f"Por semana, según la fecha que les da el SITL. Cada barra empieza en lunes." + (f" De las {mil(len(e.nuevas))}, {mil(e.antes)} ya habían salido en la Gaceta antes de esa semana." if e.antes else ""))
     if e.repetidas:
         c = ""
         for f, x in e.repetidas[:3]:
