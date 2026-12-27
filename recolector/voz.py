@@ -2,6 +2,7 @@
 
   python -m recolector.voz reportes/salud_2026-12-07.guion.txt reportes/salud_2026-12-07.mp3 --modelo carpeta/VoxCPM2
   python -m recolector.voz frases.txt carpeta/ --modelo carpeta/VoxCPM2      un .wav por renglón, para redes.js
+                                                                            (con --voz mujer, narra una sola)
 
 Pide `voxcpm`, `soundfile` y `ffmpeg`. Sin tarjeta gráfica tarda unas cuatro veces lo que dura el audio.
 Las voces de `voces/` son inventadas: salieron de una descripción, no de grabar ni imitar a nadie. `MUESTRA` es lo que dicen.
@@ -51,13 +52,13 @@ def hablado(t):
     t = re.sub(r"(\d+)%", lambda m: letras(int(m[1])) + " por ciento", t)
     t = re.sub(r"\b1 de (?=enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)", "primero de ", t)
     t = re.sub(r"\b(\d[\d,]*) a (?=\d[\d,]* UMA\b)", r"\1 umas, hasta ", t)  # "doscientos cincuenta a cinco mil" suena a 255 mil
-    t = re.sub(r"\bUMA\b", "umas", t).replace("Rastro eme equis", "Rastro, eme equis")
+    t = re.sub(r"\bUMA\b", "umas", t)
     t = re.sub(r"\b(\d[\d,]*)(?= (?:iniciativas|horas|personas|umas|semanas|empresas)\b)", lambda m: femenino(letras(n(m[1]))), t)
     t = re.sub(r"\b(\d{1,3}(?:,\d{3})+|\d+)(?= (?:votos|días|años|meses|puntos)\b)", lambda m: corto(letras(n(m[1]))), t)
     return re.sub(r"\b\d{1,3}(?:,\d{3})+\b|\b\d+\b", lambda m: letras(n(m[0])), t)
 
 
-def graba(renglones, modelo):
+def graba(renglones, modelo, voces=VOCES):
     """[(audio, frecuencia)], uno por renglón. Cada voz sigue a su muestra, para sonar igual de principio a fin."""
     import torch
     if not hasattr(torch.jit, "script"):  # quitado en PyTorch 2.16; voxcpm lo usa solo para acelerar
@@ -66,7 +67,7 @@ def graba(renglones, modelo):
     m = VoxCPM.from_pretrained(str(modelo), load_denoiser=False)
     for i, r in enumerate(renglones):
         torch.manual_seed(7 + i)
-        v = str(VOCES[i % 2])
+        v = str(voces[i % len(voces)])
         yield m.generate(text=hablado(r), prompt_wav_path=v, prompt_text=MUESTRA, reference_wav_path=v, cfg_value=2.0, inference_timesteps=10), m.tts_model.sample_rate
 
 
@@ -75,17 +76,19 @@ def main(argv=None):
     p.add_argument("guion", type=Path)
     p.add_argument("salida", type=Path, help="un .mp3, o una carpeta para un .wav por renglón")
     p.add_argument("--modelo", required=True, type=Path)
+    p.add_argument("--voz", choices=[v.stem for v in VOCES], help="una sola voz para todo; si no, se turnan")
     a = p.parse_args(argv)
+    voces = [v for v in VOCES if a.voz in (None, v.stem)]
     import numpy as np
     import soundfile as sf
     rs = [r.strip() for r in a.guion.read_text(encoding="utf-8").splitlines() if r.strip()]
     if a.salida.suffix != ".mp3":
         a.salida.mkdir(parents=True, exist_ok=True)
-        for i, (w, hz) in enumerate(graba(rs, a.modelo)):
+        for i, (w, hz) in enumerate(graba(rs, a.modelo, voces)):
             sf.write(a.salida / f"{i}.wav", w, hz)
         return
     trozos = []
-    for i, (w, hz) in enumerate(graba(rs, a.modelo)):
+    for i, (w, hz) in enumerate(graba(rs, a.modelo, voces)):
         trozos += [w, np.zeros(int(hz * .5), dtype=w.dtype)]
         print(f"{i + 1}/{len(rs)}: {len(w) / hz:.1f} s", flush=True)
     with tempfile.TemporaryDirectory() as t:
