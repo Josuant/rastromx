@@ -147,6 +147,11 @@ copia cruda, historial y controles ya vienen incluidos. Con `OCASIONAL = True` n
 Reglas: solo fuentes oficiales; nunca un valor supuesto cuando falta el dato (se deja
 vacío); respetar los sitios que bloquean programas y buscar su vía oficial.
 
+## Revisión de cada pull request
+
+Siempre: las pruebas y `prueba_sitio`, que abre el sitio en Chrome. Si además cambia cómo se recolectan o publican los datos
+(`toca_datos.sh` lo decide por los archivos), GitHub hace el ensayo completo: vuelve a bajar los datos y rearma el sitio.
+
 ## Corrida automática
 
 `.github/workflows/recolectar.yml` corre a diario:
