@@ -1680,3 +1680,14 @@ def test_las_firmas_no_cambian_los_conteos():
     assert len(con) > 80
     for p in con:
         assert len(set(p["fc"])) == len(p["fc"]) and all(autor[k] != p["n"] for k in p["fc"])
+
+
+def test_fotos_solo_de_quien_tiene(tmp_path):
+    datos, sitio = sitio_de_prueba(tmp_path, filas())
+    almacen.guardar(datos / "diputados.jsonl", [{"clave": k, "nombre": n, "grupo": "PT", "entidad": "Colima", "eleccion": "mayoría relativa",
+                    "distrito_o_circunscripcion": 1, "correo": "", "suplente": ""} for k, n in (("7", "Paz Sol Ana"), ("8", "Sol Ruiz Luz"))])
+    gente = lambda: {p["id"]: p.get("ft") for p in json.loads(publicar.archivos(datos, publicar.con_foto(sitio))[0]["diputados.json"])["p"]}
+    assert gente() == {"7": None, "8": None}
+    (sitio / "fotos").mkdir()
+    (sitio / "fotos" / "7.jpg").write_bytes(b"x")
+    assert gente() == {"7": 1, "8": None}

@@ -517,7 +517,12 @@ def armar_enlaces(datos, filas, votaciones, personas):
     return salida
 
 
-def archivos(datos):
+def con_foto(sitio):
+    """Los ids con foto oficial en fotos/{id}.jpg. Se ponen a mano; sin ella, el sitio muestra el círculo del grupo."""
+    return {f.stem for f in (sitio / "fotos").glob("*.jpg")}
+
+
+def archivos(datos, fotos=()):
     """Todo lo que el sitio necesita: {ruta: texto}, más las filas y el corte."""
     filas, corte = armar(datos)
     registros = almacen.leer(datos / "iniciativas.jsonl")
@@ -527,6 +532,8 @@ def archivos(datos):
     for p in gente["p"]:
         if p["n"] in firma:
             p["fc"] = [clave_sitio(registros[i]) for i in firma[p["n"]]]
+        if p["id"] in fotos:
+            p["ft"] = 1
     propios = nombres(datos, gente["p"])
     natural = lambda n: con_particula(n) or nombre_natural(n, propios)
     previas = antecedentes.armar(datos, registros, natural)
@@ -569,7 +576,7 @@ def main(argv=None):
     p.add_argument("--datos", default="datos", type=Path)
     p.add_argument("--sitio", required=True, type=Path, help="carpeta con index.html")
     a = p.parse_args(argv)
-    salida, _, corte = archivos(a.datos)
+    salida, _, corte = archivos(a.datos, con_foto(a.sitio))
     for ruta, texto in salida.items():
         almacen._escribir(a.sitio / ruta, texto)
     print(f"{len(salida)} archivos en {a.sitio}: {corte}")

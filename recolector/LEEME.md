@@ -27,6 +27,10 @@ python -m pytest pruebas
 6. **Publicar** (`publicar.py`). Aplica `datos/correcciones.json` y arma `datos.js`,
    `votaciones.js`, `diputados.json`, `secciones.json`, `leyes.json`, `resumenes/` e `inserta/`. Es un paso aparte: recolectar no modifica el sitio.
 
+**Fotos.** Si existe `fotos/{id}.jpg`, el sitio muestra la foto de esa diputación con el crédito a la Cámara; si no, solo el
+círculo de su grupo. Se ponen a mano, enteras y sin editar. El `id` es el de `curricula.php?dipt={id}`, pero el archivo del SITL
+puede llevar otro número: hay que leerlo en esa página. No se usan en servicios de paga.
+
 Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 
 ## Archivos
