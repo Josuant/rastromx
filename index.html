@@ -306,6 +306,13 @@ button.pers:hover{background:#f7f7f5}
 .se-i{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center}
 .se-i .siglas{width:34px;height:34px;font-size:11px}
 .se .onta:last-child{border-bottom:0}
+.cmpc{padding:10px 0 4px}.cmp summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:15px;list-style:none}.cmp summary::-webkit-details-marker{display:none}
+.cmp summary span{font-weight:700;text-decoration:underline;text-underline-offset:3px}.cmp[open] summary span{font-size:0}.cmp[open] summary span::after{content:"Cerrar";font-size:15px}
+.se .cmp-r,.cmp-r{margin:6px 0;font-size:15px;color:var(--tinta)}.cmp-g{display:flex;flex-wrap:wrap;gap:0 18px;margin:0!important}.cmp-g a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--tinta2);text-decoration:underline}
+.cmp-c{background:var(--anden);border-radius:16px;padding:16px;margin:4px 0 8px}.cmp-c p{margin:0;font-size:15px;line-height:1.5;color:var(--tinta);overflow-wrap:anywhere}.cmp-c>p{font-size:14px;color:var(--tinta2)}
+.cmp-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.cmp-f>div{background:#fff;border-radius:12px;padding:12px 14px}.cmpc .cmp-c .cmp-f h3,#fichaPanel .cmp-f h3{font:700 13px/1.4 var(--texto);color:var(--tinta2);margin:0 0 4px}
+.cmp-c .cmp-i{border-left:4px solid var(--gris,#c4c4be);padding-left:12px;margin:10px 0}.cmp-c del{background:#ddddd8;text-decoration-thickness:2px}.cmp-c ins{background:#ffd3ea;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+#fichaPanel .cmp-f{grid-template-columns:1fr;gap:6px}@media(max-width:767px){.cmp-f{grid-template-columns:1fr;gap:6px}.cmp-c{padding:14px 12px}}
 @media(max-width:767px){.se{grid-template-columns:46px minmax(0,1fr);gap:4px 14px}.se-n b{font-size:28px}.se .onta .ot,.ficha-rep .onta .ot{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 .se-fig{display:block;margin-top:16px;max-width:100%;overflow:visible}
 .se-fig text{font:14px var(--texto);fill:var(--tinta2)}
@@ -654,7 +661,7 @@ button.fbtnlink:hover{background:var(--tinta)}
 @media(max-width:380px){.g1 button{font-size:13px}.g2 button{padding:8px;font-size:14px}}
 /* ----- firma: el logo dentro de cada tarjeta y gráfica, para que salga en las capturas ----- */
 :root{--marca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23fff' stroke='%23111' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23111'/%3E%3C/svg%3E");--marca-clara:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23111' stroke='%23fff' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23fff'/%3E%3C/svg%3E")}
-.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after{
+.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after{
   content:"RastroMX";content:"RastroMX" / "";display:block;width:max-content;margin:10px 0 0 auto;padding-left:39px;background:var(--marca) left center/32px 16px no-repeat;font:700 15px/22px var(--rotulo);color:var(--tinta);text-align:left;text-transform:none}
 .tc.osc::before,.tarj.osc::before,#flujo::after,#porMovs::after{background-image:var(--marca-clara);color:#fff}
 .tc::before,.tarj::before{margin:0 0 16px}
@@ -1345,7 +1352,7 @@ function openFicha(r){
   p.querySelectorAll('.voto').forEach(function(d){ d.classList.add('en-ficha'); });
   p.classList.add('open');
   p.scrollTop=0;
-  ponResumen(r); ponLeyes(r);
+  ponResumen(r); ponLeyes(r); ponCmp();
   document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   document.getElementById('fichaClose').focus({preventScroll:true});
@@ -2854,8 +2861,33 @@ function verSenales(terms){
     seLista.slice(0,cuantas(40)).map(rep?filaRep:filaRap).join('');
   ponTope(n,40,'Acota con la búsqueda o exporta el CSV para tenerlas todas.');
   document.getElementById('empty').style.display=n?'none':'block';
+  if(rep)ponCmp();
   document.getElementById('emptyHint').textContent=rep?'Ninguna coincide. Se busca en el título, la comisión y quien la presentó.':'Ninguno coincide. Se busca en el título del dictamen y en quienes presentaron sus iniciativas.';
   setCsv(n,!n);
+}
+/* Qué cambió respecto de la vez anterior (recolector/comparar.py). Cada hueco .cmpc se llena cuando llegan los datos */
+var CMP=null, cmpPide=null;
+function cargaCmp(){ return cmpPide=cmpPide||pideJSON('comparaciones.json').then(function(c){ return CMP=c; }).catch(function(e){ cmpPide=null; throw e; }); }
+function huecoCmp(r){ return '<div class="cmpc" data-cmp="'+esc(claveDe(r))+'"></div>'; }
+function trozosCmp(l,t,falta){
+  if(l===0||l===1)return '<i>'+(l?'Aquí pone «...»':falta)+'</i>';
+  return l.map(function(x,i){ return i%2?'<'+t+'>'+esc(x)+'</'+t+'>':esc(x); }).join(' ');
+}
+function textoCmp(k){
+  var c=CMP[k], r=porClaveSitio.get(k), a=r&&porClaveSitio.get(r.rp); if(!a||c===undefined)return '';
+  var g='<p class="cmp-g">'+[['Texto anterior',a.ga],['Texto nuevo',r.ga]].filter(function(x){ return x[1]; }).map(function(x){ return '<a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+x[0]+' en la Gaceta</a>'; }).join('')+'</p>';
+  if(c===null)return '<p class="cmp-r">No podemos comparar bien estos dos documentos. Ábrelos para ver qué cambió.</p>'+g;
+  if(c===0)return '<p class="cmp-r"><b>Propone lo mismo, salvo detalles de forma.</b></p>'+g;
+  return '<details class="cmp"><summary><b>'+(c[0]===1?'Cambia 1 palabra':'Cambian '+mil(c[0])+' palabras')+' de lo que propone</b> <span>Ver qué cambió</span></summary><div class="cmp-c"><p>Tachado: estaba antes. Subrayado: es nuevo.</p>'+
+    c[1].map(function(f){ return typeof f==='number'?'<p class="cmp-i">'+mil(f)+(f===1?' párrafo igual':' párrafos iguales')+'</p>':
+      '<div class="cmp-f"><div><h3>Antes</h3><p>'+trozosCmp(f[0],'del','No estaba')+'</p></div><div><h3>Ahora</h3><p>'+trozosCmp(f[1],'ins','Ya no está')+'</p></div></div>'; }).join('')+'</div></details>'+g;
+}
+function ponCmp(){
+  if(!document.querySelector('.cmpc:empty'))return;
+  cargaCmp().then(function(){
+    document.querySelectorAll('.cmpc:empty').forEach(function(e){ e.innerHTML=textoCmp(e.dataset.cmp); });
+    var t=document.getElementById('cmpTot'); if(t&&visData.b){ var n=visData.b.filter(function(x){ return CMP[claveDe(x.r)]===0; }).length; t.textContent=n?mil(n)+(n===1?' propone':' proponen')+' lo mismo, salvo detalles de forma. ':''; }
+  },function(){ document.querySelectorAll('.cmpc:empty').forEach(function(e){ e.innerHTML='<p class="cmp-r">No se pudo cargar la comparación. Revisa tu conexión y recarga la página.</p>'; }); });
 }
 function filaRap(x){
   var d=x.d, k=x.l.length;
@@ -2868,7 +2900,7 @@ function filaRep(x){
   return '<article class="se rep"><div>'+siglas(x.r.p,x.r.or)+'</div><div><h2>'+esc(nombreNatural(x.r.a))+'</h2>'+
     '<p>Casi el mismo texto, '+lapso(x.n)+' después.</p>'+
     '<svg height="14" aria-hidden="true"><line x1="0" x2="100%" y1="7" y2="7" stroke="#d5d5d0" stroke-width="2"/><line x1="'+u+'%" x2="'+v+'%" y1="7" y2="7" stroke="'+c+'" stroke-width="5"/><circle cx="'+u+'%" cy="7" r="4.5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="'+v+'%" cy="7" r="5.5" fill="#111"/></svg>'+
-    ontaFila(x.a)+ontaFila(x.r)+'</div></article>';
+    ontaFila(x.a)+ontaFila(x.r)+huecoCmp(x.r)+'</div></article>';
 }
 function puntosDias(caja,a){
   var ci=caja, es=getComputedStyle(ci), W=Math.floor(ci.clientWidth-parseFloat(es.paddingLeft)-parseFloat(es.paddingRight)), max=Math.max.apply(null,a.map(function(x){ return x.n; }).concat(60)), iz=W<700?0:210, y=0, h='';
@@ -2887,7 +2919,7 @@ function pintaSenales(){
   var d=visData; if(!d||!d.a)return;
   var r=d.a.filter(function(x){ return x.n<=14; }).length, p=d.b.filter(function(x){ return x.a.s==='Pendiente'; }).length, nb=d.b.length;
   document.getElementById('visIn').innerHTML=(d.rep
-    ?'<h1>'+mil(nb)+(nb===1?' iniciativa repite':' iniciativas repiten')+' un texto que ya se había presentado'+esc(conQue())+'</h1><p class="vis-nota">'+(p?'En '+mil(p)+(p===1?' caso':' casos')+', la anterior sigue pendiente. ':'')+'Comparamos los textos completos de la Gaceta de una misma persona o grupo: al menos 90% igual, con 30 días o más entre una y otra. Volver a presentar está permitido. <a href="metodologia.html#senales">Cómo se calcula</a></p>'
+    ?'<h1>'+mil(nb)+(nb===1?' iniciativa repite':' iniciativas repiten')+' un texto que ya se había presentado'+esc(conQue())+'</h1><p class="vis-nota">'+(p?'En '+mil(p)+(p===1?' caso':' casos')+', la anterior sigue pendiente. ':'')+'<span id="cmpTot"></span>Comparamos los textos completos de la Gaceta de una misma persona o grupo: al menos 90% igual, con 30 días o más entre una y otra. Volver a presentar está permitido. <a href="metodologia.html#senales">Cómo se calcula</a></p>'
     :'<h1>'+mil(r)+' de '+mil(d.a.length)+(d.a.length===1?' dictamen se aprobó':' dictámenes se aprobaron')+' en dos semanas o menos'+esc(conQue())+'</h1><p class="vis-nota">Días entre la iniciativa más antigua de cada dictamen y su aprobación en la Cámara de Diputados. No es la publicación de la ley. Cada círculo es un dictamen; los negros, de 14 días o menos. <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(d.a.length>1?puntosDias(document.getElementById('visIn'),d.a):''))+
     '<div class="movs dos" role="group" aria-label="Tipo de señal">'+[['',d.a.length,(d.a.length===1?'dictamen':'dictámenes')+', por rapidez',!d.rep],['repetidas',nb,nb===1?'presentada otra vez':'presentadas otra vez',d.rep]].map(function(t){
       return '<button type="button" data-se="'+t[0]+'" aria-pressed="'+t[3]+'"><b>'+mil(t[1])+'</b>'+t[2]+'</button>'; }).join('')+'</div>';
@@ -2903,8 +2935,8 @@ document.getElementById('personas').addEventListener('click',function(ev){
 });
 function csvSenales(){
   var c=function(t){ return String(t||'').replace(/"/g,'""'); };
-  if(visData.rep)return bajaCSV([['clave','fecha','titulo','autor','partido_u_origen','estatus','clave_anterior','fecha_anterior','titulo_anterior','estatus_anterior','dias_entre_ambas','gaceta','gaceta_anterior','fecha_corte']].concat(seLista.map(function(x){
-    return [claveDe(x.r),x.r.f,c(x.r.t),c(x.r.a),x.r.p||x.r.or,x.r.s,claveDe(x.a),x.a.f,c(x.a.t),x.a.s,x.n,x.r.ga,x.a.ga,CORTE]; })),'rastromx_presentadas_otra_vez.csv');
+  if(visData.rep)return bajaCSV([['clave','fecha','titulo','autor','partido_u_origen','estatus','clave_anterior','fecha_anterior','titulo_anterior','estatus_anterior','dias_entre_ambas','palabras_que_cambian','gaceta','gaceta_anterior','fecha_corte']].concat(seLista.map(function(x){
+    return [claveDe(x.r),x.r.f,c(x.r.t),c(x.r.a),x.r.p||x.r.or,x.r.s,claveDe(x.a),x.a.f,c(x.a.t),x.a.s,x.n,CMP?[].concat(CMP[claveDe(x.r)]===null?'no comparable':CMP[claveDe(x.r)])[0]:'',x.r.ga,x.a.ga,CORTE]; })),'rastromx_presentadas_otra_vez.csv');
   bajaCSV([['dias','presentada','aprobada_en_diputados','publicada_dof','dictamen','iniciativas','con_iniciativa_del_ejecutivo','interno_o_conmemorativo','gaceta','fecha_corte']].concat(seLista.map(function(x){
     return [x.n,x.l[0].f,x.d.f,x.d.df,c(x.d.t),x.l.map(claveDe).join(' '),x.e?'si':'no',x.x?'si':'no',x.d.g,CORTE]; })),'rastromx_dictamenes_por_rapidez.csv');
 }
@@ -2912,7 +2944,7 @@ function csvSenales(){
 var porAnterior={}; DATOS.forEach(function(r){ if(r.rp)(porAnterior[r.rp]=porAnterior[r.rp]||[]).push(r); });
 function otraVez(r){
   var a=r.rp&&porClaveSitio.get(r.rp), d=porAnterior[claveDe(r)]||[]; if(!a&&!d.length)return '';
-  return '<div class="ficha-rep"><p><b>'+(a?'Su texto es casi igual al de otra que ya se había presentado.':'Después se presentó otra vez con un texto casi igual.')+'</b> <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(a?[a]:[]).concat(d).map(ontaFila).join('')+'</div>';
+  return '<div class="ficha-rep"><p><b>'+(a?'Su texto es casi igual al de otra que ya se había presentado.':'Después se presentó otra vez con un texto casi igual.')+'</b> <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(a?ontaFila(a)+huecoCmp(r):'')+d.map(function(x){ return ontaFila(x)+huecoCmp(x); }).join('')+'</div>';
 }
 
 /* ---- PORTADA ----
