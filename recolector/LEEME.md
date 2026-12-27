@@ -31,6 +31,9 @@ python -m pytest pruebas
 círculo de su grupo. Se ponen a mano, enteras y sin editar. El `id` es el de `curricula.php?dipt={id}`, pero el archivo del SITL
 puede llevar otro número: hay que leerlo en esa página. No se usan en servicios de paga.
 
+**Visitas.** `medir.js` cuenta visitas con GoatCounter, sin cookies. Está apagado mientras `CUENTA` esté vacía. No debe mandar lo que
+alguien busca, sus filtros ni su sección electoral. Para saber de dónde llegan, usa `?de=instagram` en los enlaces propios.
+
 Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 
 ## Archivos
