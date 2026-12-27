@@ -705,6 +705,19 @@ def test_nombre_natural_con_el_correo_oficial():
         "Orozco Caballero María del Rosario": "María del Rosario Orozco Caballero", "Pérez Popoca María Fabiola Karina": "María Fabiola Karina Pérez Popoca"}
 
 
+def test_nombre_natural_con_particulas():
+    f = publicar.con_particula
+    assert f("Vargas del Villar Enrique") == "Enrique Vargas del Villar"
+    assert f("Guzmán Avilés María del Rosario") == "María del Rosario Guzmán Avilés"
+    assert publicar.nombres_propios([{"nombre": "Rementería Del Puerto Julen", "correo": "julen.r@x"}]) == {"Rementería Del Puerto Julen": "Julen Rementería Del Puerto"}
+    assert not [n for n in publicar.nombres(Path("datos")).values() if n.split()[-1].lower() in publicar.PARTICULAS]
+    assert f("De la Rosa García Juan Hugo") == "Juan Hugo De la Rosa García"
+    # sin saber dónde acaban los apellidos, o si no es una persona, se deja como viene
+    assert f("Montes de Oca López Juan") is None and f("Senadores Integrantes del PRI") is None and f("Congreso del Estado de Chihuahua") is None
+    assert publicar.nombre_natural("Montes de Oca Juan") == "Montes de Oca Juan" and publicar.nombre_natural("Senadores Integrantes del PRI") == "Senadores Integrantes del PRI"
+    assert publicar.nombre_natural("Anaya Cortés Ricardo") == "Ricardo Anaya Cortés"
+
+
 # --- Leyes federales -----------------------------------------------------------------
 def test_lee_leyes():
     l = {r["clave"]: r for r in ley.leer_pagina((MUESTRAS / "leyes.html").read_text(encoding="utf-8"))}

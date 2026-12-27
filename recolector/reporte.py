@@ -108,9 +108,6 @@ class Datos:
         return bool(f) and self.ini <= f <= self.fin
 
     def autor(self, f):
-        # «Vargas del Villar Enrique»: con partículas no se sabe dónde acaban los apellidos; queda como lo escribe la Cámara
-        if f["a"] not in self.propios and re.search(r"(?i)\b(de|del|la|las|los|y)\b", f["a"]):
-            return f["a"]
         return nombre_natural(f["a"], self.propios)
 
     def presidencias(self):

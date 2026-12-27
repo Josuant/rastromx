@@ -357,6 +357,9 @@ def pagina_enlace(titulo, detalle, destino, aviso="", imagen="vista-previa.png")
             f'<script>location.replace({json.dumps("../" + destino)})</script></head><body><p><a href="{u}">{t}</a></p></body></html>\n')
 
 
+PARTICULAS = ("de", "del", "la", "las", "los", "y")
+
+
 def nombres_propios(diputados):
     """{nombre del SITL: en orden natural} donde contar palabras no basta («Ruiz Massieu Salinas Claudia»).
 
@@ -372,14 +375,53 @@ def nombres_propios(diputados):
         ll = [llano(x) for x in w]
         if i not in ll[1:]:
             continue
-        k = ll.index(i, 1)
+        k = visto = ll.index(i, 1)
         # El correo puede traer el segundo nombre: se retrocede mientras lo anterior sea nombre de pila
         while k > 2 and (ll[k - 1] in pila or {"maria", "ma", "jose"} & set(ll[2:k]) or (len(w) == 4 and ll[k - 1] not in apellidos)):
             k -= 1
+        if ll[k - 1] in PARTICULAS:         # partió un apellido: «Rementería Del | Puerto Julen»
+            k = visto
+        if ll[k - 1] in PARTICULAS:
+            continue
         natural = " ".join(w[k:] + w[:k])
         if natural != nombre_natural(n):
             salida[n] = natural
     return salida
+
+
+# Con «de», «del» o «y» contar palabras no basta: «Vargas del Villar Enrique» salía como «Villar Enrique Vargas del»
+PARTICULA = re.compile(r"(?i)\b(de|del|la|las|los|y)\b")
+COLECTIVO = re.compile(r"(?i)^(senador|grupo|ejecutivo|president|senado|comisi|partido|movimiento|congreso|asamblea|coordinaci|diversos|ciudadan)")
+# El segundo apellido lleva partícula: nada en el texto dice si sigue otro apellido («Ponce de León Valdés») o ya el nombre.
+# Revisados a mano; uno que no esté aquí se queda como lo escribe la Cámara.
+A_MANO = {
+    "Bañuelos De la Torre Geovanna del Carmen": "Geovanna del Carmen Bañuelos De la Torre",
+    "Loera de la Rosa Juan Carlos": "Juan Carlos Loera de la Rosa",
+    "Martín del Campo Martín del Campo Juan Antonio": "Juan Antonio Martín del Campo Martín del Campo",
+    "Martínez y Hernández Ifigenia Martha": "Ifigenia Martha Martínez y Hernández",
+    "Ponce de León Valdés Gerardo": "Gerardo Ponce de León Valdés",
+    "Rementería Del Puerto Julen": "Julen Rementería Del Puerto",
+    "Vargas del Villar Enrique": "Enrique Vargas del Villar",
+}
+
+
+def con_particula(n):
+    """«Guzmán Avilés María del Rosario» → «María del Rosario Guzmán Avilés»; None si no es seguro dónde partir."""
+    if n in A_MANO:
+        return A_MANO[n]
+    m = re.fullmatch(r"(?i)((?:(?:de|del|la|las|los)\s+)*(?!(?:de|del|la|las|los|y)\s)\S+\s+(?!(?:de|del|la|las|los|y)\s)\S+)\s+(?!(?:de|del|la|las|los|y)\s)(\S.*)", n)
+    return f"{m[2]} {m[1]}" if m and PARTICULA.search(n) and not COLECTIVO.match(n) else None
+
+
+def nombres(datos, gente=None):
+    """Lo que publica el sitio en NOMBRES: lo verificado con el correo y, de todos los demás, los que llevan partícula."""
+    propios = nombres_propios(almacen.leer(datos / "diputados.jsonl"))
+    otros = {r["autor"] for a in ("iniciativas", "proposiciones") for r in almacen.leer(datos / f"{a}.jsonl")}
+    otros |= {r[c] for r in almacen.leer(datos / "movimientos.jsonl") for c in ("nombre", "suplente")} | {p["n"] for p in gente or []}
+    for n in sorted(x.strip() for x in otros if x):
+        if n not in propios and (natural := con_particula(n)):
+            propios[n] = natural
+    return propios
 
 
 def nombre_natural(n, propios={}):
@@ -387,6 +429,8 @@ def nombre_natural(n, propios={}):
     if n in propios:
         return propios[n]
     w = n.split()
+    if PARTICULA.search(n) or COLECTIVO.match(n):
+        return n
     return " ".join([*w[2:], *w[:2]]) if len(w) in (3, 4) else n
 
 
@@ -415,7 +459,7 @@ def armar_enlaces(datos, filas, votaciones, personas):
             corta("Votación: " + v["a"], 150), f"{fecha_mx(v['f'])}. {t[0]} a favor, {t[1]} en contra, {t[2]} "
             f"{'abstención' if t[2] == 1 else 'abstenciones'} y {t[3] + t[4]} sin votar. Cómo votó cada quien.", "?voto=" + quote(v["id"]))
     natural = {d["clave"]: d for d in almacen.leer(datos / "diputados.jsonl")}
-    propios = nombres_propios(natural.values())
+    propios = nombres(datos, personas)
     for p in personas:
         d = natural.get(p["id"])
         lugar = f", {d['entidad']}" if d else ""
@@ -442,7 +486,7 @@ def archivos(datos):
     registros = almacen.leer(datos / "iniciativas.jsonl")
     votaciones = armar_votaciones(datos, registros)
     gente = armar_diputados(datos, votaciones["v"])
-    propios = nombres_propios(almacen.leer(datos / "diputados.jsonl"))
+    propios = nombres(datos, gente["p"])
     leyes = armar_leyes(datos, filas)
     salida = {"datos.js": texto_datos(filas, corte, propios), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
               "diputados.json": js(gente) + "\n",
