@@ -5,10 +5,10 @@ on:
   workflow_dispatch:
     inputs:
       cuantas:
-        description: "Cuántas iniciativas (primero 3; luego 100)"
+        description: "Cuántas iniciativas (0: solo consulta el gasto de la llave)"
         type: choice
-        options: ["3", "100"]
-        default: "3"
+        options: ["0", "3", "100"]
+        default: "0"
 
 permissions:
   contents: read
@@ -25,20 +25,35 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
+      # Lo ya contestado (y pagado) se conserva entre corridas
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/prueba/avance.json
+          key: prueba-ia-${{ github.run_id }}
+          restore-keys: prueba-ia-
       - run: python -m recolector.prueba_ia --cuantas "$CUANTAS" --salida /tmp/prueba --gastar
         env:
           CUANTAS: ${{ inputs.cuantas }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - if: always() && inputs.cuantas != '0'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/prueba/avance.json
+          key: prueba-ia-${{ github.run_id }}
       - name: Respuestas a ciegas
+        if: inputs.cuantas != '0'
         run: echo "CIEGAS $(gzip -9c /tmp/prueba/ciegas.json | base64 -w0)"
       - name: Clave (no abrir antes de votar)
+        if: inputs.cuantas != '0'
         run: echo "CLAVE $(gzip -9c /tmp/prueba/clave/clave.json | base64 -w0)"
       # Dos paquetes: el que se vota y, aparte, quién escribió cada versión
-      - uses: actions/upload-artifact@v4
+      - if: inputs.cuantas != '0'
+        uses: actions/upload-artifact@v4
         with:
           name: a-ciegas
           path: |
             /tmp/prueba/ciegas.json
             /tmp/prueba/votar.html
-      - uses: actions/upload-artifact@v4
+      - if: inputs.cuantas != '0'
+        uses: actions/upload-artifact@v4
         with: { name: clave-no-abrir, path: /tmp/prueba/clave/ }

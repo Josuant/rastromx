@@ -101,7 +101,29 @@ def test_si_un_modelo_no_contesta_no_gasta_en_las_demas(monkeypatch, tmp_path):
     assert len(pedidos) == 3
 
 
+def test_si_se_acaba_el_saldo_guarda_y_retoma_sin_pagar_dos_veces(monkeypatch, tmp_path):
+    pagadas, limite = [], [5]
+
+    def post(self, url, json=None, timeout=None):
+        if len(pagadas) >= limite[0]:
+            return _R({"error": {"code": 402, "message": "sin saldo"}})
+        pagadas.append((json["model"], json["messages"][1]["content"]))
+        return _R(_bien(json))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr(p, "precios_de_hoy", lambda: None)
+    monkeypatch.setattr(p.time, "sleep", lambda s: None)
+    monkeypatch.setattr(p.requests.Session, "post", post)
+    monkeypatch.setattr("sys.argv", ["x", "--cuantas", "4", "--salida", str(tmp_path), "--gastar"])
+    with pytest.raises(SystemExit, match="sin saldo"):
+        p.main()
+    assert sum(map(len, json.loads((tmp_path / "avance.json").read_text()).values())) == 5
+    limite[0] = 99
+    p.main()
+    assert len(pagadas) == len(set(pagadas)) == 12
+
+
 def test_se_detiene_sin_saldo_sin_modelo_o_si_sube_el_precio(monkeypatch):
+    monkeypatch.setattr(p.time, "sleep", lambda s: None)
     monkeypatch.setenv("OPENROUTER_API_KEY", "x")
     monkeypatch.setattr(p.requests.Session, "post", lambda *a, **k: _R({"error": {"code": 402, "message": "sin saldo"}}))
     with pytest.raises(SystemExit, match="sin saldo"):

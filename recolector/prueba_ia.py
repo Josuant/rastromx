@@ -12,6 +12,7 @@ import json
 import os
 import random
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -129,11 +130,38 @@ def precios_de_hoy():
     return {m: (max(a, float(hay[m]["prompt"]) * 1e6), max(b, float(hay[m]["completion"]) * 1e6)) for m, (_, a, b) in MODELOS.items()}
 
 
-def contesta(modelo, muestra):
+def saldo():
+    """Lo gastado con la llave y lo que le queda de su límite (no dice el saldo de la cuenta). No cuesta."""
+    r = requests.get(API + "/key", headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]}, timeout=60)
+    r.raise_for_status()
+    d = r.json()["data"]
+    return d.get("usage"), d.get("limit_remaining")
+
+
+class SinSaldo(Exception):
+    pass
+
+
+def contesta(modelo, muestra, ya=None, anota=lambda: None):
+    """Las respuestas en orden. `ya` guarda por iniciativa lo contestado, para no pagarlo dos veces si se corta."""
+    ya = {} if ya is None else ya
+    alto = threading.Event()
     s = requests.Session()
     s.headers["Authorization"] = "Bearer " + os.environ["OPENROUTER_API_KEY"]
 
     def una(o):
+        if o["clave"] in ya and "error" not in ya[o["clave"]]:
+            return
+        if alto.is_set():
+            return
+        try:
+            ya[o["clave"]] = pide(o)
+            anota()
+        except SinSaldo as e:
+            alto.set()
+            return str(e)
+
+    def pide(o):
         cuerpo = {"model": modelo, "max_tokens": MAXIMO_RESPUESTA, "reasoning": {"effort": "medium"},
                   "provider": {"only": [MODELOS[modelo][0]], "allow_fallbacks": False}, "usage": {"include": True},
                   "response_format": {"type": "json_object"} if modelo.startswith("deepseek") else
@@ -158,15 +186,21 @@ def contesta(modelo, muestra):
                     sale.update({"texto": c["message"].get("content") or ""} if c["finish_reason"] == "stop" else {"error": str(c["finish_reason"])})
                     return sale
                 codigo, error = mal.get("code"), f"{mal.get('code')}: {str(mal.get('message'))[:900]}"
-                if codigo in (401, 402):       # llave mala o sin saldo: no tiene caso seguir
-                    raise SystemExit("OpenRouter: " + error)
-                if codigo != 429 and not (isinstance(codigo, int) and codigo >= 500):
+                if codigo == 401:
+                    raise SinSaldo("OpenRouter: " + error)
+                # 402: aparta el costo máximo de lo que va en curso; puede bastar con esperar a que terminen
+                if codigo not in (402, 429) and not (isinstance(codigo, int) and codigo >= 500):
                     break
             time.sleep(5 * 3 ** intento)
+        if codigo == 402:
+            raise SinSaldo("OpenRouter: " + error)
         return {"error": error}
 
-    with ThreadPoolExecutor(5) as grupo:
-        return list(grupo.map(una, muestra))
+    with ThreadPoolExecutor(3) as grupo:
+        cortes = [x for x in grupo.map(una, muestra) if x]
+    if cortes:
+        raise SystemExit(f"{cortes[0]}\nQuedaron guardadas {len(ya)} respuestas de {modelo}; al volver a correr sigue desde ahí.")
+    return [ya[o["clave"]] for o in muestra]
 
 
 # ---------- la revisión automática
@@ -265,6 +299,9 @@ def main():
     p.add_argument("--salida", required=True)
     p.add_argument("--gastar", action="store_true", help="llama a los modelos; sin esto solo calcula")
     a = p.parse_args()
+    if a.cuantas == 0:
+        gastado, queda = saldo()
+        return print(f"Gastado con la llave: ${gastado}. Le queda de su límite: ${queda}")
     if not 1 <= a.cuantas <= 100:
         p.error("de 1 a 100 iniciativas")
     muestra = elige(*lee_datos("datos"), a.cuantas)
@@ -280,12 +317,22 @@ def main():
     if not a.gastar:
         return
     # Primero una de cada modelo: si alguno rechaza la petición, se detiene antes de gastar en las demás
-    respuestas = {m: contesta(m, muestra[:1]) for m in MODELOS}
+    avance = Path(a.salida) / "avance.json"
+    avance.parent.mkdir(parents=True, exist_ok=True)
+    ya = json.loads(avance.read_text(encoding="utf-8")) if avance.exists() else {}
+    candado = threading.Lock()
+
+    def anota():
+        with candado:
+            almacen.guardar_json(avance, {m: dict(v) for m, v in ya.items()})
+    for m in MODELOS:
+        ya.setdefault(m, {})
+    respuestas = {m: contesta(m, muestra[:1], ya[m], anota) for m in MODELOS}
     mal = [f"{m}: {r[0]['error']}" for m, r in respuestas.items() if "error" in r[0]]
     if mal:
         raise SystemExit("No contestó bien a la primera: " + " | ".join(mal))
     for m in MODELOS:
-        respuestas[m] += contesta(m, muestra[1:])
+        respuestas[m] = contesta(m, muestra, ya[m], anota)
     ciegas, clave = a_ciegas(muestra, respuestas)
     uso = {}
     for m, rs in respuestas.items():
