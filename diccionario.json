@@ -1,0 +1,988 @@
+{
+ "grupos": [
+  {
+   "t": "Lo que se presenta y lo que se aprueba",
+   "tablas": [
+    {
+     "k": "iniciativas",
+     "t": "Iniciativas",
+     "q": "Una fila por cada iniciativa registrada en la legislatura.",
+     "u": "iniciativas",
+     "f": "iniciativas",
+     "archivos": [
+      "iniciativas"
+     ],
+     "ojo": "«Aprobada» quiere decir aprobada por la Cámara de Diputados, no que ya sea ley. «Desechada» incluye las que la comisión no revisó a tiempo.",
+     "col": [
+      [
+       "clave",
+       "Identificador. Es el expediente; si la Cámara todavía no lo asigna, empieza con SP.",
+       "1PO1/0001-1PO1-24"
+      ],
+      [
+       "expediente",
+       "Número oficial de expediente. Vacío si aún no lo tiene.",
+       "1PO1/0001-1PO1-24"
+      ],
+      [
+       "titulo",
+       "Título oficial completo.",
+       "Proyecto de decreto, por el que se reforma…"
+      ],
+      [
+       "autor",
+       "Quién la presenta, como lo escribe la Cámara.",
+       "Ejecutivo Federal"
+      ],
+      [
+       "origen",
+       "Grupo parlamentario o institución de donde viene.",
+       "MORENA"
+      ],
+      [
+       "fecha",
+       "Día en que se presentó.",
+       "2024-09-08"
+      ],
+      [
+       "comisiones",
+       "Comisiones que lo revisan, separadas con punto y coma.",
+       "Hacienda y Crédito Público"
+      ],
+      [
+       "opinan",
+       "Comisiones que solo dan su opinión.",
+       "Justicia"
+      ],
+      [
+       "estatus",
+       "Pendiente, Aprobada, Desechada o Retirada.",
+       "Aprobada"
+      ],
+      [
+       "estatus_motivo",
+       "Artículo del reglamento con que se desechó.",
+       "art. 89"
+      ],
+      [
+       "estatus_fecha",
+       "Día en que llegó a ese estatus.",
+       "2024-11-26"
+      ],
+      [
+       "sinopsis",
+       "Resumen oficial, sin editar.",
+       "Establecer que los ingresos…"
+      ],
+      [
+       "gaceta_fecha",
+       "Día en que salió en la Gaceta.",
+       "2024-09-18"
+      ],
+      [
+       "gaceta_url",
+       "Enlace al documento en la Gaceta Parlamentaria.",
+       "https://gaceta.diputados.gob.mx/…"
+      ],
+      [
+       "pdf_url",
+       "Enlace al PDF en el sistema de la Cámara.",
+       "https://sitl.diputados.gob.mx/…"
+      ],
+      [
+       "dictamen_url",
+       "Enlace a su dictamen, si fue aprobada.",
+       "https://sitl.diputados.gob.mx/…"
+      ],
+      [
+       "claves_previas",
+       "Claves que tuvo antes de recibir expediente.",
+       "SP-27fa444041"
+      ],
+      [
+       "corregido",
+       "Columnas donde corregimos un error evidente de la fuente. Casi siempre vacía.",
+       "fecha"
+      ]
+     ]
+    },
+    {
+     "k": "proposiciones",
+     "t": "Proposiciones con punto de acuerdo",
+     "q": "Exhortos y otras peticiones a autoridades. No cambian leyes.",
+     "u": "proposiciones",
+     "f": "proposiciones",
+     "archivos": [
+      "proposiciones"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "clave",
+       "Identificador creado por RastroMX. La Cámara no publica uno.",
+       "40f8a962ed"
+      ],
+      [
+       "titulo",
+       "Título oficial.",
+       "Por el que se exhorta a…"
+      ],
+      [
+       "autor",
+       "Quién la presenta.",
+       "Carvajal Hidalgo Alejandro"
+      ],
+      [
+       "origen",
+       "Grupo parlamentario.",
+       "MORENA"
+      ],
+      [
+       "fecha",
+       "Día en que se presentó.",
+       "2024-10-02"
+      ],
+      [
+       "comisiones",
+       "Comisiones que lo revisan, separadas con punto y coma.",
+       "Hacienda y Crédito Público"
+      ],
+      [
+       "estatus",
+       "Pendiente, Aprobada, Desechada, Atendida o Retirada.",
+       "Desechada"
+      ],
+      [
+       "estatus_motivo",
+       "Artículo del reglamento con que se desechó.",
+       "art. 184, num 2"
+      ],
+      [
+       "estatus_fecha",
+       "Día en que llegó a ese estatus.",
+       "2025-01-31"
+      ],
+      [
+       "pide",
+       "Lo que pide, en el texto oficial.",
+       "Primero. La honorable Cámara…"
+      ],
+      [
+       "aprobado",
+       "El texto que se aprobó, si se aprobó.",
+       "ÚNICO. La Comisión Permanente…"
+      ],
+      [
+       "gaceta_fecha",
+       "Día en que salió en la Gaceta.",
+       "2024-10-02"
+      ],
+      [
+       "gaceta_url",
+       "Enlace al documento en la Gaceta Parlamentaria.",
+       "https://gaceta.diputados.gob.mx/…"
+      ],
+      [
+       "dictamen_url",
+       "Enlace a su dictamen, si lo hay.",
+       "https://infosen.senado.gob.mx/…"
+      ]
+     ]
+    },
+    {
+     "k": "minutas",
+     "t": "Minutas del Senado",
+     "q": "Proyectos que el Senado mandó o devolvió a la Cámara de Diputados.",
+     "u": "minutas",
+     "f": "minutas",
+     "archivos": [
+      "minutas"
+     ],
+     "ojo": "No se suman a las iniciativas.",
+     "col": [
+      [
+       "clave",
+       "Identificador. Es el expediente cuando lo hay.",
+       "1PO1/M001-1PO1-24"
+      ],
+      [
+       "expediente",
+       "Número oficial de expediente.",
+       "1PO1/M001-1PO1-24"
+      ],
+      [
+       "titulo",
+       "Título oficial.",
+       "Proyecto de decreto por el que…"
+      ],
+      [
+       "tipo",
+       "«minuta» si nació en el Senado; «devuelta» si salió de Diputados y el Senado la regresó.",
+       "minuta"
+      ],
+      [
+       "camara_origen",
+       "Cámara donde empezó.",
+       "Senadores"
+      ],
+      [
+       "fecha",
+       "Día en que llegó a Diputados.",
+       "2024-09-24"
+      ],
+      [
+       "comisiones",
+       "Comisiones que lo revisan, separadas con punto y coma.",
+       "Hacienda y Crédito Público"
+      ],
+      [
+       "opinan",
+       "Comisiones que solo dan su opinión.",
+       "Seguridad Ciudadana"
+      ],
+      [
+       "estatus",
+       "Pendiente o Aprobada.",
+       "Aprobada"
+      ],
+      [
+       "estatus_fecha",
+       "Día en que llegó a ese estatus.",
+       "2024-09-24"
+      ],
+      [
+       "sinopsis",
+       "Resumen oficial.",
+       "Cambiar del 1o. de diciembre…"
+      ],
+      [
+       "proceso",
+       "Pasos del trámite, en orden, separados con « | ».",
+       "Dictamen de primera lectura…"
+      ],
+      [
+       "gaceta_fecha",
+       "Día en que salió en la Gaceta.",
+       "2024-09-24"
+      ],
+      [
+       "gaceta_url",
+       "Enlace al documento en la Gaceta Parlamentaria.",
+       "https://gaceta.diputados.gob.mx/…"
+      ],
+      [
+       "pdf_url",
+       "Enlace al PDF en el sistema de la Cámara.",
+       "https://sitl.diputados.gob.mx/…"
+      ],
+      [
+       "dictamen_url",
+       "Enlace a su dictamen, si lo hay.",
+       "https://sitl.diputados.gob.mx/…"
+      ],
+      [
+       "claves_previas",
+       "Claves que tuvo antes de recibir expediente.",
+       ""
+      ]
+     ]
+    },
+    {
+     "k": "dictamenes",
+     "t": "Dictámenes votados",
+     "q": "Una fila por dictamen que llegó al Pleno, con las iniciativas que juntó y su paso por el Senado.",
+     "u": "dictámenes",
+     "f": "dictamenes",
+     "archivos": [
+      "dictamenes",
+      "iniciativas"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "clave",
+       "Identificador creado por RastroMX.",
+       "D-1198be1e32"
+      ],
+      [
+       "titulo",
+       "Título oficial del decreto.",
+       "Decreto por el que se adiciona…"
+      ],
+      [
+       "tipo",
+       "Nueva ley, cambios a leyes, cambios a la Constitución u otro decreto.",
+       "Modificaciones Constitucionales"
+      ],
+      [
+       "camara_origen",
+       "Cámara donde empezó.",
+       "Cámara de Diputados"
+      ],
+      [
+       "tema",
+       "Tema que le asigna la Cámara.",
+       "Educación y Cultura"
+      ],
+      [
+       "estado",
+       "Resultado en el Pleno.",
+       "Aprobado"
+      ],
+      [
+       "comisiones",
+       "Comisiones que lo revisan, separadas con punto y coma.",
+       "Hacienda y Crédito Público"
+      ],
+      [
+       "fecha",
+       "Día en que se votó en Diputados.",
+       "2024-09-25"
+      ],
+      [
+       "senado_fecha",
+       "Día en que lo votó el Senado, si consta.",
+       "2025-03-11"
+      ],
+      [
+       "dof_fecha",
+       "Día en que salió en el Diario Oficial.",
+       "2025-04-01"
+      ],
+      [
+       "dof_url",
+       "Enlace al Diario Oficial.",
+       "https://www.dof.gob.mx/…"
+      ],
+      [
+       "gaceta_url",
+       "Enlace al documento en la Gaceta Parlamentaria.",
+       "https://gaceta.diputados.gob.mx/…"
+      ],
+      [
+       "sinopsis",
+       "Resumen oficial.",
+       "Indica que el Estado otorgará…"
+      ],
+      [
+       "proceso",
+       "Trámite completo, en el texto oficial.",
+       "1. Iniciativas consideradas…"
+      ],
+      [
+       "iniciativas",
+       "Claves de las iniciativas de esta legislatura que juntó.",
+       "1PO1/0005-1PO1-24"
+      ]
+     ]
+    },
+    {
+     "k": "decretos",
+     "t": "Decretos publicados",
+     "q": "Decretos publicados en el Diario Oficial durante la legislatura.",
+     "u": "decretos",
+     "f": "decretos",
+     "archivos": [
+      "decretos"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "clave",
+       "Número de decreto de la biblioteca de la Cámara.",
+       "001"
+      ],
+      [
+       "titulo",
+       "Título oficial.",
+       "DECRETO por el que se reforman…"
+      ],
+      [
+       "fecha",
+       "Día en que se publicó.",
+       "2024-09-15"
+      ],
+      [
+       "proceso_url",
+       "PDF con todo su proceso legislativo.",
+       "https://www.diputados.gob.mx/…"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Cómo votan y quién asiste",
+   "tablas": [
+    {
+     "k": "votaciones",
+     "t": "Votaciones del Pleno",
+     "q": "Una fila por votación, con el resultado total.",
+     "u": "votaciones",
+     "f": "votaciones",
+     "archivos": [
+      "votaciones"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "clave",
+       "Número de la votación en el sistema de la Cámara.",
+       "2"
+      ],
+      [
+       "fecha",
+       "Día de la votación.",
+       "2024-09-03"
+      ],
+      [
+       "asunto",
+       "Qué se votó, en el texto oficial.",
+       "DECRETO POR EL QUE SE REFORMAN…"
+      ],
+      [
+       "periodo",
+       "Periodo de sesiones.",
+       "Primer Período de Sesiones Ordinarias…"
+      ],
+      [
+       "favor",
+       "Votos a favor.",
+       "359"
+      ],
+      [
+       "contra",
+       "Votos en contra.",
+       "135"
+      ],
+      [
+       "abstencion",
+       "Abstenciones.",
+       "0"
+      ],
+      [
+       "solo_asistencia",
+       "Personas que registraron asistencia y no votaron.",
+       "0"
+      ],
+      [
+       "ausente",
+       "Personas que no votaron.",
+       "6"
+      ],
+      [
+       "total",
+       "Personas contadas.",
+       "500"
+      ],
+      [
+       "url",
+       "Enlace al resultado oficial.",
+       "https://sitl.diputados.gob.mx/…"
+      ]
+     ]
+    },
+    {
+     "k": "votaciones_por_grupo",
+     "t": "Votaciones por grupo parlamentario",
+     "q": "Una fila por cada grupo en cada votación.",
+     "u": "votaciones",
+     "f": "votaciones",
+     "archivos": [
+      "votaciones"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "votacion",
+       "Número de la votación. Se une con «clave» de Votaciones.",
+       "2"
+      ],
+      [
+       "fecha",
+       "Día de la votación.",
+       "2024-09-03"
+      ],
+      [
+       "grupo",
+       "Grupo parlamentario.",
+       "MORENA"
+      ],
+      [
+       "favor",
+       "Votos a favor.",
+       "250"
+      ],
+      [
+       "contra",
+       "Votos en contra.",
+       "0"
+      ],
+      [
+       "abstencion",
+       "Abstenciones.",
+       "0"
+      ],
+      [
+       "solo_asistencia",
+       "Asistencia sin voto.",
+       "0"
+      ],
+      [
+       "ausente",
+       "Personas que no votaron.",
+       "5"
+      ],
+      [
+       "total",
+       "Integrantes del grupo ese día.",
+       "255"
+      ]
+     ]
+    },
+    {
+     "k": "votos",
+     "t": "Voto de cada persona",
+     "q": "Una fila por persona en cada votación. Son más de 160 mil filas: Excel las abre, aunque tarda.",
+     "u": "personas",
+     "f": "votos",
+     "archivos": [
+      "votos",
+      "votaciones"
+     ],
+     "ojo": "«Ausente» solo quiere decir que no votó. Puede haber tenido permiso o comisión oficial: revisa la asistencia de ese día.",
+     "col": [
+      [
+       "votacion",
+       "Número de la votación. Se une con «clave» de Votaciones.",
+       "2"
+      ],
+      [
+       "fecha",
+       "Día de la votación.",
+       "2024-09-03"
+      ],
+      [
+       "diputacion",
+       "Número de la persona. Se une con «clave» de Diputaciones.",
+       "1"
+      ],
+      [
+       "nombre",
+       "Apellidos y nombre.",
+       "Ambriz Delgadillo Humberto"
+      ],
+      [
+       "grupo",
+       "Grupo al que pertenecía ese día.",
+       "PRI"
+      ],
+      [
+       "voto",
+       "A favor, En contra, Abstención, Solo asistencia o Ausente.",
+       "En contra"
+      ]
+     ]
+    },
+    {
+     "k": "asistencias",
+     "t": "Asistencia a las sesiones",
+     "q": "Una fila por persona en cada sesión del Pleno.",
+     "u": "personas",
+     "f": "asistencias",
+     "archivos": [
+      "asistencias",
+      "sesiones"
+     ],
+     "ojo": "La Cámara publica estas listas con meses de retraso.",
+     "col": [
+      [
+       "sesion",
+       "Número de la sesión en el sistema de la Cámara.",
+       "2"
+      ],
+      [
+       "fecha",
+       "Día de la sesión.",
+       "2024-09-01"
+      ],
+      [
+       "diputacion",
+       "Número de la persona. Se une con «clave» de Diputaciones.",
+       "1"
+      ],
+      [
+       "nombre",
+       "Apellidos y nombre.",
+       "Ambriz Delgadillo Humberto"
+      ],
+      [
+       "grupo",
+       "Grupo al que pertenecía ese día.",
+       "PRI"
+      ],
+      [
+       "asistencia",
+       "Asistencia, Asistencia por cédula, Comisión oficial, Permiso de la Mesa Directiva, Falta justificada, Inasistencia o No presente en votaciones.",
+       "Asistencia"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Quiénes son",
+   "tablas": [
+    {
+     "k": "diputaciones",
+     "t": "Diputaciones en funciones",
+     "q": "Las personas que hoy ocupan una curul.",
+     "u": "personas",
+     "f": "diputados",
+     "archivos": [
+      "diputados"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "clave",
+       "Número de la persona en el sistema de la Cámara.",
+       "1"
+      ],
+      [
+       "nombre",
+       "Apellidos y nombre.",
+       "Ambriz Delgadillo Humberto"
+      ],
+      [
+       "grupo",
+       "Grupo parlamentario actual.",
+       "PRI"
+      ],
+      [
+       "entidad",
+       "Estado.",
+       "Aguascalientes"
+      ],
+      [
+       "eleccion",
+       "Mayoría relativa o representación proporcional.",
+       "mayoría relativa"
+      ],
+      [
+       "distrito_o_circunscripcion",
+       "Número de distrito o, si es de representación proporcional, de circunscripción.",
+       "1"
+      ],
+      [
+       "ficha_url",
+       "Ficha oficial.",
+       "https://sitl.diputados.gob.mx/…"
+      ],
+      [
+       "correo",
+       "Correo oficial que publica la Cámara.",
+       "nombre@diputados.gob.mx"
+      ],
+      [
+       "suplente",
+       "Quién es su suplente.",
+       "Juan Manuel Méndez Noriega"
+      ]
+     ]
+    },
+    {
+     "k": "movimientos",
+     "t": "Licencias, regresos y cambios de grupo",
+     "q": "Una fila por cada movimiento.",
+     "u": "movimientos",
+     "f": "movimientos",
+     "archivos": [
+      "movimientos"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "clave",
+       "Identificador creado por RastroMX.",
+       "2025-08-31-licencia-…"
+      ],
+      [
+       "tipo",
+       "licencia, protesta, regreso, salida o cambio (de grupo).",
+       "licencia"
+      ],
+      [
+       "nombre",
+       "Apellidos y nombre.",
+       "Mejía Haro Antonio"
+      ],
+      [
+       "fecha",
+       "Día del movimiento. Vacío si la Cámara no lo da.",
+       "2025-08-31"
+      ],
+      [
+       "grupo",
+       "Grupo parlamentario.",
+       "MORENA"
+      ],
+      [
+       "grupo_anterior",
+       "De qué grupo viene, si cambió.",
+       "PVEM"
+      ],
+      [
+       "entidad",
+       "Estado.",
+       "Zacatecas"
+      ],
+      [
+       "distrito_o_circunscripcion",
+       "Distrito o circunscripción.",
+       "03"
+      ],
+      [
+       "categoria",
+       "Propietario o Suplente.",
+       "Suplente"
+      ],
+      [
+       "suplente",
+       "Quién es su suplente.",
+       "Peniche Vera Rebeca del Rocío"
+      ],
+      [
+       "periodo",
+       "Periodo de sesiones.",
+       "Segundo Receso del Segundo Año"
+      ]
+     ]
+    },
+    {
+     "k": "comisiones",
+     "t": "Integrantes de comisiones",
+     "q": "Una fila por persona en cada comisión ordinaria.",
+     "u": "comisiones",
+     "f": "comisiones",
+     "archivos": [
+      "comisiones"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "comision",
+       "Nombre de la comisión.",
+       "Asuntos Frontera Norte"
+      ],
+      [
+       "cargo",
+       "Presidencia, Secretaría o Integrante.",
+       "Presidencia"
+      ],
+      [
+       "diputacion",
+       "Número de la persona. Se une con «clave» de Diputaciones.",
+       "533"
+      ],
+      [
+       "nombre",
+       "Apellidos y nombre.",
+       "Ruiz Olloqui Borunda Carlos Joaquín"
+      ],
+      [
+       "grupo",
+       "Grupo parlamentario.",
+       "PVEM"
+      ],
+      [
+       "url",
+       "Lista oficial.",
+       "https://sitl.diputados.gob.mx/…"
+      ]
+     ]
+    },
+    {
+     "k": "reeleccion",
+     "t": "Cartas de reelección",
+     "q": "Quiénes avisaron que buscan reelegirse en 2027.",
+     "u": "cartas",
+     "f": "",
+     "archivos": [
+      "reeleccion"
+     ],
+     "ojo": "Entregar la carta no es ser candidata o candidato. El plazo es hasta el 3 de enero de 2027. Esta lista se actualiza a mano.",
+     "col": [
+      [
+       "nombre",
+       "Apellidos y nombre.",
+       "Abramo Masso Yerico"
+      ],
+      [
+       "grupo",
+       "Grupo parlamentario en la lista.",
+       "PRI"
+      ],
+      [
+       "entidad",
+       "Estado.",
+       "Coahuila"
+      ],
+      [
+       "eleccion",
+       "Mayoría relativa o representación proporcional.",
+       "mayoría relativa"
+      ],
+      [
+       "distrito_o_circunscripcion",
+       "Distrito o circunscripción.",
+       "4"
+      ],
+      [
+       "fecha",
+       "Día en que entregó la carta.",
+       "2026-12-09"
+      ],
+      [
+       "situacion",
+       "En funciones o con licencia.",
+       "En funciones"
+      ],
+      [
+       "lista",
+       "Fecha de la lista de la Cámara que usamos.",
+       "2026-12-23"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": "De consulta",
+   "tablas": [
+    {
+     "k": "leyes",
+     "t": "Leyes federales",
+     "q": "Las leyes del catálogo de la Cámara y su última reforma.",
+     "u": "leyes",
+     "f": "leyes",
+     "archivos": [
+      "leyes"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "clave",
+       "Abreviatura.",
+       "ccf"
+      ],
+      [
+       "nombre",
+       "Nombre de la ley.",
+       "Código Civil Federal"
+      ],
+      [
+       "antes",
+       "Nombre anterior, si cambió.",
+       ""
+      ],
+      [
+       "publicada",
+       "Día en que se publicó.",
+       "1928-05-26"
+      ],
+      [
+       "ultima_reforma",
+       "Día de la última reforma.",
+       "2025-11-14"
+      ],
+      [
+       "ultima_texto",
+       "Lo que dice el catálogo sobre su última reforma.",
+       "DOF 14/11/2025"
+      ],
+      [
+       "vigente",
+       "sí o no.",
+       "sí"
+      ],
+      [
+       "nota",
+       "Aclaración del catálogo.",
+       "(Abrogado en un plazo…)"
+      ],
+      [
+       "reformas_url",
+       "Historial de reformas.",
+       "https://www.diputados.gob.mx/…"
+      ],
+      [
+       "pdf_url",
+       "Texto vigente.",
+       "https://www.diputados.gob.mx/…"
+      ]
+     ]
+    },
+    {
+     "k": "secciones",
+     "t": "Secciones y distritos electorales",
+     "q": "A qué distrito federal pertenece cada sección electoral. Fuente: INE.",
+     "u": "estados",
+     "f": "secciones",
+     "archivos": [
+      "secciones"
+     ],
+     "ojo": "",
+     "col": [
+      [
+       "entidad",
+       "Estado.",
+       "AGUASCALIENTES"
+      ],
+      [
+       "seccion",
+       "Número de sección, el que viene en la credencial para votar.",
+       "1"
+      ],
+      [
+       "distrito",
+       "Distrito federal.",
+       "3"
+      ],
+      [
+       "corte",
+       "Fecha del catálogo del INE.",
+       "oct 2026"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "otros": [
+  [
+   "datos/textos/",
+   "El texto completo de las iniciativas, un archivo comprimido por día de la Gaceta. El índice es datos/textos.jsonl."
+  ],
+  [
+   "datos/gaceta.jsonl",
+   "Índices de iniciativas de la Gaceta."
+  ],
+  [
+   "datos/sesiones.jsonl",
+   "Sesiones del Pleno con asistencia publicada."
+  ],
+  [
+   "datos/senado.jsonl",
+   "Votos del Senado leídos en el expediente de cada decreto."
+  ],
+  [
+   "datos/correcciones.json",
+   "Errores evidentes de la fuente que corregimos, uno por uno."
+  ],
+  [
+   "datos/estado.jsonl",
+   "Cuándo se consultó cada fuente y con qué resultado."
+  ]
+ ]
+}
