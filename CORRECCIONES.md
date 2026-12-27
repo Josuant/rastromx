@@ -329,3 +329,5 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - Ficha de diputación en tres partes: Resumen, Actividad y Fuentes. No se quitó nada; cambió el orden.
 - Nuevo: «Su recorrido, mes a mes», con tabla equivalente, y «De dónde sale cada dato», con la fecha de cada fuente.
 - En el recorrido, los tramos en funciones salen de las votaciones en que contaba y de las licencias y regresos registrados.
+- Menú: Inicio, Diputados, Iniciativas, Votaciones, Señales y Más (antes «Otros asuntos»). En celular va fijo abajo, con Señales dentro de Más.
+- Portada: título «Sigue las decisiones que mueven a México», buscador grande y «¿Quién te representa?» debajo. Suben los últimos movimientos; se agrega «De dónde salen los datos».

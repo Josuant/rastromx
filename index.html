@@ -55,9 +55,11 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .chip:hover{background:#deded9}
 .chip.act{background:var(--tinta);color:#fff}
 
-/* Al bajar, las cuatro secciones toman el lugar de las búsquedas de ejemplo; en celular, un renglón bajo el buscador */
+/* Al bajar, las secciones toman el lugar de las búsquedas de ejemplo; en celular, un renglón bajo el buscador */
 .vistas.fija .g1{position:fixed;z-index:51;top:17px;right:max(32px,calc((100vw - 1376px)/2 + 32px));height:50px;padding:0;gap:24px;align-items:center;background:var(--fondo)}
-.fija-g .chips{visibility:hidden}
+.fija-g .chips{display:none}.g1 svg,.nv-cel{display:none}
+@media(min-width:1240px){.fija-g .wrap{margin-right:var(--nav,560px)}}
+@media(min-width:1024px){.vistas.fija .g1 button,.v-portada .g1 button{font-size:17px}.v-portada .vistas{height:0}.v-portada .vistas .g1{position:fixed;z-index:51;top:17px;right:max(32px,calc((100vw - 1376px)/2 + 32px));height:50px;padding:0;align-items:center}.v-portada .bar-in{min-height:76px}}
 
 /* ----- filtros ----- */
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-top:2px;padding-bottom:14px}
@@ -803,7 +805,13 @@ a.brand{color:inherit;text-decoration:none}
 .por-h{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:48px;align-items:center}
 .vis .por-h h1{font-size:46px;line-height:1.12;text-wrap:balance}
 #porBaja{font-size:17px;line-height:1.5;margin-top:14px}
-.por-h .busca label{flex:1 1 150px}.por-h .busca select,.por-h .busca input{width:100%}.por-h .busca .o{padding:0;flex:1 1 100%;margin:-4px 0}.por-h .busca .bm{flex-basis:100%}
+.v-portada .bar .wrap,.v-portada .bar .chips{display:none}.por-sub{font-size:18px;line-height:1.5;margin-top:14px;color:var(--tinta)}
+.por-q{display:flex;align-items:center;height:58px;margin-top:22px;border:3px solid var(--tinta);border-radius:29px;background:#fff;padding:0 5px 0 20px}.por-q:focus-within{box-shadow:inset 0 0 0 2px var(--tinta)}
+.por-q input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:18px;font-weight:650;padding:0}.por-q input::placeholder{color:#6d6d68;font-weight:450;font-size:17px}
+.por-q button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;padding:0}
+.por-ch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14.5px;color:var(--tinta2)}.pq{border:0;background:#fff;border-radius:20px;padding:0 14px;height:44px;font-size:15px;font-weight:600;color:var(--tinta)}.pq:hover{background:#deded9}
+.por-b{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px 48px;align-items:start;margin-top:34px;padding-top:26px;border-top:3px solid var(--tinta)}.por-b h2{font-size:26px;line-height:1.15}.por-b .busca{margin-top:0}.por-b .busca .o{align-self:end;padding:0 0 13px}
+.por-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:center}.por-fl{display:grid;gap:2px}.por-fl a{font-weight:700;color:var(--tinta);min-height:44px;display:flex;align-items:center;text-underline-offset:3px}
 .por-ple .luces{justify-content:center;margin:0 0 10px}
 .por-ple .lienzo{margin:0;aspect-ratio:1100/540;max-width:860px;margin:0 auto}
 .por-ple .lienzo svg{width:100%;height:auto;overflow:visible}
@@ -854,7 +862,17 @@ a.brand{color:inherit;text-decoration:none}
   .pm{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.pm .es{grid-column:2}.pm .asu{grid-column:1/-1;grid-row:2}.pm .vo{grid-column:1/-1;grid-row:3}.pm .vo:empty{display:none}
   .por-c{grid-template-columns:minmax(0,1fr);gap:20px}.por-c b{font-size:44px}
 }
-@media(max-width:345px){.g1{flex-wrap:wrap;justify-content:flex-start;gap:0 18px}}
+@media(max-width:1023px){.por-b,.por-f{grid-template-columns:minmax(0,1fr);gap:16px}}
+/* En celular las secciones van fijas abajo, al alcance del pulgar */
+@media(max-width:767px){
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}.vistas .g1 .nv-compu{display:none}.nv-cel{display:block}
+  .vistas .g1{position:fixed;z-index:51;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible;background:#fff;border-top:3px solid var(--tinta);padding:0 4px env(safe-area-inset-bottom)!important}
+  .vistas .g1 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:59px;padding:0;border:0;font:600 12.5px/1.1 var(--texto)}.vistas .g1 svg{display:block}
+  .vistas .g1 [aria-current]{font-weight:800;box-shadow:inset 0 5px 0 var(--tinta)}
+  body:has(input:not([type=date]):focus) .vistas .g1{display:none}
+  .v-portada header.bar{top:0}.por-b .busca .o{padding:0}.por-q{margin-top:18px}
+}
+@media(max-width:345px){.vistas .g1 button{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -880,10 +898,12 @@ a.brand{color:inherit;text-decoration:none}
 <p class="aviso" id="aviso" role="status" hidden><span class="ancho" style="display:block"></span></p>
 <nav class="vistas ancho" id="vistas" aria-label="Secciones">
   <div class="g1">
-    <button type="button" data-g="0">Iniciativas</button>
-    <button type="button" data-g="1">Diputados</button>
-    <button type="button" data-g="2">Otros asuntos</button>
-    <button type="button" data-v="senales">Señales</button>
+    <button type="button" data-v="portada"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>Inicio</button>
+    <button type="button" data-g="1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4.200 3.300-6.5 7.5-6.5s7.5 2.300 7.5 6.5"/></svg>Diputados</button>
+    <button type="button" data-g="0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9.5 12h5M9.5 16h5"/></svg>Iniciativas</button>
+    <button type="button" data-v="votaciones"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20V9"/></svg>Votaciones</button>
+    <button type="button" data-v="senales" class="nv-compu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Señales</button>
+    <button type="button" data-g="2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Más</button>
   </div>
   <div class="g2" id="g0" role="group" aria-label="Iniciativas">
     <button type="button" data-v="">Todas</button>
@@ -896,13 +916,15 @@ a.brand{color:inherit;text-decoration:none}
   <div class="g2" id="g1" role="group" aria-label="Diputados" hidden>
     <button type="button" data-v="diputados">Tu diputado</button>
     <button type="button" data-v="comparar">Comparar</button>
-    <button type="button" data-v="votaciones">Votaciones</button>
     <button type="button" data-v="balance">Balance</button>
     <button type="button" data-v="comisiones">Comisiones</button>
   </div>
-  <div class="g2" id="g2" role="group" aria-label="Otros asuntos" hidden>
+  <div class="g2" id="g2" role="group" aria-label="Más" hidden>
+    <button type="button" data-v="senales" class="nv-cel">Señales</button>
     <button type="button" data-v="minutas">Del Senado</button>
     <button type="button" data-v="exhortos">Exhortos</button>
+    <a href="datos.html">Datos abiertos</a>
+    <a href="metodologia.html">Metodología</a>
   </div>
 </nav>
 
@@ -1917,9 +1939,9 @@ function pintaVista(){
   document.body.classList.toggle('v-propia',!!PROPIAS[VISTA]);
   document.body.classList.toggle('v-gente',VISTA==='diputados'||VISTA==='comisiones'||VISTA==='leyes'||VISTA==='temas'||VISTA==='balance'||VISTA==='comparar');
   pintaLey();
-  var act=document.querySelector('#vistas [data-v][aria-current]'), bar=act&&act.parentNode;
+  var act=document.querySelector(VISTA==='senales'&&matchMedia('(max-width:767px)').matches?'#g2 [data-v=senales]':'#vistas [data-v][aria-current]'), bar=act&&act.parentNode;
   document.querySelectorAll('#vistas .g2').forEach(function(g,i){ var b=document.querySelector('#vistas [data-g="'+i+'"]'); g.hidden=g!==bar; if(g===bar)b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
-  if(act){ var iz=act.offsetLeft-bar.offsetLeft; bar.scrollLeft=iz+act.offsetWidth>bar.clientWidth-20?iz-60:0; bordes(); }
+  if(act&&bar.classList.contains('g2')){ var iz=act.offsetLeft-bar.offsetLeft; bar.scrollLeft=iz+act.offsetWidth>bar.clientWidth-20?iz-60:0; bordes(); }
   if(VISTA==='cambios')pintaCambios(); else if(PROPIAS[VISTA])PROPIAS[VISTA].pinta(); else if(VISTA)pintaCongeladora(); else document.getElementById('visIn').innerHTML='';
 }
 function pintaCambios(){
@@ -1986,12 +2008,12 @@ function ponVista(v){
 }
 // Un grupo abre su primera sección
 document.querySelectorAll('#vistas [data-g]').forEach(function(b){
-  b.addEventListener('click',function(){ document.querySelector('#g'+b.dataset.g+' button').click(); });
+  b.addEventListener('click',function(){ [].filter.call(document.querySelectorAll('#g'+b.dataset.g+' button'),function(x){ return getComputedStyle(x).display!=='none'; })[0].click(); });
 });
 // Lleva la búsqueda a la legislatura anterior
 document.getElementById('aAnterior').addEventListener('click',function(){ var q=document.getElementById('q').value.trim(); this.href='anterior.html'+(q&&!esPaq()?'?q='+encodeURIComponent(q):''); });
 document.querySelectorAll('#vistas [data-v]').forEach(function(b){
-  b.addEventListener('click',function(){ var v=b.dataset.v; if(v===VISTA)return;
+  b.addEventListener('click',function(){ var v=b.dataset.v; if(v==='portada'){ if(VISTA==='portada')scrollTo(0,0); else saleA('portada',function(){}); return; } if(v===VISTA)return;
     // En estas se busca un nombre, no un tema: la búsqueda de una no sirve en la otra
     if(BUSCA_NOMBRE[v]||BUSCA_NOMBRE[VISTA])document.getElementById('q').value='';
     ponVista(v); guardaURL(true); src(); });
@@ -3699,24 +3721,28 @@ function verPortada(){
   var caja=document.getElementById('visIn'), por=document.getElementById('portada'), ancho=document.documentElement.clientWidth, T=resumeTemas().por;
   if(caja.querySelector('.por-h')){ if(ancho!==porAncho){ porAncho=ancho; pintaPleno(); pintaDato(); } return; }
   porAncho=ancho; porSel=null;
-  caja.innerHTML='<div class="por-h"><div><h1>¿Qué ha hecho quien te representa?</h1><p id="porBaja">Cómo votó, cuánto faltó y qué propuso cada diputación.</p>'+
-    '<div class="busca"><label>Estado<select id="bEstado"><option value="">Elige tu estado</option></select></label><label>Sección de tu credencial<input id="bSeccion" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" disabled></label>'+
-    '<span class="o">o</span><label class="bm">Municipio o alcaldía<select id="bMunicipio" disabled><option value="">Primero elige tu estado</option></select></label></div><div id="hallado" aria-live="polite"></div></div>'+
+  caja.innerHTML='<div class="por-h"><div><h1>Sigue las decisiones que mueven a México</h1><p class="por-sub">Qué se propone, cómo se vota y en qué van las leyes en la Cámara de Diputados.</p>'+
+    '<form class="por-q" id="porBusca" role="search"><input type="search" id="porQ" aria-label="Buscar en RastroMX" placeholder="Tema, ley o representante" autocomplete="off"><button type="submit" aria-label="Buscar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></button></form>'+
+    '<p class="por-ch"><span>Prueba con</span> '+['vivienda','salud','seguridad','educación'].map(function(x){ return '<button type="button" class="pq" data-pq="'+x+'">'+x+'</button>'; }).join(' ')+'</p></div>'+
     '<div class="por-ple"><div class="luces" role="group" aria-label="Qué se resalta">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===porLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
     '<div class="lienzo" id="porLienzo"></div><div class="detalle bdet" id="porDet" aria-live="polite"></div>'+
-    '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. <span id="porFir"></span> <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
+    '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. <span id="porFir"></span> <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>'+
+    '<div class="por-b"><div><h2>¿Quién te representa?</h2><p id="porBaja">Cómo votó, cuánto faltó y qué propuso cada diputación.</p></div><div>'+
+    '<div class="busca"><label>Estado<select id="bEstado"><option value="">Elige tu estado</option></select></label><label>Sección de tu credencial<input id="bSeccion" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" disabled></label>'+
+    '<span class="o">o</span><label class="bm">Municipio o alcaldía<select id="bMunicipio" disabled><option value="">Primero elige tu estado</option></select></label></div><div id="hallado" aria-live="polite"></div></div></div>';
   por.innerHTML='<section class="por-s por-x"><div class="ancho"><h2>Explora la Cámara</h2><ol class="xpl">'+puertas().map(function(x){ return '<li><button type="button" data-ir="'+x[0]+'"><i></i><b>'+x[1]+'</b><span>'+x[2]+'</span><em>'+x[3]+'</em></button></li>'; }).join('')+'</ol></div></section>'+
     '<section class="por-s" id="porSigo" hidden><div class="ancho"><h2 tabindex="-1">Lo que sigues</h2><p>Iniciativas, votos y cambios que la Cámara registró. Se guarda solo en este navegador.</p><div class="sg-l"></div><div class="sg-b"><button type="button" class="negro" id="sgMas" hidden></button><button type="button" class="mas" data-elegir>Elegir temas</button></div></div></section>'+
-    '<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
-    '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos.</p>'+
+    '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos. Datos del SITL al '+fmtFecha(CORTE)+'.</p>'+
       movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div></div></section>'+
-    '<section class="por-s"><div class="ancho"><h2>¿Hasta dónde llega una iniciativa?</h2><p>Todas las de esta Legislatura, según el SITL y el Diario Oficial. «Aprobada» quiere decir que pasó en la Cámara de Diputados; no siempre es ley todavía.</p>'+llegadas()+'</div></section>'+
+    '<section class="por-s"><div class="ancho"><h2>¿Hasta dónde llega una iniciativa?</h2><p>Todas las de esta Legislatura, según el SITL y el Diario Oficial, al '+fmtFecha(CORTE)+'. «Aprobada» quiere decir que pasó en la Cámara de Diputados; no siempre es ley todavía.</p>'+llegadas()+'</div></section>'+
+    '<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
     '<section class="por-s" id="porNoti" hidden><div class="ancho"><h2>Noticias del Congreso</h2><p>Los titulares más recientes de Expansión Política, tal como los publica. RastroMX no los escribe ni los elige. <a href="metodologia.html#noticias">Por qué este medio</a></p><div class="noti"></div></div></section>'+
     '<section class="por-s gris por-dato"><div class="ancho" id="porDato"></div></section>'+
     '<section class="por-s" aria-label="Más cifras"><div class="ancho por-c" id="porCifras">'+cifrasPortada()+'</div></section>'+
     '<section class="por-s" style="padding-top:0"><div class="ancho"><h2>Explora por tema</h2><p>Clasificación de RastroMX, no oficial. Una iniciativa puede tener varios temas.</p><p class="sg-inv"><button type="button" class="negro" id="sgElige" data-elegir>Seguir temas</button> Elige los que te importan y, cuando vuelvas, verás lo nuevo de cada uno.</p><div class="por-t">'+
       Object.keys(T).map(function(k){ return T[k]; }).filter(function(x){ return x.k!==SINTEMA; }).sort(function(a,b){ return b.t-a.t||a.n.localeCompare(b.n,'es'); }).slice(0,10).map(function(x){ return '<button type="button" data-tema="'+esc(x.k)+'">'+esc(x.n)+'<span>'+mil(x.t)+'</span></button>'; }).join('')+
-      '<button type="button" class="osc" data-ir="temas">Los '+TEMAS.length+' temas</button><button type="button" class="osc" data-ir="todas">Las '+mil(DATOS.length)+' iniciativas</button></div></div></section>';
+      '<button type="button" class="osc" data-ir="temas">Los '+TEMAS.length+' temas</button><button type="button" class="osc" data-ir="todas">Las '+mil(DATOS.length)+' iniciativas</button></div></div></section>'+
+    '<section class="por-s gris"><div class="ancho por-f"><div><h2>De dónde salen los datos</h2><p>De los registros públicos de la Cámara de Diputados, el Senado y el Diario Oficial, consultados el '+fmtFecha(CORTE)+'. RastroMX es un proyecto independiente, no un sitio oficial.</p></div><p class="por-fl"><a href="metodologia.html">Cómo se cuenta cada cosa</a><a href="estado.html">Qué tan al día están</a><a href="datos.html">Descargar los datos</a></p></div></section>';
   pideSecciones(); pintaDato(); pintaNoti(); pintaSigo();
   cargaDip().then(function(){
     if(VISTA!=='portada')return;
@@ -3751,6 +3777,9 @@ function irDesde(b){
   else if(k==='minutas')saleA('minutas',function(){ MOV='Pendiente'; });
   else if(k)saleA(k==='todas'?'':k,function(){});
 }
+function buscaDe(t){ t=t.trim(); if(!t){ document.getElementById('porQ').focus(); return; } saleA('',function(){ document.getElementById('q').value=t; }); }
+document.getElementById('visIn').addEventListener('submit',function(ev){ if(ev.target.id==='porBusca'){ ev.preventDefault(); buscaDe(document.getElementById('porQ').value); } });
+document.getElementById('visIn').addEventListener('click',function(ev){ var b=ev.target.closest('[data-pq]'); if(b)buscaDe(b.dataset.pq); });
 document.getElementById('portada').addEventListener('change',function(ev){ if(ev.target.id==='tEstado'&&DIP){ TARE=ev.target.value; pintaTarjetas(); guardaURL(); } });
 document.getElementById('portada').addEventListener('click',function(ev){
   var b=ev.target.closest('button'); if(!b)return; var d=b.dataset;
@@ -4142,16 +4171,16 @@ function syncChips(){
     ch.classList.toggle('act', eq===F.q || (F.q&&eq.indexOf(F.q)>=0));
   });
 }
-// las cuatro secciones quedan a la mano al bajar
+// las secciones quedan a la mano al bajar
 (function(){
   var nav=document.getElementById('vistas'), g=nav.querySelector('.g1'), bar=document.querySelector('header.bar');
   function mira(){
-    var f=innerHeight>=480&&nav.getBoundingClientRect().top+(f0||g.offsetHeight)<bar.getBoundingClientRect().bottom;
+    var f=innerWidth>=768&&!document.body.classList.contains('v-portada')&&innerHeight>=480&&nav.getBoundingClientRect().top+(f0||g.offsetHeight)<bar.getBoundingClientRect().bottom;
     if(f===nav.classList.contains('fija'))return;
-    if(f)f0=g.offsetHeight; nav.style.paddingTop=f?f0+'px':''; nav.classList.toggle('fija',f); document.body.classList.toggle('fija-g',f); if(!f)f0=0;
+    if(f)f0=g.offsetHeight; nav.style.paddingTop=f?f0+'px':''; nav.classList.toggle('fija',f); document.body.classList.toggle('fija-g',f); if(f)bar.style.setProperty('--nav',g.offsetWidth+22+'px'); if(!f)f0=0;
   }
   // desde la barra fija, la sección nueva se ve desde su principio
-  g.addEventListener('click',function(ev){ if(ev.target.closest('button')&&nav.classList.contains('fija'))scrollTo({top:0,behavior:'instant'}); });
+  g.addEventListener('click',function(ev){ if(ev.target.closest('button')&&(nav.classList.contains('fija')||innerWidth<768))scrollTo({top:0,behavior:'instant'}); });
   var f0=0; addEventListener('scroll',mira,{passive:true}); addEventListener('resize',mira); mira();
 })();
 // tecla Escape cierra la ficha
