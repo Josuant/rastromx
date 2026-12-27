@@ -26,14 +26,14 @@ class PaginaRara(Exception):
     """La página cambió de forma: mejor parar que adivinar."""
 
 
-def leer_pagina(texto):
+def leer_pagina(texto, base=BASE):
     """Convierte una página del SITL en registros. Exige la numeración 1..N sin huecos."""
     doc = html.fromstring(texto)
     filas = []
     for tr in doc.iter("tr"):
         celdas = [c for c in tr if c.tag == "td" and "stilotabla" in (c.get("class") or "")]
         if len(celdas) == 4 and "Iniciante:" in celdas[0].text_content():
-            filas.append(_fila(celdas))
+            filas.append(_fila(celdas, base))
     esperadas = texto.count("Iniciante:")
     if len(filas) != esperadas:
         raise PaginaRara(f"se leyeron {len(filas)} filas y la página trae {esperadas}")
@@ -42,7 +42,7 @@ def leer_pagina(texto):
     return filas
 
 
-def _fila(celdas):
+def _fila(celdas, base):
     c1, c2, c3, c4 = celdas
     entero = limpio(c1.text_content())
     m = re.match(r"(\d+)\s+(.*?)\s*Iniciante:\s*(.*)$", entero)
@@ -72,7 +72,7 @@ def _fila(celdas):
     motivo = re.search(r"\((art[^)]*)\)", antes)
     enlaces = [limpio(x.get("href")) for x in c4.iter("a")]
     gaceta = next(filter(None, map(enlace_gaceta, enlaces)), "")
-    dictamen = next((x for x in enlaces if "dictameneslxvi" in x), "")
+    dictamen = next((x for x in enlaces if "dictameneslxv" in x), "")
     return {
         "numero": int(m[1]),
         "expediente": expediente(pdf),
@@ -88,8 +88,8 @@ def _fila(celdas):
         "sinopsis": limpio(c3.text_content()).strip(" .-") and limpio(c3.text_content()),  # «.» = pendiente
         "gaceta_fecha": fecha_iso(despues),
         "gaceta_url": gaceta,
-        "pdf_url": urljoin(BASE, pdf.replace(" ", "%20")) if pdf else "",
-        "dictamen_url": urljoin(BASE, dictamen) if dictamen else "",
+        "pdf_url": urljoin(base, pdf.replace(" ", "%20")) if pdf else "",
+        "dictamen_url": urljoin(base, dictamen) if dictamen else "",
     }
 
 

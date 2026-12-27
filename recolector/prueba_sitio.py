@@ -36,7 +36,9 @@ def paginas(sitio):
     ley = next(l for l in json.loads((sitio / "leyes.json").read_text(encoding="utf-8")) if l["i"])
     f = filas[-1]
     clave = f.get("k") or f["n"].split("/")[-1][:-4]
-    return [("", f"cada una de las {len(gente)} diputaciones"), ("", f"Más faltas sin justificar {faltas} faltas sin justificar"), ("", "Seguir temas"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
+    previa = json.loads((sitio / "antecedentes.json").read_text(encoding="utf-8"))
+    con = next(iter(previa))
+    return [("?ficha=" + quote(con), "Resumen oficial de esa iniciativa. " + previa[con]["r"][:60]), ("", f"cada una de las {len(gente)} diputaciones"), ("", f"Más faltas sin justificar {faltas} faltas sin justificar"), ("", "Seguir temas"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
             ("?diputado=" + persona["id"], "Cómo ha votado"), ("?vista=senales&tipo=repetidas", "Ver qué cambió"), ("?vista=senales&tipo=destino", "En el Senado desde el"), ("?estado=chiapas", "Chiapas en la Cámara de Diputados"), ("?ley=" + ley["k"], ley["n"]),
             ("inserta.html?i=" + quote(clave), f["td"][:60]), ("inserta.html?v=" + votos[0]["id"], f"{votos[0]['t'][0]} a favor"),
             ("estado.html", "Consultado por última vez")]

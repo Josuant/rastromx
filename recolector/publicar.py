@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, avisos, comparar, cruces, destino, enlaces, inserta, noticias, repetidas, salud, senado, significado, temas
+from . import almacen, antecedentes, avisos, comparar, cruces, destino, enlaces, inserta, noticias, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -405,6 +405,8 @@ A_MANO = {
     "Ponce de León Valdés Gerardo": "Gerardo Ponce de León Valdés",
     "Rementería Del Puerto Julen": "Julen Rementería Del Puerto",
     "Vargas del Villar Enrique": "Enrique Vargas del Villar",
+    "Márquez Alkadef Cortes Cecilia": "Cecilia Márquez Alkadef Cortes",
+    "López Ochoa Mijares Braulio": "Braulio López Ochoa Mijares",
 }
 
 
@@ -490,6 +492,10 @@ def archivos(datos):
     votaciones = armar_votaciones(datos, registros)
     gente = armar_diputados(datos, votaciones["v"])
     propios = nombres(datos, gente["p"])
+    previas = antecedentes.armar(datos, registros, lambda n: con_particula(n) or nombre_natural(n, propios))
+    for f, r in zip(filas, registros):
+        if r["clave"] in previas:
+            f["an"] = 1
     leyes = armar_leyes(datos, filas)
     salida = {"datos.js": texto_datos(filas, corte, propios), "votaciones.js": f"window.VOTACIONES={js(votaciones)};\n",
               "diputados.json": js(gente) + "\n",
@@ -499,6 +505,8 @@ def archivos(datos):
     salida.update(avisos.armar(datos, filas, votaciones, gente, leyes, lambda n: nombre_natural(n, propios), SITIO))
     salida["minutas.json"] = js(armar_minutas(datos)) + "\n"
     salida["comparaciones.json"] = js(comparar.armar(datos, registros, filas)) + "\n"
+    salida["antecedentes.json"] = js({clave_sitio(r): {**x, "t": titulo_descriptivo(x["t"])} for r in registros
+                                      if (x := previas.get(r["clave"]))}) + "\n"
     salida["noticias.json"] = js(noticias.armar(datos, votaciones)) + "\n"
     salida["salud.json"] = js(salud.armar(datos, filas, votaciones, gente)) + "\n"
     exhortos, textos = armar_exhortos(datos)

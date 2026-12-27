@@ -194,7 +194,8 @@ Votos, conteos, nombres, presidencias y enlaces salen siempre de los datos publi
 
 - `enlaces.py` detecta los enlaces del SITL que abren el documento de otra iniciativa: el título y el resumen oficiales no aparecen en el texto. Esos documentos se buscan otra vez en la Gaceta por título y autor. Los que la búsqueda no distingue se ponen a mano en `datos/correcciones.json`, con `gaceta_url`.
 - `repetidas.py` encuentra textos casi iguales de la misma persona o grupo, con 30 días o más entre uno y otro.
-- En `datos.js`: `gm` = el enlace del SITL era de otra iniciativa (`ga` trae el correcto, o va vacío); `rp` = clave de la vez anterior.
+- En `datos.js`: `gm` = el enlace del SITL era de otra iniciativa (`ga` trae el correcto, o va vacío); `rp` = clave de la vez anterior; `an` = hay algo parecido en la legislatura anterior (`antecedentes.json`).
+- `archivo.py` bajó una sola vez las iniciativas de la LXV a `datos/archivo/iniciativas_lxv.jsonl.gz`. No entra en la corrida diaria ni en ningún conteo. `antecedentes.py` compara con ellas cada iniciativa actual, por resumen oficial y ley.
 
 ## Páginas escaneadas
 
