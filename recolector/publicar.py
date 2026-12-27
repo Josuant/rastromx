@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, antecedentes, avisos, comparar, cruces, destino, enlaces, inserta, noticias, repetidas, salud, senado, significado, temas
+from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, enlaces, inserta, noticias, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -407,6 +407,33 @@ A_MANO = {
     "Vargas del Villar Enrique": "Enrique Vargas del Villar",
     "Márquez Alkadef Cortes Cecilia": "Cecilia Márquez Alkadef Cortes",
     "López Ochoa Mijares Braulio": "Braulio López Ochoa Mijares",
+    # De la legislatura 2021-2024. «(DECESO)» es una nota del SITL, no parte del nombre
+    "Andazola Gómez Socorro Irma (DECESO)": "Socorro Irma Andazola Gómez",
+    "Reyes López Valentín (DECESO)": "Valentín Reyes López",
+    "Sánchez Romero Celeste (DECESO)": "Celeste Sánchez Romero",
+    "Bañuelos de la Torre Geovanna": "Geovanna Bañuelos de la Torre",
+    "Bolaños Cacho Cué Raúl": "Raúl Bolaños Cacho Cué",
+    "Castell de Oro Palacios María Teresa": "María Teresa Castell de Oro Palacios",
+    "Chavira De La Rosa María Guadalupe": "María Guadalupe Chavira De La Rosa",
+    "Díaz Tejeda Nelida Ivonne Sabrina": "Nelida Ivonne Sabrina Díaz Tejeda",
+    "Espinosa Cházaro Luis Ángel Xariel": "Luis Ángel Xariel Espinosa Cházaro",
+    "Esquivel Nava María Magdalena Olivia": "María Magdalena Olivia Esquivel Nava",
+    "García Cabeza de Vaca Ismael": "Ismael García Cabeza de Vaca",
+    "García De La Parra Enrique": "Enrique García De La Parra",
+    "Godínez del Rio Enrique": "Enrique Godínez del Rio",
+    "Gómez del Campo Gurza Mariana": "Mariana Gómez del Campo Gurza",
+    "Lagunes Soto Ruíz Alejandra": "Alejandra Lagunes Soto Ruíz",
+    "Lara Carreón Diana María Teresa": "Diana María Teresa Lara Carreón",
+    "Ochoa Mejía Ma Teresa Rosaura": "Ma Teresa Rosaura Ochoa Mejía",
+    "Ortega De la Cruz Jessica": "Jessica Ortega De la Cruz",
+    "Prado de los Santos Miguel": "Miguel Prado de los Santos",
+    "Quadri de La Torre Gabriel Ricardo": "Gabriel Ricardo Quadri de La Torre",
+    "Rodarte De Lara Miguel Humberto": "Miguel Humberto Rodarte De Lara",
+    "Rojas Díaz Durán Alejandro": "Alejandro Rojas Díaz Durán",
+    "Sodi Gabriela": "Gabriela Sodi",
+    "Rosales San Román Indira de Jesús": "Indira de Jesús Rosales San Román",
+    "Sánchez Cordero Dávila Olga María del Carmen": "Olga María del Carmen Sánchez Cordero Dávila",
+    "Álvarez Icaza Longoria Emilio": "Emilio Álvarez Icaza Longoria",
 }
 
 
@@ -492,7 +519,8 @@ def archivos(datos):
     votaciones = armar_votaciones(datos, registros)
     gente = armar_diputados(datos, votaciones["v"])
     propios = nombres(datos, gente["p"])
-    previas = antecedentes.armar(datos, registros, lambda n: con_particula(n) or nombre_natural(n, propios))
+    natural = lambda n: con_particula(n) or nombre_natural(n, propios)
+    previas = antecedentes.armar(datos, registros, natural)
     for f, r in zip(filas, registros):
         if r["clave"] in previas:
             f["an"] = 1
@@ -507,6 +535,8 @@ def archivos(datos):
     salida["comparaciones.json"] = js(comparar.armar(datos, registros, filas)) + "\n"
     salida["antecedentes.json"] = js({clave_sitio(r): {**x, "t": titulo_descriptivo(x["t"])} for r in registros
                                       if (x := previas.get(r["clave"]))}) + "\n"
+    salida["anterior.json"] = js(anterior.armar(datos, natural, titulo_descriptivo)) + "\n"
+    salida["anterior_hoy.json"] = js(anterior.en_la_actual(previas, registros, clave_sitio)) + "\n"
     salida["noticias.json"] = js(noticias.armar(datos, votaciones)) + "\n"
     salida["salud.json"] = js(salud.armar(datos, filas, votaciones, gente)) + "\n"
     exhortos, textos = armar_exhortos(datos)
