@@ -317,3 +317,8 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - **Páginas de cada enlace** (`i/`, `v/`, `d/`, `e/`, `l/`, `m/`): ahora muestran los datos principales y un botón a la ficha completa. Antes solo pasaban de largo. Los botones de compartir agregan `#abrir` y siguen llevando directo al sitio.
 - **`sitemap.xml`** y `mapas/`, `robots.txt` e **`indice.html`**. Se generan en cada actualización; la fecha de cada página es la del último cambio oficial, no la de consulta.
 - No cambian los datos, conteos, filtros ni orden.
+
+## 35. Títulos tapados en «Últimos movimientos» (27/12/2026)
+
+- Desde la 33, los títulos de esa lista en la portada salían detrás de un recuadro blanco: el estilo de los cuadros de voto usaba el mismo nombre. Se cambió el nombre y hay una prueba para que no se repita.
+- Solo era la vista; los datos siempre estuvieron bien.
