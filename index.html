@@ -3528,13 +3528,13 @@ function figReel(si,en){
     G.forEach(function(g,i){ var L=colorDe(g[0]), X=(i+.5)*w; f.push({f:'c',x:X,y:a.h+72,r:38,c:L.c},{f:'t',x:X,y:a.h+80,t:L.s,s:23,p:700,m:1,a:'middle',c:L.t},{f:'t',x:X,y:a.h+150,t:g[1]+' de '+g[2],s:27,p:700,a:'middle'}); });
     return f;
   }
-  if(n<15){ var d=puntosReel(en,1060,n<8?170:120); f=d.f; y=d.h+44; }
-  var cols=n<8?1:2, filas=Math.ceil(n/cols), h=Math.min(n<8?150:125,(752-y)/filas), con=n<15, W=cols===1?1060:510, R=Math.min(n<8?50:42,h*.42), tam=n<8?44:con?34:28;
+  if(n<15){ var d=puntosReel(en,1060,n<6?170:120); f=d.f; y=d.h+44; }
+  var cols=n<6?1:2, filas=Math.ceil(n/cols), h=Math.min(n<6?150:125,(752-y)/filas), con=n<15, W=cols===1?1060:510, R=Math.min(n<6?50:42,h*.42), tam=n<6?44:con?34:28;
   var nom=function(p){ return nombreNatural(p.n); }, mide=function(){ x.font='700 '+tam+'px "Hanken Grotesk",sans-serif'; return Math.max.apply(null,si.map(function(p){ return x.measureText(nom(p)).width; })); };
   while(tam>20&&mide()>W-2*R-18)tam--;
   si.forEach(function(p,i){ var L=colorDe(p.g), X=Math.floor(i/filas)*550, Y=y+(i%filas+.5)*h;
     f.push({f:'c',x:X+R,y:Y,r:R,c:L.c},{f:'t',x:X+R,y:Y+R*.22,t:L.s,s:Math.round(R*.62),p:700,m:1,a:'middle',c:L.t},{f:'t',x:X+2*R+18,y:Y+(con?-2:tam*.35),t:nom(p),s:tam,p:700});
-    if(con)f.push({f:'t',x:X+2*R+18,y:Y+(n<8?36:29),t:(GRUPO[p.g]||p.g)+', '+(p.r?'distrito '+p.d:'plurinominal'),s:n<8?30:24,c:'#565652'}); });
+    if(con)f.push({f:'t',x:X+2*R+18,y:Y+(n<6?36:29),t:(GRUPO[p.g]||p.g)+', '+(p.r?'distrito '+p.d:'plurinominal'),s:n<6?30:24,c:'#565652'}); });
   return f;
 }
 function tarjetaReel(en,E,arch){
