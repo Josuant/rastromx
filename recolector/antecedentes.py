@@ -12,6 +12,7 @@ from heapq import nlargest
 from math import log, sqrt
 
 from . import almacen, archivo, cruces, temas
+from .repetidas import SIN_NOMBRE
 from .texto import llano
 
 IGUAL = 0.5         # de 0 a 1
@@ -81,10 +82,14 @@ def buscar(actuales, viejas, leyes, minimo=IGUAL):
 def armar(datos, registros, nombre):
     """{clave: la anterior}, con su resumen oficial completo para que quien lee compare."""
     viejas = {r["clave"]: r for r in archivo.leer(datos)}
+    autor = {r["clave"]: r["autor"] for r in registros}
     pares = buscar(registros, viejas.values(), almacen.leer(datos / "leyes.jsonl"))
     salida = {}
     for clave, (anterior, _) in pares.items():
         a = viejas[anterior]
         salida[clave] = {"f": a["fecha"], "a": nombre(a["autor"]), "p": a["origen"], "s": a["estatus"], "t": a["titulo"],
-                         "r": a["sinopsis"], "ga": a["gaceta_url"], "u": a["pdf_url"]}
+                         "r": a["sinopsis"], "ga": a["gaceta_url"], "u": a["pdf_url"], "k": a["clave"]}
+        # La misma persona o grupo. «Ejecutivo Federal» o «Grupos Parlamentarios» no dicen que sea la misma
+        if not a["autor"].startswith(SIN_NOMBRE) and llano(a["autor"]) == llano(autor[clave]):
+            salida[clave]["m"] = 1
     return salida
