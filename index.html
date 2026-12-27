@@ -2004,7 +2004,7 @@ function csvVotos(){
   diputados.json: v = ids de votación; c = comisiones; p = personas. En cada persona, `v` es una
   letra por votación (`q`, una por sesión de `f`: A asistencia, C por cédula, O comisión oficial, P permiso,
   J justificada, I inasistencia, V no presente en votaciones). Votos (F favor, C contra, A abstención, S solo asistencia, N ausente, . no estaba en
-  funciones) y `x`, las votaciones en que votó distinto a su grupo. Se baja solo cuando hace falta. */
+  funciones) y `x`, las votaciones en que votó distinto a su grupo. `fc`: claves de las iniciativas que firmó y están a nombre de alguien más. Se baja solo cuando hace falta. */
 var VOTO='', DF={e:'',g:'',o:'',a:''}, DIP=null, dipPide=null, porDip={}, SEC=null, secPide=null;
 var SENT={F:'A favor',C:'En contra',A:'Abstención',S:'Solo asistencia',N:'Ausente'};
 var votoPorId={}; VOT.v.forEach(function(v){ votoPorId[v.id]=v; });
@@ -2014,6 +2014,7 @@ function cargaDip(){
     var ini={}; DATOS.forEach(function(r){ var k=plano(r.a||''); (ini[k]=ini[k]||[]).push(r); });
     d.p.forEach(function(p){
       p.ini=(ini[plano(p.n)]||[]).slice().sort(tieFecha);
+      p.fir=(p.fc||[]).map(function(k){ return porClaveSitio.get(k); }).filter(Boolean).sort(tieFecha);   // firmadas con otras: nunca se suman a p.ini
       p.tot=0; p.aus=0;
       for(var i=0;i<p.v.length;i++){ var l=p.v[i]; if(l!=='.')p.tot++; if(l==='N'||l==='S')p.aus++; }
       p.pct=p.tot?Math.round(p.aus/p.tot*100):0;
@@ -2045,6 +2046,7 @@ function resumeAnio(a){
     z.pct=z.tot?Math.round(z.aus/z.tot*100):0;
     z.x=p.x.filter(function(i){ return van[i]; }).length;
     z.ini=p.ini.filter(function(r){ return (r.f||'')>=d1&&(r.f||'')<=d2; });
+    z.fir=p.fir.filter(function(r){ return (r.f||'')>=d1&&(r.f||'')<=d2; });
   });
 }
 function persona(p){
@@ -2185,6 +2187,18 @@ function csvDiputados(){
 var SITL_DIP='https://sitl.diputados.gob.mx/LXVI_leg/curricula.php?dipt=';
 
 /* -- Ficha de una persona -- */
+// Las que firma y la Cámara tiene a nombre de alguien más. Salen de la Gaceta (recolector/firmas.py)
+function firmasDe(p){
+  var n=p.fir.length; if(!n)return '';
+  return '<div class="ficha-sec" id="firmas"><h3>Lo que firmó con otras personas</h3><p>'+(n===1?'Una iniciativa que la Cámara registra':mil(n)+' iniciativas que la Cámara registra')+' a nombre de alguien más o de un grupo. No se '+(n===1?'suma':'suman')+' a las suyas. La Gaceta no siempre nombra a todas las personas que firman, así que puede haber más. <a href="metodologia.html#firmas">Cómo se cuenta</a></p>'+
+    p.fir.slice(0,5).map(ontaFila).join('')+(n>5?'<button type="button" class="mas" id="vFirmas">Ver las '+n+' que firmó</button>':'')+'</div>';
+}
+// De una lista de personas sin iniciativas a su nombre, cuántas firmaron alguna con otras
+function notaFirmas(l,firmo){
+  var n=l.filter(firmo).length;
+  return !n?'':l.length===1?'Firmó alguna con otras personas.':'De esas '+mil(l.length)+' personas, al menos '+(n===1?'una firmó':mil(n)+' firmaron')+' alguna con otras.';
+}
+function notaPleno(){ return notaFirmas(DIP.en.filter(LUCES.ini[3]),function(p){ return p.z.fir.length; }); }
 function cuentaDias(p){ var c={}; Object.keys(p.dia).forEach(function(i){ c[p.dia[i]]=(c[p.dia[i]]||0)+1; }); return c; }
 // Movimientos: [fecha, tipo, id, nombre, grupo, grupo anterior, la otra persona, entidad]
 var MOVS={cambio:['Cambios de grupo','cambio de grupo'],licencia:['Licencias','licencia'],protesta:['Rindieron protesta','protesta'],regreso:['Regresaron','regreso'],salida:['Salieron de funciones','salida']}, balMov='cambio', movVer=8;
@@ -2246,7 +2260,8 @@ function fichaDip(p,panel){
       (cs.length?'<div class="ficha-sec"><h3>Comisiones</h3><ul>'+cs.map(function(x){ return '<li>'+esc(DIP.c[x[0]].n)+({P:', <b>preside</b>',S:', secretaría'}[x[1]]||'')+'</li>'; }).join('')+'</ul></div>':'')+
       (p.tot?'<div class="ficha-sec"><h3>Cómo ha votado</h3><div class="vfil"><input id="vBusca" type="search" placeholder="Tema: agua, salud, vivienda…" aria-label="Buscar en sus votos">'+
         '<select id="vTipo" aria-label="Qué votos ver"><option value="">Todos</option><option value="x">Distinto a su grupo</option><option value="F">A favor</option><option value="C">En contra</option><option value="A">Abstención</option><option value="N">Ausente</option></select></div><div id="vLista" aria-live="polite"></div></div>':'')+
-      '<div class="ficha-sec"><h3>Lo que ha propuesto</h3>'+(p.ini.length?p.ini.slice(0,5).map(ontaFila).join('')+(p.ini.length>5?'<button type="button" class="mas" id="vTodas">Ver las '+p.ini.length+' iniciativas</button>':''):'<p>Ninguna iniciativa como proponente principal al '+fmtFecha(CORTE)+'. Puede haberse sumado a las de su grupo.</p>')+'</div>'+
+      '<div class="ficha-sec"><h3>Lo que ha propuesto</h3>'+(p.ini.length?p.ini.slice(0,5).map(ontaFila).join('')+(p.ini.length>5?'<button type="button" class="mas" id="vTodas">Ver las '+p.ini.length+' iniciativas</button>':''):'<p>Ninguna iniciativa como proponente principal al '+fmtFecha(CORTE)+'. '+(p.fir.length?'Abajo está lo que firmó con otras personas.':'Puede haberse sumado a las de su grupo.')+'</p>')+'</div>'+
+      firmasDe(p)+
       exhDe(p)+
       (p.e?'<div class="ficha-sec"><h3>Contacto y elección de 2027</h3><ul>'+(p.m?'<li>Correo oficial: <a href="mailto:'+esc(p.m)+'">'+esc(p.m)+'</a></li>':'')+(p.s?'<li>Suplente: '+esc(p.s)+'</li>':'')+
         '<li><a href="https://eleccionconsecutiva2026-2027.diputados.gob.mx/home" target="_blank" rel="noopener">Consulta si busca reelegirse</a> en la lista oficial de la Cámara</li></ul></div>':'')+
@@ -2270,6 +2285,8 @@ function fichaDip(p,panel){
   }
   var todas=document.getElementById('vTodas');
   if(todas)todas.addEventListener('click',function(){ saleA('',function(){ document.getElementById('q').value=nn; }); });
+  var firmas=document.getElementById('vFirmas');
+  if(firmas)firmas.addEventListener('click',function(ev){ ev.stopPropagation(); this.insertAdjacentHTML('beforebegin',p.fir.slice(5).map(ontaFila).join('')); this.remove(); document.querySelectorAll('#firmas .onta')[5].focus({preventScroll:true}); });
   document.getElementById('tarFicha').addEventListener('click',function(){ tarjetaDip(this,p); });
   var ext=document.getElementById('exTodos');
   if(ext)ext.addEventListener('click',function(){ saleA('exhortos',function(){ document.getElementById('q').value=nn; }); });
@@ -2526,7 +2543,7 @@ function verBalance(){
     seccionMovs()+
     '<section class="bsec"><h2>El Pleno, persona por persona</h2><div class="luces">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===balLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
       '<div class="lienzo" data-g="pleno"><svg width="'+b.pleno.w+'" height="'+b.pleno.h+'" role="img" aria-label="'+b.pleno.n+' de '+DIP.en.length+': '+LUCES[balLuz][0]+'">'+svgDe(b.pleno.fig)+'<g class="mk">'+marcas(b.pleno,hal)+'</g></svg></div><div class="detalle bdet" aria-live="polite"></div>'+
-      '<div class="acc">'+bot('pleno')+lista(LUCES[balLuz][4],'Ver la lista completa')+'</div><p class="ono">Agrupadas por partido: no es el asiento real de cada quien. '+(balLuz==='ini'?'Cuentan las iniciativas a su nombre, no aquellas a las que se sumó.':balLuz==='aus'?'No votar no siempre es faltar: arriba está qué registró la Cámara esos días.':'')+'</p></section>'+
+      '<div class="acc">'+bot('pleno')+lista(LUCES[balLuz][4],'Ver la lista completa')+'</div><p class="ono">Agrupadas por partido: no es el asiento real de cada quien. '+(balLuz==='ini'?'Cuentan las iniciativas a su nombre, no las que firmó con otras personas. '+notaPleno()+' <a href="metodologia.html#firmas">Por qué van aparte</a>':balLuz==='aus'?'No votar no siempre es faltar: arriba está qué registró la Cámara esos días.':'')+'</p></section>'+
     '<section class="bsec bdos"><div><h2>Más votos distintos a su grupo</h2>'+(dis.length?dis.slice(0,5).map(function(p){ return filaBal(p,p.z.x+' de '+(p.z.tot-p.z.aus)); }).join(''):'<p>Nadie en este periodo.</p>')+'</div>'+
       '<div><h2>Dónde más se separaron</h2>'+(b.disc.length?b.disc.map(function(d){ var v=votoPorId[d.id]; return '<button type="button" class="vp" data-voto="'+esc(d.id)+'"><span class="fe">'+fmtFecha(v.f)+'</span><div><div class="tt">'+esc(v.a)+'</div><span>'+esc(v.e)+'</span></div><div class="st">'+d.n+(d.n===1?' persona':' personas')+'</div></button>'; }).join(''):'<p>En ninguna votación de este periodo.</p>')+'</div></section>'+
     seccionFin(b)+
@@ -2563,7 +2580,7 @@ document.getElementById('personas').addEventListener('click',function(ev){
     var k=b.dataset.img, t=k[0]==='t'&&k.length===2?BAL.tar[k[1]]:null;
     if(t)bajaImagen(b,Object.assign({nota:t.pie+' '+notaPer()},t));
     else if(k==='vias'){ var f=figVias(1060,BAL.con); bajaImagen(b,{tit:'Quién se pierde las votaciones',nota:'Porcentaje de votaciones en que cada persona no votó, haya tenido o no permiso. La raya marca la mitad de cada grupo. '+notaPer(),fig:f.fig,w:f.w,h:f.h,arch:'vias_sin_votar'}); }
-    else { var g=figPleno(1100,balLuz); bajaImagen(b,{tit:'El Pleno: '+LUCES[balLuz][0].toLowerCase(),nota:(balLuz==='aus'?'Cuenta toda votación sin su voto, haya tenido o no permiso. ':'')+'Agrupado por partido. '+notaPer(),fig:g.fig,w:g.w,h:g.h,arch:'pleno_'+balLuz}); }
+    else { var g=figPleno(1100,balLuz); bajaImagen(b,{tit:'El Pleno: '+LUCES[balLuz][0].toLowerCase(),nota:(balLuz==='aus'?'Cuenta toda votación sin su voto, haya tenido o no permiso. ':balLuz==='ini'&&notaPleno()?'A su nombre. '+notaPleno()+' ':'')+'Agrupado por partido. '+notaPer(),fig:g.fig,w:g.w,h:g.h,arch:'pleno_'+balLuz}); }
   }
 });
 
@@ -3206,6 +3223,7 @@ function pintaPleno(){
   porPle=figPleno(l.clientWidth<600?358:1100,porLuz,periodoPortada()[1].replace(/^Sesiones /,'').replace(/^T/,'t'));
   l.innerHTML='<svg viewBox="0 0 '+porPle.w+' '+porPle.h+'" role="img" aria-label="'+porPle.n+' de '+DIP.en.length+' '+LUCES[porLuz][1]+' '+LUCES[porLuz][2]+', '+esc(periodoPortada()[1].toLowerCase())+'">'+svgDe(porPle.fig)+'<g class="mk"></g></svg>';
   document.querySelectorAll('.por-ple [data-luz]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.luz===porLuz); });
+  document.getElementById('porFir').textContent=porLuz==='ini'?notaPleno():'';
   marcaPleno();
 }
 function marcaPleno(){
@@ -3227,13 +3245,13 @@ function lasTarjetas(){
   function falta(p){ return (p.q||'').replace(/[^IV]/g,'').length; }
   function mejor(f){ var m=Math.max.apply(null,en.map(f)); return m>0?{m:m,l:en.filter(function(p){ return f(p)===m; })}:null; }
   function apr(p){ return p.ini.filter(function(r){ return r.s==='Aprobada'; }).length; }
-  var fa=mejor(falta), pi=mejor(function(p){ return p.ini.length; }), to=en.filter(function(p){ return p.tot===N&&!p.aus; }), si=en.filter(function(p){ return p.tot>=N/2&&!p.ini.length; }).length;
+  var fa=mejor(falta), pi=mejor(function(p){ return p.ini.length; }), to=en.filter(function(p){ return p.tot===N&&!p.aus; }), sin=en.filter(function(p){ return p.tot>=N/2&&!p.ini.length; }), si=sin.length;
   var varias=function(l){ return l.length>2?'Hay '+mil(l.length)+' personas con esa cifra.':''; };
   return [
     {k:'Aguinaldo',num:$(S.agui),tit:'de aguinaldo para cada diputación en '+S.anio,nota:'Son 40 días de sueldo, antes de impuestos. La Cámara paga aparte '+$(S.isr)+' para cubrir el impuesto del aguinaldo.',f:'Presupuesto 2027, anexo 23.3.4',osc:1,arch:'aguinaldo'},
     {k:'Sueldo',num:$(S.mes),tit:'al mes recibió cada diputación en '+S.anio+', ya con descuentos',nota:'En todo el año, con aguinaldo y prestaciones: '+$(S.neto)+' netos.',f:'Manual de la Cámara, DOF 27/02/2026, y Presupuesto 2027',arch:'sueldo'},
     fa&&{k:'Más faltas sin justificar',num:mil(fa.m),tit:fa.l.length===1?'faltas sin justificar, de '+mil(fa.l[0].q.replace(/\./g,'').length)+' sesiones':'faltas sin justificar cada quien',nota:varias(fa.l)||'La cifra más alta de esta Legislatura entre quienes están en funciones.',l:fa.l,f:'Listas de asistencia de la Cámara, hasta el '+fmtFecha(DIP.f[0]),arch:'faltas'},
-    si&&{k:'Sin iniciativas en toda la Legislatura',num:mil(si),tit:si===1?'diputación no ha presentado ninguna iniciativa a su nombre':'diputaciones no han presentado ninguna iniciativa a su nombre',nota:'Entre quienes llevan al menos la mitad en funciones. Pueden haberse sumado a las de su grupo.',f:'SITL, Cámara de Diputados, al '+corte,arch:'sin_iniciativas'},
+    si&&{k:'Sin iniciativas en toda la Legislatura',num:mil(si),tit:si===1?'diputación no ha presentado ninguna iniciativa a su nombre':'diputaciones no han presentado ninguna iniciativa a su nombre',nota:'Entre quienes llevan al menos la mitad en funciones. '+(notaFirmas(sin,function(p){ return p.fir.length; })||'Pueden haberse sumado a las de su grupo.'),f:'SITL y Gaceta, Cámara de Diputados, al '+corte,arch:'sin_iniciativas'},
     pi&&{k:'Más iniciativas',num:mil(pi.m),tit:'iniciativas a su nombre',nota:varias(pi.l)||mil(apr(pi.l[0]))+' aprobadas hasta ahora. La cifra más alta de esta Legislatura.',l:pi.l,f:'SITL, Cámara de Diputados, al '+corte,osc:1,arch:'mas_iniciativas'},
     to.length&&(to.length<3?{k:'Siempre votó',num:mil(N),tit:'votaciones y no faltó a ninguna',nota:to.length===1?'Es la única persona que votó en todas.':'Solo dos personas votaron en todas.',l:to,f:'SITL, Cámara de Diputados, al '+corte,arch:'siempre_voto'}:
       {k:'Siempre votaron',num:mil(to.length),tit:'personas votaron en las '+mil(N)+' votaciones',nota:'Están en funciones desde el inicio de la Legislatura.',f:'SITL, Cámara de Diputados, al '+corte,arch:'siempre_votaron'})
@@ -3273,8 +3291,8 @@ function tarjetasDe(e){
   if(tot)l.push({k:'Votaciones sin votar',num:P(en),tit:'de los votos que tocaban a las diputaciones de '+E+' no se emitieron',nota:'En todo el país es '+P(DIP.en)+'. No votar no siempre es faltar: puede haber permiso o comisión oficial.',f:S,arch:arch('sin_votar')});
   var pi=mejor(function(p){ return p.ini.length; });
   if(pi.m)l.push({k:'Más iniciativas',num:mil(pi.m),tit:pi.m===1?'iniciativa a su nombre':'iniciativas a su nombre',nota:(pi.l.length===1?mil(apr(pi.l[0]))+(apr(pi.l[0])===1?' aprobada':' aprobadas')+' hasta ahora. ':'')+dela(pi.l),l:pi.l,f:S,osc:1,arch:arch('mas_iniciativas')});
-  var ba=en.filter(function(p){ return p.tot>=DIP.v.length/2; }), si=ba.filter(function(p){ return !p.ini.length; }).length;
-  if(ba.length)l.push({k:si?'Sin iniciativas':'Todas con iniciativas',num:si?mil(si)+' de '+mil(ba.length):mil(ba.length),tit:(ba.length===1?'diputación de ':'diputaciones de ')+E+(si?(si===1?' no ha presentado':' no han presentado')+' ninguna iniciativa a su nombre':', todas con al menos una iniciativa a su nombre'),nota:'Entre quienes llevan al menos media Legislatura en funciones.'+(si?' Pueden haberse sumado a las de su grupo.':''),f:S,arch:arch('sin_iniciativas')});
+  var ba=en.filter(function(p){ return p.tot>=DIP.v.length/2; }), sin=ba.filter(function(p){ return !p.ini.length; }), si=sin.length;
+  if(ba.length)l.push({k:si?'Sin iniciativas':'Todas con iniciativas',num:si?mil(si)+' de '+mil(ba.length):mil(ba.length),tit:(ba.length===1?'diputación de ':'diputaciones de ')+E+(si?(si===1?' no ha presentado':' no han presentado')+' ninguna iniciativa a su nombre':', todas con al menos una iniciativa a su nombre'),nota:'Entre quienes llevan al menos media Legislatura en funciones.'+(si?' '+(notaFirmas(sin,function(p){ return p.fir.length; })||'Pueden haberse sumado a las de su grupo.'):''),f:S.replace('SITL','SITL y Gaceta'),arch:arch('sin_iniciativas')});
   l.forEach(function(t){ ['k','tit','tim','nota'].forEach(function(c){ if(t[c])t[c]=t[c].replace(/\ba el Estado/g,'al Estado').replace(/\bde el Estado/g,'del Estado'); }); });
   return l;
 }
@@ -3310,7 +3328,7 @@ function verPortada(){
     '<span class="o">o</span><label class="bm">Municipio o alcaldía<select id="bMunicipio" disabled><option value="">Primero elige tu estado</option></select></label></div><div id="hallado" aria-live="polite"></div></div>'+
     '<div class="por-ple"><div class="luces" role="group" aria-label="Qué se resalta">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===porLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
     '<div class="lienzo" id="porLienzo"></div><div class="detalle bdet" id="porDet" aria-live="polite"></div>'+
-    '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
+    '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. <span id="porFir"></span> <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
   por.innerHTML='<section class="por-s" id="porSigo" hidden><div class="ancho"><h2 tabindex="-1">Lo que sigues</h2><p>Iniciativas, votos y cambios que la Cámara registró. Se guarda solo en este navegador.</p><div class="sg-l"></div><div class="sg-b"><button type="button" class="negro" id="sgMas" hidden></button><button type="button" class="mas" data-elegir>Elegir temas</button></div></div></section>'+
     '<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
     '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos.</p>'+

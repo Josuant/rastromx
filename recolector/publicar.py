@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, enlaces, inserta, noticias, repetidas, salud, senado, significado, temas
+from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, enlaces, firmas, inserta, noticias, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import aprende_mayusculas, limpio, llano, sin_mayusculas
@@ -523,6 +523,10 @@ def archivos(datos):
     registros = almacen.leer(datos / "iniciativas.jsonl")
     votaciones = armar_votaciones(datos, registros)
     gente = armar_diputados(datos, votaciones["v"])
+    firma = firmas.conjuntas([p["n"] for p in gente["p"]], filas, almacen.leer(datos / "gaceta.jsonl"))
+    for p in gente["p"]:
+        if p["n"] in firma:
+            p["fc"] = [clave_sitio(registros[i]) for i in firma[p["n"]]]
     propios = nombres(datos, gente["p"])
     natural = lambda n: con_particula(n) or nombre_natural(n, propios)
     previas = antecedentes.armar(datos, registros, natural)
