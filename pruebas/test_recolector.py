@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, avisos, clientes, comparar, cruces, enlaces, firmas, propuesta, publicar, repetidas, reporte, voz
+from recolector import almacen, avisos, clientes, comparar, cruces, enlaces, firmas, propuesta, publicar, reeleccion, repetidas, reporte, voz
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -1708,3 +1708,45 @@ def test_el_ensayo_completo_solo_cuando_cambia_la_recoleccion():
         assert toca("index.html", si), si
     assert not toca("index.html", "medir.js", "metodologia.html", "recolector/prueba_sitio.py", "recolector/LEEME.md", "pruebas/test_recolector.py")
     assert not toca("")
+
+
+def pagina_reeleccion(filas, act="23 de diciembre del 2026"):
+    celdas = lambda f: "".join(f"<td><!----> {c} </td>" for c in f)
+    return (f"<p>Actualizado el {act}</p><table><tr><th>N°</th></tr>" + "".join(
+        f"<tr>{celdas(f + ('Descargar',))}</tr>" for f in filas) + "</table>")
+
+
+CARTAS = [("1", "Paz Sol Ana", "PT", "Colima", "1", "Mayoría relativa", "09 de diciembre del 2026", "En funciones"),
+          ("2", "Sol Ruiz Luz", "PRI", "Colima", "5a", "Representación proporcional", "21 de diciembre del 2026", "Licencia")]
+
+
+def test_reeleccion_lee_la_lista_completa_o_nada():
+    r = reeleccion.leer(pagina_reeleccion(CARTAS))
+    assert [(c["nombre"], c["distrito_o_circunscripcion"], c["fecha"], c["situacion"], c["lista"]) for c in r] == [
+        ("Paz Sol Ana", 1, "2026-12-09", "En funciones", "2026-12-23"), ("Sol Ruiz Luz", 5, "2026-12-21", "Licencia", "2026-12-23")]
+    for mala in (pagina_reeleccion(CARTAS[1:]), pagina_reeleccion([]), pagina_reeleccion(CARTAS).replace("Actualizado", ""),
+                 pagina_reeleccion([CARTAS[0], ("2",) + CARTAS[0][1:]])):
+        with pytest.raises(ValueError):
+            reeleccion.leer(mala)
+
+
+def test_reeleccion_no_retrocede_ni_adivina(tmp_path):
+    nueva, vieja = tmp_path / "a.html", tmp_path / "b.html"
+    nueva.write_text(pagina_reeleccion(CARTAS), encoding="utf-8")
+    vieja.write_text(pagina_reeleccion(CARTAS, "20 de diciembre del 2026"), encoding="utf-8")
+    reeleccion.main([str(nueva), "--datos", str(tmp_path)])
+    with pytest.raises(SystemExit):
+        reeleccion.main([str(vieja), "--datos", str(tmp_path)])
+    cartas = almacen.leer(tmp_path / "reeleccion.jsonl")
+    assert cartas[0]["lista"] == "2026-12-23"
+    unidas = reeleccion.por_persona(cartas, [{"id": "7", "n": "Ana Paz Sol"}, {"id": "8", "n": "Sol Ruiz Luz"}, {"id": "9", "n": "Sol Ruiz Luz"}])
+    assert list(unidas) == ["7"]      # el orden no importa; dos personas iguales, ninguna
+
+
+def test_reeleccion_llega_a_las_fichas():
+    raiz = Path(publicar.__file__).parents[1]
+    d, cartas = json.loads((raiz / "diputados.json").read_text(encoding="utf-8")), almacen.leer(raiz / "datos" / "reeleccion.jsonl")
+    assert d["re"] == {"f": cartas[0]["lista"], "n": len(cartas)}
+    con = [p for p in d["p"] if "re" in p]
+    activas = sum(c["situacion"] == "En funciones" for c in cartas)
+    assert len(con) >= activas and abs(sum("e" in p for p in con) - activas) <= 5      # las altas y licencias tardan en verse

@@ -53,6 +53,7 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/sesiones.jsonl` | Sesiones del Pleno con asistencia publicada |
 | `datos/asistencias.jsonl` | Asistencia de cada persona a cada sesión, con el motivo |
 | `datos/comisiones.jsonl` | Comisiones ordinarias: presidencia, secretarías e integrantes |
+| `datos/reeleccion.jsonl` | Cartas de intención de reelección, de la lista de la Cámara. Se actualiza a mano |
 | `datos/leyes.jsonl` | Leyes federales y fecha de su última reforma |
 | `datos/secciones.jsonl` | Distrito federal de cada sección electoral y municipio (INE) |
 | `datos/dictamenes.jsonl` | Dictámenes: iniciativas que agrupan, Senado y publicación en el DOF |
@@ -131,6 +132,16 @@ esa sesión de `asistencias.jsonl` para que la siguiente corrida la lea de nuevo
 
 Cambian pocas veces al año y no se bajan a diario. Para actualizarlas:
 `python -m recolector secciones` y luego `python -m recolector.publicar --sitio .`
+
+## Reelección
+
+La Cámara publica la lista en `eleccionconsecutiva2026-2027.diputados.gob.mx/contendientes`, pero rechaza
+las consultas automáticas. Se guarda la página desde el navegador (Ctrl+S, «Página web, un solo archivo») y luego:
+`python -m recolector.reeleccion pagina.mht` y `python -m recolector.publicar --sitio .`
+
+Se detiene si la numeración no va de corrido o si la página es más vieja que la guardada. Dice cuántas cartas
+son nuevas y quién dejó de aparecer. Las personas se unen por nombre completo; sin `reeleccion.jsonl`, el sitio
+solo enlaza la lista oficial.
 
 ## Leyes e iniciativas
 

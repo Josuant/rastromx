@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, enlaces, firmas, inserta, noticias, repetidas, salud, senado, significado, temas
+from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, enlaces, firmas, inserta, noticias, reeleccion, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import aprende_mayusculas, limpio, llano, sin_mayusculas
@@ -276,7 +276,12 @@ def armar_diputados(datos, votaciones):
             x.update(e=d["entidad"], d=d["distrito_o_circunscripcion"], r=int(d["eleccion"].startswith("mayor")),
                      m=d.get("correo", ""), s=d.get("suplente", ""), k=cargos.get(k, []))
         salida.append(x)
-    return {"v": orden, "f": [s["fecha"] for s in sesiones], "c": [{"id": c["clave"], "n": c["nombre"]} for c in comisiones], "p": salida,
+    cartas = almacen.leer(datos / "reeleccion.jsonl")
+    con_carta = reeleccion.por_persona(cartas, salida)
+    for x in salida:
+        if x["id"] in con_carta:
+            x["re"] = con_carta[x["id"]]["fecha"]
+    return {**({"re": {"f": cartas[0]["lista"], "n": len(cartas)}} if cartas else {}), "v": orden, "f": [s["fecha"] for s in sesiones], "c": [{"id": c["clave"], "n": c["nombre"]} for c in comisiones], "p": salida,
             "mv": armar_movimientos(datos, salida)}
 
 

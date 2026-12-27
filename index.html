@@ -229,6 +229,14 @@ p.bajo{font-size:14.5px;color:var(--tinta2);margin-bottom:8px}
 .bdos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
 .bdos .hb{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 74px 42px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.reel .bdos{margin-top:18px}
+.rg{display:grid;grid-template-columns:34px 150px minmax(0,1fr) 92px;gap:12px;align-items:center;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--filete);background:none;padding:6px 0;text-align:left;font-size:15px}
+.rg:not(:disabled):hover .rn{text-decoration:underline;text-underline-offset:3px}.rg:disabled{color:inherit;cursor:default}
+.rg .siglas{width:34px;height:34px;font-size:11px}.rg b{text-align:right}
+.rb{height:14px;background:var(--anden)}.rb i{display:block;height:100%}
+.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{padding:11px 0 11px 14px;border-bottom:1px solid var(--filete);text-align:right;vertical-align:top}
+.rt tbody th{text-align:left;padding-left:0;font-weight:500}.rt thead th{vertical-align:bottom;border-bottom:3px solid var(--tinta);width:27%}.rt thead td{border-bottom:3px solid var(--tinta)}
+.rt td{font:700 21px/1.2 var(--rotulo)}.rt small{display:block;font:500 13px/1.4 var(--texto,inherit);color:var(--tinta2)}
 /* Aprobadas y desechadas, siempre por separado */
 .tira{display:flex;height:11px;background:var(--anden)}.tira i{flex:none;height:100%}
 i.ap{background:var(--tinta)}i.de{background:#85857f}i.re{background:#cbcbc5}i.pe{background:#fff;box-shadow:inset 0 0 0 2px var(--tinta)}
@@ -590,6 +598,7 @@ button.fbtnlink:hover{background:var(--tinta)}
   .fin ul{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fin .tira{height:36px}
   .tarj svg{max-width:310px}
   .bsec h2{font-size:21px}
+  .rg{grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;padding:9px 0}.rg .rb{grid-column:2/-1;grid-row:2;height:11px}.rg .siglas{grid-row:1/3}.rt td{font-size:19px}
   .bdet{flex-wrap:wrap}
   .bdet span{flex:1 1 200px}
   .ley{grid-template-columns:minmax(0,1fr) 84px}
@@ -732,11 +741,11 @@ button.fbtnlink:hover{background:var(--tinta)}
 }
 /* ----- firma: el logo dentro de cada tarjeta y gráfica, para que salga en las capturas ----- */
 :root{--marca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23111' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23fff' stroke='%23111' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23111'/%3E%3C/svg%3E");--marca-clara:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23fff' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23111' stroke='%23fff' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23fff'/%3E%3C/svg%3E")}
-.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after{
+.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after,.reel .bdos::after{
   content:"RastroMX";content:"RastroMX" / "";display:block;width:max-content;margin:10px 0 0 auto;padding-left:39px;background:var(--marca) left center/32px 16px no-repeat;font:700 15px/22px var(--rotulo);color:var(--tinta);text-align:left;text-transform:none}
 .tc.osc::before,.tarj.osc::before,#flujo::after,#porMovs::after{background-image:var(--marca-clara);color:#fff}
 .tc::before,.tarj::before{margin:0 0 16px}
-.hielo::after,.por-c::after,.cifras::after{grid-column:1/-1}
+.hielo::after,.por-c::after,.cifras::after,.reel .bdos::after{grid-column:1/-1}
 .dleg::after{flex:none;margin-left:auto}
 .por-ple .lienzo{position:relative}.por-ple .lienzo::after{position:absolute;right:0;top:0;margin:0}
 /* ----- tarjetas de la portada ----- */
@@ -1930,7 +1939,7 @@ var QUE_BUSCA={comparar:['Buscar a quién comparar','Nombre, estado, distrito o 
   votaciones:['Buscar votaciones','Tema o expediente'],exhortos:['Buscar exhortos','Tema, comisión o nombre'],minutas:['Buscar minutas','Tema o comisión'],senales:['Buscar en señales','Tema, ley o nombre']};
 function ponVista(v){
   var q=document.getElementById('q'), t=QUE_BUSCA[v]||['Buscar iniciativas','Tema, ley, comisión o nombre']; q.setAttribute('aria-label',t[0]); q.placeholder=t[1]; document.getElementById('emptyTit').setAttribute('aria-level',v?2:1);
-  VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; MIA=''; VOTO=''; TMG=''; INTERNOS=false; ANT=''; MISMA=false; DF={e:'',g:'',o:'',a:''}; ENTRE=[]; todasCom=false;
+  VISTA=v; SEMANA=''; MOV=''; EXG=''; EXA=''; exVer=50; MIA=''; VOTO=''; TMG=''; INTERNOS=false; ANT=''; MISMA=false; DF={e:'',g:'',o:'',a:'',r:''}; ENTRE=[]; todasCom=false;
   // Estas vistas ya fijan estatus y fechas: un filtro oculto confundiría
   (PROPIAS[v]?['fStatus','fDesde','fHasta','fPartido','fCom','fTema']:v?['fStatus','fDesde','fHasta']:[]).forEach(function(id){ document.getElementById(id).value=''; });
 }
@@ -2048,7 +2057,7 @@ function csvVotos(){
   letra por votación (`q`, una por sesión de `f`: A asistencia, C por cédula, O comisión oficial, P permiso,
   J justificada, I inasistencia, V no presente en votaciones). Votos (F favor, C contra, A abstención, S solo asistencia, N ausente, . no estaba en
   funciones) y `x`, las votaciones en que votó distinto a su grupo. `fc`: claves de las iniciativas que firmó y están a nombre de alguien más. `ft`: hay foto en fotos/{id}.jpg. Se baja solo cuando hace falta. */
-var VOTO='', DF={e:'',g:'',o:'',a:''}, DIP=null, dipPide=null, porDip={}, SEC=null, secPide=null;
+var VOTO='', DF={e:'',g:'',o:'',a:'',r:''}, DIP=null, dipPide=null, porDip={}, SEC=null, secPide=null;
 var SENT={F:'A favor',C:'En contra',A:'Abstención',S:'Solo asistencia',N:'Ausente'};
 var votoPorId={}; VOT.v.forEach(function(v){ votoPorId[v.id]=v; });
 function pideJSON(u){ return fetch(u+'?v='+CORTE.replace(/-/g,'')).then(function(x){ if(!x.ok)throw 0; return x.json(); }); }
@@ -2145,9 +2154,10 @@ function verDiputados(terms){
   if(esperaDip(caja,PROPIAS.diputados))return;
   if(!ORDENES[DF.o])DF.o='';
   if(!PERIODOS.some(function(a){ return a[0]===DF.a; }))DF.a='';
+  if(!DIP.re||DF.r!=='si'&&DF.r!=='no')DF.r='';
   resumeAnio(DF.a);
   var paq=F.q&&esPaq();
-  dipLista=DIP.en.filter(function(p){ return (!DF.e||p.e===DF.e)&&(!DF.g||p.g===DF.g)&&(!F.q||!paq&&terms.every(function(alt){ return hay(p._t,alt); })); }).sort(porLugar);
+  dipLista=DIP.en.filter(function(p){ return (!DF.e||p.e===DF.e)&&(!DF.g||p.g===DF.g)&&(!DF.r||!!p.re===(DF.r==='si'))&&(!F.q||!paq&&terms.every(function(alt){ return hay(p._t,alt); })); }).sort(porLugar);
   if(DF.o)dipLista.sort(ORDENES[DF.o][1]);
   pintaVista();
   var n=dipLista.length, tope=document.getElementById('tope'), vacio=document.getElementById('empty');
@@ -2156,7 +2166,9 @@ function verDiputados(terms){
   var gs=DIP.en.reduce(function(m,p){ m[p.g]=(m[p.g]||0)+1; return m; },{});
   caja.innerHTML='<div class="ordenes"><label class="ffilter">Grupo <select id="dGrupo">'+op('','Todos',DF.g)+Object.keys(gs).sort(function(a,b){ return gs[b]-gs[a]; }).map(function(g){ return op(g,(GRUPO[g]||g)+' ('+gs[g]+')',DF.g); }).join('')+'</select></label>'+
     '<label class="ffilter">Orden <select id="dOrden">'+Object.keys(ORDENES).map(function(k){ return op(k,ORDENES[k][0],DF.o); }).join('')+'</select></label>'+
-    '<label class="ffilter">Periodo <select id="dAnio">'+PERIODOS.map(function(a){ return op(a[0],a[1],DF.a); }).join('')+'</select></label></div>'+
+    '<label class="ffilter">Periodo <select id="dAnio">'+PERIODOS.map(function(a){ return op(a[0],a[1],DF.a); }).join('')+'</select></label>'+
+    (DIP.re?'<label class="ffilter">Reelección <select id="dReel">'+op('','Todas',DF.r)+op('si','Entregó carta',DF.r)+op('no','No aparece en la lista',DF.r)+'</select></label>':'')+'</div>'+
+    (DF.r?'<p class="ono">'+notaReel()+'</p>':'')+
     (n?'<div class="lpers o-'+(DF.o==='sin'?'iniciativas':DF.o||'ausencias')+'"><div class="pers enc"><span></span><span>Persona</span><span>Sin votar</span><span class="n-fal">Faltas sin justificar</span><span class="n-dis">Distinto a su grupo</span><span class="n-ini">Iniciativas</span></div>'+dipLista.slice(0,cuantas(100)).map(persona).join('')+(dipLista.some(function(p){ return p.ft; })?'<p class="fotoc">'+FOTO_DE.replace('Foto','Fotos')+'</p>':'')+'</div>'+notaSesiones():'');
   ponTope(n,100,'Elige un estado, busca un nombre o exporta el CSV para tenerlas todas.');
   vacio.style.display=n?'none':'block';
@@ -2221,7 +2233,7 @@ document.getElementById('visIn').addEventListener('input',function(ev){
   else h.innerHTML='<p>La sección '+esc(v)+' no existe en '+esc(DF.e)+'. Revisa el número o elige tu municipio.</p>';
 });
 document.getElementById('personas').addEventListener('change',function(ev){
-  if(ev.target.id==='dGrupo')DF.g=ev.target.value; else if(ev.target.id==='dOrden')DF.o=ev.target.value; else if(ev.target.id==='dAnio')DF.a=ev.target.value; else return;
+  if(ev.target.id==='dGrupo')DF.g=ev.target.value; else if(ev.target.id==='dOrden')DF.o=ev.target.value; else if(ev.target.id==='dAnio')DF.a=ev.target.value; else if(ev.target.id==='dReel')DF.r=ev.target.value; else return;
   var id=ev.target.id; src(); document.getElementById(id).focus({preventScroll:true});
 });
 document.getElementById('personas').addEventListener('click',function(ev){
@@ -2231,9 +2243,37 @@ document.getElementById('personas').addEventListener('click',function(ev){
 });
 function cargosDe(p){ return (p.k||[]).map(function(x){ return DIP.c[x[0]].n+({P:' (preside)',S:' (secretaría)'}[x[1]]||''); }); }
 function csvDiputados(){
-  bajaCSV([['nombre','grupo','entidad','eleccion','distrito_o_circunscripcion','votaciones','sin_votar','sin_votar_y_registro_asistencia','sin_votar_con_permiso_o_justificacion','sin_votar_con_falta','sin_votar_asistencia_no_publicada','sesiones_con_asistencia_publicada','asistencias','permisos_y_justificadas','faltas_sin_justificar','votos_distintos_a_su_grupo','iniciativas','iniciativas_aprobadas','comisiones','correo','enlace_oficial','periodo','fecha_corte']].concat(dipLista.map(function(p){
-    return [p.n,p.g,p.e,p.r?'mayoría relativa':'representación proporcional',p.d||'',p.z.tot,p.z.aus,p.z.dia.a||0,p.z.dia.j||0,p.z.dia.i||0,p.z.dia['?']||0,p.z.ses,p.z.asi,p.z.jus,p.z.fal,p.z.x,p.z.ini.length,p.z.ini.filter(function(r){ return r.s==='Aprobada'; }).length,cargosDe(p).join('; '),p.m||'',SITL_DIP+p.id,periodoDe(DF.a)[1],CORTE];
+  bajaCSV([['nombre','grupo','entidad','eleccion','distrito_o_circunscripcion','votaciones','sin_votar','sin_votar_y_registro_asistencia','sin_votar_con_permiso_o_justificacion','sin_votar_con_falta','sin_votar_asistencia_no_publicada','sesiones_con_asistencia_publicada','asistencias','permisos_y_justificadas','faltas_sin_justificar','votos_distintos_a_su_grupo','iniciativas','iniciativas_aprobadas','comisiones','correo','enlace_oficial','periodo','fecha_corte','carta_de_reeleccion','lista_de_reeleccion_al']].concat(dipLista.map(function(p){
+    return [p.n,p.g,p.e,p.r?'mayoría relativa':'representación proporcional',p.d||'',p.z.tot,p.z.aus,p.z.dia.a||0,p.z.dia.j||0,p.z.dia.i||0,p.z.dia['?']||0,p.z.ses,p.z.asi,p.z.jus,p.z.fal,p.z.x,p.z.ini.length,p.z.ini.filter(function(r){ return r.s==='Aprobada'; }).length,cargosDe(p).join('; '),p.m||'',SITL_DIP+p.id,periodoDe(DF.a)[1],CORTE,p.re||(DIP.re?'no aparece':''),DIP.re?DIP.re.f:''];
   })),'rastromx_diputaciones.csv');
+}
+/* Cartas de intención de reelección, de la lista de la Cámara (recolector/reeleccion.py): DIP.re={f:al día, n:cartas}, p.re=fecha de la carta */
+var REEL='https://eleccionconsecutiva2026-2027.diputados.gob.mx/contendientes', REEL_FIN='2027-01-03';
+function notaReel(){
+  var pre=DIP.re.f<REEL_FIN;
+  return (pre?'<b>Información preliminar</b>: ':'')+'<a href="'+REEL+'" target="_blank" rel="noopener">'+(pre?'lista':'Lista')+' de la Cámara</a> al '+fmtFecha(DIP.re.f)+'. '+(pre?'El plazo para entregar carta vence el '+fmtFecha(REEL_FIN)+', así que puede haber más. ':'El plazo venció el '+fmtFecha(REEL_FIN)+'. ')+
+    'Entregarla no es ser candidata o candidato: faltan los trámites ante el INE y el partido. <a href="metodologia.html#reeleccion">Cómo se cuenta</a>';
+}
+function reelDe(p){
+  return !DIP.re?'<a href="'+REEL+'" target="_blank" rel="noopener">Consulta si busca reelegirse</a> en la lista oficial de la Cámara':
+    (p.re?'<b>Entregó carta para reelegirse</b> el '+fmtFecha(p.re):'No aparece entre quienes entregaron carta para reelegirse')+'. '+notaReel();
+}
+function seccionReel(b){
+  if(!DIP.re)return '';
+  var si=DIP.en.filter(function(p){ return p.re; }), no=DIP.en.filter(function(p){ return !p.re; }), gs={};
+  DIP.en.forEach(function(p){ var g=gs[p.g]=gs[p.g]||{g:p.g,t:0,s:0}; g.t++; if(p.re)g.s++; });
+  var parte=function(l,f){ var n=l.filter(f).length; return Math.round(n/l.length*100)+'%<small>'+mil(n)+' de '+mil(l.length)+'</small>'; };
+  var con=[si,no].map(function(l){ return l.filter(function(p){ return p.z.tot>=Math.max(1,b.min); }); });
+  var fila=function(t,f){ return '<tr><th scope="row">'+t+'</th>'+con.map(function(l){ return '<td>'+(l.length?f(l):'–')+'</td>'; }).join('')+'</tr>'; };
+  return '<section class="bsec reel" id="reeleccion"><h2>Quiénes entregaron carta para reelegirse</h2><p><b>'+mil(si.length)+' de las '+DIP.en.length+'</b> personas en funciones. '+notaReel()+'</p><div class="bdos"><div>'+
+    Object.keys(gs).map(function(k){ return gs[k]; }).sort(function(x,y){ return y.t-x.t; }).map(function(g){ return '<button type="button" class="rg" data-reel="si" data-g="'+esc(g.g)+'"'+(g.s?'':' disabled')+'>'+sig(g.g)+'<span class="rn">'+esc(GRUPO[g.g]||g.g)+'</span><span class="rb" aria-hidden="true"><i style="width:'+g.s/g.t*100+'%;background:'+(LINEAS[GRUPO[g.g]||g.g]||{c:'#6f6f6a'}).c+'"></i></span><b>'+g.s+' de '+g.t+'</b></button>'; }).join('')+'</div>'+
+    '<div><table class="rt"><thead><tr><td></td><th scope="col">Entregaron carta</th><th scope="col">No aparecen</th></tr></thead><tbody>'+
+      fila('No votaron en más de 25% de las votaciones',function(l){ return parte(l,LUCES.aus[3]); })+
+      fila('Sin iniciativas a su nombre',function(l){ return parte(l,LUCES.ini[3]); })+
+      fila('Votaciones sin votar (punto medio)',function(l){ return Math.round(mediana(l.map(function(p){ return p.z.aus/p.z.tot*100; })))+'%'; })+
+      fila('Iniciativas por persona (punto medio)',function(l){ return String(mediana(l.map(function(p){ return p.z.ini.length; }))).replace('.5',' y media'); })+
+    '</tbody></table></div></div><div class="acc"><button type="button" class="mas" data-reel="si">Ver quiénes entregaron</button><button type="button" class="mas" data-reel="no">Ver quiénes no aparecen</button></div>'+
+    '<p class="ono">'+esc(periodoDe(DF.a)[1])+'. Punto medio: la mitad de esas personas está arriba y la mitad abajo. No votar no siempre es faltar: puede haber permiso. '+(b.min>1?'La tabla deja fuera a quien tuvo menos de '+b.min+' votaciones.':'')+'</p></section>';
 }
 var SITL_DIP='https://sitl.diputados.gob.mx/LXVI_leg/curricula.php?dipt=';
 
@@ -2314,8 +2354,8 @@ function fichaDip(p,panel){
       '<div class="ficha-sec"><h3>Lo que ha propuesto</h3>'+(p.ini.length?p.ini.slice(0,5).map(ontaFila).join('')+(p.ini.length>5?'<button type="button" class="mas" id="vTodas">Ver las '+p.ini.length+' iniciativas</button>':''):'<p>Ninguna iniciativa como proponente principal al '+fmtFecha(CORTE)+'. '+(p.fir.length?'Abajo está lo que firmó con otras personas.':'Puede haberse sumado a las de su grupo.')+'</p>')+'</div>'+
       firmasDe(p)+
       exhDe(p)+
-      (p.e?'<div class="ficha-sec"><h3>Contacto y elección de 2027</h3><ul>'+(p.m?'<li>Correo oficial: <a href="mailto:'+esc(p.m)+'">'+esc(p.m)+'</a></li>':'')+(p.s?'<li>Suplente: '+esc(p.s)+'</li>':'')+
-        '<li><a href="https://eleccionconsecutiva2026-2027.diputados.gob.mx/home" target="_blank" rel="noopener">Consulta si busca reelegirse</a> en la lista oficial de la Cámara</li></ul></div>':'')+
+      (p.e||p.re?'<div class="ficha-sec"><h3>Contacto y elección de 2027</h3><ul>'+(p.m?'<li>Correo oficial: <a href="mailto:'+esc(p.m)+'">'+esc(p.m)+'</a></li>':'')+(p.s?'<li>Suplente: '+esc(p.s)+'</li>':'')+
+        '<li>'+reelDe(p)+'</li></ul></div>':'')+
       '<div class="ficha-links"><button class="fbtnlink" id="linkFicha" type="button">'+ROTULO_ENLACE+'</button><button class="fbtnlink" id="tarFicha" type="button">'+ROTULO_IMG+'</button><a class="fbtnlink" href="'+SITL_DIP+esc(p.id)+'" target="_blank" rel="noopener">Ficha en el SITL</a></div>'+
     '</div>';
   var ver=8;
@@ -2707,6 +2747,7 @@ function verBalance(){
       '<div class="lienzo" data-g="vias"><svg width="'+b.vias.w+'" height="'+b.vias.h+'" role="img" aria-label="Porcentaje de votaciones sin votar de cada persona, por grupo. La lista completa está en el botón de abajo.">'+svgDe(b.vias.fig)+'<g class="mk">'+marcas(b.vias,hal)+'</g></svg></div><div class="detalle bdet" aria-live="polite"></div>'+
       '<div class="acc">'+bot('vias')+lista('ausencias','Ver la lista completa')+'</div>'+(fuera?'<p class="ono">No se '+(fuera===1?'dibuja a 1 persona':'dibujan '+fuera+' personas')+': sin grupo, o con menos de '+b.min+' votaciones en el periodo.</p>':'')+'</section>':'')+
     seccionDias(b)+
+    seccionReel(b)+
     seccionMovs()+
     '<section class="bsec"><h2>El Pleno, persona por persona</h2><div class="luces">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===balLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
       '<div class="lienzo" data-g="pleno"><svg width="'+b.pleno.w+'" height="'+b.pleno.h+'" role="img" aria-label="'+b.pleno.n+' de '+DIP.en.length+': '+LUCES[balLuz][0]+'">'+svgDe(b.pleno.fig)+'<g class="mk">'+marcas(b.pleno,hal)+'</g></svg></div><div class="detalle bdet" aria-live="polite"></div>'+
@@ -2742,6 +2783,7 @@ document.getElementById('personas').addEventListener('click',function(ev){
   if(b.dataset.movcsv){ csvMovs(); return; }
   if(b.dataset.luz){ balLuz=b.dataset.luz; verBalance(); document.querySelector('[data-luz="'+balLuz+'"]').focus({preventScroll:true}); }
   else if(b.dataset.voto)saleA('votaciones',function(){ VOTO=b.dataset.voto; });
+  else if(b.dataset.reel){ var ar=DF.a; saleA('diputados',function(){ DF.r=b.dataset.reel; DF.g=b.dataset.g||''; DF.a=ar; }); }
   else if(b.dataset.lista){ var a=DF.a; saleA('diputados',function(){ DF.o=b.dataset.lista; DF.a=a; }); }
   else if(b.dataset.img){
     var k=b.dataset.img, t=k[0]==='t'&&k.length===2?BAL.tar[k[1]]:null;
@@ -3624,7 +3666,7 @@ function direccion(conFicha){
   if(VISTA==='senales'&&MOV==='destino'&&PASO!=='senado')p.set('paso',PASO);
   if((VISTA==='balance'||VISTA==='comparar')&&DF.a)p.set('anio',DF.a);
   if(VISTA==='comparar'&&ENTRE.length)p.set('entre',ENTRE.join('-'));
-  if(VISTA==='diputados')[['entidad','e'],['grupo','g'],['orden','o'],['anio','a']].forEach(function(c){ if(DF[c[1]])p.set(c[0],DF[c[1]]); });
+  if(VISTA==='diputados')[['entidad','e'],['grupo','g'],['orden','o'],['anio','a'],['reeleccion','r']].forEach(function(c){ if(DF[c[1]])p.set(c[0],DF[c[1]]); });
   if(conFicha&&fichaAbierta)p.set(fichaAbierta.v?'diputado':'ficha',fichaAbierta.v?fichaAbierta.id:claveDe(fichaAbierta));
   var s=p.toString(); return s?'?'+s:VISTA?'':'?vista=todas';     // sin nada más, la dirección limpia es la portada
 }
@@ -3682,7 +3724,7 @@ function leeURL(){
   if(VISTA==='comparar')ENTRE=(p.get('entre')||'').split('-').filter(function(x,i,l){ return /^\d+$/.test(x)&&l.indexOf(x)===i; }).slice(0,3);
   if(VISTA==='temas'){ TMG=p.get('grupo')||''; if(TMG&&!PARTYCOL[TMG]){ malos.push('el partido «'+TMG+'»'); TMG=''; } }
   SENTIDO=p.get('significado')==='1';
-  if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||''};
+  if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||'',r:p.get('reeleccion')||''};
   src(); if(VISTA==='portada'&&DIP)pintaTarjetas();
   var k=p.get('ficha'), r=k&&buscaClave(k), av=document.getElementById('aviso');
   av.hidden=!k||!!r;
