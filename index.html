@@ -893,6 +893,7 @@ a.brand{color:inherit;text-decoration:none}
     <a href="mailto:hola@rastromx.com">Contacto</a>
   </nav>
   <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, consultado el <span class="corte"></span>. Cada resultado enlaza a los documentos oficiales que el SITL ya publicó. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica.</p>
+  <p id="visitas" hidden></p>
 </div></footer>
 
 <!-- FICHA (panel lateral) -->
@@ -3485,6 +3486,7 @@ function direccion(conFicha){
   if(conFicha&&fichaAbierta)p.set(fichaAbierta.v?'diputado':'ficha',fichaAbierta.v?fichaAbierta.id:claveDe(fichaAbierta));
   var s=p.toString(); return s?'?'+s:VISTA?'':'?vista=todas';     // sin nada más, la dirección limpia es la portada
 }
+if(window.medir)medir.visitas(function(n){ var v=document.getElementById('visitas'); v.textContent=mil(n)+' visitas desde diciembre de 2026.'; v.hidden=false; });
 var malos=[];   // lo que pedía el enlace y no existe
 var leyendoURL=false, esperaURL=0;
 function guardaURL(nuevoPaso){
