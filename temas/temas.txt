@@ -3,10 +3,13 @@
 # [clave] Nombre del tema
 # leyes:    si el título las nombra, el tema es ese (3 puntos).
 # palabras: 2 puntos si están en el título (hasta 4) y 1 si están en el resumen oficial (hasta 3).
-# peso:     multiplica los puntos. Solo lo usan los días nacionales, para que ganen siempre.
+# respaldo: solo se usa si con lo anterior la iniciativa quedó sin tema, o solo con programas sociales. Tiene que estar en el título, o haber dos
+#           distintas en el resumen; una sola en el resumen no basta, porque se equivoca una de cada tres veces.
+# peso:     multiplica los puntos. Lo usan los días nacionales, para que ganen siempre, y los programas sociales,
+#           para que se sumen a los demás temas sin quitarles el lugar.
 #
 # Una iniciativa recibe hasta tres temas: los que juntan al menos 2 puntos y la mitad de los del primero.
-# Si ninguno llega a 2, queda sin clasificar.
+# Si ninguno llega a 2, se prueba con el respaldo; si tampoco, queda sin clasificar.
 #
 # Los términos van separados por punto y coma, sin importar acentos ni mayúsculas. Vale también el plural.
 # Un * es cualquier terminación: «escolar*» encuentra «escolarizado». Dos puntos «..» son hasta seis palabras en medio.
@@ -15,99 +18,129 @@
 [seguridad] Seguridad y delitos
 leyes: Código Penal Federal; Sistema Nacional de Seguridad Pública; delincuencia organizada; armas de fuego; Guardia Nacional; uso de la fuerza; Ley General para Prevenir .. delitos; secuestro; extorsión; Código de Justicia Militar
 palabras: años de prisión; delito; delictiv*; policía; policial; reclutamiento; seguridad pública; narcotráfico; robo
+respaldo: delito de extorsión; casos de extorsión; Prevención Social de la Violencia; Ley de Seguridad Nacional; seguridad ciudadana; tipos penales; legislación penal; en materia de extorsión; en materia de despojo; Registro de Detenciones; Ejército y Fuerza Aérea; Armada de México; fuerza armada permanente; tropas; detectores de metales; Seguridad Interior; Recursos de Procedencia Ilícita; crimen organizado; organizaciones criminales; portación .. armas; instalaciones estratégicas; análisis criminal
 
 [salud] Salud
 leyes: Ley General de Salud; Ley General de Cáncer; control del tabaco
 palabras: salubridad; salud mental; medicamento; hospital*; enfermedad; cáncer; paciente; médico; médica; adicción; vacuna*; donación de órganos; diabetes; obesidad
+respaldo: psicoactivas; contención psicológica; gastos médicos; Institutos Nacionales de Salud; protección de la salud; derecho a la salud; salud física y mental; salud mental; materiales biológicos; reproducción humana; asbesto; cigarrillos electrónicos; suicidio; psicología; atención médica; muerte digna; eutanasia; toxicológico; servicios de salud
 
 [impuestos] Impuestos y presupuesto
 leyes: impuesto; Código Fiscal; Coordinación Fiscal; Ley Federal de Derechos; Ley de Ingresos; Presupuesto y Responsabilidad; Disciplina Financiera; Presupuesto de Egresos; deuda pública; Ley Aduanera; fiscalización
 palabras: estímulo fiscal; estímulos fiscales; deducci*; deducible; tasa del 0; tasa 0; IEPS; IVA; presupuest*; contribuyente; exentar; exención
+respaldo: impuesto; predial; contribuciones; Contabilidad Gubernamental; Auditoría Superior; gasto público; recursos fiscales; hacienda municipal; subsidio; Servicio de Administración Tributaria
 
 [ninez] Niñez y juventudes
 leyes: derechos de niñas niños; Instituto Mexicano de la Juventud; centros de atención .. infantil; Ley General de Juventud
 palabras: niñas niños; niñas y niños; menores de edad; infancia; adolescente; adopción; patria potestad; joven; jóvenes; juventud; paternidad
+respaldo: matrimonio infantil; matrimonio .. mayores de 18; trabajo infantil; cuidado infantil; desarrollo integral infantil; estancias infantiles; centros de atención; interés superior de la niñez; edad mínima
 
 [ambiente] Medio ambiente y animales
 leyes: equilibrio ecológico; vida silvestre; cambio climático; gestión integral de los residuos; desarrollo forestal; economía circular; sanidad animal; responsabilidad ambiental; Ley General de Bienes Nacionales
 palabras: ambient*; medioambient*; biodiversidad; residuo; contaminación; ecosistema; especies; maltrato animal; animal; plástico; bosque; playa
+respaldo: desarrollo sostenible; derechos de la naturaleza; naturaleza .. sujeto de derechos; calidad del aire; emisiones; ruido; bonos de carbono; recursos naturales; zonas marinas; equidad intergeneracional; cambio climático; transgénico; fracking; fracturación hidráulica; riqueza forestal; nuclear; radiactiv*
 
 [justicia] Justicia y derechos
 leyes: Procedimientos Penales; Procedimientos Civiles; Poder Judicial; Ley de Amparo; Ejecución Penal; Código Civil; Comisión Nacional de los Derechos Humanos; Ley General de Víctimas; mecanismos alternativos; justicia penal; desaparición forzada; discriminación; Código Militar
 palabras: Ministerio Público; juez; jueces; magistrad*; víctima; libertad de expresión; presunción de inocencia; prisión preventiva; derecho de petición; protesta pacífica
+respaldo: inmunidad procesal; medidas cautelares; Justicia Cívica; jurado .. ciudadanos; juicio en línea; organismos de derechos humanos; madres buscadoras; desplazamiento forzado; arraigo; Defensoría Pública; Personas Defensoras; periodistas .. agresión; amnistía; búsqueda de personas; derecho a la búsqueda; desaparecid*; desaparición de personas; discriminación; Procedimiento Contencioso; Justicia Administrativa; Tribunales Agrarios; Suprema Corte; acciones de inconstitucionalidad; acción de inconstitucionalidad; 105 .. Constitución; juicio político; Fiscalía General; prisión preventiva; usura; Notariado; derecho de réplica; violaciones graves; violaciones a los derechos humanos; manifestación de las ideas; juzgadoras; elección judicial; Facilitadores Restaurativos; privadas de la libertad; personas liberadas; ex internas; Cultura de Paz; vivir en paz; debido proceso; defensa del imputado; principios constitucionales; supremacía constitucional; Responsabilidad Patrimonial; derechos humanos de las personas; Ministerio Público; reinserción social
 
 [educacion] Educación y ciencia
 leyes: Ley General de Educación; Carrera de las Maestras; Ley General en Materia de Humanidades; para el Ejercicio de las Profesiones; Universidad Autónoma
 palabras: planteles; escolar; educativ*; docente; maestras y maestros; beca; estudiante; universidad*; investigación científica
+respaldo: servicio social; prácticas profesionales; magisterio; ejercicio de las profesiones; lectoescritura; planes y programas de estudio; educación financiera; estudiantes; educación básica; educación superior; escuelas; derecho a la educación; Agencia Espacial; actividades espaciales; ciencia y tecnología; ciencias y humanidades; artículo 3o. de la Constitución
 
 [gobierno] Gobierno, Congreso y anticorrupción
 leyes: Congreso General; Administración Pública Federal; Responsabilidades Administrativas; anticorrupción; Adquisiciones Arrendamientos; Obras Públicas; Asociaciones Público; Transparencia y Acceso; Ley General de Archivos; Cámara de Diputados; Responsabilidades de los Servidores; Servicio Profesional de Carrera; austeridad; Remuneraciones de los Servidores
 palabras: servidor público; servidores públicos; servidora pública; servidoras públicas; corrupción; transparencia; municipio; titular del ejecutivo; Presidente de la República; legislador*; parlament*; fuero; informe
+respaldo: servicios públicos .. municipios; Comisión Permanente; sesiones extraordinarias; inmunidad procesal; declaración de procedencia; inviolabilidad; Identidad Jurídica; en materia de capitalidad; Presidencia de la República; inhabilitación; ayuntamientos; panteones; Procedimiento Administrativo; Eliminar Trámites; trámites y servicios; buena administración; Ley de Planeación; Plan Nacional de Desarrollo; Mejora Regulatoria; Confianza Ciudadana; Inversión en Infraestructura Estratégica; licitación; licitaciones públicas; Servicio Civil de Carrera; iniciativa ciudadana; derecho de iniciativa; iniciativas ciudadanas; periodos ordinarios; periodo ordinario; apertura de cada periodo; lenguaje claro; Comunicación Social; Firma Electrónica; Imagen Institucional; Información Estadística; Servicio Postal; ayuntamiento; comparecencia*; desarrollo metropolitano; zonas metropolitanas; Secretario de Hacienda; empleados superiores; reforma constitucional; reformas constitucionales; proceder penalmente; Presidente Municipal; Presidente de los Estados Unidos; acto administrativo; actos administrativos; Coherencia y Responsabilidad; Comisión Bicameral; diputados y senadores; Asociaciones Religiosas; Registro Nacional de Población; clave única; nepotismo; parentesco; gobernadores; artículo 115 de la Constitución
 
 [economia] Economía, bancos y consumo
 leyes: Protección al Consumidor; Instituciones de Crédito; servicios financieros; Sociedades de Información Crediticia; Títulos y Operaciones; Micro Pequeña; Competencia Económica; Propiedad Industrial; Instituciones de Seguros; Sociedades Mercantiles; Código de Comercio; Inversión Extranjera; Juegos y Sorteos; Sociedades Cooperativas; Economía Social; Infraestructura de la Calidad; inclusión financiera; Comercio Exterior
 palabras: consumidor*; crédito; emprende*; empresa; boleto; comercio electrónico; bancari*; aseguradora; proveedor*
+respaldo: velo corporativo; persona moral; Incremento Sostenido de la Productividad; Fomento a la Competitividad; Materia Económica; inflacionaria; Contrato de Seguro; Contrato de Seguros; Banco de México; Tecnología Financiera; activos virtuales; Ley Monetaria; Casa de Moneda; papel moneda; moneda de veinte; Cámaras Empresariales; Concursos Mercantiles; Mercado de Valores; Productividad y la Competitividad; Responsabilidad Limitada; Solidaridad Social; mercado interno; sociedades mutualistas; Fomento de la Inversión; Fomento a la Industria; Banco del Bienestar; disposición de efectivo; monopolio*
 
 [trabajo] Trabajo y salarios
 leyes: Ley Federal del Trabajo; Trabajadores al Servicio del Estado
 palabras: salario mínimo; jornada laboral; jornada de trabajo; días de descanso; teletrabajo; trabajadoras del hogar; sindica*; aguinaldo; despido; personas empleadoras; horas extra; tiempo extraordinario; primer empleo; vacaciones; lactancia .. trabajadora
+respaldo: Ley Federal de Trabajo; 123 .. Constitución; días de trabajo; día de trabajo; día de descanso; 40 horas; jornada máxima; contrato de trabajo; contratos de trabajo; ofertas .. laborales; salario; seguro de desempleo; derechos laborales; personas trabajadoras; Capacitación Laboral; empleo temporal
 
 [tecnologia] Tecnología, internet y medios
 leyes: telecomunicaciones; datos personales; derecho de autor; ciberseguridad; inteligencia artificial; radiodifusión
 palabras: internet; plataforma digital; plataformas digitales; redes sociales; digital; digitales; digitaliza*; algorit*; teletrabajo; cibernétic*
+respaldo: inteligencia artificial; ciberseguridad; robótica; neuroderechos; decisión automatizada; decisiones automatizadas; analítica de datos; tecnologías inteligentes; datos biométricos; interoperabilidad; soberanía digital; identificadores
 
 [mujeres] Mujeres e igualdad
 leyes: acceso de las mujeres; acceso a las mujeres; igualdad entre mujeres; igualdad sustantiva entre mujeres; Instituto Nacional de las Mujeres; personas trans
 palabras: violencia vicaria; feminicid*; igualdad sustantiva; perspectiva de género; paridad; igualdad salarial; menstrua*; maternidad; embaraz*; violencia de género; mujer; diversidad sexual; identidad de género; lenguaje inclu*
+respaldo: Diputados y Diputadas; orientación sexual; identidad de género; personas trans; LGBT*; diversidad familiar; agresor; autonomía reproductiva; aborto; interrupción .. embarazo; lactancia; lenguaje plural; Diputadas y Diputados
 
 [transporte] Transporte y movilidad
 leyes: Movilidad y Seguridad Vial; Caminos Puentes; aviación; aeropuerto; Servicio Ferroviario; Registro Público Vehicular; Seguridad Carretera; Ley de Navegación; Ley de Puertos; Vías Generales
 palabras: transporte; motocicl*; vehículo; carretera; autotransporte; peaje; ferroviari*; aerolínea; seguridad vial; ciclista
+respaldo: derecho a la movilidad; infraestructura vial; ferrocarril*; trenes
 
 [cultura] Cultura, deporte y turismo
 leyes: Cultura Física y Deporte; Ley General de Turismo; Cultura y Derechos Culturales; cinematografía; Monumentos y Zonas; Fomento para la Lectura; patrimonio cultural
 palabras: deport*; turis*; cultural; culturales; artesan*; cinematogr*; música
+respaldo: Cine y el Audiovisual; libro; libros; patrimonio histórico; lengua* nacionales; entrenador deportivo; educación física
 
 [homenajes] Días nacionales y homenajes
 leyes: se declara .. día; se declara .. año; declara .. Día Nacional; Día Nacional de; Día Nacional del; Día Nacional contra; Día Nacional por; como Día; como el Día; letras de oro; letras doradas; Muro de Honor; moneda conmemorativa; monedas conmemorativas; Escudo la Bandera
 peso: 2.5
+respaldo: Semana Nacional; declara al año; declarar al año; Miguel Ramos Arizpe; monumento con su efigie
 
 [cuidados] Personas mayores, discapacidad y cuidados
 leyes: Personas Adultas Mayores; Inclusión de las Personas con Discapacidad; espectro autista; Sistema Nacional de Cuidados
 palabras: adultos mayores; personas mayores; discapacidad; neurodiverg*; autis*; personas cuidadoras; envejecimiento; perro guía
+respaldo: trabajo de cuidados; Sistema Nacional de Cuidados; personas con discapacidad; Sistema Integral de Cuidados; Ley General de Cuidados; derecho al cuidado; ejercen el cuidado; en materia de cuidados; Servicios para la Atención; accesibilidad cognitiva; adultas mayores
 
 [campo] Campo y alimentación
 leyes: Desarrollo Rural; Ley Agraria; Pesca y Acuacultura; Caña de Azúcar; cafeticultura; Organizaciones Ganaderas; Alimentación Adecuada; maíz; Sanidad Vegetal; productos orgánicos
 palabras: campesin*; agrícola; ganader*; ejid*; pesquer*; agropecuari*; productores; alimentaria; desperdicio de alimentos; sector agrario
+respaldo: Vitivinícola; apícola; apicultores; precios de garantía; ejidatarias; pescadores; fertilizante*; semillas; rural; agroecológic*; maíces; aguacate
 
 [pensiones] Pensiones y seguridad social
 leyes: Ley del Seguro Social; Instituto de Seguridad y Servicios Sociales; Ahorro para el Retiro; Seguridad Social para las Fuerzas
 palabras: pensión por; pensiones por; pensión de; pensiones de; pensión no contributiva; jubilación; jubilaciones; cesantía; guardería; seguridad social; derechohabiente; subcuenta
+respaldo: pensiones o jubilaciones; pensiones jubilatorias; pensión no contributiva; ahorro para el retiro; en materia de pensiones; haber de retiro; Ahorro de la Cuna a la Pensión; Unidad de Medida y Actualización .. pensiones; pensiones
 
 [vivienda] Vivienda y ciudades
 leyes: Ley de Vivienda; Asentamientos Humanos; Fondo Nacional de la Vivienda
 palabras: vivienda; arrendamiento de; arrendatari*; desarrollo urbano; condominio; catastr*; usucapión; inmobiliari*
+respaldo: vivienda digna; Espacio Público; despojo; predial; metropolitan*; propiedad privada; Expropiación
 
 [elecciones] Elecciones y partidos
 leyes: Procedimientos Electorales; Partidos Políticos; Consulta Popular; Revocación de Mandato; Medios de Impugnación en Materia Electoral
 palabras: electoral*; candidat*; partidos políticos; elección popular; elecciones; voto; representación proporcional
+respaldo: revocación de mandato; prerrogativas de los ciudadanos; derechos políticos; anular una elección; coacción del voto; nulidad de las elecciones; nulidades de las elecciones; distritación; referéndum; ciudadanía .. cargos; plebiscito; reelección; lista nominal; coacción pol*; suplente; requisitos para ser diputado
 
 [indigenas] Pueblos indígenas y afromexicanos
 leyes: pueblos indígenas; comunidades indígenas
 palabras: indígena; afromexican*; pueblos originarios
+respaldo: lenguas indígenas; comunidades y pueblos; pueblos y comunidades
 
 [migracion] Migración y relaciones exteriores
 leyes: Ley de Migración; refugiado; nacionalidad; Servicio Exterior; celebración de tratados
 palabras: migra*; mexicanos en el exterior; extranjer*; residentes en el exterior; consular*; repatri*
+respaldo: Movilidad Humana; naturaliza*; Neutralidad del País; deportad*; repatriad*; Tratados Internacionales; embajadores; cónsules; diplomátic*; Asistencia a las Personas Mexicanas; en el extranjero; emigración; Ley General de Población; política exterior; Fracción V del Artículo 76
 
 [agua] Agua
 leyes: Aguas Nacionales; Ley General de Aguas
 palabras: agua potable; saneamiento; recursos hídricos; hídric*; acuífero; captación de agua; derecho .. al agua
+respaldo: Sustentable del Agua; acceso al agua; derecho al agua; suministro .. agua; mínimo vital de agua; servicios de agua; Banco del Agua; saneamiento; drenaje pluvial; aguas residuales; drenaje
 
 [energia] Energía y minería
 leyes: Sector Eléctrico; hidrocarburos; Ley Minera; Ley de Minería; Comisión Federal de Electricidad; Petróleos Mexicanos; Transición Energética; Geotermia; biocombustible
 palabras: energía eléctrica; electricidad; gas LP; miner*; combustible; energías renovables; energétic*
+respaldo: Industria Eléctrica; tarifas eléctricas; suministro eléctrico; Comisión Nacional de Energía; Energía para el Campo; energía; electricidad; petróleo; litio; hidroeléctric*
 
 [proteccion-civil] Protección civil
 leyes: Protección Civil
 palabras: desastre; sismo; pirotécni*; gestión integral de riesgos; incendio
+respaldo: Bomberas y Bomberos; bomberos; Desastres; damnificad*
+
+[social] Programas sociales y pobreza
+leyes: Ley General de Desarrollo Social; Ley de Asistencia Social
+palabras: programa social; programas sociales; pobreza; política social; canasta básica; mínimo vital
+peso: 0.67

@@ -82,7 +82,8 @@ La tabla de palabras sale del modelo abierto [potion-multilingual-128M](https://
 del archivo. `recolector/temas.py` lo aplica al publicar y deja hasta tres temas por iniciativa en `datos.js` (campo `m`).
 
 - **Después de cambiarlo:** corre `python3 -m pytest pruebas` y `python3 -m recolector.publicar --sitio .`.
-- **La prueba** compara con 480 iniciativas clasificadas a mano (`pruebas/muestras/temas_a_mano.jsonl`) y falla si acierta menos del 95 %.
+- **`respaldo`** es una segunda lista de leyes y frases, solo para lo que quedaría sin tema. Cuenta si está en el título o si hay dos en el resumen.
+- **La prueba** compara con unas 900 iniciativas clasificadas a mano (`pruebas/muestras/temas_a_mano.jsonl`) y falla si acierta menos del 95 %. Las tandas 5 a 8 son solo de las que quedaban sin tema.
 - **Para corregir una sola**, agrega `"temas": ["vivienda"]` a su clave en `datos/correcciones.json`.
 
 ## La clave de una iniciativa
