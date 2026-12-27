@@ -1699,3 +1699,12 @@ def test_la_medicion_no_lleva_lo_que_se_busca():
     for privado in ("CAMPOS", "location", "direccion", "DF.", "bSeccion", "TARE", "value"):
         assert privado not in cuenta
     assert "medir.js" not in (raiz / "inserta.html").read_text(encoding="utf-8")      # no se cuenta a lectores de otros sitios
+
+
+def test_el_ensayo_completo_solo_cuando_cambia_la_recoleccion():
+    guion = Path(publicar.__file__).with_name("toca_datos.sh")
+    toca = lambda *a: subprocess.run(["bash", str(guion)], input="\n".join(a) + "\n", text=True).returncode == 0
+    for si in ("recolector/sitl.py", "recolector/toca_datos.sh", "temas/reglas.json", "requirements.txt", "CNAME", ".github/workflows/recolectar.yml"):
+        assert toca("index.html", si), si
+    assert not toca("index.html", "medir.js", "metodologia.html", "recolector/prueba_sitio.py", "recolector/LEEME.md", "pruebas/test_recolector.py")
+    assert not toca("")

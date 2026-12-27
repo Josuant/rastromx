@@ -5,7 +5,6 @@ on:
     - cron: "43 11 * * *"      # 5:43 a. m. del centro de México
   workflow_dispatch:
   pull_request:
-    paths: ["CNAME", "recolector/**", "pruebas/**", "temas/**", "requirements.txt", ".github/workflows/recolectar.yml"]
 
 permissions:
   contents: read
@@ -17,17 +16,28 @@ jobs:
   pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      recolecta: ${{ steps.cambios.outputs.recolecta }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q pruebas
+      # Todo pull request abre el sitio. Solo si cambia cómo se recolectan o publican los datos hace falta el ensayo completo
+      - id: cambios
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --name-only HEAD^1 HEAD > /tmp/cambios
+          if bash recolector/toca_datos.sh < /tmp/cambios; then echo "recolecta=si" >> "$GITHUB_OUTPUT"; else echo "recolecta=no" >> "$GITHUB_OUTPUT"; fi
+      - if: github.event_name == 'pull_request' && steps.cambios.outputs.recolecta == 'no'
+        run: python -m recolector.prueba_sitio
 
-  # En un pull request: comprueba contra el sitio real, sin guardar nada
+  # En un pull request que toca la recolección: comprueba contra el sitio real, sin guardar nada
   ensayo:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && needs.pruebas.outputs.recolecta == 'si'
     needs: pruebas
     runs-on: ubuntu-latest
     timeout-minutes: 15
