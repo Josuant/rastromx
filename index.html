@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RastroMX — investiga el Congreso con datos verificables</title>
 <meta name="description" content="Buscador de iniciativas de la Cámara de Diputados de México (LXVI). Datos del SITL con enlace a los documentos oficiales.">
+<link rel="canonical" href="https://rastromx.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">
 <meta property="og:title" content="RastroMX: qué hace la Cámara de Diputados">
 <meta property="og:description" content="Busca una iniciativa, una ley, una votación o a quien te representa. Datos oficiales, con enlace a cada documento.">
@@ -947,6 +948,7 @@ a.brand{color:inherit;text-decoration:none}
     <a href="metodologia.html">Metodología y glosario</a>
     <a href="estado.html">Estado de los datos</a>
     <a href="datos.html">Datos abiertos</a>
+    <a href="indice.html">Índice</a>
     <a href="https://github.com/Josuant/rastromx/issues/new" target="_blank" rel="noopener">Reportar un error</a>
     <a href="mailto:hola@rastromx.com">Contacto</a>
   </nav>
@@ -3831,7 +3833,7 @@ function leeURL(){
 }
 window.addEventListener('popstate',function(){ if(location.search!==direccion(true))leeURL(); });
 // Página propia de cada cosa: al pegar el enlace, WhatsApp y X muestran de qué trata
-function enlaceA(tipo,k){ return BASE_URL.replace(/[^\/]*$/,'')+tipo+'/'+encodeURIComponent(k.replace(/\//g,'_'))+'.html'; }
+function enlaceA(tipo,k){ return BASE_URL.replace(/[^\/]*$/,'')+tipo+'/'+encodeURIComponent(k.replace(/\//g,'_'))+'.html#abrir'; }      // «#abrir» pasa directo al sitio; sin él se ve la página ligera
 function comparte(boton,url,titulo){
   if(window.medir)medir.accion('compartir-enlace');
   if(ROTULO_ENLACE==='Compartir'){ navigator.share({title:titulo,url:url}).catch(function(){}); return; }

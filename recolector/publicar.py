@@ -11,13 +11,13 @@ import re
 import sys
 import unicodedata
 from collections import Counter
-from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
 from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, divididas, enlaces, firmas, inserta, noticias, reeleccion, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
+from .paginas import MAX_LISTA, PARTIDO, SITIO, datos as ficha, e, indice, liga, lista, mapa as armar_mapa, pagina_enlace, votos
 from .texto import aprende_mayusculas, limpio, llano, sin_mayusculas
 
 GRUPOS = 64        # archivos de resúmenes; index.html usa el mismo número
@@ -354,25 +354,6 @@ def armar_leyes(datos, filas):
             for r in leyes]
 
 
-SITIO = "https://rastromx.com/"
-
-
-def pagina_enlace(titulo, detalle, destino, aviso="", imagen="vista-previa.png"):
-    """Página mínima para que WhatsApp, X y otros muestren de qué trata un enlace; al abrirla lleva al sitio.
-
-    Solo lleva datos que no cambian de un día a otro: esas apps guardan la vista previa por mucho tiempo.
-    """
-    t, d, u = (escape(x, quote=True) for x in (titulo, detalle, "../" + destino))
-    return ('<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-            f'<title>{t} | RastroMX</title><meta name="description" content="{d}">'
-            + (f'<link rel="alternate" type="application/rss+xml" href="{SITIO}avisos/{aviso}.xml">' if aviso else "") +
-            f'<meta property="og:type" content="article"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">'
-            f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">'
-            f'<meta property="og:image" content="{SITIO}{imagen}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            '<meta name="twitter:card" content="summary_large_image">'
-            f'<script>location.replace({json.dumps("../" + destino)})</script></head><body><p><a href="{u}">{t}</a></p></body></html>\n')
-
-
 PARTICULAS = ("de", "del", "la", "las", "los", "y")
 
 
@@ -488,40 +469,103 @@ def clave_estado(e):
     return "estado-de-mexico" if e == "México" else llano(e).replace(" ", "-")
 
 
-def armar_enlaces(datos, filas, votaciones, personas):
-    """{ruta: página} de cada iniciativa, votación, diputación, estado y ley. Las claves viejas conservan la suya."""
-    salida = {}
+def armar_enlaces(datos, filas, votaciones, personas, sinopsis=None):
+    """{ruta: página} de cada iniciativa, votación, diputación, estado y ley, con el índice y el mapa para buscadores.
+
+    Las claves viejas conservan su página, pero solo la vigente va en el mapa."""
+    salida, sinopsis = {}, sinopsis or {}
+    mapa = {g: [] for g in ("iniciativas", "votaciones", "diputaciones", "estados", "leyes", "minutas")}
+    natural = {d["clave"]: d for d in almacen.leer(datos / "diputados.jsonl")}
+    propios = nombres(datos, personas)
+    archivo = lambda k: k.replace("/", "_") + ".html"
+    clave = lambda f: f.get("k") or f["n"].split("/")[-1][:-4]
+    llega = lambda f: f"{fecha_mx(f['f'])} · {f.get('s', '')}".strip(" ·")
+    por_clave = {clave(f): f for f in filas}
+    persona = {p["n"]: p for p in personas}
+    recientes = lambda l: sorted(l, key=lambda f: f["f"], reverse=True)
+    renglones = lambda l: [(f"i/{archivo(clave(f))}", corta(f.get("td") or f["t"], 200), llega(f)) for f in recientes(l)[:MAX_LISTA]]
+    leyes = armar_leyes(datos, filas)
+    de_ley, de_persona = {}, {}
+    for l in leyes:
+        for k in l["i"]:
+            de_ley.setdefault(k, []).append(l)
     for f in filas:
-        k = f.get("k") or f["n"].split("/")[-1][:-4]
+        if f.get("a") in persona:
+            de_persona.setdefault(f["a"], []).append(f)
+        k, ruta = clave(f), f"i/{archivo(clave(f))}"
         de = " · ".join(x for x in (f.get("a"), f.get("p")) if x)
+        quien = persona.get(f.get("a"))
+        nombre = e(nombre_natural(f.get("a") or "", propios))
         pag = pagina_enlace(corta(f.get("td") or f["t"], 150), f"Iniciativa presentada el {fecha_mx(f['f'])}. Proponente: {de}. "
-                            "Su trámite, documentos y votación.", "?ficha=" + quote(k, safe=""))
+                            "Su trámite, documentos y votación.", "?ficha=" + quote(k, safe=""), ruta=ruta, cuerpo=ficha([
+                                ("Presentada", fecha_mx(f["f"])),
+                                ("Proponente", (f'<a href="../d/{e(quien["id"])}.html">{nombre}</a>' if quien else nombre) + (f" ({e(PARTIDO.get(f['p'], f['p']))})" if f.get("p") else "")),
+                                ("Comisión", e(f.get("c") or "")),
+                                ("Estatus en el SITL", e(f.get("s") or "") + (f", {fecha_mx(f['sf'])}" if f.get("sf") else "")),
+                                ("Leyes que menciona", ", ".join(f'<a href="../l/{e(l["k"])}.html">{e(l["n"])}</a>' for l in de_ley.get(k, []))),
+                                ("Documentos oficiales", liga(f.get("u"), "SITL") + liga(f.get("ga"), "Gaceta Parlamentaria")),
+                            ]) + (f"<h2>Título completo</h2><p>{e(f['t'])}</p>" if f.get("td") and f["td"] != f["t"] else "")
+                            + (f"<h2>Resumen oficial</h2><p>{e(sinopsis[k])}</p>" if k in sinopsis else ""))
         for c in [k, *f.get("kp", [])]:
-            salida[f"i/{c.replace('/', '_')}.html"] = pag
+            salida[f"i/{archivo(c)}"] = pag
+        mapa["iniciativas"].append((ruta, max(f["f"], f.get("sf") or "")))
     for v in votaciones["v"]:
         t = v["t"]
         salida[f"v/{v['id']}.html"] = pagina_enlace(
             corta("Votación: " + v["a"], 150), f"{fecha_mx(v['f'])}. {t[0]} a favor, {t[1]} en contra, {t[2]} "
-            f"{'abstención' if t[2] == 1 else 'abstenciones'} y {t[3] + t[4]} sin votar. Cómo votó cada quien.", "?voto=" + quote(v["id"]))
-    natural = {d["clave"]: d for d in almacen.leer(datos / "diputados.jsonl")}
-    propios = nombres(datos, personas)
+            f"{'abstención' if t[2] == 1 else 'abstenciones'} y {t[3] + t[4]} sin votar. Cómo votó cada quien.", "?voto=" + quote(v["id"]),
+            ruta=f"v/{v['id']}.html", boton="Ver cómo votó cada persona", cuerpo=ficha([
+                ("Fecha", fecha_mx(v["f"])), ("Qué se votó", e(v.get("e") or "")), ("A favor", str(t[0])), ("En contra", str(t[1])),
+                ("Abstenciones", str(t[2])), ("Sin votar", str(t[3] + t[4]))]) + votos(v)
+            + (f"<h2>Título completo</h2><p>{e(v['a'])}</p>" if len("Votación: " + v["a"]) > 150 else ""))
+        mapa["votaciones"].append((f"v/{v['id']}.html", v["f"]))
+    por_estado = {}
     for p in personas:
         d = natural.get(p["id"])
         lugar = f", {d['entidad']}" if d else ""
+        n, suyas = nombre_natural(p["n"], propios), de_persona.get(p["n"], [])
+        grupo_p = PARTIDO.get(p.get("g"), p.get("g") or "")
+        if d and d.get("entidad"):
+            por_estado.setdefault(d["entidad"], []).append((f"d/{p['id']}.html", n, grupo_p))
         salida[f"d/{p['id']}.html"] = pagina_enlace(
-            nombre_natural(p["n"], propios), f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"], "diputado/" + p["id"])
-    for e in sorted({d["entidad"] for d in natural.values() if d.get("entidad")}):
-        c, n, a = clave_estado(e), {"México": "Estado de México"}.get(e, e), {"México": "al Estado de México", "Ciudad de México": "a la Ciudad de México"}.get(e, "a " + e)
+            n, f"{'Diputación' if d else 'Integró la Cámara de Diputados'}{lugar}. Cómo vota, a qué sesiones asiste y qué propone.", "?diputado=" + p["id"], "diputado/" + p["id"],
+            ruta=f"d/{p['id']}.html", boton="Ver cómo vota y a qué asiste", cuerpo=ficha([
+                ("Cargo", "Diputación federal, LXVI Legislatura" if d else "Integró la Cámara de Diputados, LXVI Legislatura"), ("Grupo", e(grupo_p)),
+                ("Estado", f'<a href="../e/{clave_estado(d["entidad"])}.html">{e(d["entidad"])}</a>' if d and d.get("entidad") else ""),
+                ("Iniciativas a su nombre", f"{len(suyas):,}")]) + lista("Iniciativas a su nombre", renglones(suyas), len(suyas)))
+        mapa["diputaciones"].append((f"d/{p['id']}.html", ""))
+    estados = []
+    for x in sorted({d["entidad"] for d in natural.values() if d.get("entidad")}):
+        c, n, a = clave_estado(x), {"México": "Estado de México"}.get(x, x), {"México": "al Estado de México", "Ciudad de México": "a la Ciudad de México"}.get(x, "a " + x)
         salida[f"e/{c}.html"] = pagina_enlace(f"{n} en la Cámara de Diputados", f"Quién representa {a}, cómo vota, cuánto falta y qué propone. Datos oficiales.",
-                                              "?estado=" + c, imagen=f"e/{c}.png")
-    for r in almacen.leer(datos / "leyes.jsonl"):
-        salida[f"l/{r['clave']}.html"] = pagina_enlace(
-            r["nombre"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(r["clave"]), "ley/" + r["clave"])
+                                              "?estado=" + c, imagen=f"e/{c}.png", ruta=f"e/{c}.html", boton="Ver las tarjetas del estado",
+                                              cuerpo=lista(f"Quién representa {a}", sorted(por_estado.get(x, []), key=lambda r: llano(r[1]))))
+        estados.append((f"e/{c}.html", n, ""))
+        mapa["estados"].append((f"e/{c}.html", ""))
+    for l in leyes:
+        suyas = [por_clave[k] for k in l["i"] if k in por_clave]
+        salida[f"l/{l['k']}.html"] = pagina_enlace(
+            l["n"], "Qué iniciativas de esta Legislatura quieren cambiarla, y cuándo se reformó por última vez.", "?ley=" + quote(l["k"]), "ley/" + l["k"],
+            ruta=f"l/{l['k']}.html", boton="Ver todas y filtrarlas", cuerpo=ficha([
+                ("Publicada", fecha_mx(l["p"]) if l["p"] else ""), ("Última reforma", fecha_mx(l["u"]) if l["u"] else ""),
+                ("Vigente", "" if l["v"] else "No"), ("Iniciativas que la mencionan", f"{len(suyas):,}"), ("Texto oficial", liga(l["pdf"], "PDF de la Cámara de Diputados"))])
+            + lista("Iniciativas que la mencionan", renglones(suyas), len(suyas)))
+        mapa["leyes"].append((f"l/{l['k']}.html", ""))
     for r in almacen.leer(datos / "minutas.jsonl"):
+        ruta = f"m/{archivo(r['clave'])}"
         pag = pagina_enlace(corta(r["titulo"], 150), f"Minuta recibida en la Cámara de Diputados el {fecha_mx(r['fecha'])}. Su trámite, paso por paso.",
-                            "?vista=minutas&minuta=" + quote(r["clave"], safe=""))
+                            "?vista=minutas&minuta=" + quote(r["clave"], safe=""), ruta=ruta, boton="Ver su trámite completo", cuerpo=ficha([
+                                ("Recibida", fecha_mx(r["fecha"])), ("Viene de", "Cámara de Senadores" if r.get("camara_origen") == "Senadores" else ""),
+                                ("Estatus en el SITL", e(r.get("estatus") or "") + (f", {fecha_mx(r['estatus_fecha'])}" if r.get("estatus_fecha") else ""))])
+                            + (f"<h2>Título completo</h2><p>{e(r['titulo'])}</p>" if len(r["titulo"]) > 150 else "")
+                            + (f"<h2>Resumen oficial</h2><p>{e(r['sinopsis'])}</p>" if len(r.get("sinopsis") or "") >= 10 else ""))
         for c in [r["clave"], *r["claves_previas"]]:
-            salida[f"m/{c.replace('/', '_')}.html"] = pag
+            salida[f"m/{archivo(c)}"] = pag
+        mapa["minutas"].append((ruta, max(r["fecha"], r.get("estatus_fecha") or "")))
+    salida["indice.html"] = indice(estados, sorted(((f"l/{l['k']}.html", l["n"], "") for l in leyes), key=lambda r: llano(r[1])),
+                                   [(f"v/{v['id']}.html", corta(v["a"], 200), " · ".join(x for x in (fecha_mx(v["f"]), v.get("e")) if x))
+                                    for v in sorted(votaciones["v"], key=lambda v: (v["f"], int(v["id"]) if v["id"].isdigit() else 0), reverse=True)])
+    salida.update(armar_mapa(mapa))
     return salida
 
 
@@ -553,7 +597,8 @@ def archivos(datos, fotos=()):
               "diputados.json": js(gente) + "\n",
               "secciones.json": js(armar_secciones(datos)) + "\n",
               "leyes.json": js(leyes) + "\n"}
-    salida.update(armar_enlaces(datos, filas, votaciones, gente["p"]))
+    resumenes = armar_resumenes(registros)
+    salida.update(armar_enlaces(datos, filas, votaciones, gente["p"], {k: t for g in resumenes for k, t in g.items()}))
     salida.update(avisos.armar(datos, filas, votaciones, gente, leyes, lambda n: nombre_natural(n, propios), SITIO))
     salida["minutas.json"] = js(armar_minutas(datos)) + "\n"
     salida["comparaciones.json"] = js(comparar.armar(datos, registros, filas)) + "\n"
@@ -567,7 +612,7 @@ def archivos(datos, fotos=()):
     salida["exhortos.json"] = js(exhortos) + "\n"
     for i, g in enumerate(textos):
         salida[f"exhortos/{i}.json"] = js(g) + "\n"
-    for i, g in enumerate(armar_resumenes(registros)):
+    for i, g in enumerate(resumenes):
         salida[f"resumenes/{i}.json"] = js(g) + "\n"
     tarjetas = [{} for _ in range(GRUPOS)]
     for k, x in inserta.armar(filas, votaciones, lambda f: f.get("k") or f["n"].split("/")[-1][:-4], lambda n: nombre_natural(n, propios)).items():

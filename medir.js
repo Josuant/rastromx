@@ -5,10 +5,10 @@
   function guardado(){ try{ return localStorage.getItem(NO)==='1'; }catch(e){ return false; } }
   // También se respeta a quien pide en su navegador que no lo rastreen
   function apagado(){ return !CUENTA||location.hostname!==SITIO||window!==window.top||navigator.webdriver||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||guardado(); }
-  // De dónde llega: ?de=instagram en un enlace propio, o solo el sitio anterior, sin su página
+  // De dónde llega: ?de=instagram en un enlace propio, o solo el sitio anterior, sin su página. Los enlaces compartidos traen ?de=enlace-compartido
   function origen(){
     var de=/[?&]de=([a-z0-9-]{1,30})(?:&|$)/.exec(entrada); if(de)return de[1];
-    try{ var u=new URL(document.referrer); return u.hostname!==SITIO?u.protocol+'//'+u.hostname:/^\/([ivdelm]|exhortos)\//.test(u.pathname)?'enlace-compartido':''; }catch(e){ return ''; }
+    try{ var u=new URL(document.referrer); return u.hostname!==SITIO?u.protocol+'//'+u.hostname:''; }catch(e){ return ''; }
   }
   var entrada=location.search, desde=origen();
   function manda(ruta,titulo,evento){
