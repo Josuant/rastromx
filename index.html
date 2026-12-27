@@ -900,8 +900,8 @@ function nombreNatural(a){
   if(!a)return a;
   var propio=(window.NOMBRES||{})[a.trim()]; if(propio)return propio;   // verificado con el correo oficial
   var w=a.trim().split(/\s+/);
-  if(w.length<3||w.length>4)return a;
-  if(/^(grupo|ejecutivo|presidente|senado|comisi|partido|movimiento|varios|plural|congreso|asamblea|coordinaci|diversos|comisión)/i.test(a))return a;
+  if(w.length<3||w.length>4||/(^|\s)(de|del|la|las|los|y)(\s|$)/i.test(a))return a;   // «Vargas del Villar Enrique»: si no está en NOMBRES, no se adivina
+  if(/^(grupo|ejecutivo|presidente|senado|ciudadan|comisi|partido|movimiento|varios|plural|congreso|asamblea|coordinaci|diversos|comisión)/i.test(a))return a;
   if(w.length===4)return [w[2],w[3],w[0],w[1]].join(' ');
   return [w[2],w[0],w[1]].join(' ');
 }
