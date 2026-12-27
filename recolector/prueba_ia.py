@@ -331,8 +331,17 @@ def main():
     mal = [f"{m}: {r[0]['error']}" for m, r in respuestas.items() if "error" in r[0]]
     if mal:
         raise SystemExit("No contestó bien a la primera: " + " | ".join(mal))
-    for m in MODELOS:
-        respuestas[m] = contesta(m, muestra, ya[m], anota)
+    # Por grupitos y con los tres modelos: si se acaba el saldo, lo que se alcanzó a contestar completo sí sirve
+    for i in range(0, len(muestra), 3):
+        try:
+            for m in MODELOS:
+                contesta(m, muestra[i:i + 3], ya[m], anota)
+        except SystemExit as e:
+            print(e, flush=True)
+            break
+    muestra = [o for o in muestra if all(o["clave"] in ya[m] for m in MODELOS)]
+    print(f"{len(muestra)} iniciativas contestadas por los tres modelos")
+    respuestas = {m: [ya[m][o["clave"]] for o in muestra] for m in MODELOS}
     ciegas, clave = a_ciegas(muestra, respuestas)
     uso = {}
     for m, rs in respuestas.items():

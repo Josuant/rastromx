@@ -114,11 +114,12 @@ def test_si_se_acaba_el_saldo_guarda_y_retoma_sin_pagar_dos_veces(monkeypatch, t
     monkeypatch.setattr(p.time, "sleep", lambda s: None)
     monkeypatch.setattr(p.requests.Session, "post", post)
     monkeypatch.setattr("sys.argv", ["x", "--cuantas", "4", "--salida", str(tmp_path), "--gastar"])
-    with pytest.raises(SystemExit, match="sin saldo"):
-        p.main()
+    p.main()                      # se corta, pero entrega las que contestaron los tres
+    assert len(json.loads((tmp_path / "ciegas.json").read_text())) == 1
     assert sum(map(len, json.loads((tmp_path / "avance.json").read_text()).values())) == 5
     limite[0] = 99
     p.main()
+    assert len(json.loads((tmp_path / "ciegas.json").read_text())) == 4
     assert len(pagadas) == len(set(pagadas)) == 12
 
 

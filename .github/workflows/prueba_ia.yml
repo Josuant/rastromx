@@ -7,7 +7,7 @@ on:
       cuantas:
         description: "Cuántas iniciativas (0: solo consulta el gasto de la llave)"
         type: choice
-        options: ["0", "3", "100"]
+        options: ["0", "3", "30", "100"]
         default: "0"
 
 permissions:
