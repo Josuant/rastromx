@@ -337,3 +337,4 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - Resumen, Recorrido y Documentos, con menú fijo, como la ficha de diputación. No se quitó información; cambió el orden.
 - Nuevo: «En qué va», con el último paso registrado y solo las estaciones que constan. Las frases son fijas por estatus, iguales para todas.
 - Los documentos quedan en una lista: iniciativa, cuadro comparativo, dictamen, votación y Diario Oficial. Si falta uno, se dice.
+- Portada en celular: las tarjetas de «Compártelo» se estiraban hasta la altura de la de reelección. Ahora esa va sola arriba y las demás se deslizan con su propia altura.

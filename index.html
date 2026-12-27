@@ -801,7 +801,9 @@ button.fbtnlink:hover{background:var(--tinta)}
 .tc .tb{flex:none;border:0;border-radius:22px;background:var(--tinta);color:#fff;font-weight:700;font-size:14.5px;min-height:44px;padding:6px 16px}.tc.osc .tb{background:#fff;color:var(--tinta)}
 @media(min-width:1024px){.tc.ancha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:56px;min-height:0}.tc.ancha>*,.tc.ancha::before{grid-column:1}.tc.ancha .tv{grid-column:2;grid-row:1/7;margin:0;align-self:center}.tc.ancha .tn{font-size:84px}.tc.ancha .tq{font-size:23px;text-wrap:balance}.tc.ancha .tz{align-self:end;width:100%}}
 .ancha .tg b{font-size:15px;white-space:nowrap}
-@media(max-width:1023px){.tcs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(50% - 50vw);padding-bottom:12px;padding-right:16px}.tc{flex:0 0 min(306px,calc(100vw - 56px));scroll-snap-align:start;min-height:0;padding:20px}.tc .tn{font-size:clamp(46px,15vw,56px)}.ancha .tn{font-size:min(48px,12.3vw)}}
+.tcf{display:contents}
+/* En pantallas chicas la tarjeta larga va sola arriba y las demás se deslizan, con la altura que necesitan */
+@media(max-width:1023px){.tcs{display:block}.tcs>.tc{margin-bottom:12px}.tcf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(50% - 50vw);padding-bottom:12px;padding-right:16px}.tc{min-height:0;padding:20px}.tcf .tc{flex:0 0 min(306px,calc(100vw - 56px));scroll-snap-align:start}.tc .tn{font-size:clamp(46px,15vw,56px)}.ancha .tn{font-size:min(48px,12.3vw)}}
 /* ----- portada ----- */
 a.brand{color:inherit;text-decoration:none}
 .v-portada main>.ancho,.v-portada .filters{display:none}
@@ -3726,11 +3728,12 @@ function pintaTarjetas(){
   s.disabled=false; s.value=TARE; TARE=s.value;
   document.getElementById('tTitulo').textContent=TARE?nomEstado(TARE).replace(/^(el|la) /,'')+' en la Cámara de Diputados':'Compártelo';
   var be=document.getElementById('tEnlace'); be.hidden=!TARE; be.textContent=ROTULO_ENLACE;
-  TARJ=TARE?tarjetasDe(TARE):lasTarjetas(); c.scrollLeft=0;
-  c.innerHTML=TARJ.map(function(t,i){
-    return '<article class="tc'+(t.osc?' osc':'')+(t.ancha?' ancha':'')+'"><h3>'+t.k+'</h3><p class="tn">'+t.num+'</p><p class="tq">'+t.tit+'</p><p class="td">'+esc(t.nota)+'</p>'+(t.html||'')+
+  TARJ=TARE?tarjetasDe(TARE):lasTarjetas(); var larga='', resto='';
+  TARJ.forEach(function(t,i){
+    var h='<article class="tc'+(t.osc?' osc':'')+(t.ancha?' ancha':'')+'"><h3>'+t.k+'</h3><p class="tn">'+t.num+'</p><p class="tq">'+t.tit+'</p><p class="td">'+esc(t.nota)+'</p>'+(t.html||'')+
       (t.l&&t.l.length<3?t.l.map(function(p){ return '<button type="button" class="tp" data-dip="'+esc(p.id)+'">'+cara(p)+'<span><b>'+esc(nombreNatural(p.n))+'</b>'+esc(lugarDe(p))+'</span></button>'; }).join(''):'')+
-      '<div class="tz"><span class="tf">'+t.f+(conFoto(t).length?'. '+FOTO_DE:'')+'</span><button type="button" class="tb" data-tarj="'+i+'" aria-label="'+ROTULO_IMG+': '+t.k+'">'+ROTULO_IMG+'</button></div></article>'; }).join('');
+      '<div class="tz"><span class="tf">'+t.f+(conFoto(t).length?'. '+FOTO_DE:'')+'</span><button type="button" class="tb" data-tarj="'+i+'" aria-label="'+ROTULO_IMG+': '+t.k+'">'+ROTULO_IMG+'</button></div></article>'; if(t.ancha)larga+=h; else resto+=h; });
+  c.innerHTML=larga+'<div class="tcf">'+resto+'</div>';
 }
 function compTarjeta(b,t){
   var l=t.l&&t.l.length<3?t.l:[];
@@ -3762,7 +3765,7 @@ function verPortada(){
     '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos. Datos del SITL al '+fmtFecha(CORTE)+'.</p>'+
       movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div></div></section>'+
     '<section class="por-s"><div class="ancho"><h2>¿Hasta dónde llega una iniciativa?</h2><p>Todas las de esta Legislatura, según el SITL y el Diario Oficial, al '+fmtFecha(CORTE)+'. «Aprobada» quiere decir que pasó en la Cámara de Diputados; no siempre es ley todavía.</p>'+llegadas()+'</div></section>'+
-    '<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
+    '<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tcf"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></div></section>'+
     '<section class="por-s" id="porNoti" hidden><div class="ancho"><h2>Noticias del Congreso</h2><p>Los titulares más recientes de Expansión Política, tal como los publica. RastroMX no los escribe ni los elige. <a href="metodologia.html#noticias">Por qué este medio</a></p><div class="noti"></div></div></section>'+
     '<section class="por-s gris por-dato"><div class="ancho" id="porDato"></div></section>'+
     '<section class="por-s" aria-label="Más cifras"><div class="ancho por-c" id="porCifras">'+cifrasPortada()+'</div></section>'+
