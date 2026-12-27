@@ -29,7 +29,7 @@ python -m pytest pruebas
 
 **Fotos.** Si existe `fotos/{id}.jpg`, el sitio muestra la foto de esa diputación con el crédito a la Cámara; si no, solo el
 círculo de su grupo. Se ponen a mano, enteras y sin editar. El `id` es el de `curricula.php?dipt={id}`, pero el archivo del SITL
-puede llevar otro número: hay que leerlo en esa página. No se suben hasta aclarar el permiso de uso.
+puede llevar otro número: hay que leerlo en esa página. No se usan en servicios de paga.
 
 Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 
