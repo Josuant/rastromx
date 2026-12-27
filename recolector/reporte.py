@@ -242,7 +242,9 @@ def recorrido(paradas):
 def mapa(d, e):
     """Cada partido, una línea; cada iniciativa, una estación; las destacadas llevan su número."""
     num = {x["clave"]: i + 1 for i, x in enumerate(e["destacadas"])}
+    titulos = {x["clave"]: x["titulo"] for x in e["destacadas"]}
     grupos = Counter(origen(f) for f in d.nuevas).most_common()
+    solas = grupos[0][1] == 1  # semana corta: junto a cada estación cabe su título
     por = 22 if len(d.nuevas) <= 110 else 34
     x0, paso, alto = 128, (720 - 128 - 26) / (por - 1), 34
     y, s = 24, []
@@ -265,6 +267,8 @@ def mapa(d, e):
             k = num.get(clave(f))
             s.append(f'<circle cx="{x:.1f}" cy="{yy}" r="11" fill="#111"/><text x="{x:.1f}" y="{yy + 4.4}" class="k">{k}</text>' if k else
                      f'<circle cx="{x:.1f}" cy="{yy}" r="4.6" fill="#fff" stroke="{c}" stroke-width="2.6"/>')
+            if solas and k:
+                s.append(f'<path d="M{x + 14:.1f} {yy}h16" stroke="{c}" stroke-width="7"/><text x="{x + 42:.1f}" y="{yy + 5}" class="e">{escape(titulos[clave(f)])}</text>')
         s.append(f'<text x="0" y="{y + 8}" class="t">{n}</text><text x="42" y="{y + 5}" class="e">{escape(nombre)}</text>')
         y += len(renglones) * alto + 8
     return f'<svg class="mapa" viewBox="0 0 720 {y - 14}" role="img" aria-label="{escape(lista(f"{linea(g)[4]} {n}" for g, n in grupos))}">{"".join(s)}</svg>'
@@ -307,6 +311,18 @@ def burbujas(cuentas):
         t.append(f'<li style="left:{x / 7.2:.2f}%">{escape(nombre)}</li>')
         x += r + hueco
     return f'<svg viewBox="0 0 720 100" aria-hidden="true"><path d="M0 50H720" stroke="#e5007d" stroke-width="10"/>{"".join(s)}</svg><ul>{"".join(t)}</ul>'
+
+
+def calendario(g):
+    """Barras apiladas con un calendario de la ley: `partes` da el nombre de cada tramo y `filas`, [etiqueta, valor, valor…]."""
+    tonos = (("#111", "#fff"), ("#e5007d", "#fff"), ("#b0b0aa", "#111"))[:len(g["partes"])]
+    top = max(sum(v) for _, *v in g["filas"])
+    ley = "".join(f'<span><i style="background:{f}"></i>{escape(n)}</span>' for (f, _), n in zip(tonos, g["partes"]))
+    filas = ""
+    for eti, *v in g["filas"]:
+        tramos = "".join(f'<i style="width:{100 * x / top:.2f}%;background:{f};color:{q}">{x}</i>' for (f, q), x in zip(tonos, v) if x)
+        filas += f'<li><span>{escape(str(eti))}</span><div>{tramos}</div></li>'
+    return (f'<figure class="cal"><h3>{escape(g["titulo"])}</h3><p>{escape(g["texto"])}</p><div class="ley">{ley}</div><ul>{filas}</ul>{firma()}</figure>')
 
 
 def balance(d):
@@ -368,7 +384,7 @@ def html(e, d):
            f'<p class="baj">Cada línea es un partido y cada estación, una iniciativa. Las que llevan número se explican en la página siguiente. {como}</p>'
            f'<figure class="anden">{mapa(d, e)}{firma()}</figure>'
            f'<div class="par"><figure><h3>Semana por semana</h3><p>{frente}</p>{tendencia(d)}{firma()}</figure>'
-           f'<figure><h3>A qué comisión van</h3><p>Ahí se decide si avanzan.</p><ul class="barras">{comisiones(d)}</ul>{firma()}</figure></div>{asuntos}'
+           f'<figure><h3>A qué comisión van</h3><p>Ahí se decide si avanzan.</p><ul class="barras">{comisiones(d)}</ul>{firma()}</figure></div>{asuntos}{calendario(e["calendario"]) if e.get("calendario") else ""}'
            f'{pie(2)}</section>')
 
     filas = ""
