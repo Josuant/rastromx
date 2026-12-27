@@ -1310,3 +1310,132 @@ def test_lee_decretos():
     r = dec.leer_pagina("<table><tr><td>Inicio</td></tr>" + fila.format("104", "A", "Prog_leg_LXVI/104.pdf") + "</table>")
     assert r == [{"clave": "104", "titulo": "DECRETO por el que se reforma la Ley A.", "fecha": "2026-06-02",
                   "proceso_url": "https://www.diputados.gob.mx/sedia/biblio/prog_leg/Prog_leg_LXVI/104.pdf"}]
+
+
+# ---- Votaciones del Senado ----
+from recolector import pdf_remoto, senado
+from recolector.fuentes import senado_votos
+
+SITL_SEN = ("3. Dictamen a discusión presentado en la Cámara de Diputados el 17 de septiembre de 2025. Proyecto de decreto aprobado en lo general por 438 votos a favor. "
+            "7. Dictamen a discusión en la Cámara de Senadores en sesión ordinaria del 05 de noviembre de 2025. Proyecto de decreto aprobado en lo general y en lo particular por {}. 8. Pasa al Ejecutivo.")
+PORTADA = ("17-09-2025 CÁMARA DE DIPUTADOS APROBACIÓN en lo general, por 438 votos en pro, 0 en contra y 0 abstención. "
+           "05-11-2025 (Sesión 30) CÁMARA DE SENADORES APROBACIÓN en lo general y en lo particular, por {} y 0 abstención")
+ACTA = "Se informa que se emitieron {}. PRESIDE LA SENADORA X La Presidenta Senadora X: Queda aprobado {}"
+
+
+@pytest.mark.parametrize("dice, cuentas", [
+    ("94 votos a favor", [94, None, None]), ("66 votos a favor, 37en contra y 1 abstención", [66, 37, 1]), ("79 a favor y 34 en contra", [79, 34, None]),
+])
+def test_senado_lee_el_sitl(dice, cuentas):
+    assert senado.del_sitl(SITL_SEN.format(dice)) == [("2025-11-05", cuentas)]
+
+
+def test_senado_no_se_fia_del_nombre_de_la_camara():
+    # El SITL a veces pone una cámara por otra: 346 votos no caben en el Senado y 104 no son de Diputados
+    assert senado.del_sitl("3. Dictamen en la Cámara de Senadores del 13 de diciembre de 2024. Aprobado por 346 votos a favor y 90 en contra.") == []
+    assert senado.del_sitl("7. Dictamen en la Cámara de Diputados el 04 de diciembre 2024. Aprobado por 104 votos a favor.") == [("2024-12-04", [104, None, None])]
+    assert senado.del_sitl("") == []
+
+
+def _res(sitl, portada, *acta, fecha=""):
+    p = senado.de_portada(PORTADA.format(portada)) if portada else []
+    return senado.resultado(SITL_SEN.format(sitl) if sitl else "", {"portada": p, "acta": [list(x) for t in acta for x in senado.de_acta(t)] or None}, fecha)
+
+
+def test_senado_combina_las_fuentes():
+    f = "2025-11-05"
+    assert _res("82 votos a favor y 34 en contra", "82 votos en pro, 34 en contra") == {"f": f, "e": "dos", "v": [[82, 34, 0]]}
+    assert _res("94 votos a favor", "") == {"f": f, "e": "sitl", "v": [[94, None, None]]}          # no dice cuántos en contra: no se supone cero
+    assert _res("", "82 votos en pro, 34 en contra") == {"f": f, "e": "biblioteca", "v": [[82, 34, 0]]}
+    assert _res("82 votos a favor", "82 votos en pro, 34 en contra")["e"] == "biblioteca"          # solo una fuente dice los votos en contra
+    assert _res("94 votos a favor", "82 votos en pro, 34 en contra") == {"f": f, "e": "difieren", "v": [[94, None, None]], "b": [[82, 34, 0]]}
+    assert _res("", "") is None
+
+
+def test_senado_el_acta_desempata():
+    general, reservado = "en lo general y en lo particular el Decreto", "el Artículo Tercero Transitorio"
+    a = ("94 votos a favor", "82 votos en pro, 34 en contra")
+    assert _res(*a, ACTA.format("94 votos a favor, cero en contra y cero abstenciones", general)) == {"f": "2025-11-05", "e": "acta", "v": [[94, 0, 0]]}
+    assert _res(*a, ACTA.format("116 votos, con 82 votos a favor, 34 en contra y cero abstenciones", general))["v"] == [[82, 34, 0]]
+    # Votación de reservas, sumas que no cuadran o votos que se agregan después: no desempatan
+    for t in (ACTA.format("94 votos a favor, cero en contra y cero abstenciones", reservado), ACTA.format("99 votos, de los cuales 94 son a favor y cero en contra", general),
+              ACTA.format("93 votos, 94 votos a favor con el del Senador Y, que acaba de incorporarse", general)):
+        assert _res(*a, t)["e"] == "difieren"
+    # El segundo anuncio es de los reservados aunque termine diciendo «en lo general»
+    assert senado.de_acta("se emitieron un total de 97 votos de los cuales 66 son a favor, 31 en contra y ninguna abstención. El Presidente: En consecuencia, quedan aprobados "
+                          "los artículos 1, 2 y 3 en los términos del dictamen. Queda aprobado en lo general y en lo particular el Decreto.") == [([66, 31, 0], False)]
+    assert senado.de_acta("Son 100 votos a favor, cero en contra y cero abstenciones. La Presidenta: Está aprobado en lo general y en lo particular") == [([100, 0, 0], True)]
+    assert senado.de_acta("Se emitieron 118 votos; a favor 81, en contra 37, abstenciones cero.") == [([81, 37, 0], False)]
+
+
+def test_senado_fechas_distintas():
+    s, p = SITL_SEN.format("82 votos a favor y 34 en contra"), {"portada": [["2025-12-05", [82, 34, 0]]]}
+    assert senado.resultado(s, p) == {"f": "", "e": "dos", "v": [[82, 34, 0]]}
+    assert senado.resultado(s, p, "2025-11-05")["f"] == "2025-11-05"
+
+
+class ClientePedazos:
+    """Sirve un PDF armado aquí mismo, por pedazos, y cuenta cuánto entregó."""
+    def __init__(self, contenido):
+        self.b, self.entregado = contenido, 0
+
+    def pedir_tramo(self, url, desde, hasta):
+        d = self.b[desde:hasta + 1]
+        self.entregado += len(d)
+        return d, len(self.b)
+
+
+def pdf_de(textos, relleno):
+    """Un PDF mínimo, con hojas de texto y una carga pesada en medio, como los expedientes escaneados."""
+    n = len(textos)
+    obj = ["<</Type/Catalog/Pages 2 0 R>>", f"<</Type/Pages/Count {n}/Resources<</Font<</F 3 0 R>>>>/MediaBox[0 0 600 800]/Kids[{' '.join(f'{4 + 2 * i} 0 R' for i in range(n))}]>>",
+           "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"]
+    for i, t in enumerate(textos):
+        s = f"BT /F 10 Tf 10 700 Td ({t}) Tj ET"
+        obj += [f"<</Type/Page/Parent 2 0 R/Contents {5 + 2 * i} 0 R>>", f"<</Length {len(s.encode('cp1252'))}>>stream\n{s}\nendstream"]
+    obj.append(f"<</Length {relleno}>>stream\n" + "x" * relleno + "\nendstream")
+    b, lugares = b"%PDF-1.4\n", []
+    for i, o in enumerate(obj, 1):
+        lugares.append(len(b))
+        b += f"{i} 0 obj\n{o}\nendobj\n".encode("cp1252")
+    x = len(b)
+    return b + (f"xref\n0 {len(obj) + 1}\n0000000000 65535 f \n" + "".join(f"{l:010} 00000 n \n" for l in lugares) + f"trailer<</Size {len(obj) + 1}/Root 1 0 R>>\nstartxref\n{x}\n%%EOF").encode()
+
+
+def test_pide_un_pedazo_y_nota_si_llega_cortado():
+    class Pedazos(Sesion):
+        def get(self, url, timeout, headers=None):
+            x = super().get(url, timeout)
+            x.headers["Content-Range"] = "bytes 10-13/900"
+            return x
+    c = Cliente(sesion=Pedazos((206, b"ab"), (206, b"abcd")), dormir=lambda s: None)
+    assert c.pedir_tramo("https://x.mx/a.pdf", 10, 13) == (b"abcd", 900) and c.sesion.llamadas == 2
+    # Si el sitio deja de entregar pedazos y manda todo, no se acepta
+    with pytest.raises(ErrorDescarga):
+        Cliente(sesion=Pedazos((200, b"todo")), dormir=lambda s: None).pedir_tramo("https://x.mx/a.pdf", 10, 13)
+
+
+def test_pdf_remoto_no_baja_todo():
+    c = ClientePedazos(pdf_de(["PROCESO uno", "PROCESO dos", "tres"], 3_000_000))
+    assert next(pdf_remoto.hojas(c, "u")) == "PROCESO uno"
+    assert next(pdf_remoto.hojas(c, "u", del_final=True)) == "tres"
+    assert c.entregado < 600_000
+
+
+def test_fuente_senado(tmp_path):
+    url = "https://x/1.pdf"
+    (tmp_path / "decretos.jsonl").write_text(json.dumps({"clave": "001", "titulo": "Decreto por el que se reforma la Ley de Aguas", "fecha": "2025-12-01", "proceso_url": url}) + "\n", encoding="utf-8")
+    d = _dic(SITL_SEN.format("94 votos a favor"), fecha="2025-09-17", senado_fecha="2025-11-05", clave="D-1")
+    (tmp_path / "dictamenes.jsonl").write_text(json.dumps(d) + "\n", encoding="utf-8")
+    acta = ACTA.format("94 votos a favor, cero en contra y cero abstenciones", "en lo general y en lo particular el Decreto")
+    c = ClientePedazos(pdf_de(["PROCESO " + PORTADA.format("82 votos en pro, 34 en contra").replace("(", "").replace(")", ""), "iniciativa", acta, "DECRETO"], 10))
+    r = senado_votos.bajar(c, datos=tmp_path)
+    assert r == [{"clave": "001", "proceso_url": url, "portada": [["2025-11-05", [82, 34, 0]]], "acta": [[[94, 0, 0], True]]}]
+    assert senado.resultado(d["proceso"], r[0])["v"] == [[94, 0, 0]]
+    c.entregado = 0
+    assert senado_votos.bajar(c, anteriores=r, datos=tmp_path) == r and c.entregado == 0          # ya leído: no se vuelve a pedir
+
+    class Caido:
+        def pedir_tramo(self, *a):
+            raise ErrorDescarga("sin red")
+    assert senado_votos.bajar(Caido(), datos=tmp_path) == []          # se intenta otro día
