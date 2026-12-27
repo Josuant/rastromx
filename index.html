@@ -105,7 +105,7 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .movs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .movs button{border:3px solid var(--tinta);border-radius:18px;background:#fff;text-align:left;padding:9px 16px 10px;font-size:14.5px}
 .movs b{display:block;font:700 25px/1.15 var(--rotulo)}
-.movs button:hover:not(:disabled){background:#deded9}
+.movs button:hover:not(:disabled):not([aria-pressed=true]){background:#deded9}
 .movs button[aria-pressed=true]{background:var(--tinta);color:#fff}
 .movs button:disabled{border-color:var(--filete);color:var(--tinta2);cursor:default}
 .movs .m-Aprobada:not(:disabled):not([aria-pressed=true]) b{color:var(--aprobada-tx)}
@@ -121,7 +121,20 @@ button.hb:hover span:first-child{text-decoration:underline;text-underline-offset
 .mas{border:0;background:none;padding:8px 0;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
 /* ----- votaciones ----- */
 .v-propia .fgroup,.v-propia .fbtn,.v-propia #res{display:none!important}
-.movs.dos{grid-template-columns:repeat(2,minmax(0,320px))}
+.movs.dos{grid-template-columns:repeat(2,minmax(0,320px))}.movs.tres{grid-template-columns:repeat(3,minmax(0,300px))}
+.dv{margin:26px 0 0}.dv h2{font-size:24px}
+.dv-f{display:grid;grid-template-columns:96px minmax(0,1fr) 252px 210px;gap:4px 20px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--filete);background:none;text-align:left;padding:11px 0}
+button.dv-f:hover{background:#f7f7f5}
+.dv-f .fe,.dv-f .of,.dv-f .re{color:var(--tinta2);font-size:14.5px}.dv-f b{font-size:16.5px;line-height:1.27}.dv-f .re b{color:var(--tinta);font-size:16px}
+.dv-f .of{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.dv-g{display:grid;grid-template-columns:repeat(6,34px);gap:9.6px}.dv-g .siglas{width:34px;height:34px;font-size:10.5px}
+.dv-enc{border-bottom:3px solid var(--tinta);padding:6px 0 8px;font-weight:700;font-size:14.5px}
+.q{height:30px;border:2px solid var(--tinta);background:#fff;display:grid;place-items:center;font:700 13px/1 var(--rotulo)}
+.q.F{background:var(--b);color:var(--t)}.q.C{background:repeating-linear-gradient(135deg,#111 0 2px,#fff 2px 6px)}.q.A{background:var(--via)}.q.off{border:2px dotted #9a9a94}
+.q.C em{background:#fff;padding:5px 6px}.q em{font-style:normal}
+.dv-ley{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14.5px;color:var(--tinta2);margin-top:12px;align-items:center}.dv-ley span{display:flex;align-items:center;gap:8px}.dv-ley .q{width:26px;height:22px;--b:#111;--t:#fff}
+.dv-t{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin:10px 0 8px}.dv-t .q{height:24px;--b:var(--linea)}.dv-t .q.x{box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
+
 .pasos{margin-top:16px;max-width:980px}
 .pasos button{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) 44px;gap:14px;align-items:center;width:100%;min-height:44px;border:0;background:none;padding:0 10px;text-align:left;font-size:15px}
 .pasos button:hover span{text-decoration:underline;text-underline-offset:3px}
@@ -589,7 +602,10 @@ button.fbtnlink:hover{background:var(--tinta)}
   .semanas{height:100px}
   .movs{grid-template-columns:1fr 1fr;gap:8px}
   .movs button{padding:7px 13px 8px}
-  .movs b{font-size:21px}
+  .movs b{font-size:21px}.movs.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.movs.tres button{font-size:13px;line-height:1.2;padding:7px 9px 9px;border-radius:15px}
+  .dv-f{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0}.dv-f>.fe,.dv-f>div:nth-child(2){grid-column:1/-1}.dv-f .re .vb,.dv-f .of:not(.ve),.dv-enc>:not(.dv-g){display:none}
+  .dv-g{grid-template-columns:repeat(6,32px);gap:6px}.dv-g .siglas{width:32px;height:32px}.dv-f .re{text-align:right;line-height:1.25;font-size:13.5px}.dv-enc{position:sticky;top:0;background:#fff;z-index:2}
+  .dv-f .of.ve{-webkit-line-clamp:5}.dv h2{font-size:21px}
   .hielo{grid-template-columns:1fr}
   .hb{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 42px 42px;gap:9px;min-height:40px;font-size:14px}
   .g1,.g2{overflow-x:auto;scrollbar-width:none}
@@ -741,7 +757,7 @@ button.fbtnlink:hover{background:var(--tinta)}
 }
 /* ----- firma: el logo dentro de cada tarjeta y gráfica, para que salga en las capturas ----- */
 :root{--marca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23111' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23fff' stroke='%23111' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23111'/%3E%3C/svg%3E");--marca-clara:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23fff' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23111' stroke='%23fff' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23fff'/%3E%3C/svg%3E")}
-.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after,.reel .bdos::after{
+.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after,.dv::after,#fDivi::after,.reel .bdos::after{
   content:"RastroMX";content:"RastroMX" / "";display:block;width:max-content;margin:10px 0 0 auto;padding-left:39px;background:var(--marca) left center/32px 16px no-repeat;font:700 15px/22px var(--rotulo);color:var(--tinta);text-align:left;text-transform:none}
 .tc.osc::before,.tarj.osc::before,#flujo::after,#porMovs::after{background-image:var(--marca-clara);color:#fff}
 .tc::before,.tarj::before{margin:0 0 16px}
@@ -2005,6 +2021,31 @@ function votoHTML(v,abierto,actual){
     '<p class="acc"><button type="button" class="mas" data-lv="'+esc(v.id)+'">'+ROTULO_ENLACE+'</button><button type="button" class="mas" data-tv="'+esc(v.id)+'">'+ROTULO_IMG+'</button><button type="button" class="mas" data-iv="'+esc(v.id)+'">Insertar en tu nota</button></p>'+
     '<p><a href="https://sitl.diputados.gob.mx/LXVI_leg/estadistico_votacionnplxvi.php?votaciont='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener">Ver la votación en el SITL</a></p></div></details>';
 }
+/* -- Grandes cambios con votos divididos --
+  `k` = [tipo, nombre corto] en las votaciones que cumplen la regla de recolector/divididas.py */
+var DV_T=['Cambios a la Constitución','Leyes nuevas','Presupuesto e ingresos'], DV_REGLA='Son cambios a la Constitución, leyes nuevas y el presupuesto e ingresos del país en los que al menos 1 de cada 5 votos fue contrario al resultado. ', DV_FUERA=VOT.v.filter(function(v){ return !v.k&&/general/i.test(v.e)&&Math.min(v.t[0],v.t[1])/((v.t[0]+v.t[1])||1)>=.2; }).length;
+function dvCelda(v,g){
+  var x=v.g[g], L=LINEAS[g]||{c:'#6f6f6a',t:'#fff'}; if(!x)return '<i class="q off"></i>';
+  var m=x[0]>=x[1]?'F':'C', otros=(m==='F'?x[1]:x[0])+x[2];
+  return '<i class="q '+m+'" style="--b:'+L.c+';--t:'+L.t+'" role="img" aria-label="'+esc(g)+': '+(m==='F'?'a favor':'en contra')+(otros?', '+otros+' votaron distinto':'')+'">'+(otros?'<em>'+otros+'</em>':'')+'</i>';
+}
+var DV_G=['MORENA','PVEM','PT','MC','PRI','PAN'];
+function divididasHTML(l){
+  return '<div class="dv-ley"><span><i class="q F"></i>Mayoría a favor</span><span><i class="q C"></i>Mayoría en contra</span><span><i class="q F"><em>3</em></i>Cuántas personas votaron distinto a su grupo</span></div>'+
+  DV_T.map(function(t,k){ var y=l.filter(function(v){ return v.k[0]===k; }); return !y.length?'':'<section class="dv"><h2>'+t+' <span style="font-weight:500">'+y.length+'</span></h2><div class="dv-f dv-enc"><span>Fecha</span><span>Qué se votó</span><div class="dv-g">'+DV_G.map(sig).join('')+'</div><span>Votos</span></div>'+
+    y.map(function(v){ var d=v.d>=0?VOT.d[v.d]:null, no=d&&d.s==='Rechazado'; return '<button type="button" class="dv-f" data-voto="'+esc(v.id)+'"><span class="fe">'+fmtFecha(v.f)+'</span><div><b>'+esc(v.k[1])+(no?' (rechazada)':'')+'</b><span class="of'+(/^Artículo/.test(v.k[1])?' ve':'')+'">'+esc(v.a)+'</span></div><div class="dv-g">'+DV_G.map(function(g){ return dvCelda(v,g); }).join('')+'</div><div class="re">'+barraVoto(v.t)+'<b>'+v.t[0]+'</b> a favor<br><b>'+v.t[1]+'</b> en contra</div></button>'; }).join('')+'</section>'; }).join('');
+}
+function divididasDe(p){
+  var l=DIP.v.map(function(id,i){ return {v:votoPorId[id],i:i,c:p.v[i],x:p.x.indexOf(i)>=0}; }).filter(function(o){ return o.v&&o.v.k; }).sort(function(a,b){ return a.v.f<b.v.f?1:a.v.f>b.v.f?-1:b.v.id-a.v.id; });
+  var n=function(s){ return l.filter(function(o){ return s.indexOf(o.c)>=0; }).length; }, f=n('F'), c=n('C'), a=n('A'), no=n('NS'), fuera=n('.'), tot=l.length-fuera; if(!tot)return '';
+  var T=(LINEAS[GRUPO[p.g]||p.g]||{t:'#fff'}).t, x=l.filter(function(o){ return o.x; }), dest=x.concat(l.filter(function(o){ return !o.x&&'NS'.indexOf(o.c)>=0; }));
+  var fila=function(o){ return '<button type="button" class="vp" data-voto="'+esc(o.v.id)+'"><span class="fe">'+fmtFecha(o.v.f)+'</span><div><div class="tt"><b>'+esc(o.v.k[1])+(o.v.d>=0&&VOT.d[o.v.d].s==='Rechazado'?' (rechazada)':'')+'</b></div><span>'+DV_T[o.v.k[0]]+'</span></div><div class="st">'+(o.c==='.'?'No estaba en funciones':'NS'.indexOf(o.c)>=0?'No votó':SENT[o.c])+(o.x?'<small>distinto a '+esc(GRUPO[grupoEn(p,o.i)]||grupoEn(p,o.i))+'</small>':'')+'</div></button>'; };
+  return '<div class="ficha-sec" id="fDivi"><h3>En los grandes cambios con votos divididos</h3><p class="fuerte">'+[[f,' a favor'],[c,' en contra'],[a,a===1?' abstención':' abstenciones'],[no,' sin votar']].filter(function(y){ return y[0]; }).map(function(y){ return y.join(''); }).join(', ').replace(/, ([^,]*)$/,' y $1')+(fuera?'. En otras '+fuera+' no estaba en funciones':'')+'</p>'+
+    '<div class="dv-t" aria-hidden="true">'+l.slice().reverse().map(function(o){ return '<i class="q '+(o.c==='.'?'off':'NS'.indexOf(o.c)>=0?'':o.c)+(o.x?' x':'')+'" title="'+fmtFecha(o.v.f)+': '+esc(o.v.k[1])+'"></i>'; }).join('')+'</div>'+
+    '<div class="dv-ley" style="--t:'+T+'"><span><i class="q F" style="--b:var(--linea)"></i>A favor</span>'+(c?'<span><i class="q C"></i>En contra</span>':'')+(a?'<span><i class="q A"></i>Abstención</span>':'')+(no?'<span><i class="q"></i>Sin votar</span>':'')+(fuera?'<span><i class="q off"></i>No estaba</span>':'')+(x.length?'<span><i class="q" style="box-shadow:0 0 0 2px #fff,0 0 0 4px #111"></i>Distinto a su grupo</span>':'')+'</div>'+
+    '<p style="margin-top:10px">'+l.length+' votaciones, de la más antigua a la más reciente. '+DV_REGLA+'No votar no siempre es faltar: puede haber tenido permiso o comisión oficial.</p>'+
+    (dest.length?'<div id="dvDest"><p class="fuerte" style="margin-top:12px">'+(x.length?'Votó distinto a su grupo'+(no?' o no votó':''):'No votó')+'</p>'+dest.slice(0,4).map(fila).join('')+'</div>':'')+'<div id="dvTodas" hidden>'+l.map(fila).join('')+'</div><button type="button" class="mas" id="dvVer">Ver las '+l.length+'</button></div>';
+}
 function verVotaciones(terms){
   var base=VOT.v.filter(function(v){
     if(VOTO)return v.id===VOTO;
@@ -2014,12 +2055,12 @@ function verVotaciones(terms){
     return terms.every(function(alt){ return hay(v._a,alt)||d&&alt.some(function(a){ return a.exp&&d.i.some(function(k){ return norm(k).indexOf(a.exp)===0; }); }); });
   });
   var div=base.filter(function(v){ return v.t[1]>0; });
-  visData={n:base.length,div:div.length};
-  votosVistos=MOV==='divididas'?div:MOV==='unanimes'?base.filter(function(v){ return !v.t[1]; }):base;
+  visData={n:base.length,div:div.length,grandes:base.filter(function(v){ return v.k; }).length};
+  votosVistos=MOV==='grandes'?base.filter(function(v){ return v.k; }):MOV==='divididas'?div:MOV==='unanimes'?base.filter(function(v){ return !v.t[1]; }):base;
   var n=votosVistos.length, caja=document.getElementById('votos'), tope=document.getElementById('tope'), vacio=document.getElementById('empty');
   pintaVista();
   document.getElementById('stats').innerHTML='<b>'+mil(n)+(n===1?' votación':' votaciones')+'</b> de '+mil(VOT.v.length)+', las más recientes primero';
-  caja.innerHTML=votosVistos.slice(0,cuantas(100)).map(function(v){ return votoHTML(v,n===1); }).join('');
+  caja.innerHTML=MOV==='grandes'&&!VOTO?divididasHTML(votosVistos):votosVistos.slice(0,cuantas(100)).map(function(v){ return votoHTML(v,n===1); }).join('');
   caja.hidden=!n;
   ponTope(n,100,'Acota con la búsqueda o exporta el CSV para tenerlas todas.');
   vacio.style.display=n?'none':'block';
@@ -2029,9 +2070,9 @@ function verVotaciones(terms){
 function pintaVotaciones(){
   var d=visData;
   if(VOTO){ document.getElementById('visIn').innerHTML='<h1>Votación del Pleno</h1><button type="button" class="mas" id="todosVotos">Ver las '+VOT.v.length+' votaciones</button>'; return; }
-  document.getElementById('visIn').innerHTML='<h1>'+mil(d.n)+(d.n===1?' votación':' votaciones')+' del Pleno'+esc(conQue())+'</h1>'+
-    '<p class="vis-nota">Resultado por grupo parlamentario. En cada barra, el color lleno son los votos a favor; las rayas, en contra; el gris, abstenciones; el blanco, quienes no votaron.</p>'+
-    '<div class="movs dos" role="group" aria-label="Tipo de votación">'+[['divididas',d.div,'con votos en contra'],['unanimes',d.n-d.div,'sin votos en contra']].map(function(t){
+  document.getElementById('visIn').innerHTML='<h1>'+(MOV==='grandes'?'Grandes cambios con votos divididos':mil(d.n)+(d.n===1?' votación':' votaciones')+' del Pleno')+esc(conQue())+'</h1>'+
+    '<p class="vis-nota">'+(MOV==='grandes'?DV_REGLA+'Quedan fuera otras '+DV_FUERA+' igual de divididas, casi todas reformas a leyes que ya existían. <a href="metodologia.html#divididas">Cómo se eligen</a>':'Resultado por grupo parlamentario. En cada barra, el color lleno son los votos a favor; las rayas, en contra; el gris, abstenciones; el blanco, quienes no votaron.')+'</p>'+
+    '<div class="movs tres" role="group" aria-label="Tipo de votación">'+[['grandes',d.grandes,'más divididas'],['divididas',d.div,'con votos en contra'],['unanimes',d.n-d.div,'sin votos en contra']].map(function(t){
       return '<button type="button" data-m="'+t[0]+'" aria-pressed="'+(MOV===t[0])+'"'+(t[1]||MOV===t[0]?'':' disabled')+'><b>'+mil(t[1])+'</b>'+t[2]+'</button>';
     }).join('')+'</div>';
 }
@@ -2351,6 +2392,7 @@ function fichaDip(p,panel){
       asistenciaHTML(p)+
       movsDe(p)+
       (cs.length?'<div class="ficha-sec"><h3>Comisiones</h3><ul>'+cs.map(function(x){ return '<li>'+esc(DIP.c[x[0]].n)+({P:', <b>preside</b>',S:', secretaría'}[x[1]]||'')+'</li>'; }).join('')+'</ul></div>':'')+
+      divididasDe(p)+
       (p.tot?'<div class="ficha-sec"><h3>Cómo ha votado</h3><div class="vfil"><input id="vBusca" type="search" placeholder="Tema: agua, salud, vivienda…" aria-label="Buscar en sus votos">'+
         '<select id="vTipo" aria-label="Qué votos ver"><option value="">Todos</option><option value="x">Distinto a su grupo</option><option value="F">A favor</option><option value="C">En contra</option><option value="A">Abstención</option><option value="N">Ausente</option></select></div><div id="vLista" aria-live="polite"></div></div>':'')+
       '<div class="ficha-sec"><h3>Lo que ha propuesto</h3>'+(p.ini.length?p.ini.slice(0,5).map(ontaFila).join('')+(p.ini.length>5?'<button type="button" class="mas" id="vTodas">Ver las '+p.ini.length+' iniciativas</button>':''):'<p>Ninguna iniciativa como proponente principal al '+fmtFecha(CORTE)+'. '+(p.fir.length?'Abajo está lo que firmó con otras personas.':'Puede haberse sumado a las de su grupo.')+'</p>')+'</div>'+
@@ -2376,6 +2418,7 @@ function fichaDip(p,panel){
     document.getElementById('vLista').addEventListener('click',function(ev){ if(ev.target.id==='vMas'){ var n=ver; ver+=30; lista(); this.querySelectorAll('.vp')[n].focus({preventScroll:true}); ev.stopPropagation(); } });
     lista();
   }
+  var dvb=document.getElementById('dvVer'); if(dvb)dvb.addEventListener('click',function(ev){ ev.stopPropagation(); var t=document.getElementById('dvTodas'), d=document.getElementById('dvDest'); t.hidden=!t.hidden; if(d)d.hidden=!t.hidden; this.textContent=t.hidden?'Ver las '+t.children.length:'Ver menos'; });
   var todas=document.getElementById('vTodas');
   if(todas)todas.addEventListener('click',function(){ saleA('',function(){ document.getElementById('q').value=nn; }); });
   var firmas=document.getElementById('vFirmas');
@@ -3757,7 +3800,7 @@ function leeURL(){
     if(/^\d{4}-\d\d-\d\d$/.test(s||'')&&!isNaN(new Date(s+'T00:00:00Z'))&&lunes(s)>=primeraSem&&lunes(s)<=ultimaSem)SEMANA=lunes(s);
     if(TIPOS.some(function(x){ return x[0]===t; }))MOV=t;
   }
-  if(VISTA==='votaciones'){ if(t==='divididas'||t==='unanimes')MOV=t; VOTO=voto; }
+  if(VISTA==='votaciones'){ if(t==='divididas'||t==='unanimes'||t==='grandes')MOV=t; VOTO=voto; }
   if(VISTA==='exhortos'){ EXG=p.get('grupo')||''; EXA=p.get('exhorto')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='minutas'){ MIA=p.get('minuta')||''; if(EXS.some(function(x){ return x[0]===t; }))MOV=t; }
   if(VISTA==='senales'){ if(t==='repetidas'||t==='destino'||t==='antes')MOV=t; ANT=COMO_TERMINO.indexOf(p.get('anterior'))<0?'':p.get('anterior'); MISMA=p.get('misma')==='1'; INTERNOS=p.get('internos')==='1'; PASO=PASOS[p.get('paso')]?p.get('paso'):'senado'; }

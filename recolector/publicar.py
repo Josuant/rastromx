@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, enlaces, firmas, inserta, noticias, reeleccion, repetidas, salud, senado, significado, temas
+from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, divididas, enlaces, firmas, inserta, noticias, reeleccion, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import aprende_mayusculas, limpio, llano, sin_mayusculas
@@ -210,6 +210,9 @@ def armar_votaciones(datos, registros):
         v.append({"id": x["clave"], "f": x["fecha"], "a": sin_mayusculas(dictamenes[d]["titulo"] if d >= 0 else titulo, leyes, palabras),
                   "e": etapa[:1].upper() + etapa[1:].lower(), "d": d, "t": [x["total"][c] for c in COLUMNAS],
                   "g": {g: [n[c] for c in COLUMNAS] for g, n in x["grupos"].items() if n["total"]}})
+        k = divididas.marca(v[-1]["a"], etapa, x["total"]["favor"], x["total"]["contra"], dictamenes[d]["tipo"] if d >= 0 else "")
+        if k:
+            v[-1]["k"] = k
     # x: en qué paso está después de votarse (destino.py); xf, desde cuándo; xc, comisiones del Senado; z, dictamen con que se votó otra vez
     # vs: con cuántos votos lo aprobó el Senado y qué fuente lo dice (senado.py)
     decretos, leidos = almacen.leer(datos / "decretos.jsonl"), {r["proceso_url"]: r for r in almacen.leer(datos / "senado.jsonl")}
