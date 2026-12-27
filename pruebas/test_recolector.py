@@ -1255,3 +1255,58 @@ def test_clientes_un_error_no_pasa_en_silencio(tmp_path):
     (c / "b.vistos.json").write_text("{", encoding="utf-8")
     assert "b: NO SE REVISÓ" in clientes.revisar(sitio_clientes(tmp_path), c)[0][0] and mensajes(c) == []
     assert "clientes/" in Path(".gitignore").read_text(encoding="utf-8").splitlines()         # las listas nunca van al repositorio
+
+
+# ---- Qué pasó con cada dictamen después de votarse ----
+from recolector import destino
+from recolector.fuentes import decretos as dec
+
+
+def _dic(proceso, **mas):
+    return {"titulo": "Decreto por el que se reforma la Ley de Aguas", "estado": "Aprobado", "fecha": "2026-03-04", "senado_fecha": None,
+            "dof_fecha": None, "dof_url": "", "proceso": proceso, **mas}
+
+
+@pytest.mark.parametrize("texto, k, f, c", [
+    ("4. Pasa a la Cámara de Senadores para sus efectos. 5. Miniuta recibida en la Cámara de Senadores el 10 de marzo de 2026, se turnó a las Comisiones Unidas de de Salud y de Estudios Legislativos, Segunda.", "senado", "2026-03-10", "Comisiones Unidas de Salud y de Estudios Legislativos, Segunda"),
+    ("5. Minuta recibida en la Cámara de Senadores el 18 de marzo de 2026. 6. Se turnó a las comisiones unidas de Para la Igualdad de Género y de Justicia.", "senado", "2026-03-18", "Comisiones unidas Para la Igualdad de Género y de Justicia"),
+    ("4. Pasa a la Cámara de Senadores para sus efectos constitucionales.", "camino", "", ""),
+    ("8. Pasa al Ejecutivo Federal para sus efectos constitucionales.", "ejecutivo", "", ""),
+    ("5. Minuta recibida en la Cámara de Senadores el 10 de marzo de 2026. 8. Se devuelve a la Cámara de Diputados para los efectos de la fracción E).", "vuelve", "", ""),
+    ("8. Pasa al Ejecutivo Federal. 9. Publicación en el Diario Oficial de la Fedración, 13 de noviembre de 2026", "dof", "2026-11-13", ""),
+    ("Algo que no conocemos.", "", "", ""),
+])
+def test_ultimo_paso(texto, k, f, c):
+    assert destino.ultimo_paso(_dic(texto)) == {"k": k, "f": f, "c": c}
+
+
+def test_destino_completa_la_fecha_del_dof():
+    ej, q = "8. Pasa al Ejecutivo Federal.", lambda clave, t, f: {"clave": clave, "titulo": t, "fecha": f, "proceso_url": "https://x/" + clave}
+    uno = lambda d, *l: destino.armar([d], l)[0]
+    igual = q("1", "DECRETO por el que se reforma la Ley de Aguas.", "2026-04-01")
+    x = uno(_dic(ej), igual)
+    assert (x["k"], x["df"], x["dp"]) == ("dof", "2026-04-01", "https://x/1")
+    # Otro título, antes de la votación, demasiado después o dos candidatos: no se supone nada
+    for l in ([q("2", "Decreto por el que se reforma la Ley de Aguas, en materia de pozos", "2026-04-01")], [q("3", igual["titulo"], "2026-02-01")],
+              [q("4", igual["titulo"], "2027-04-01")], [igual, q("5", igual["titulo"], "2026-05-01")]):
+        assert (uno(_dic(ej), *l)["k"], uno(_dic(ej), *l)["df"]) == ("ejecutivo", "")
+    # Sigue en el Senado: un decreto con el mismo título es de otra reforma
+    assert uno(_dic("Minuta recibida en la Cámara de Senadores el 10 de marzo de 2026."), igual)["df"] == ""
+    # La fecha del SITL manda; si es anterior a la votación es errata y vale la del texto
+    assert uno(_dic(ej, dof_fecha="2026-03-20", dof_url="u"), igual)["df"] == "2026-03-20"
+    mal = uno(_dic(ej + " 9. Publicación en el Diario Oficial de la Federación el 16 de abril de 2026.", dof_fecha="2025-04-16", dof_url="u"))
+    assert (mal["df"], mal["du"]) == ("2026-04-16", "")
+
+
+def test_destino_enlaza_la_segunda_votacion():
+    a = _dic("8. Se devuelve a la Cámara de Diputados.")
+    b = _dic("9. Pasa al Ejecutivo Federal.", fecha="2026-04-22")
+    assert [x["z"] for x in destino.armar([a, b])] == [1, None]
+    assert [x["z"] for x in destino.armar([a, b, {**b, "fecha": "2026-05-02"}])] == [None, None, None]
+
+
+def test_lee_decretos():
+    fila = "<tr>\n<td>{}</td>\n<td>DECRETO por el que se reforma la Ley {}. <p>Fecha de Publicación: </p><p>DOF 02-06-2026</p></td>\n<td><a href='{}'>Proceso Legislativo</a></td></tr>"
+    r = dec.leer_pagina("<table><tr><td>Inicio</td></tr>" + fila.format("104", "A", "Prog_leg_LXVI/104.pdf") + "</table>")
+    assert r == [{"clave": "104", "titulo": "DECRETO por el que se reforma la Ley A.", "fecha": "2026-06-02",
+                  "proceso_url": "https://www.diputados.gob.mx/sedia/biblio/prog_leg/Prog_leg_LXVI/104.pdf"}]

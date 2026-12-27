@@ -49,6 +49,7 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/leyes.jsonl` | Leyes federales y fecha de su última reforma |
 | `datos/secciones.jsonl` | Distrito federal de cada sección electoral y municipio (INE) |
 | `datos/dictamenes.jsonl` | Dictámenes: iniciativas que agrupan, Senado y publicación en el DOF |
+| `datos/decretos.jsonl` | Decretos publicados en la legislatura, con el PDF de su proceso legislativo |
 | `datos/cambios/*.jsonl` | Qué cambió y cuándo se detectó |
 | `datos/estado.jsonl` | Resultado de la última corrida y fecha de la última buena, por fuente |
 | `datos/correcciones.json` | Correcciones a mano, por clave. El dato oficial no se altera |

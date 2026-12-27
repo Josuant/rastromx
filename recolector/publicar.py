@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, avisos, comparar, cruces, enlaces, noticias, repetidas, salud, significado, temas
+from . import almacen, avisos, comparar, cruces, destino, enlaces, noticias, repetidas, salud, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -205,11 +205,11 @@ def armar_votaciones(datos, registros):
         v.append({"id": x["clave"], "f": x["fecha"], "a": dictamenes[d]["titulo"] if d >= 0 else titulo,
                   "e": etapa[:1].upper() + etapa[1:].lower(), "d": d, "t": [x["total"][c] for c in COLUMNAS],
                   "g": {g: [n[c] for c in COLUMNAS] for g, n in x["grupos"].items() if n["total"]}})
+    # x: en qué paso está después de votarse (destino.py); xf, desde cuándo; xc, comisiones del Senado; z, dictamen con que se votó otra vez
     dd = [{"t": d["titulo"], "s": d["estado"], "f": d["fecha"], "sf": d["senado_fecha"] or "",
-           # Una fecha del DOF anterior a la votación es un error de captura: no se publica
-           "df": d["dof_fecha"] if (d["dof_fecha"] or "") >= d["fecha"] else "",
-           "du": d["dof_url"] if (d["dof_fecha"] or "") >= d["fecha"] else "", "g": d["gaceta_url"],
-           "i": [claves[n] for n in d["iniciativas"] if n in claves]} for d in dictamenes]
+           "df": x["df"], "du": x["du"], "g": d["gaceta_url"], "i": [claves[n] for n in d["iniciativas"] if n in claves],
+           "x": x["k"], **{k: v for k, v in (("xf", x["f"]), ("xc", x["c"]), ("dp", x["dp"]), ("z", x["z"])) if v not in ("", None)}}
+          for d, x in zip(dictamenes, destino.armar(dictamenes, almacen.leer(datos / "decretos.jsonl")))]
     return {"v": v, "d": dd}
 
 

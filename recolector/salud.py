@@ -13,6 +13,7 @@ GRUPOS = (
     ("votaciones", "Votaciones del Pleno", "última votación", ("votaciones", "votos"), "SITL, Cámara de Diputados", SITL + "votaciones_por_periodonplxvi.php"),
     ("asistencia", "Asistencia a sesiones", "última lista publicada", ("sesiones", "asistencias"), "SITL, Cámara de Diputados", SITL + "asistencias_diputados_todosnplxvi.php"),
     ("dictamenes", "Dictámenes y publicación en el DOF", "último movimiento", ("dictamenes",), "SITL, Cámara de Diputados", SITL + "dictameneslxvi_ld.php?tipot=&pert=0"),
+    ("decretos", "Decretos publicados y su proceso legislativo", "último decreto", ("decretos",), "Biblioteca de la Cámara de Diputados", "https://www.diputados.gob.mx/sedia/biblio/prog_leg/prog_leg_LXVI.htm"),
     ("minutas", "Minutas del Senado", "última recibida o con cambio de estatus", ("minutas",), "SITL, Cámara de Diputados", SITL + "cuadro_minutas_origen_statuslxvi.php"),
     ("exhortos", "Exhortos", "último presentado o con cambio de estatus", ("proposiciones",), "SITL, Cámara de Diputados", SITL + "cuadro_proposiciones_origen_status_con_ligaslxvi.php"),
     ("diputaciones", "Diputaciones, comisiones y licencias", "último movimiento", ("diputados", "comisiones", "movimientos"), "SITL, Cámara de Diputados", SITL + "listado_diputados_gpnp.php?tipot=TOTAL"),
@@ -22,7 +23,7 @@ GRUPOS = (
     ("noticias", "Noticias del Congreso", "última nota", ("noticias",), "Expansión Política", "https://expansion.mx/canales-rss"),
 )
 CAMPOS = {"iniciativas": ("fecha", "estatus_fecha"), "votaciones": ("fecha",), "sesiones": ("fecha",), "dictamenes": ("fecha", "senado_fecha", "dof_fecha"),
-          "minutas": ("fecha", "estatus_fecha"), "proposiciones": ("fecha", "estatus_fecha"), "movimientos": ("fecha",), "leyes": ("publicada", "ultima_reforma"), "noticias": ("fecha",)}
+          "minutas": ("fecha", "estatus_fecha"), "proposiciones": ("fecha", "estatus_fecha"), "movimientos": ("fecha",), "leyes": ("publicada", "ultima_reforma"), "decretos": ("fecha",), "noticias": ("fecha",)}
 SIN_VIGENCIA = ("secciones",)      # no se consulta a diario: el INE la cambia pocas veces al año
 ATRASO = 30      # días entre la última votación y la última lista de asistencia para decir que va atrasada
 
