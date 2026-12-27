@@ -38,6 +38,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils tesseract-ocr tesseract-ocr-spa   # leen los PDF de la Gaceta
       - run: pip install -r requirements.txt
       - run: python -m recolector iniciativas diputados dictamenes comisiones leyes sesiones proposiciones movimientos minutas gaceta textos noticias
+      - run: python -m recolector --ensayo decretos senado      # aquí sus fallas sí cuentan; en la corrida diaria no detienen lo demás
       - run: python -m recolector.publicar --sitio . && python -m recolector.prueba_sitio
 
   # Cada día: propone los datos nuevos en un pull request. Si es un día normal, lo fusiona; si no, espera a una persona.
