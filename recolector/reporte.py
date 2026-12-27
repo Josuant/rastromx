@@ -313,6 +313,24 @@ def burbujas(cuentas):
     return f'<svg viewBox="0 0 720 100" aria-hidden="true"><path d="M0 50H720" stroke="#e5007d" stroke-width="10"/>{"".join(s)}</svg><ul>{"".join(t)}</ul>'
 
 
+# Dibujos de 60 × 40; `C` es el color de la pieza
+ICONOS = {
+    "hoja": '<path d="M17 3h19l9 9v25H17z" fill="C"/><path d="M23 18h16M23 25h16M23 32h9" stroke="#111" stroke-width="2.6"/>',
+    "camion": ('<path d="M2 7h35v22H2zM40 13h9l8 9v7H40z" fill="C"/><path d="M44 17h4l5 6h-9z" fill="#111"/>'
+               '<g fill="C" stroke="#111" stroke-width="2.5"><circle cx="11" cy="31" r="5.5"/><circle cx="24" cy="31" r="5.5"/><circle cx="48" cy="31" r="5.5"/></g>'),
+}
+
+
+def pictograma(n, k, icono="hoja"):
+    """Una pieza por iniciativa nueva; las primeras `k`, en rosa, son las destacadas."""
+    col = 9 if n <= 36 else 15
+    w = 720 / col
+    e = min(1.12, w / 60 * .84)
+    alto = 40 * e + 15
+    s = "".join(f'<g transform="translate({i % col * w:.1f} {i // col * alto:.1f}) scale({e:.3f})">{ICONOS[icono].replace("C", "#ff6bb5" if i < k else "#7d7d78")}</g>' for i in range(n))
+    return f'<svg class="picto" viewBox="0 0 720 {-(-n // col) * alto:.0f}" role="img" aria-label="{n} iniciativas nuevas; {k} destacadas">{s}</svg>'
+
+
 def calendario(g):
     """Barras apiladas con un calendario de la ley: `partes` da el nombre de cada tramo y `filas`, [etiqueta, valor, valor…]."""
     tonos = (("#111", "#fff"), ("#e5007d", "#fff"), ("#b0b0aa", "#111"))[:len(g["partes"])]
@@ -360,7 +378,8 @@ def html(e, d):
         figura = (f'<figure>{hemiciclo(v)}<figcaption>Cada punto es una diputación: <b>lleno</b>, a favor; <b>contorno</b>, en contra; <b>chico</b>, no votó o se abstuvo. '
                   f'No es el orden de las curules. <a href="{RASTRO}v/{v["id"]}.html">Votación del {dia(v["f"])}</a></figcaption>{firma(True)}</figure>')
     else:
-        figura = f'<div class="enorme"><b>{n}</b><span>{"iniciativa nueva" if n == 1 else "iniciativas nuevas"} de {esc(d.nombre_tema.lower())} en la semana</span></div>'
+        figura = (f'<div class="enorme"><b>{n}</b><span>{"iniciativa nueva" if n == 1 else "iniciativas nuevas"} de {esc(d.nombre_tema.lower())} en la semana</span></div>'
+                  f'<figure>{pictograma(n, len(e["destacadas"]), e.get("icono", "hoja"))}<figcaption>Cada figura es una iniciativa nueva. En <b>rosa</b>, las que se explican en la página 3.</figcaption>{firma(True)}</figure>')
     rec = f'<section class="rec"><h2>El recorrido</h2>{recorrido(e["recorrido"])}</section>' if e["recorrido"] else ""
     claves = "".join(f'<li><h3>{esc(c["titulo"])}</h3><p>{esc(c["texto"])}</p></li>' for c in e["claves"])
     uno = (f'<section class="pag una"><div class="noche">{cab}{meta}{figura}</div>{rec}'

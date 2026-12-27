@@ -1182,6 +1182,10 @@ def test_reporte_dibuja_cada_dato(tmp_path):
     assert 'class="cal"' not in x
     cal = reporte.html(e | {"calendario": {"titulo": "Horas", "texto": "Por año", "partes": ["Normal", "Extra"], "filas": [["2027", 46, 9], ["2030", 40, 12]]}}, d)
     assert "width:83.64%" in cal and ">12</i>" in cal and cal.count("<li><span>20") == 2
+    sin = reporte.html(e | {"votacion": None, "icono": "camion"}, d)
+    assert 'class="picto"' in sin and 'class="picto"' not in x
+    p = reporte.pictograma(27, 9, "camion")
+    assert (p.count("<g transform"), p.count('fill="#ff6bb5"') // 2) == (27, 9)
     g = reporte.guion(e, d)
     assert "3 votos a favor y 2 en contra. A favor votó la mayoría del Partido del Trabajo. En contra, la del PAN." in g
     d.por_clave["B"].update(p="", **{"or": "Senadores"})
