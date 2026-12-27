@@ -105,7 +105,7 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .movs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .movs button{border:3px solid var(--tinta);border-radius:18px;background:#fff;text-align:left;padding:9px 16px 10px;font-size:14.5px}
 .movs b{display:block;font:700 25px/1.15 var(--rotulo)}
-.movs button:hover:not(:disabled){background:#deded9}
+.movs button:hover:not(:disabled):not([aria-pressed=true]){background:#deded9}
 .movs button[aria-pressed=true]{background:var(--tinta);color:#fff}
 .movs button:disabled{border-color:var(--filete);color:var(--tinta2);cursor:default}
 .movs .m-Aprobada:not(:disabled):not([aria-pressed=true]) b{color:var(--aprobada-tx)}
