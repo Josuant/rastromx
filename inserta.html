@@ -14,7 +14,7 @@
 *,*::before,*::after{box-sizing:border-box}*{margin:0;padding:0}
 html,body{height:100%}html{-webkit-text-size-adjust:100%}
 body{--rotulo:"Montserrat Alternates","Hanken Grotesk",system-ui,sans-serif;font:15px/1.4 "Hanken Grotesk",system-ui,Arial,sans-serif;color:#111;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-a{color:inherit}a:focus-visible{outline:3px solid #ff6bb5;outline-offset:2px}
+a{color:inherit}a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .t{height:100%;background:#fff;border:3px solid #111;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .c{flex:1;min-height:0;padding:16px 18px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .q{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.25;color:#565652}
@@ -30,7 +30,7 @@ h1{font:700 19px/1.24 var(--rotulo);-webkit-line-clamp:4;flex-shrink:0}
 .via li:first-child::before{display:none}
 .via .no::before{height:0;top:12px;background:none;border-top:3px dashed #b0b0aa}
 .via li::after{content:"";position:absolute;z-index:1;top:3px;left:calc(50% - 10.5px);width:21px;height:21px;border-radius:50%;background:#fff;border:4.5px solid #111}
-.via .no::after{border:3px solid #b0b0aa}.via .aqui::after{background:#111}.via .fin::after{background:#e5007d}
+.via .no::after{border:3px solid #b0b0aa}.via .aqui::after,.via .fin::after{background:#111}
 .via .alto::after{width:8px;left:calc(50% - 4px);top:2px;height:23px;border:0;border-radius:0;background:#111}
 .dice{font-size:15px;line-height:1.35}
 .voto h1{font-size:17px;-webkit-line-clamp:3}
@@ -44,7 +44,7 @@ h1{font:700 19px/1.24 var(--rotulo);-webkit-line-clamp:4;flex-shrink:0}
 footer{flex:none;background:#111;color:#fff;display:flex;align-items:center;gap:6px 14px;padding:9px 18px;font-size:12.5px;line-height:1.3}
 footer .m{display:flex;align-items:center;gap:7px;font:700 15px var(--rotulo);text-decoration:none}
 footer span{color:#c9c9c3;flex:1}
-footer .v{font-weight:700;font-size:14px;white-space:nowrap;text-underline-offset:3px;text-decoration-color:#ff6bb5;text-decoration-thickness:2px}
+footer .v{font-weight:700;font-size:14px;white-space:nowrap;text-underline-offset:3px;text-decoration-color:#fff;text-decoration-thickness:2px}
 @media(max-width:480px){
   .c{padding:14px 14px 10px}h1{font-size:17px}.voto h1{font-size:15.5px}
   .via{margin:0 -12px}.via li{font-size:11.5px}
@@ -55,7 +55,7 @@ footer .v{font-weight:700;font-size:14px;white-space:nowrap;text-underline-offse
 </head>
 <body>
 <article class="t" id="t"><div class="c" id="c" aria-live="polite"></div>
-<footer><a class="m" href="./" target="_blank" rel="noopener"><svg width="32" height="16" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#111" stroke="#fff" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7" fill="#fff"/></svg>RastroMX</a><span id="corte">Cámara de Diputados</span><a class="v" id="ver" href="./" target="_blank" rel="noopener">Ver en RastroMX</a></footer></article>
+<footer><a class="m" href="./" target="_blank" rel="noopener"><svg width="32" height="16" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#fff" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#111" stroke="#fff" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7" fill="#fff"/></svg>RastroMX</a><span id="corte">Cámara de Diputados</span><a class="v" id="ver" href="./" target="_blank" rel="noopener">Ver en RastroMX</a></footer></article>
 <script>
 (function(){
 // Los mismos colores y siglas que LINEAS en index.html: [color, texto encima, siglas, nombre]

@@ -235,7 +235,7 @@ def pagina(c, titulo, cuerpo):
 <style>body{{margin:0;background:#efefec;color:#111;font:16px/1.5 Arial,sans-serif}}main{{max-width:680px;margin:0 auto;padding:20px 16px 40px}}
 .hoja{{background:#fff;padding:24px;overflow-wrap:anywhere}}.hoja a{{color:#b3005f}}.fila{{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 12px}}
 .fila>div{{min-width:0}}button{{flex:none;min-height:44px;padding:0 16px;border:0;background:#111;color:#fff;font:bold 15px Arial,sans-serif;cursor:pointer}}
-button:focus-visible{{outline:3px solid #e5007d;outline-offset:2px}}small{{color:#5f5f5b}}</style></head><body><main>
+button:focus-visible{{outline:3px solid #111;outline-offset:2px}}small{{color:#5f5f5b}}</style></head><body><main>
 <p>Aviso para <b>{x(c['cliente'])}</b>. Léalo antes de mandarlo: nada se envía desde aquí.</p>
 <div class="fila"><div><small>Asunto</small><br><b id="asunto">{x(titulo)}</b></div><button type="button" data-copia="asunto">Copiar asunto</button></div>
 <div class="fila"><small>Mensaje</small><button type="button" data-copia="mensaje">Copiar mensaje</button></div>
