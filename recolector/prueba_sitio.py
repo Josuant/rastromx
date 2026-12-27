@@ -39,7 +39,7 @@ def paginas(sitio):
     previa = json.loads((sitio / "antecedentes.json").read_text(encoding="utf-8"))
     con = next(iter(previa))
     return [("?ficha=" + quote(con), "Resumen oficial de esa iniciativa. " + previa[con]["r"][:60]), ("", f"cada una de las {len(gente)} diputaciones"), ("", f"Más faltas sin justificar {faltas} faltas sin justificar"), ("", "Seguir temas"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
-            ("?diputado=" + persona["id"], "Cómo ha votado"), ("?vista=senales&tipo=repetidas", "Ver qué cambió"), ("?vista=senales&tipo=antes", "Comparar los dos resúmenes"), ("?vista=senales&tipo=destino", "En el Senado desde el"), ("?estado=chiapas", "Chiapas en la Cámara de Diputados"), ("?ley=" + ley["k"], ley["n"]),
+            ("?diputado=" + persona["id"], "Cómo ha votado"), (f"?vista=comparar&entre={persona['id']}-{gente[1]['id']}", "Qué tanto votaron igual"), ("?vista=senales&tipo=repetidas", "Ver qué cambió"), ("?vista=senales&tipo=antes", "Comparar los dos resúmenes"), ("?vista=senales&tipo=destino", "En el Senado desde el"), ("?estado=chiapas", "Chiapas en la Cámara de Diputados"), ("?ley=" + ley["k"], ley["n"]),
             ("inserta.html?i=" + quote(clave), f["td"][:60]), ("inserta.html?v=" + votos[0]["id"], f"{votos[0]['t'][0]} a favor"),
             ("anterior.html?q=" + quote(previa[con]["k"].split("/")[-1]), "En la legislatura actual se propuso algo parecido"), ("estado.html", "Consultado por última vez")]
 
