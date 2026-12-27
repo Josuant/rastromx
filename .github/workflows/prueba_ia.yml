@@ -20,17 +20,16 @@ jobs:
   prueba:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: pip install -r requirements.txt anthropic==2.25.0
+      - run: pip install -r requirements.txt
       - run: python -m recolector.prueba_ia --cuantas "$CUANTAS" --salida /tmp/prueba --gastar
         env:
           CUANTAS: ${{ inputs.cuantas }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       # Dos paquetes: el que se vota y, aparte, quién escribió cada versión
       - uses: actions/upload-artifact@v4
         with:

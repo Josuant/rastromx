@@ -1,6 +1,8 @@
 import json
 import random
 
+import pytest
+
 from recolector import prueba_ia as p
 
 BIEN = {"resumen": "Propone multas de 500 pesos.", "efectos": [{"efecto": "Habría multas.", "cita": "se impondrá multa de 500 pesos a quien"}],
@@ -35,7 +37,7 @@ def test_a_ciegas_no_dice_que_modelo_es_y_la_clave_cuadra():
 
 def test_una_respuesta_fallida_no_entra_a_la_votacion():
     resp = {m: [{"texto": json.dumps(BIEN)}] for m in p.MODELOS}
-    resp["deepseek-flash"] = [{"error": "length"}]
+    resp["deepseek/deepseek-v4.1-flash"] = [{"error": "length"}]
     ciegas, _ = p.a_ciegas([O], resp)
     assert sum("resumen" in r for r in ciegas[0]["respuestas"].values()) == 2
     assert "<section>" not in p.pagina(ciegas)
@@ -47,3 +49,52 @@ def test_la_muestra_es_siempre_la_misma_y_no_pasa_del_tope():
     assert a == b and len({o["clave"] for o in a}) == 100
     assert sum(not o["texto"] for o in a) == 10
     assert sum(p.peor_caso(a).values()) < p.TOPE
+
+
+class _R:
+    status_code = 200
+
+    def __init__(self, d):
+        self.d = d
+
+    def json(self):
+        return self.d
+
+    def raise_for_status(self):
+        pass
+
+
+def _bien(cuerpo):
+    return {"model": cuerpo["model"], "provider": "x", "usage": {"prompt_tokens": 9, "completion_tokens": 5, "cost": .01},
+            "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(BIEN)}}]}
+
+
+def test_corrida_completa_simulada(monkeypatch, tmp_path):
+    pedidos = []
+
+    def post(self, url, json=None, timeout=None):
+        pedidos.append(json)
+        return _R({"error": {"code": 429, "message": "espera"}} if len(pedidos) == 2 else _bien(json))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr(p.time, "sleep", lambda s: None)
+    monkeypatch.setattr(p.requests, "get", lambda *a, **k: _R({"data": [{"id": m, "pricing": {"prompt": "0.000001", "completion": "0.000002"}} for m in p.MODELOS]}))
+    monkeypatch.setattr(p.requests.Session, "post", post)
+    monkeypatch.setattr("sys.argv", ["x", "--cuantas", "3", "--salida", str(tmp_path), "--gastar"])
+    p.main()
+    clave = json.loads((tmp_path / "clave" / "clave.json").read_text())
+    assert len(pedidos) == 10 and all(u["dolares"] == .03 and u["sin_respuesta"] == 0 for u in clave["uso"].values())
+    assert "openrouter" not in (tmp_path / "ciegas.json").read_text().lower()
+
+
+def test_se_detiene_sin_saldo_sin_modelo_o_si_sube_el_precio(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr(p.requests.Session, "post", lambda *a, **k: _R({"error": {"code": 402, "message": "sin saldo"}}))
+    with pytest.raises(SystemExit, match="sin saldo"):
+        p.contesta("deepseek/deepseek-v4.1-flash", [O, O])
+    monkeypatch.setattr(p.requests, "get", lambda *a, **k: _R({"data": [{"id": "deepseek/otro", "pricing": {}}]}))
+    with pytest.raises(SystemExit, match="deepseek/otro"):
+        p.precios_de_hoy()
+    monkeypatch.setattr(p.requests, "get", lambda *a, **k: _R({"data": [{"id": m, "pricing": {"prompt": "0.001", "completion": "0.001"}} for m in p.MODELOS]}))
+    monkeypatch.setattr("sys.argv", ["x", "--cuantas", "3", "--salida", "/tmp/no", "--gastar"])
+    with pytest.raises(SystemExit, match="tope"):
+        p.main()

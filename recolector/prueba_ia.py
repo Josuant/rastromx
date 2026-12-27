@@ -4,7 +4,7 @@
     python -m recolector.prueba_ia --cuantas 3 --salida reportes/prueba_ia --gastar   # llama a los modelos
 
 Deja `ciegas.json` y `votar.html` (respuestas como A, B y C, revueltas en cada iniciativa) y, aparte, `clave/clave.json`
-(quién escribió cuál y cuánto costó). Las llaves se leen de ANTHROPIC_API_KEY y DEEPSEEK_API_KEY.
+(quién escribió cuál y cuánto costó). Todos se piden por OpenRouter, con la llave de OPENROUTER_API_KEY.
 """
 import argparse
 import html
@@ -25,15 +25,17 @@ from .texto import llano
 
 SEMILLA = 2027
 MAXIMO_LETRAS = 200_000      # lo más largo se queda fuera de la prueba, no se recorta
-MAXIMO_RESPUESTA = 8_000     # tokens, contando lo que el modelo piensa
+MAXIMO_RESPUESTA = 6_000     # tokens, contando lo que el modelo piensa
 TOPE = 10.0                  # dólares: si el peor caso lo pasa, no empieza
 VOTAR = 12                   # iniciativas en la página para votar
 
-# Dólares por millón de tokens (entrada, salida). Claude en lote, a mitad de precio; DeepSeek en hora pico.
+API = "https://openrouter.ai/api/v1"
+# Quién lo atiende (siempre su propio fabricante: en otros servidores el mismo modelo puede contestar distinto) y precio
+# en dólares por millón de tokens (entrada, salida), solo para calcular sin conexión: al gastar se usa el del momento.
 MODELOS = {
-    "claude-haiku-5-5": ("anthropic", .05, .25),
-    "claude-sonnet-5-6": ("anthropic", 1.0, 5.0),
-    "deepseek-flash": ("deepseek", .30, 1.20),
+    "anthropic/claude-haiku-5.5": ("anthropic", .10, .50),
+    "anthropic/claude-sonnet-5.6": ("anthropic", 2.0, 10.0),
+    "deepseek/deepseek-v4.1-flash": ("deepseek", .30, 1.20),
 }
 
 INSTRUCCIONES = """Explicas iniciativas de ley de la Cámara de Diputados de México a personas que no saben de leyes.
@@ -105,76 +107,68 @@ def pregunta(o):
             f"<texto_completo>\n{o['texto'] or 'No disponible.'}\n</texto_completo>")
 
 
-def peor_caso(muestra):
+def peor_caso(muestra, precios=None):
     """Dólares por modelo si todas las respuestas llegaran al máximo (y 2.5 letras por token, que es contar de más)."""
+    precios = precios or {m: (a, b) for m, (_, a, b) in MODELOS.items()}
     entrada = sum(len(INSTRUCCIONES) + len(pregunta(o)) for o in muestra) / 2.5 + 800 * len(muestra)
-    return {m: (entrada * a + MAXIMO_RESPUESTA * len(muestra) * b) / 1e6 for m, (_, a, b) in MODELOS.items()}
+    return {m: (entrada * a + MAXIMO_RESPUESTA * len(muestra) * b) / 1e6 for m, (a, b) in precios.items()}
 
 
 # ---------- los modelos
 
-def con_claude(modelo, muestra, espera=30):
-    import anthropic
-    cliente = anthropic.Anthropic()
-    lote = cliente.messages.batches.create(requests=[{
-        "custom_id": f"i{i}",
-        "params": {"model": modelo, "max_tokens": MAXIMO_RESPUESTA, "system": INSTRUCCIONES,
-                   "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": ESQUEMA}},
-                   "messages": [{"role": "user", "content": pregunta(o)}]}} for i, o in enumerate(muestra)])
-    print(modelo, "lote", lote.id, flush=True)
-    while cliente.messages.batches.retrieve(lote.id).processing_status != "ended":
-        time.sleep(espera)
-    sale = [None] * len(muestra)
-    for x in cliente.messages.batches.results(lote.id):
-        r = {"entrada": 0, "salida": 0}
-        if x.result.type == "succeeded":
-            m = x.result.message
-            r = {"entrada": m.usage.input_tokens, "salida": m.usage.output_tokens, "modelo": m.model}
-            if m.stop_reason == "end_turn":
-                r["texto"] = next((b.text for b in reversed(m.content) if b.type == "text"), "")
-            else:
-                r["error"] = m.stop_reason
-        else:
-            r["error"] = x.result.type
-        sale[int(x.custom_id[1:])] = r
-    return sale
-
-
-def con_deepseek(modelo, muestra):
-    s = requests.Session()
-    s.headers["Authorization"] = "Bearer " + os.environ["DEEPSEEK_API_KEY"]
-    base = "https://api.deepseek.com"
-    r = s.get(base + "/models", timeout=60)
+def precios_de_hoy():
+    """Los precios publicados; se detiene si algún modelo ya no está. Nunca por debajo de los de la lista."""
+    r = requests.get(API + "/models", timeout=60)
     r.raise_for_status()
-    hay = [m["id"] for m in r.json()["data"]]
-    if modelo not in hay:
-        raise SystemExit(f"DeepSeek ya no ofrece {modelo}; ofrece: {', '.join(hay)}")
+    hay = {m["id"]: m["pricing"] for m in r.json()["data"]}
+    faltan = [m for m in MODELOS if m not in hay]
+    if faltan:
+        marcas = {m.split("/")[0] for m in faltan}
+        raise SystemExit(f"OpenRouter no tiene {', '.join(faltan)}. Tiene: {', '.join(sorted(h for h in hay if h.split('/')[0] in marcas))}")
+    return {m: (max(a, float(hay[m]["prompt"]) * 1e6), max(b, float(hay[m]["completion"]) * 1e6)) for m, (_, a, b) in MODELOS.items()}
+
+
+def contesta(modelo, muestra):
+    s = requests.Session()
+    s.headers["Authorization"] = "Bearer " + os.environ["OPENROUTER_API_KEY"]
 
     def una(o):
-        cuerpo = {"model": modelo, "max_tokens": MAXIMO_RESPUESTA, "response_format": {"type": "json_object"},
+        cuerpo = {"model": modelo, "max_tokens": MAXIMO_RESPUESTA, "reasoning": {"effort": "medium"},
+                  "provider": {"only": [MODELOS[modelo][0]], "allow_fallbacks": False}, "usage": {"include": True},
+                  "response_format": {"type": "json_object"} if modelo.startswith("deepseek") else
+                  {"type": "json_schema", "json_schema": {"name": "resumen", "strict": True, "schema": ESQUEMA}},
                   "messages": [{"role": "system", "content": INSTRUCCIONES}, {"role": "user", "content": pregunta(o)}]}
         for intento in range(3):
             try:
-                r = s.post(base + "/chat/completions", json=cuerpo, timeout=600)
-            except requests.ConnectionError:
-                error = "sin conexión"
+                r = s.post(API + "/chat/completions", json=cuerpo, timeout=600)
+                d = r.json()
             except requests.Timeout:       # pudo cobrarse: no se repite
-                return {"entrada": 0, "salida": 0, "error": "tardó demasiado"}
+                return {"error": "tardó demasiado"}
+            except requests.ConnectionError:
+                error = codigo = "sin conexión"
+            except ValueError:
+                error = codigo = f"error {r.status_code}"
             else:
-                if r.ok:
-                    d = r.json()
-                    sale = {"entrada": d["usage"]["prompt_tokens"], "salida": d["usage"]["completion_tokens"], "modelo": d.get("model")}
-                    c = d["choices"][0]
-                    sale.update({"texto": c["message"]["content"] or ""} if c["finish_reason"] == "stop" else {"error": c["finish_reason"]})
+                mal = d.get("error") or (d["choices"][0].get("error") if d.get("choices") else {"code": r.status_code, "message": "sin respuesta"})
+                if not mal:
+                    u, c = d.get("usage") or {}, d["choices"][0]
+                    sale = {"entrada": u.get("prompt_tokens", 0), "salida": u.get("completion_tokens", 0), "dolares": u.get("cost") or 0,
+                            "modelo": d.get("model"), "proveedor": d.get("provider")}
+                    sale.update({"texto": c["message"].get("content") or ""} if c["finish_reason"] == "stop" else {"error": str(c["finish_reason"])})
                     return sale
-                error = f"error {r.status_code}"
-                if r.status_code != 429 and r.status_code < 500:
+                codigo, error = mal.get("code"), f"{mal.get('code')}: {str(mal.get('message'))[:200]}"
+                if codigo in (401, 402):       # llave mala o sin saldo: no tiene caso seguir
+                    raise SystemExit("OpenRouter: " + error)
+                if codigo != 429 and not (isinstance(codigo, int) and codigo >= 500):
                     break
             time.sleep(5 * 3 ** intento)
-        return {"entrada": 0, "salida": 0, "error": error}
+        return {"error": error}
 
+    primera = una(muestra[0])                  # si el modelo rechaza la petición, se sabe con una sola
+    if "error" in primera:
+        print(f"  {modelo}: la primera falló ({primera['error']})", flush=True)
     with ThreadPoolExecutor(5) as grupo:
-        return list(grupo.map(una, muestra))
+        return [primera, *grupo.map(una, muestra[1:])]
 
 
 # ---------- la revisión automática
@@ -276,35 +270,31 @@ def main():
     if not 1 <= a.cuantas <= 100:
         p.error("de 1 a 100 iniciativas")
     muestra = elige(*lee_datos("datos"), a.cuantas)
-    peor = peor_caso(muestra)
+    if a.gastar and not os.environ.get("OPENROUTER_API_KEY"):
+        raise SystemExit("Falta guardar OPENROUTER_API_KEY")
+    peor = peor_caso(muestra, precios_de_hoy() if a.gastar else None)
     print(f"{len(muestra)} iniciativas, {sum(not o['texto'] for o in muestra)} sin texto completo")
     for m, c in peor.items():
         print(f"  {m}: como máximo ${c:.2f}")
-    print(f"  total: como máximo ${sum(peor.values()):.2f}")
+    print(f"  total: como máximo ${sum(peor.values()):.2f}", flush=True)
     if sum(peor.values()) > TOPE:
         raise SystemExit(f"Pasa del tope de ${TOPE:.0f}: no se llamó a ningún modelo.")
     if not a.gastar:
         return
-    faltan = [v for v in ("ANTHROPIC_API_KEY", "DEEPSEEK_API_KEY") if not os.environ.get(v)]
-    if faltan:
-        raise SystemExit("Falta guardar: " + ", ".join(faltan))
-    # DeepSeek primero: si su modelo cambió de nombre, se detiene antes de gastar en los demás
-    respuestas = {m: (con_deepseek if q == "deepseek" else con_claude)(m, muestra)
-                  for m, (q, *_) in sorted(MODELOS.items(), key=lambda x: x[1][0] != "deepseek")}
+    respuestas = {m: contesta(m, muestra) for m in MODELOS}
     ciegas, clave = a_ciegas(muestra, respuestas)
     uso = {}
     for m, rs in respuestas.items():
-        rs = [r or {} for r in rs]
-        e, s = sum(r.get("entrada", 0) for r in rs), sum(r.get("salida", 0) for r in rs)
-        uso[m] = {"entrada": e, "salida": s, "dolares": round((e * MODELOS[m][1] + s * MODELOS[m][2]) / 1e6, 4),
-                  "respondio": sorted({r["modelo"] for r in rs if r.get("modelo")}), "sin_respuesta": sum("error" in r or not r for r in rs)}
+        suma = lambda k: sum(r.get(k, 0) for r in rs)
+        uso[m] = {"entrada": suma("entrada"), "salida": suma("salida"), "dolares": round(suma("dolares"), 4), "sin_respuesta": sum("error" in r for r in rs),
+                  "respondio": sorted({f"{r['modelo']} ({r['proveedor']})" for r in rs if r.get("modelo")})}
     fuera = Path(a.salida)
     (fuera / "clave").mkdir(parents=True, exist_ok=True)
     guarda = lambda f, d: (fuera / f).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     guarda("ciegas.json", ciegas)
     guarda("clave/clave.json", {"uso": uso, "iniciativas": clave})
     (fuera / "votar.html").write_text(pagina(ciegas), encoding="utf-8")
-    print(f"Listo. Gasto aproximado: ${sum(u['dolares'] for u in uso.values()):.2f}")
+    print(f"Listo. Gasto: ${sum(u['dolares'] for u in uso.values()):.2f}")
 
 
 if __name__ == "__main__":
