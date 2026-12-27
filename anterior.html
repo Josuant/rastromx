@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legislatura anterior, 2021-2024 — RastroMX </title>
+<meta name="description" content="Busca en las iniciativas presentadas en la Cámara de Diputados de septiembre de 2021 a agosto de 2024.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX"><meta property="og:title" content="Legislatura anterior, 2021-2024"><meta property="og:description" content="Busca en las iniciativas presentadas en la Cámara de Diputados de septiembre de 2021 a agosto de 2024."><meta property="og:image" content="https://josuant.github.io/rastromx/vista-previa.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 16h16' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='8' cy='16' r='5.5' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='24' cy='16' r='7.5' fill='%23111'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(fuentes/hanken-grotesk.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Montserrat Alternates";src:url(fuentes/montserrat-alternates-700.woff2) format("woff2");font-weight:700}
+:root{--tinta:#111;--tinta2:#565652;--anden:#efefec;--filete:#d5d5d0;--via:#b0b0aa;--rosa:#e5007d;--rosa-tx:#b80064;--rosa-soft:#ffd9ec;--rotulo:"Montserrat Alternates","Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);background:#fff;font:16px/1.45 "Hanken Grotesk",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:var(--rotulo);font-weight:700;line-height:1.15}
+button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+.x{max-width:1376px;margin:0 auto;padding:0 32px}
+header{position:sticky;top:0;z-index:5;background:#fff}
+.bar{display:flex;align-items:center;gap:26px;padding-top:14px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;text-decoration:none;flex:none}
+.wrap{flex:1;display:flex;align-items:center;gap:12px;height:50px;border:3px solid var(--tinta);border-radius:25px;padding:0 18px}
+.wrap:focus-within{border-color:var(--rosa)}.wrap svg{flex:none}.wrap input{flex:1;width:100%;border:0;outline:0;background:none;font-size:18px;font-weight:650;padding:0}.wrap input::placeholder{color:#6d6d68;font-weight:450;font-size:16px}
+.cab{padding-top:14px;padding-bottom:20px;display:flex;flex-wrap:wrap;gap:10px 40px;align-items:end;justify-content:space-between}
+.cab h1{font-size:32px}.cab p{color:var(--tinta2);margin-top:6px;max-width:68ch}
+.cab>a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+.pan{background:var(--anden)}.pan .x{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 64px;padding-top:24px;padding-bottom:20px}
+.pan h2{font-size:18px}.pan .fig{position:relative}
+.fin button{display:grid;grid-template-columns:104px minmax(0,1fr) 56px;gap:14px;align-items:center;width:100%;min-height:44px;border:0;background:none;padding:0 10px;margin-left:-10px;text-align:left;border-radius:8px}
+.fin button:hover span{text-decoration:underline;text-underline-offset:3px}
+.fin i{display:block;height:14px}.fin u{display:block;height:100%;background:#8b8b85;border-radius:0 4px 4px 0;min-width:2px}.fin .Aprobada u{background:var(--rosa)}
+.fin b{font:700 18px/1 var(--rotulo);text-align:right}.fin [aria-pressed=true]{background:#fff}.fin [aria-pressed=true] span{font-weight:750}
+.mh{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--tinta2)}.mh h2{color:var(--tinta)}
+.ley i{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 5px 0 12px;background:#8b8b85}.ley i.r{background:var(--rosa)}
+#meses svg{display:block;width:100%;;margin-top:10px;overflow:visible}#meses text{font:13px "Hanken Grotesk",sans-serif;fill:var(--tinta2)}
+#mesTxt{min-height:22px;font-size:14px;color:var(--tinta2)}
+.logo{display:flex;align-items:center;gap:6px;font:700 13px var(--rotulo)}
+.pie{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;font-size:14px;color:var(--tinta2);border-top:1px solid var(--filete);padding-top:12px}.pie .logo{color:var(--tinta)}
+.fil{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding-top:16px}
+.fil label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tinta2);white-space:nowrap}
+.fil select{border:0;border-bottom:2px solid var(--tinta);border-radius:0;background:none;color:var(--tinta);font-weight:700;height:44px;max-width:230px;field-sizing:content}
+.fil input[type=checkbox]{width:20px;height:20px;accent-color:#111}.fil .ck{min-height:44px;color:var(--tinta)}
+.mas{border:0;background:none;padding:8px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.rh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 0 10px;border-bottom:3px solid var(--tinta)}.rh p{margin-right:auto;color:var(--tinta2);font-size:15px}.rh b{font:700 20px var(--rotulo);color:var(--tinta)}
+.bt{border:3px solid var(--tinta);background:#fff;border-radius:22px;height:44px;padding:0 18px;font-weight:700}.bt:hover:not(:disabled){background:var(--tinta);color:#fff}.bt:disabled{opacity:.4}
+.it{border-bottom:1px solid var(--filete)}
+.it summary{display:grid;grid-template-columns:40px minmax(0,1fr) 210px 100px 96px;gap:4px 18px;padding:14px 0;list-style:none}.it summary::-webkit-details-marker{display:none}
+.it summary:hover{background:#f7f7f5}.it summary:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.it h3{font:700 16px/1.35 "Hanken Grotesk",sans-serif}.it .au{font-size:14.5px;color:var(--tinta2);margin-top:2px}
+.it .ex{font-size:14.5px;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.it[open] .ex{display:none}
+.it .co,.it .fe{font-size:14.5px;color:var(--tinta2)}.it .es{font-weight:750;font-size:14.5px;text-align:right}.Aprobada.es,.es .Aprobada{color:var(--rosa-tx)}
+.it .vo{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;background:var(--anden);border-radius:12px;padding:2px 10px}
+.sg{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--rotulo)}
+mark{background:var(--rosa-soft);color:inherit;border-radius:2px}
+.de{padding:0 0 20px 58px;max-width:980px}.de h4{margin:14px 0 4px;font-size:14px;color:var(--tinta2)}.de p{max-width:78ch}
+.de .li{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px}.de .li a,.de .vv a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.vv{border-left:5px solid var(--tinta);padding:4px 0 4px 14px;margin-top:14px}.vv ul{list-style:none;margin:0;padding:0}
+.vac{border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;margin-top:18px}
+footer{margin-top:48px;background:var(--anden);padding:22px 0 30px;font-size:14.5px;color:var(--tinta2)}footer p+p{margin-top:8px}footer p{max-width:95ch}
+@media(max-width:959px){.pan .x{grid-template-columns:minmax(0,1fr)}.it summary{grid-template-columns:40px minmax(0,1fr) 100px 96px}.it .co{display:none}}
+@media(max-width:767px){.rh p{flex-basis:100%}.rh .bt{flex:1}.x{padding-left:16px;padding-right:16px}.busca .cab p,.busca .graf{display:none}.busca .cab h1{font-size:21px}.bar{display:grid;gap:10px;padding-top:12px}.wrap{height:48px}.cab h1{font-size:26px}
+.fil{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.fil label{display:grid;gap:0}.fil select{width:100%;max-width:none}.fil .ck{grid-column:1/-1;display:flex;gap:10px;white-space:normal}
+.it summary{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px}.it .tx{grid-column:2/4}.it .fe{grid-column:2}.it .es{grid-column:3}.de{padding-left:0}
+.fin button{margin-left:0;padding:0;grid-template-columns:92px minmax(0,1fr) 52px}.rh .bt{padding:0 14px}.fin{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.fin i{display:none}.fin button{grid-template-columns:minmax(0,1fr) auto!important}.fin [aria-pressed=true]{padding:0 10px}.fil .mas{grid-column:1/-1;justify-self:start}.pan .x{gap:12px;padding-top:18px;padding-bottom:12px}.pie .logo{margin-left:auto}}
+</style></head><body>
+<header><div class="x bar"><a class="brand" href="./" aria-label="RastroMX, inicio"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#fff" stroke="#111" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7"/></svg>RastroMX</a>
+<label class="wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" aria-label="Buscar en la legislatura anterior" placeholder="Busca de 2021 a 2024" autocomplete="off"></label></div></header>
+<main>
+<div class="x cab"><div><h1>Legislatura anterior, 2021-2024</h1><p>Las iniciativas presentadas del 1 de septiembre de 2021 al 31 de agosto de 2024. Van aparte: no se suman a las de la legislatura actual.</p></div><a id="hoy" href="#">Buscar en la actual</a></div>
+<div class="x"><div class="vac" id="carga" role="status"><p>Cargando las iniciativas…</p></div></div>
+<div id="cuerpo" hidden>
+<section class="pan" id="pan" aria-label="Panorama"><div class="x"><div class="fig"><h2>En qué quedaron</h2><div class="fin" id="fin" role="group" aria-label="Filtrar por estatus"></div></div>
+<div class="fig graf"><div class="mh"><h2>Cuándo se presentaron</h2><span class="ley"><i class="r" style="margin-left:0"></i>aprobadas<i></i>las demás</span></div><div id="meses"></div><p id="mesTxt" aria-live="polite"></p></div>
+<div class="pie"><span>Fuente: SITL de la Cámara de Diputados, consultado el <span id="corte">…</span>.</span><span class="logo"><svg width="30" height="15" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#fff" stroke="#111" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7"/></svg>RastroMX</span></div></div></section>
+<div class="x"><div class="fil" role="group" aria-label="Filtros"><label>Partido u origen <select id="fo"></select></label><label>Tema <select id="ft"></select></label><label>Comisión <select id="fc"></select></label><label>Año <select id="fa"><option value="">Todos</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option></select></label>
+<label class="ck"><input type="checkbox" id="fv"> <span>Con una parecida en la legislatura actual</span></label><button type="button" class="mas" id="lim" hidden>Limpiar todo</button></div>
+<div class="rh"><p id="n" role="status"></p><button type="button" class="bt" id="enl">Copiar enlace</button><button type="button" class="bt" id="csv">Exportar CSV</button></div>
+<div id="lista"></div><button type="button" class="mas" id="ver" hidden></button></div>
+</div>
+</main>
+<footer><div class="x"><p>La búsqueda revisa el título, quien la presentó, la comisión, el partido u origen y el resumen oficial. No revisa el texto completo de los documentos. <a href="metodologia.html#anterior">Cómo se hizo</a></p><p>El estatus es el que mostraba el registro de la Cámara el día de la consulta. «Aprobada» no quiere decir publicada en el Diario Oficial. Los temas los clasifica RastroMX, no la Cámara.</p></div></footer>
+<script>
+"use strict";
+var DATOS=[],COM=[],TEMAS=[],GAC="",CUA="";
+function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* La búsqueda es la misma de index.html (una prueba lo comprueba). Aquí también se busca en el resumen. */
+var SIGLAS={
+  iva:['impuesto al valor agregado'], isr:['impuesto sobre la renta'],
+  ieps:['impuesto especial sobre produccion y servicios'], cff:['codigo fiscal de la federacion'],
+  imss:['instituto mexicano del seguro social','ley del seguro social'],
+  issste:['instituto de seguridad y servicios sociales de los trabajadores del estado'],
+  infonavit:['instituto del fondo nacional de la vivienda para los trabajadores'],
+  ine:['instituto nacional electoral'], ia:['inteligencia artificial'],
+  scjn:['suprema corte de justicia de la nacion'], asf:['auditoria superior de la federacion'],
+  cndh:['comision nacional de los derechos humanos'], cfe:['comision federal de electricidad'],
+  pemex:['petroleos mexicanos'], sat:['servicio de administracion tributaria'],
+  pef:['presupuesto de egresos de la federacion'], lif:['ley de ingresos de la federacion'],
+  unam:['universidad nacional autonoma de mexico'], ipn:['instituto politecnico nacional']
+};
+function plano(s){ return ' '+norm(s).replace(/[^a-z0-9]+/g,' ').trim()+' '; }
+function singular(t){
+  if(t.length>4&&/[^aeiou]es$/.test(t))return t.slice(0,-2);
+  return t.length>3&&/[aeiou]s$/.test(t)?t.slice(0,-1):t;
+}
+var busCache={};
+// Cada término es una lista de alternativas; basta con que aparezca una.
+function terminos(q){
+  if(busCache.q===q)return busCache.v;
+  var out=[], resto=norm(q).replace(/["“”«]([^"“”»]*)["“”»]/g,function(_,f){ f=plano(f); if(f.trim())out.push([f]); return ' '; });
+  resto=resto.replace(/(?:\b[12](?:po|cp)[123]\/)?\b(\d{1,4}-[12](?:po|cp)[123](?:-\d\d(?:\d\d)?)?)\b(?:\.pdf)?/g,function(_,e){ var p=e.split('-'); p[0]=('000'+p[0]).slice(-4); if(p[2])p[2]=p[2].slice(-2); out.push([{exp:p.join('-')}]); return ' '; });
+  plano(resto).trim().split(' ').filter(Boolean).forEach(function(t){
+    var s=singular(t), alt;
+    if(/^0\d{3}$/.test(t)){ out.push([' '+t+' ',{exp:t+'-'}]); return; }
+    if(s.length>3)alt=[' '+s];
+    else {
+      alt=[' '+t+' ']; if(s!==t)alt.push(' '+s+' ');
+      if(!DATOS.some(function(r){ return alt.some(function(a){ return r._x.indexOf(a)>=0; }); }))alt=[' '+t];
+    }
+    (SIGLAS[t]||[]).forEach(function(f){ alt.push(' '+f+' '); });
+    out.push(alt);
+  });
+  busCache={q:q,v:out}; return out;
+}
+function hay(texto,alt){ return alt.some(function(a){ return typeof a==='string'&&texto.indexOf(a)>=0; }); }
+var LINEAS={
+  MORENA:{c:'#8c1d40',t:'#fff',v:'#d1547c',s:'M'}, PAN:{c:'#1f5fd0',t:'#fff',v:'#5b93f5',s:'PAN'},
+  PRI:{c:'#0a7d4e',t:'#fff',v:'#28b67b',s:'PRI'}, PVEM:{c:'#86bc25',t:'#111',v:'#86bc25',s:'PV'},
+  PT:{c:'#f5c400',t:'#111',v:'#f5c400',s:'PT'}, MC:{c:'#f07d00',t:'#111',v:'#f07d00',s:'MC'},
+  "Ejecutivo":{c:'#3a3a38',t:'#fff',v:'#c9c9c3',s:'EJ'}, "Senado":{c:'#5f5f5b',t:'#fff',v:'#c9c9c3',s:'SEN'},
+  "Congreso Local":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'CL',n:'C. locales'}, "Diversos Grupos":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'DG',n:'Varios'},
+  PRD:{c:"#ffe45c",t:"#111",s:"PRD"},
+  "Independiente":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'IND',n:'Indep.'}, "Ciudadanos":{c:'#6f6f6a',t:'#fff',v:'#c9c9c3',s:'CIU'}
+};
+var ORI={'Congreso Local':'Congresos locales','Senado':'Senado (sus iniciativas)','Ejecutivo':'Ejecutivo federal','Diversos Grupos':'Varios grupos','Independiente':'Sin partido','Ciudadanos':'Ciudadanos'};
+var EST=['Desechada','Aprobada','Pendiente','Retirada'],$=function(i){return document.getElementById(i);},mil=function(n){return n.toLocaleString('es-MX');};
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function fecha(f){var d=f.split('-');return d[2]+'/'+d[1]+'/'+d[0];}
+function prepara(){DATOS.forEach(function(r){r.cm=r.c.map(function(i){return COM[i];}).join('; ');r._x=plano(r.t+' | '+r.a+' | '+r.cm+' | '+r.o)+plano(r.r);r._n=norm(r.k);});}
+function coincide(r,T){return T.every(function(alt){return hay(r._x,alt)||alt.some(function(a){return a.exp&&r._n.indexOf(a.exp)===0;});});}
+var F={q:'',s:'',o:'',t:'',c:'',a:'',v:false},ver=40,res=[];
+// Resalta en el texto original lo que encontró la búsqueda
+function marcas(txt,T){
+  var n='',pos=[],i,c; for(i=0;i<txt.length;i++){c=norm(txt[i]).replace(/[^a-z0-9]/g,' ')||'';for(var j=0;j<c.length;j++){if(c[j]===' '&&n[n.length-1]===' ')continue;n+=c[j];pos.push(i);}}
+  n=' '+n+' ';var m=[];T.forEach(function(alt){alt.forEach(function(a){if(typeof a!=='string')return;var p=n.indexOf(a),fin;while(p>=0){fin=p+a.length;if(a[a.length-1]!==' ')while(n[fin]&&n[fin]!==' ')fin++;else fin--;m.push([pos[p],pos[fin-2]+1]);p=n.indexOf(a,p+1);}});});
+  return m.sort(function(a,b){return a[0]-b[0];});}
+function pinta(txt,m,de){var o='',k=de||0;m.forEach(function(x){if(x[0]<k)return;o+=esc(txt.slice(k,x[0]))+'<mark>'+esc(txt.slice(x[0],x[1]))+'</mark>';k=x[1];});return o+esc(txt.slice(k));}
+function extracto(r,T){var m=marcas(r.r,T),de=0;if(m.length&&m[0][0]>90){de=r.r.lastIndexOf(' ',m[0][0]-50)+1;}return (de?'…':'')+pinta(r.r,m,de);}
+function liga(b,u){return u?(u[0]==='~'?b+u.slice(1):u):'';}
+function fila(r,T){var L=LINEAS[r.o]||{c:'#6f6f6a',t:'#fff',s:'NP'},g=liga(GAC,r.g),u=liga(CUA,r.u),e=r.s;
+  return '<details class="it"><summary><div class="sg" role="img" aria-label="'+esc(ORI[r.o]||r.o)+'" title="'+esc(ORI[r.o]||r.o)+'" style="background:'+L.c+';color:'+L.t+'">'+L.s+'</div><div class="tx"><h3>'+pinta(r.t,marcas(r.t,T))+'</h3><div class="au">'+pinta(r.a,marcas(r.a,T))+'</div>'+(r.r?'<div class="ex">'+extracto(r,T)+'</div>':'')+(r.v?'<span class="vo">Hay una parecida en la legislatura actual</span>':'')+'</div><div class="co">'+esc(r.cm)+'</div><div class="fe">'+fecha(r.f)+'</div><div class="es '+e+'">'+e+'</div></summary>'+
+  '<div class="de"><h4>Resumen oficial</h4><p>'+(r.r?pinta(r.r,marcas(r.r,T)):'El SITL no lo publica.')+'</p><h4>Comisión</h4><p>'+esc(r.cm)+'</p><h4>Expediente</h4><p>'+esc(r.k)+'</p>'+
+  (r.v?'<div class="vv"><b>En la legislatura actual se propuso algo parecido</b><ul>'+r.v.map(function(v){return '<li><a href="./?ficha='+encodeURIComponent(v[0])+'">'+fecha(v[1])+', '+esc(v[2].toLowerCase())+(v[3]?', de la misma persona o grupo':'')+'</a></li>';}).join('')+'</ul></div>':'')+
+  '<div class="li">'+(g?'<a href="'+esc(g)+'" target="_blank" rel="noopener">Texto en la Gaceta</a>':'')+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">Cuadro comparativo del SITL</a>':'')+(g||u?'':'<p>El SITL no enlaza ningún documento.</p>')+'<button type="button" class="mas" data-exp="'+esc(r.k)+'">Copiar enlace a esta iniciativa</button></div></div></details>';}
+var MM=[];(function(){for(var y=2021,m=9;y<2024||m<9;m++){if(m>12){m=1;y++;}MM.push(y+'-'+('0'+m).slice(-2));}})();
+function meses(l){var c={},max=1,w=$('meses').clientWidth||600,H=innerWidth<768?124:178,b=H-24,paso=w/MM.length;l.forEach(function(r){var k=r.f.slice(0,7);c[k]=c[k]||[0,0];c[k][0]++;if(r.s==='Aprobada')c[k][1]++;max=Math.max(max,c[k][0]);});
+  var o='<svg viewBox="0 0 '+w+' '+H+'" height="'+H+'" role="img" aria-label="Iniciativas por mes. El mes con más tuvo '+mil(max)+'."><line x1="0" x2="'+w+'" y1="'+(b+.5)+'" y2="'+(b+.5)+'" stroke="#111" stroke-width="2"/>';
+  MM.forEach(function(k,i){var v=c[k]||[0,0],h=v[0]/max*(b-20),a=v[1]/max*(b-20),x=i*paso+1,an=Math.max(paso-2,2);
+    if(v[0]===max&&l.length){o+='<text x="'+Math.min(Math.max(x+an/2,18),w-18)+'" y="'+(b-h-6)+'" text-anchor="middle" style="font-weight:700;fill:#111">'+mil(max)+'</text>';max=max+0;}
+    if(v[0])o+='<rect x="'+x+'" y="'+(b-h)+'" width="'+an+'" height="'+(h-a)+'" fill="#8b8b85"/>';if(v[1])o+='<rect x="'+x+'" y="'+(b-a)+'" width="'+an+'" height="'+a+'" fill="#e5007d"/>';
+    if(i===0||k.slice(5)==='01')o+='<text x="'+x+'" y="'+(H-5)+'">'+(i?k.slice(0,4):w<500?'2021':'sep 2021')+'</text>';
+    o+='<rect data-m="'+k+'" data-n="'+v+'" x="'+(i*paso)+'" y="0" width="'+paso+'" height="'+b+'" fill="transparent"/>';});
+  $('meses').innerHTML=o+'</svg>';$('mesTxt').textContent='';}
+$('meses').addEventListener('pointerover',mes);$('meses').addEventListener('click',mes);
+function mes(ev){var d=ev.target.dataset;if(!d||!d.m)return;var v=d.n.split(','),k=d.m.split('-');$('mesTxt').textContent=MES[+k[1]-1]+' de '+k[0]+': '+mil(+v[0])+(v[0]==='1'?' presentada, ':' presentadas, ')+mil(+v[1])+(v[1]==='1'?' aprobada':' aprobadas');}
+function pasa(r,sinS){return (sinS||!F.s||r.s===F.s)&&(!F.o||r.o===F.o)&&(!F.t||r.m.some(function(i){return TEMAS[i][0]===F.t;}))&&(!F.c||r.c.some(function(i){return COM[i]===F.c;}))&&(!F.a||r.f.slice(0,4)===F.a)&&(!F.v||r.v);}
+function pon(){var T=F.q?terminos(F.q):[],base=DATOS.filter(function(r){return pasa(r,true)&&coincide(r,T);}),n={};EST.forEach(function(k){n[k]=0;});base.forEach(function(r){n[r.s]++;});
+  res=F.s?base.filter(function(r){return r.s===F.s;}):base;var mx=Math.max(1,Math.max.apply(null,EST.map(function(k){return n[k];})));
+  $('fin').innerHTML=EST.map(function(k){return '<button type="button" class="'+k+'" data-s="'+k+'" aria-pressed="'+(F.s===k)+'"><span>'+k+'s</span><i><u style="width:'+(n[k]/mx*100)+'%;'+(n[k]?'':'display:none')+'"></u></i><b>'+mil(n[k])+'</b></button>';}).join('');
+  document.body.classList.toggle('busca',!!F.q);$('pan').hidden=!base.length;if(base.length)meses(res);
+  $('n').innerHTML='<b>'+mil(res.length)+(res.length===1?' iniciativa':' iniciativas')+'</b>'+(F.s?' con estatus '+F.s.toLowerCase():'')+(res.length>1?', las más recientes primero':'');
+  $('lista').innerHTML=res.length?res.slice(0,ver).map(function(r){return fila(r,T);}).join(''):'<div class="vac"><h2>Sin resultados</h2><p>Prueba con otra palabra o quita algún filtro.</p></div>';
+  $('ver').hidden=res.length<=ver;$('ver').textContent='Ver más (faltan '+mil(res.length-ver)+')';$('csv').disabled=!res.length;$('csv').textContent=innerWidth<768?'Exportar CSV':'Exportar CSV ('+mil(res.length)+')';
+  $('lim').hidden=!(F.q||F.s||F.o||F.t||F.c||F.a||F.v);
+  try{history.replaceState(null,'',location.pathname+dir());}catch(e){}
+  $('hoy').href=F.q&&!/^\d{4}-/.test(F.q)?'./?q='+encodeURIComponent(F.q):'./?vista=todas';$('hoy').textContent=F.q&&!/^\d{4}-/.test(F.q)?'Buscar «'+(F.q.length>24?F.q.slice(0,24)+'…':F.q)+'» en la actual':'Ir a la legislatura actual';}
+function llena(id,l){$(id).innerHTML='<option value="">'+(id==='fc'?'Todas':'Todos')+'</option>'+l.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>';}).join('');}
+function inicia(){prepara();var hayO={};DATOS.forEach(function(r){hayO[r.o]=1;});
+llena('fo',['MORENA','PAN','PRI','PVEM','PT','MC','PRD'].map(function(x){return [x,x];}).concat(Object.keys(ORI).filter(function(k){return hayO[k];}).map(function(k){return [k,ORI[k]];})));
+llena('ft',TEMAS.slice().sort(function(a,b){return a[1].localeCompare(b[1],'es');}));llena('fc',COM.map(function(t){return [t,t];}));lee();pon();abreUna();}
+var rel;$('q').addEventListener('input',function(){clearTimeout(rel);rel=setTimeout(function(){F.q=$('q').value.trim();ver=40;pon();},180);});
+[['fo','o'],['ft','t'],['fc','c'],['fa','a']].forEach(function(x){$(x[0]).addEventListener('change',function(){F[x[1]]=this.value;ver=40;pon();});});
+$('fv').addEventListener('change',function(){F.v=this.checked;ver=40;pon();});
+$('fin').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var s=b.dataset.s;F.s=F.s===s?'':s;ver=40;pon();$('fin').querySelector('[data-s='+s+']').focus();});
+$('ver').addEventListener('click',function(){var k=ver;ver+=40;pon();var e=$('lista').children[k];if(e)e.querySelector('summary').focus({preventScroll:true});});
+$('lim').addEventListener('click',function(){F={q:'',s:'',o:'',t:'',c:'',a:'',v:false};$('q').value='';['fo','ft','fc','fa'].forEach(function(i){$(i).value='';});$('fv').checked=false;ver=40;pon();$('q').focus();});
+$('csv').addEventListener('click',function(){var q=function(s){return '"'+String(s).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';};
+  var f=[['expediente','fecha','titulo','presento','partido_u_origen','comisiones','estatus','resumen_oficial','gaceta','cuadro_comparativo']].concat(res.map(function(r){return [r.k,r.f,r.t,r.a,ORI[r.o]||r.o,r.cm,r.s,r.r,liga(GAC,r.g),liga(CUA,r.u)];}));
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+f.map(function(l){return l.map(q).join(',');}).join('\r\n')],{type:'text/csv'}));a.download='rastromx_legislatura_2021_2024.csv';a.click();});
+var rz,an=innerWidth;addEventListener('resize',function(){if(innerWidth===an)return;an=innerWidth;clearTimeout(rz);rz=setTimeout(function(){meses(res);},150);});
+/* Lo buscado queda en la dirección, con los mismos nombres que en index.html */
+var URLS=[['q','q'],['partido','o'],['tema','t'],['estatus','s'],['comision','c'],['anio','a']];
+function dir(){var p=new URLSearchParams();URLS.forEach(function(x){if(F[x[1]])p.set(x[0],F[x[1]]);});if(F.v)p.set('parecida','1');var s=p.toString();return s?'?'+s:'';}
+function lee(){var p=new URLSearchParams(location.search);URLS.forEach(function(x){F[x[1]]=(p.get(x[0])||'').trim();});F.v=p.get('parecida')==='1';if(EST.indexOf(F.s)<0)F.s='';
+  $('q').value=F.q;[['fo','o'],['ft','t'],['fc','c'],['fa','a']].forEach(function(x){$(x[0]).value=F[x[1]];if($(x[0]).value!==F[x[1]]){$(x[0]).value='';F[x[1]]='';}});$('fv').checked=F.v;}
+function abreUna(){if(res.length===1&&/^\d{4}-/.test(F.q))$('lista').querySelector('details').open=true;}
+function copia(b,url){var t=b.textContent,ok=function(){b.textContent='Enlace copiado';setTimeout(function(){b.textContent=t;},1800);},mal=function(){window.prompt('Copia el enlace:',url);};
+  if(b.dataset.ya)return;b.dataset.ya=1;setTimeout(function(){delete b.dataset.ya;},1850);try{navigator.clipboard.writeText(url).then(ok,mal);}catch(e){mal();}}
+$('enl').addEventListener('click',function(){copia(this,location.href.split(/[?#]/)[0]+dir());});
+$('lista').addEventListener('click',function(e){var b=e.target.closest('[data-exp]');if(b)copia(b,location.href.split(/[?#]/)[0]+'?q='+encodeURIComponent(b.dataset.exp));});
+function trae(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();});}
+// Sin anterior_hoy.json el buscador sirve igual: solo falta el aviso de que hay una parecida
+Promise.all([trae('anterior.json'),trae('anterior_hoy.json').catch(function(){return null;})]).then(function(x){var d=x[0],v=x[1];
+  DATOS=d.i;COM=d.com;TEMAS=d.temas;GAC=d.gaceta;CUA=d.sitl;$('corte').textContent=fecha(d.consulta);
+  if(v)DATOS.forEach(function(r){if(v[r.k])r.v=v[r.k];});else $('fv').parentNode.hidden=true;
+  $('cuerpo').hidden=false;$('carga').hidden=true;inicia();
+}).catch(function(){$('carga').innerHTML='<h2>No se pudieron cargar los datos</h2><p>Revisa tu conexión y recarga la página.</p>';});
+</script></body></html>
+

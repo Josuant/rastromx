@@ -1,5 +1,6 @@
 """Pruebas con páginas reales del SITL (recortadas) y con fallas simuladas. No usan internet."""
 import copy
+import gzip
 import json
 import re
 import subprocess
@@ -1557,3 +1558,25 @@ def test_antecedentes_piden_misma_ley_y_mismo_asunto():
     dia = "Declarar el 3 de mayo de cada año como Día Nacional de "
     viejas.append(r("dia", "2022-01-01", S, dia + "la Seguridad Social", "Proyecto de decreto que declara el 3 de mayo Día Nacional, y reforma la "))
     assert antecedentes.buscar([r("x", "2025-01-01", S, dia + "la Seguridad Social", "Proyecto de decreto que declara el 3 de mayo Día Nacional, y reforma la ")], viejas, leyes) == {}
+
+
+def test_buscador_de_la_legislatura_anterior(tmp_path):
+    from recolector import almacen, anterior, archivo
+    r = {"clave": "1PO1/0001-1PO1-21", "titulo": "que reforma el artículo 87 de la Ley Federal del Trabajo", "autor": "Congreso del Estado de Chihuahua",
+         "origen": "Congresos Locales", "fecha": "2021-09-01", "comisiones": ["Trabajo", "Justicia"], "estatus": "Desechada", "sinopsis": None,
+         "gaceta_url": anterior.GACETA + "Gaceta/a.html#Iniciativa1", "pdf_url": None}
+    almacen._escribir(archivo.ruta(tmp_path), gzip.compress("".join(json.dumps(x) + "\n" for x in (r, {**r, "clave": "1PO1/0002-1PO1-21"})).encode()))
+    d = anterior.armar(tmp_path, str, str)
+    assert [x["k"] for x in d["i"]] == ["0002-1PO1-21", "0001-1PO1-21"]      # las más recientes primero
+    x = d["i"][0]
+    assert [d["com"][c] for c in x["c"]] == ["Trabajo", "Justicia"] and (x["o"], x["r"], x["g"], x["u"]) == ("Congreso Local", "", "~Gaceta/a.html#Iniciativa1", "")
+    hoy = [{"clave": c, "fecha": f, "estatus": "Pendiente"} for c, f in (("b", "2026-01-01"), ("a", "2025-01-01"), ("c", "2025-01-01"))]
+    previas = {"a": {"k": r["clave"], "m": 1}, "b": {"k": r["clave"]}}
+    assert anterior.en_la_actual(previas, hoy, lambda r: r["clave"]) == {"0001-1PO1-21": [["a", "2025-01-01", "Pendiente", 1], ["b", "2026-01-01", "Pendiente", 0]]}
+
+
+def test_los_dos_buscadores_buscan_igual():
+    uno, otro = ((Path(__file__).parent.parent / f).read_text(encoding="utf-8") for f in ("index.html", "anterior.html"))
+    for desde, hasta in (("var SIGLAS={", "DATOS.forEach(function(r){ r._td"), ("function singular(t){", "function coincide("), ("function norm(s)", "\n")):
+        i = uno.index(desde)
+        assert uno[i:uno.index(hasta, i)].strip() in otro

@@ -1,7 +1,7 @@
 """python -m recolector.archivo — baja las iniciativas de la legislatura anterior (LXV, 2021-2024). Se corre una sola vez.
 
-Esa legislatura ya terminó: no entra en la corrida diaria, en el buscador ni en ningún conteo. Solo sirve para decir en
-la ficha si ya se había propuesto algo parecido (antecedentes.py).
+Esa legislatura ya terminó: no entra en la corrida diaria, en el buscador principal ni en ningún conteo. Sirve para decir
+en la ficha si ya se había propuesto algo parecido (antecedentes.py) y para su propio buscador (anterior.py).
 """
 import argparse
 import gzip
@@ -15,6 +15,7 @@ from .red import Cliente
 
 BASE = "https://sitl.diputados.gob.mx/LXV_leg/"
 CONSULTA = BASE + "iniciativas_con_cclxv.php?filit={o}&pert=0&edot=T&comt=0"
+CONSULTADO = "2026-12-27"      # cuándo se bajó; se cambia si se vuelve a correr
 DESDE, HASTA = "2021-09-01", "2024-08-31"
 CAMPOS = ("clave", "titulo", "autor", "origen", "fecha", "comisiones", "estatus", "sinopsis", "gaceta_url", "pdf_url")
 

@@ -74,8 +74,9 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .g1 [aria-current]{color:var(--tinta);border-color:var(--tinta)}
 .g2{display:flex;gap:8px;padding-bottom:14px}
 .g2[hidden]{display:none}
-.g2 button{padding:7px 15px;border-radius:20px;font-size:15px;line-height:1.3;font-weight:600}
-.g2 button:hover{background:var(--anden)}
+.g2 a{color:var(--tinta2);white-space:nowrap;text-decoration:none}.g2 a:hover{color:var(--tinta)}
+.g2 button,.g2 a{padding:7px 15px;border-radius:20px;font-size:15px;line-height:1.3;font-weight:600}
+.g2 button:hover,.g2 a:hover{background:var(--anden)}
 .g2 [aria-current],.g2 [aria-current]:hover{background:var(--tinta);color:#fff}
 .v-cambios .f-est,.v-cambios .f-fec,.v-congeladora .f-est,.v-congeladora .f-fec{display:none}
 .vis{background:var(--anden);padding:20px 0 18px}
@@ -555,7 +556,7 @@ button.fbtnlink:hover{background:var(--tinta)}
   .g1{gap:8px;justify-content:space-between;padding-bottom:8px}
   .g1 button{min-height:44px;font-size:14.5px;flex:none}
   .g2{gap:2px;margin-right:-16px;padding-right:16px;padding-bottom:10px}
-  .g2 button{min-height:40px;padding:8px 10px;font-size:14.5px;flex:none}
+  .g2 button,.g2 a{min-height:40px;padding:8px 10px;font-size:14.5px;flex:none}
   .vis{padding:14px 0 16px}
   .vis h1{font-size:20px;flex:1}
   .vis-nota{font-size:14px}
@@ -680,7 +681,7 @@ button.fbtnlink:hover{background:var(--tinta)}
 .vd p>a,#fichaPanel a:not(.fbtnlink),#personas p>a{display:inline-block;padding:3px 0}
 .t-tit{padding:2px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:380px){.g1 button{font-size:13px}.g2 button{padding:8px;font-size:14px}}
+@media(max-width:380px){.g1 button{font-size:13px}.g2 button,.g2 a{padding:8px;font-size:14px}}
 /* ----- firma: el logo dentro de cada tarjeta y gráfica, para que salga en las capturas ----- */
 :root{--marca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23fff' stroke='%23111' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23111'/%3E%3C/svg%3E");--marca-clara:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23111' stroke='%23fff' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23fff'/%3E%3C/svg%3E")}
 .tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after{
@@ -793,6 +794,7 @@ a.brand{color:inherit;text-decoration:none}
     <button type="button" data-v="leyes">Leyes</button>
     <button type="button" data-v="cambios">Qué cambió</button>
     <button type="button" data-v="congeladora">Congeladora</button>
+    <a href="anterior.html" id="aAnterior">Legislatura anterior</a>
   </div>
   <div class="g2" id="g1" role="group" aria-label="Diputados" hidden>
     <button type="button" data-v="diputados">Tu diputado</button>
@@ -849,6 +851,7 @@ a.brand{color:inherit;text-decoration:none}
       <h1 id="emptyTit">Sin resultados</h1>
       <div class="hint" id="emptyHint">Ajusta la búsqueda o los filtros.</div>
       <button type="button" class="mas" id="limpiaVacio">Limpiar búsqueda y filtros</button>
+      <a class="mas" id="vacioAntes" style="display:block;width:fit-content" hidden></a>
     </div>
     <section class="sentido" id="sentido" aria-labelledby="sentidoTit" hidden></section>
     <table class="res" id="res">
@@ -1110,6 +1113,7 @@ function src(){
   var de=JSON.stringify([VISTA,SEMANA,MOV,ANT,MISMA,DF,LEY&&LEY.k,F]); if(de!==verDe){ verDe=de; VER=1; }
   var terms=F.q&&!esPaq()?terminos(F.q):[];
   document.getElementById('votos').hidden=VISTA!=='votaciones';
+  document.getElementById('vacioAntes').hidden=true;
   document.getElementById('personas').hidden=!PROPIAS[VISTA]||VISTA==='votaciones';
   if(PROPIAS[VISTA]){ LEY=null; lisT=[]; renderPan([],terms); PROPIAS[VISTA].ver(terms); renderActiveFilters(); guardaURL(false); return; }
   // Siempre se parte de la base completa: guardar aquí el resultado de la última
@@ -1265,6 +1269,7 @@ function renderRows(res,terms){
     emptyHint.textContent=mensaje || (activos.length
       ? ('Quita '+activos.join(', ')+': hay más resultados sin esos filtros.')
       : 'Ajusta la búsqueda o los filtros.');
+    var va=document.getElementById('vacioAntes'); va.hidden=!F.q||esPaq(); va.href='anterior.html?q='+encodeURIComponent(F.q); va.textContent='Buscar «'+F.q+'» en la legislatura anterior';
     setCsv(0,true);
     return;
   }
@@ -1880,6 +1885,8 @@ function ponVista(v){
 document.querySelectorAll('#vistas [data-g]').forEach(function(b){
   b.addEventListener('click',function(){ document.querySelector('#g'+b.dataset.g+' button').click(); });
 });
+// Lleva la búsqueda a la legislatura anterior
+document.getElementById('aAnterior').addEventListener('click',function(){ var q=document.getElementById('q').value.trim(); this.href='anterior.html'+(q&&!esPaq()?'?q='+encodeURIComponent(q):''); });
 document.querySelectorAll('#vistas [data-v]').forEach(function(b){
   b.addEventListener('click',function(){ var v=b.dataset.v; if(v===VISTA)return;
     // En estas se busca un nombre, no un tema: la búsqueda de una no sirve en la otra
