@@ -3,6 +3,8 @@
   python -m recolector.reporte borrador --tema salud --semana 2026-12-07
   python -m recolector.reporte pdf reportes/salud_2026-12-07.json
 
+Para grabar el guion está `voz.py`.
+
 El borrador reúne lo que pasó, con enlaces y extractos oficiales, y deja en blanco lo que decide una persona: qué
 destacar y cómo contarlo. El PDF toma esos textos; nombres, votos, conteos y enlaces salen siempre de los datos.
 `reportes/` no se sube al repositorio: son trabajos para clientes.
@@ -30,7 +32,7 @@ from .texto import llano
 AQUI = Path(__file__).resolve().parent
 RASTRO = "https://rastromx.com/"
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
-TOPE_DESTACADAS, FALTA = 10, "[POR ESCRIBIR]"
+TOPE_DESTACADAS, FALTA = 11, "[POR ESCRIBIR]"
 # color, texto encima, color sobre negro, siglas, nombre: los mismos de index.html (LINEAS)
 LINEAS = {
     "PT": ("#f5c400", "#111", "#f5c400", "PT", "PT"), "MORENA": ("#8c1d40", "#fff", "#d1547c", "M", "Morena"),
@@ -59,6 +61,10 @@ def clave(f):
 def dia(s, anio=False):
     d = date.fromisoformat(s)
     return f"{d.day} de {MESES[d.month - 1]}" + (f" de {d.year}" if anio else "")
+
+
+def dia_corto(s):
+    return f"{int(s[8:])} {MESES[int(s[5:7]) - 1][:3]} {s[:4]}"
 
 
 def rango(ini, fin):
@@ -107,6 +113,16 @@ class Datos:
     def en_semana(self, f):
         return bool(f) and self.ini <= f <= self.fin
 
+    def gaceta(self, f):
+        """Cuándo salió en la Gaceta; "" si no hay enlace. La fecha del SITL es la del registro, a veces meses después."""
+        m = re.search(r"/(\d{4})(\d\d)(\d\d)-", f.get("ga") or "")
+        return "-".join(m.groups()) if m else ""
+
+    def antes(self):
+        """Cuántas de las registradas en la semana ya habían salido en la Gaceta, y desde cuándo."""
+        x = [g for g in map(self.gaceta, self.nuevas) if g and g < self.ini]
+        return len(x), min(x, default="")
+
     def autor(self, f):
         return nombre_natural(f["a"], self.propios)
 
@@ -144,7 +160,7 @@ def borrador(d):
             "votaciones": [{"id": x["id"], "fecha": x["f"], "etapa": x["e"], "asunto": x["a"], "total": x["t"], "enlace": f"{RASTRO}v/{x['id']}.html"} for x in d.votadas],
             "minutas": [{"titulo": m["t"], "estado": m["s"], "pasos": m["p"]} for m in d.minutas],
             "resueltas": [{"clave": clave(f), "estado": f["s"], "fecha": f["sf"], "titulo": f["td"]} for f in d.resueltas],
-            "nuevas": [{"clave": clave(f), "fecha": f["f"], "autor": d.autor(f), "grupo": origen(f), "titulo": f["td"], "comision": f["c"],
+            "nuevas": [{"clave": clave(f), "fecha": f["f"], "gaceta": d.gaceta(f), "autor": d.autor(f), "grupo": origen(f), "titulo": f["td"], "comision": f["c"],
                         "enlace": f"{RASTRO}i/{clave(f)}.html", "extracto": extracto(d, f)} for f in d.nuevas]}}
 
 
@@ -328,7 +344,7 @@ def pictograma(n, k, icono="hoja"):
     e = min(1.12, w / 60 * .84)
     alto = 40 * e + 15
     s = "".join(f'<g transform="translate({i % col * w:.1f} {i // col * alto:.1f}) scale({e:.3f})">{ICONOS[icono].replace("C", "#ff6bb5" if i < k else "#7d7d78")}</g>' for i in range(n))
-    return f'<svg class="picto" viewBox="0 0 720 {-(-n // col) * alto:.0f}" role="img" aria-label="{n} iniciativas nuevas; {k} destacadas">{s}</svg>'
+    return f'<svg class="picto" viewBox="0 0 720 {-(-n // col) * alto:.0f}" role="img" aria-label="{n} iniciativas registradas; {k} destacadas">{s}</svg>'
 
 
 def calendario(g):
@@ -378,8 +394,8 @@ def html(e, d):
         figura = (f'<figure>{hemiciclo(v)}<figcaption>Cada punto es una diputación: <b>lleno</b>, a favor; <b>contorno</b>, en contra; <b>chico</b>, no votó o se abstuvo. '
                   f'No es el orden de las curules. <a href="{RASTRO}v/{v["id"]}.html">Votación del {dia(v["f"])}</a></figcaption>{firma(True)}</figure>')
     else:
-        figura = (f'<div class="enorme"><b>{n}</b><span>{"iniciativa nueva" if n == 1 else "iniciativas nuevas"} de {esc(d.nombre_tema.lower())} en la semana</span></div>'
-                  f'<figure>{pictograma(n, len(e["destacadas"]), e.get("icono", "hoja"))}<figcaption>Cada figura es una iniciativa nueva. En <b>rosa</b>, las que se explican en la página 3.</figcaption>{firma(True)}</figure>')
+        figura = (f'<div class="enorme"><b>{n}</b><span>{"iniciativa" if n == 1 else "iniciativas"} de {esc(d.nombre_tema.lower())} {"registrada" if n == 1 else "registradas"} en la semana</span></div>'
+                  f'<figure>{pictograma(n, len(e["destacadas"]), e.get("icono", "hoja"))}<figcaption>Cada figura es una iniciativa. En <b>rosa</b>, las que se explican en la página 3.</figcaption>{firma(True)}</figure>')
     rec = f'<section class="rec"><h2>El recorrido</h2>{recorrido(e["recorrido"])}</section>' if e["recorrido"] else ""
     claves = "".join(f'<li><h3>{esc(c["titulo"])}</h3><p>{esc(c["texto"])}</p></li>' for c in e["claves"])
     uno = (f'<section class="pag una"><div class="noche">{cab}{meta}{figura}</div>{rec}'
@@ -390,17 +406,19 @@ def html(e, d):
     # Un dictamen puede juntar decenas de iniciativas: «aprobada» no quiere decir que se aceptó lo que pedía
     if estados["Aprobada"]:
         como += " «Aprobada» es que la Cámara votó un dictamen que la tomó en cuenta."
+    m, desde = d.antes()
+    previas = "" if not m else f" {m} ya habían salido en la Gaceta, desde el {dia(desde)}." if m > 1 else f" Una ya había salido en la Gaceta, el {dia(desde)}." if n > 1 else f" Ya había salido en la Gaceta, el {dia(desde)}."
     ant = [c for _, c in d.semanas[:-1]]
     med = sorted(ant)[len(ant) // 2]
-    frente = f"La semana con más iniciativas del tema en tres meses." if n > max(ant) else f"En las 11 semanas anteriores, lo típico fueron {med}."
+    frente = f"La semana con más registros del tema en tres meses." if n > max(ant) else f"En las 11 semanas anteriores, lo típico fueron {med}."
     res = Counter(f["s"] for f in d.resueltas)
     r = sum(res.values())
     como += (f" Además, {'se resolvió una' if r == 1 else f'se resolvieron {r}'} del tema: " + lista(f"{m} {s.lower()}{'s' if m > 1 else ''}" for s, m in res.most_common()) + "." if r else
              " Ninguna del tema se resolvió esta semana.")
     cuentas = cuenta_asuntos(d, e)
     asuntos = (f'<figure class="asu"><h3>De qué hablan</h3><p>Cuántas mencionan cada asunto en su título. Una iniciativa puede contar en varios.</p>{burbujas(cuentas)}{firma()}</figure>' if len(cuentas) > 1 else "")
-    dos = (f'<section class="pag"><h2 class="gran"><b>{n}</b> {"iniciativa nueva" if n == 1 else "iniciativas nuevas"}</h2>'
-           f'<p class="baj">Cada línea es un partido y cada estación, una iniciativa. Las que llevan número se explican en la página siguiente. {como}</p>'
+    dos = (f'<section class="pag"><h2 class="gran"><b>{n}</b> {"iniciativa registrada" if n == 1 else "iniciativas registradas"}</h2>'
+           f'<p class="baj">Cada línea es un partido y cada estación, una iniciativa. Las numeradas se explican en la página siguiente. {como}{previas}</p>'
            f'<figure class="anden">{mapa(d, e)}{firma()}</figure>'
            f'<div class="par"><figure><h3>Semana por semana</h3><p>{frente}</p>{tendencia(d)}{firma()}</figure>'
            f'<figure><h3>A qué comisión van</h3><p>Ahí se decide si avanzan.</p><ul class="barras">{comisiones(d)}</ul>{firma()}</figure></div>{asuntos}{calendario(e["calendario"]) if e.get("calendario") else ""}'
@@ -410,13 +428,14 @@ def html(e, d):
     for i, x in enumerate(e["destacadas"], 1):
         f = d.por_clave[x["clave"]]
         L = linea(origen(f))
+        salio = f'<time>Gaceta: {dia_corto(d.gaceta(f))}</time>' if d.gaceta(f) else ""
         toca = "".join(f'<td>{"<i></i>" if j in x["toca"] else ""}</td>' for j in range(len(e["sectores"])))
         filas += (f'<tr><th scope="row"><em>{i}</em></th><td class="que"><h3><a href="{RASTRO}i/{x["clave"]}.html">{esc(x["titulo"])}</a></h3><p>{esc(x["propone"])}</p></td>'
-                  f'<td class="quien"><small><i style="background:{L[0]};color:{L[1]}">{L[3]}</i><span>{esc(d.autor(f))}</span></small></td>{toca}</tr>')
+                  f'<td class="quien"><small><i style="background:{L[0]};color:{L[1]}">{L[3]}</i><span>{esc(d.autor(f))}{salio}</span></small></td>{toca}</tr>')
     cabeza = "".join(f"<th scope=\"col\">{esc(s)}</th>" for s in e["sectores"])
     k = len(e["destacadas"])
     tres = (f'<section class="pag"><h2 class="gran"><b>{k}</b> para seguir de cerca</h2><p class="baj">El punto rosa marca a quién le toca cada una. Cada título abre su ficha, con el enlace al documento oficial.</p>'
-            f'<table class="diez" style="height:{min(825, 100 * k)}px"><thead><tr><td></td><td></td><th scope="col" class="quien">Quién la presentó</th>{cabeza}</tr></thead><tbody>{filas}</tbody></table>{pie(3)}</section>')
+            f'<table class="diez{" once" if k > 10 else ""}" style="height:{min(825, 100 * k)}px"><thead><tr><td></td><td></td><th scope="col" class="quien">Quién la presentó</th>{cabeza}</tr></thead><tbody>{filas}</tbody></table>{pie(3)}</section>')
 
     vig = "".join(f'<li><time>{esc(x["cuando"])}</time><div><h3>{esc(x["que"])}</h3><p>{esc(x["texto"])}</p></div></li>' for x in e["vigilar"])
     pres, cuantas = d.presidencias(), Counter(d.por_clave[x["clave"]]["c"] for x in e["destacadas"])
@@ -438,7 +457,7 @@ def html(e, d):
               f'<ul class="dec">{decide}</ul>'
               f'<figure class="bal"><h3>{total:,} iniciativas de {esc(d.nombre_tema.lower())} en la legislatura: {est["Aprobada"]:,} aprobadas</h3>{tira}{firma()}</figure>'
               f'<div class="fu"><h2>De dónde sale esto</h2><ul>{fu}<li>Iniciativas, votos y comisiones: Cámara de Diputados (SITL y Gaceta Parlamentaria), consultados el {corte} por <a href="{RASTRO}">RastroMX</a>.</li>'
-              f'<li>La clasificación por tema es de RastroMX, no oficial. <a href="{RASTRO}metodologia.html">Cómo se hace</a>. Solo cubre la Cámara de Diputados.</li>'
+              f'<li>La semana es la del registro en el SITL, que puede ser posterior a la Gaceta. La clasificación por tema es de RastroMX, no oficial. <a href="{RASTRO}metodologia.html">Cómo se hace</a>. Solo cubre la Cámara de Diputados.</li>'
               f'<li>Que una iniciativa cuente como aprobada no asegura que la ley recoja lo que pedía.</li>'
               f'<li>Los resúmenes orientan; no sustituyen la lectura del documento ni una asesoría legal.</li></ul></div>{pie(4)}</section>')
     css = (AQUI / "reporte.css").read_text(encoding="utf-8").replace("FUENTES", (d.sitio / "fuentes").resolve().as_uri())
@@ -455,21 +474,22 @@ document.body.setAttribute('data-mal',mal.join(',')||'no');});</script>"""
 
 def guion(e, d):
     """Para leer en voz alta en unos dos minutos."""
-    v, n = d.votos.get(e.get("votacion")), len(d.nuevas)
+    v, n, m = d.votos.get(e.get("votacion")), len(d.nuevas), d.antes()[0]
     r = [f"Rastro eme equis. Reporte semanal de {d.nombre_tema.lower()}, {'del ' + rango(d.ini, d.fin)}.", "Lo más importante. " + e["titular"].rstrip(".") + ". " + e["entrada"]]
     if v:
         def grupos(i):
             # con quién estuvo la mayoría de quienes votaron en cada grupo
             return [HABLADO.get(g, g) for g in sorted(v["g"], key=lambda g: -v["g"][g][5]) if v["g"][g][5] > 1 and v["g"][g][i] > v["g"][g][1 - i]]
-        r.append(f"El {dia(v['f'])} hubo {v['t'][0]} votos a favor y {v['t'][1]} en contra."
+        r.append(f"El {dia(v['f'])} hubo {v['t'][0]} votos a favor y {v['t'][1] or 'ninguno'} en contra."
                  + "".join(f" {t} {lista(g)}." for t, g in (("A favor votó la mayoría de", grupos(0)), ("En contra, la de", grupos(1))) if g).replace(" de el ", " del "))
     r += [c["titulo"].rstrip(".") + ". " + c["texto"] for c in e["claves"]]
-    r.append(f"En la semana se {'presentó una iniciativa' if n == 1 else f'presentaron {n} iniciativas'} de {d.nombre_tema.lower()}. " + ("Estas conviene seguirlas." if len(e["destacadas"]) > 1 else "Conviene seguirla."))
+    r.append(f"En la semana, la Cámara registró {'una iniciativa' if n == 1 else f'{n} iniciativas'} de {d.nombre_tema.lower()}. "
+             + (f"{'Una ya había' if m == 1 else f'{m} ya habían'} salido antes en la Gaceta. " if m and n > 1 else "") + ("Estas conviene seguirlas." if len(e["destacadas"]) > 1 else "Conviene seguirla."))
     for i, x in enumerate(e["destacadas"][:3]):
         f = d.por_clave[x["clave"]]
         r.append(f"{('Primera', 'Segunda', 'Tercera')[i]}. {x['titulo'].rstrip('.')}. {x['propone'].rstrip('.')}. La presentó {d.autor(f)}, de {HABLADO.get(origen(f), origen(f))}.".replace(" de el ", " del "))
     r += [f"Qué vigilar. {e['vigilar'][0]['que'].rstrip('.')}. {e['vigilar'][0]['texto']}"] if e["vigilar"] else []
-    r.append("Los enlaces a cada documento están en el reporte escrito. Esta voz es generada por computadora.")
+    r.append("Los enlaces a cada documento están en el reporte escrito. Las voces son generadas por computadora.")
     return "\n".join(r) + "\n"
 
 
@@ -492,13 +512,6 @@ def a_pdf(texto, salida, paginas=4):
         raise SystemExit(f"el PDF salió de {hubo} páginas y deben ser {paginas}")
 
 
-def a_audio(texto, voz, salida):
-    """Con Piper (pip install piper-tts), que corre en la propia máquina: el guion no sale de ella."""
-    with tempfile.TemporaryDirectory() as t:
-        subprocess.run([sys.executable, "-m", "piper", "-m", str(voz), "--sentence-silence", "0.45", "-f", f"{t}/a.wav"], input=texto, text=True, check=True, capture_output=True)
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{t}/a.wav", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-b:a", "96k", str(salida)], check=True)
-
-
 def main(argv=None):
     p = argparse.ArgumentParser(prog="recolector.reporte")
     p.add_argument("--sitio", default=".", type=Path)
@@ -509,7 +522,6 @@ def main(argv=None):
     b.add_argument("--salida", type=Path)
     q = s.add_parser("pdf")
     q.add_argument("edicion", type=Path)
-    q.add_argument("--voz", type=Path, help="modelo de Piper (.onnx); si se da, también graba el guion")
     a = p.parse_args(argv)
     if a.orden == "borrador":
         d = Datos(a.sitio, a.tema, a.semana)
@@ -528,8 +540,6 @@ def main(argv=None):
         return 1
     a.edicion.with_suffix(".guion.txt").write_text(guion(e, d), encoding="utf-8")
     a_pdf(html(e, d), a.edicion.with_suffix(".pdf").resolve())
-    if a.voz:
-        a_audio(guion(e, d), a.voz, a.edicion.with_suffix(".mp3"))
     print(f"Listos {a.edicion.with_suffix('.pdf')} y {a.edicion.with_suffix('.guion.txt')}")
     return 0
 

@@ -173,7 +173,8 @@ Actions to create and approve pull requests*.
 
 1. `python -m recolector.reporte borrador --tema salud --semana 2026-12-07` (el lunes) escribe `reportes/salud_2026-12-07.json`. En `_para_escribir` vienen las iniciativas nuevas con su enlace y el inicio de lo que proponen, las votaciones, las minutas y lo resuelto.
 2. Una persona llena los `[POR ESCRIBIR]`: titular, qué destacar (hasta 10), a qué sectores les toca, asuntos que contar y qué vigilar. El programa no redacta ni elige.
-3. `python -m recolector.reporte pdf reportes/salud_2026-12-07.json` imprime el PDF y el guion. Con `--voz modelo.onnx` también graba el audio con [Piper](https://github.com/OHF-Voice/piper1-gpl), en la propia máquina (pide `piper-tts` y `ffmpeg`).
+3. `python -m recolector.reporte pdf reportes/salud_2026-12-07.json` imprime el PDF y el guion. La semana es la del registro en el SITL; si una iniciativa ya había salido en la Gaceta, el reporte lo dice.
+4. `python -m recolector.voz reportes/salud_2026-12-07.guion.txt reportes/salud_2026-12-07.mp3 --modelo carpeta/VoxCPM2` graba el guion con dos voces que se turnan, en la propia máquina, con [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (pide `voxcpm`, `soundfile` y `ffmpeg`). Las voces de `voces/` son inventadas. Si la salida es una carpeta, deja un `.wav` por renglón, que es lo que usa `redes.js`.
 
 Votos, conteos, nombres, presidencias y enlaces salen siempre de los datos publicados. No se imprime si queda algo sin escribir, si una destacada no es de ese tema y semana, o si un texto no cabe. `reportes/` está en `.gitignore`: el repositorio es público y esos trabajos no.
 

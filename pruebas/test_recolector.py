@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, avisos, clientes, comparar, cruces, enlaces, propuesta, publicar, repetidas, reporte
+from recolector import almacen, avisos, clientes, comparar, cruces, enlaces, propuesta, publicar, repetidas, reporte, voz
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -1208,6 +1208,25 @@ def test_reporte_dibuja_cada_dato(tmp_path):
     assert "3 votos a favor y 2 en contra. A favor votó la mayoría del Partido del Trabajo. En contra, la del PAN." in g
     d.por_clave["B"].update(p="", **{"or": "Senadores"})
     assert "Vargas del Villar, del Senado." in reporte.guion(e, d).replace("Vargas del Villar Enrique", "Vargas del Villar")
+
+
+def test_reporte_dice_si_salio_antes_en_la_gaceta(tmp_path):
+    d, e = sitio_reporte(tmp_path)
+    (tmp_path / "fuentes").mkdir()
+    assert d.antes() == (0, "") and "Gaceta: " not in reporte.html(e, d) and "salido antes" not in reporte.guion(e, d)
+    d.por_clave["B"]["ga"] = "https://gaceta.diputados.gob.mx/PDF/66/2026/sep/20260922-II-1-3.pdf#page=2"
+    d.por_clave["A"]["ga"] = "https://gaceta.diputados.gob.mx/Gaceta/66/2026/dic/20261208-II-1.html#Iniciativa7"
+    x = reporte.html(e, d)
+    assert d.antes() == (1, "2026-09-22") and "Gaceta: 22 sep 2026" in x and "Una ya había salido en la Gaceta, el 22 de septiembre." in x
+    assert "la Cámara registró 2 iniciativas de salud. Una ya había salido antes en la Gaceta." in reporte.guion(e, d)
+
+
+def test_voz_dice_las_cifras():
+    for t, r in {"hubo 318 votos a favor y 21 en contra": "hubo trescientos dieciocho votos a favor y veintiuno en contra", "201 iniciativas": "doscientas una iniciativas",
+                 "de 250 a 5,000 UMA": "de doscientos cincuenta a cinco mil umas", "$1.38 por litro": "un peso con treinta y ocho centavos por litro",
+                 "de 0% a 100%": "de cero por ciento a cien por ciento", "31 días de 2026": "treinta y un días de dos mil veintiséis", "el 1 de enero": "el primero de enero"}.items():
+        assert voz.hablado(t) == r
+    assert all(v.exists() for v in voz.VOCES)
 
 
 def test_reporte_fechas():
