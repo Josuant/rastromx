@@ -1,0 +1,18 @@
+/* Páginas ligeras de cada enlace (i/, v/, d/, e/, l/, m/) y el índice */
+@font-face{font-family:"Hanken Grotesk";src:url(fuentes/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Montserrat Alternates";src:url(fuentes/montserrat-alternates-700.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;color:#111;background:#fff;font:17px/1.5 "Hanken Grotesk",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:824px;margin:0 auto;padding:0 32px}
+header{padding-top:18px}header a{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#111;text-decoration:none;font:700 21px/1 "Montserrat Alternates",sans-serif}
+h1,h2{font-family:"Montserrat Alternates","Hanken Grotesk",sans-serif;font-weight:700;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:27px;margin:22px 0 20px}h2{font-size:21px;margin:34px 0 10px}
+a{color:#111;text-underline-offset:3px}a:focus-visible{outline:3px solid #111;outline-offset:3px}
+dl{margin:0;border-top:3px solid #111}dl div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 16px;padding:11px 0;border-bottom:1px solid #d5d5d0}
+dt{color:#565652}dd{margin:0;font-weight:600;overflow-wrap:anywhere}dd a+a{margin-left:16px}
+ul{list-style:none;margin:0;padding:0;border-top:3px solid #111}li{border-bottom:1px solid #d5d5d0;padding:10px 0}li a{font-weight:600;overflow-wrap:anywhere}li span{display:block;color:#565652;font-size:15px}
+table{width:100%;border-collapse:collapse;border-top:3px solid #111}th,td{padding:9px 6px;border-bottom:1px solid #d5d5d0;text-align:right;font-weight:600}th:first-child{text-align:left;padding-left:0}thead th{color:#565652;font-size:15px;font-weight:500;vertical-align:bottom}
+.b{display:inline-flex;align-items:center;min-height:50px;margin-top:22px;padding:6px 24px;border:3px solid #111;border-radius:25px;background:#111;color:#fff;font-weight:700;text-decoration:none}.b:hover{background:#fff;color:#111}
+.f{color:#565652;font-size:15px}
+footer{display:flex;flex-wrap:wrap;gap:4px 24px;padding-top:24px;padding-bottom:40px}footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:767px){header,main,footer{padding-left:16px;padding-right:16px}h1{font-size:23px}dl div{grid-template-columns:minmax(0,1fr)}thead th{font-size:13px}th,td{padding:9px 4px}}

@@ -600,18 +600,23 @@ def test_movimientos_publicados(tmp_path):
 def test_pagina_de_enlace_no_deja_pasar_codigo():
     p = publicar.pagina_enlace('Ley "A" <script>x</script>', "B & C", "?ficha=a%2Fb")
     assert "<script>x" not in p and "&quot;A&quot;" in p and "B &amp; C" in p
-    assert p.count("<script>") == 1 and 'location.replace("../?ficha=a%2Fb")' in p
+    assert p.count("<script>") == 1 and 'location.hash==="#abrir"&&location.replace("../?ficha=a%2Fb&de=enlace-compartido")' in p
 
 
 def test_enlaces_de_claves_viejas_siguen_sirviendo(tmp_path):
     almacen.guardar(tmp_path / "diputados.jsonl", [{"clave": "7", "nombre": "Paz Sol Ana Luz", "correo": "ana.paz@x", "entidad": "Jalisco"}])
-    almacen.guardar(tmp_path / "leyes.jsonl", [{"clave": "lgs", "nombre": "Ley General de Salud"}])
+    almacen.guardar(tmp_path / "leyes.jsonl", [{"clave": "lgs", "nombre": "Ley General de Salud", "publicada": "1984-02-07", "ultima_reforma": "", "ultima_texto": "",
+                                                 "nota": "", "vigente": True, "reformas_url": "", "pdf_url": ""}])
     filas = [{"k": "1PO1/0157-1PO1-24~96b086", "kp": ["SP-abc"], "n": "", "t": "Título", "a": "Paz Ana", "p": "MC", "f": "2024-10-02"}]
     votos = {"v": [{"id": "9", "a": "Decreto", "f": "2024-10-03", "t": [3, 1, 1, 1, 2, 8]}]}
     r = publicar.armar_enlaces(tmp_path, filas, votos, [{"id": "7", "n": "Paz Sol Ana Luz"}])
-    assert set(r) == {"i/1PO1_0157-1PO1-24~96b086.html", "i/SP-abc.html", "v/9.html", "d/7.html", "e/jalisco.html", "l/lgs.html"}
+    assert set(r) == {"i/1PO1_0157-1PO1-24~96b086.html", "i/SP-abc.html", "v/9.html", "d/7.html", "e/jalisco.html", "l/lgs.html",
+                      "indice.html", "sitemap.xml", *(f"mapas/{g}.xml" for g in ("paginas", "iniciativas", "votaciones", "diputaciones", "estados", "leyes", "minutas"))}
     assert r["i/SP-abc.html"] == r["i/1PO1_0157-1PO1-24~96b086.html"] and "02/10/2024" in r["i/SP-abc.html"]
     assert "3 a favor, 1 en contra, 1 abstención y 3 sin votar" in r["v/9.html"] and "Ana Luz Paz Sol" in r["d/7.html"]
+    # La clave vieja abre, pero solo la vigente va en el mapa y se declara como la buena
+    assert "SP-abc" not in r["mapas/iniciativas.xml"] and "/i/1PO1_0157-1PO1-24~96b086.html</loc><lastmod>2024-10-02<" in r["mapas/iniciativas.xml"]
+    assert 'rel="canonical" href="https://rastromx.com/i/1PO1_0157-1PO1-24~96b086.html"' in r["i/SP-abc.html"]
 
 
 def test_cada_estado_tiene_enlace_e_imagen(tmp_path):

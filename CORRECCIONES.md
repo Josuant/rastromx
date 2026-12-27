@@ -310,3 +310,10 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - **Ficha de cada diputación**: cómo votó en ellas; primero, cuando votó distinto a su grupo o no votó. Si no estaba en funciones, se dice y no cuenta como falta.
 - La regla está en `recolector/divididas.py` y en Metodología. Se aplica sola en cada actualización; `votaciones.js` solo gana el campo `k` en esas votaciones.
 - No cambian los datos, conteos, filtros ni orden que ya había.
+
+## 34. Mapa para buscadores (27/12/2026)
+
+- Google lee hasta 2 MB de cada archivo y la lista de iniciativas pesa casi 9: no alcanzaba a ver ninguna. No existía tampoco un mapa del sitio.
+- **Páginas de cada enlace** (`i/`, `v/`, `d/`, `e/`, `l/`, `m/`): ahora muestran los datos principales y un botón a la ficha completa. Antes solo pasaban de largo. Los botones de compartir agregan `#abrir` y siguen llevando directo al sitio.
+- **`sitemap.xml`** y `mapas/`, `robots.txt` e **`indice.html`**. Se generan en cada actualización; la fecha de cada página es la del último cambio oficial, no la de consulta.
+- No cambian los datos, conteos, filtros ni orden.
