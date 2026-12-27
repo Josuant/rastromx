@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, avisos, comparar, cruces, enlaces, propuesta, publicar, repetidas, reporte
+from recolector import almacen, avisos, clientes, comparar, cruces, enlaces, propuesta, publicar, repetidas, reporte
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -1186,3 +1186,70 @@ def test_reporte_dibuja_cada_dato(tmp_path):
 def test_reporte_fechas():
     assert reporte.rango("2026-12-07", "2026-12-13") == "7 al 13 de diciembre de 2026"
     assert reporte.rango("2026-12-28", "2027-01-03") == "28 de diciembre de 2026 al 3 de enero de 2027"
+
+
+# --- Avisos para clientes -------------------------------------------------------------
+def sitio_clientes(ruta, corte="2026-12-11", b="Pendiente", dof="", kp=None):
+    def f(k, s, sf, m):
+        return {"k": k, "n": "", "td": f"Reforma <{k}>", "t": "Reforma la Ley General de Salud", "a": "Pérez Luna Ana", "p": "PT", "or": "", "c": "", "s": s, "sf": sf, "f": "2026-10-01", "m": m, "ga": ""}
+    filas = [f("A", "Aprobada", "2026-12-10", ["salud"]), {**f("NUEVA" if kp else "B", b, "2026-12-11" if b != "Pendiente" else "", ["salud"]), **({"kp": kp} if kp else {})}, f("C", "Desechada", "2025-02-01", ["agua"])]
+    v = [{"id": i, "f": "2026-12-10", "a": "Decreto de cáncer", "e": e, "d": 0, "t": [3, 2, 1, 0, 1, 7], "g": {}} for i, e in (("9", "En lo general"), ("10", "En lo particular"))]
+    escribe = lambda n, t: (ruta / n).write_text(t, encoding="utf-8")
+    escribe("datos.js", f'window.DATOS_INFO={{"corte":"{corte}"}};\nwindow.NOMBRES={{}};\nwindow.DATOS=' + json.dumps(filas) + ";")
+    escribe("votaciones.js", "window.VOTACIONES=" + json.dumps({"v": v, "d": [{"t": "Decreto de cáncer", "s": "Aprobado", "f": "2026-12-10", "sf": "", "df": dof, "du": "https://dof", "g": "g1", "i": ["A"]}]}) + ";")
+    escribe("minutas.json", "[]")
+    escribe("leyes.json", json.dumps([{"k": "lgs", "n": "Ley General de Salud", "p": "1984-02-07", "i": ["A"]}]))
+    return clientes.Datos(ruta)
+
+
+def lista_cliente(ruta, **c):
+    (ruta / "clientes").mkdir(exist_ok=True)
+    (ruta / "clientes" / "x.json").write_text(json.dumps({"cliente": "Equis", "temas": [], "leyes": [], "iniciativas": [], **c}), encoding="utf-8")
+    return ruta / "clientes"
+
+
+def mensajes(c):
+    return sorted(r.name for r in (c / "mensajes").glob("*.txt")) if (c / "mensajes").exists() else []
+
+
+def test_clientes_avisa_una_vez_y_solo_lo_nuevo(tmp_path):
+    c = lista_cliente(tmp_path, temas=["salud"])
+    d = sitio_clientes(tmp_path)
+    assert "primera revisión" in clientes.revisar(d, c)[0][0] and mensajes(c) == []           # lo que ya había no se avisa
+    assert clientes.revisar(d, c) == (["x: sin novedades."], 0)
+    d = sitio_clientes(tmp_path, "2026-12-12", "Desechada", "2026-12-12")
+    assert clientes.revisar(d, c)[0][0].startswith("x: 1 publicación en el Diario Oficial y 1 iniciativa desechada de su lista.")
+    t = (c / "mensajes" / "x_2026-12-12.txt").read_text(encoding="utf-8")
+    assert "Reforma <B>" in t and "Ana Pérez Luna" not in t.split("DESECHADAS")[0] and "<A>" not in t
+    assert clientes.revisar(d, c)[0] == ["x: sin novedades."] and len(mensajes(c)) == 1
+    # recibió expediente y cambió de clave: es el mismo aviso
+    assert clientes.revisar(sitio_clientes(tmp_path, "2026-12-13", "Desechada", "2026-12-12", kp=["B"]), c)[0] == ["x: sin novedades."]
+
+
+def test_clientes_agregar_a_la_lista_no_trae_lo_viejo(tmp_path):
+    c = lista_cliente(tmp_path, iniciativas=["B"])
+    clientes.revisar(sitio_clientes(tmp_path), c)
+    lista_cliente(tmp_path, iniciativas=["B"], temas=["agua", "salud"])
+    dicho, mal = clientes.revisar(sitio_clientes(tmp_path, b="Retirada"), c)
+    assert "se agregaron 2" in dicho[0] and "1 iniciativa retirada de su lista" in dicho[1] and not mal
+
+
+def test_clientes_junta_las_votaciones_del_mismo_asunto(tmp_path):
+    c = lista_cliente(tmp_path, leyes=["lgs"])
+    d = sitio_clientes(tmp_path)
+    assert "1 asunto votado y 1 iniciativa aprobada" in clientes.revisar(d, c, "2026-12-01")[0][0]
+    clientes.revisar(d, c, "2026-12-01")
+    assert mensajes(c) == ["x_ensayo_2026-12-11-2.txt", "x_ensayo_2026-12-11.txt"] and not (c / "x.vistos.json").exists()      # un ensayo no toca la memoria
+    h = (c / "mensajes" / "x_ensayo_2026-12-11.html").read_text(encoding="utf-8")
+    assert h.count("3 a favor, 2 en contra, 1 abstención y 1 sin votar") == 2 and h.count("Decreto de cáncer") == 1
+    assert "Con este dictamen se resolvió una iniciativa" in h and "Reforma &lt;A&gt;" in h and "<A>" not in h
+
+
+def test_clientes_un_error_no_pasa_en_silencio(tmp_path):
+    c = lista_cliente(tmp_path, leyes=["lgz"])
+    (c / "b.json").write_text(json.dumps({"cliente": "B", "temas": ["salud"]}), encoding="utf-8")
+    dicho, mal = clientes.revisar(sitio_clientes(tmp_path), c)
+    assert mal == 1 and "b: primera revisión" in dicho[0] and "NO SE REVISÓ: no existe «lgz» en leyes; ¿lgs?" in dicho[1]
+    (c / "b.vistos.json").write_text("{", encoding="utf-8")
+    assert "b: NO SE REVISÓ" in clientes.revisar(sitio_clientes(tmp_path), c)[0][0] and mensajes(c) == []
+    assert "clientes/" in Path(".gitignore").read_text(encoding="utf-8").splitlines()         # las listas nunca van al repositorio

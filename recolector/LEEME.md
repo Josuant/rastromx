@@ -167,6 +167,19 @@ Actions to create and approve pull requests*.
 
 Votos, conteos, nombres, presidencias y enlaces salen siempre de los datos publicados. No se imprime si queda algo sin escribir, si una destacada no es de ese tema y semana, o si un texto no cabe. `reportes/` está en `.gitignore`: el repositorio es público y esos trabajos no.
 
+## Avisos para clientes
+
+`clientes.py` revisa la lista de cada cliente (hasta 20 temas, leyes o iniciativas) y deja escrito el mensaje de lo que se votó, aprobó, desechó, retiró o publicó en el Diario Oficial. No manda nada: una persona lo lee y lo envía.
+
+1. `python -m recolector.clientes buscar "contrato de seguro"` da las claves de temas, leyes, iniciativas y minutas.
+2. `python -m recolector.clientes nuevo farma --nombre "Nombre" --temas salud --leyes lgs --iniciativas 0399-1PO3-26` crea `clientes/farma.json`, que se edita a mano.
+3. `git pull` y `python -m recolector.clientes revisar`, cada día hábil. La primera vez solo toma nota de lo que ya había. Si hay algo nuevo, escribe `clientes/mensajes/farma_AAAA-MM-DD.html`, con botones para copiar, y el mismo texto en `.txt`.
+
+- `clientes/farma.vistos.json` recuerda lo ya avisado. No se borra: sin él, vuelve a empezar y lo que cambió entre tanto no se avisa.
+- `revisar --ensayo-desde 2026-12-01` enseña cómo se vería, sin tocar esa memoria.
+- Si una clave no existe, ese cliente no se revisa y el comando termina con error. Los demás sí.
+- `clientes/` está en `.gitignore`: el repositorio es público y esas listas no. Hay que respaldarla aparte.
+
 ## Señales y enlaces equivocados
 
 - `enlaces.py` detecta los enlaces del SITL que abren el documento de otra iniciativa: el título y el resumen oficiales no aparecen en el texto. Esos documentos se buscan otra vez en la Gaceta por título y autor. Los que la búsqueda no distingue se ponen a mano en `datos/correcciones.json`, con `gaceta_url`.
