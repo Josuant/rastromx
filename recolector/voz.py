@@ -50,6 +50,7 @@ def hablado(t):
     t = re.sub(r"\$(\d[\d,]*)", lambda m: f"{corto(letras(n(m[1])))} pesos", t)
     t = re.sub(r"(\d+)%", lambda m: letras(int(m[1])) + " por ciento", t)
     t = re.sub(r"\b1 de (?=enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)", "primero de ", t)
+    t = re.sub(r"\b(\d[\d,]*) a (?=\d[\d,]* UMA\b)", r"\1 umas, hasta ", t)  # "doscientos cincuenta a cinco mil" suena a 255 mil
     t = re.sub(r"\bUMA\b", "umas", t).replace("Rastro eme equis", "Rastro, eme equis")
     t = re.sub(r"\b(\d[\d,]*)(?= (?:iniciativas|horas|personas|umas|semanas|empresas)\b)", lambda m: femenino(letras(n(m[1]))), t)
     t = re.sub(r"\b(\d{1,3}(?:,\d{3})+|\d+)(?= (?:votos|días|años|meses|puntos)\b)", lambda m: corto(letras(n(m[1]))), t)
