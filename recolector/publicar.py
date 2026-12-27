@@ -18,7 +18,7 @@ from urllib.parse import quote
 from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, enlaces, inserta, noticias, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
-from .texto import limpio, llano
+from .texto import aprende_mayusculas, limpio, llano, sin_mayusculas
 
 GRUPOS = 64        # archivos de resúmenes; index.html usa el mismo número
 PARTIDOS = {"MORENA", "PAN", "PRI", "PVEM", "PT", "MC"}
@@ -198,17 +198,22 @@ def armar_votaciones(datos, registros):
     union = cruces.votaciones_con_dictamen(votos, dictamenes)
     lugar = {d["clave"]: i for i, d in enumerate(dictamenes)}
     claves = {numero(r["dictamen_url"]): clave_sitio(r) for r in registros if r["dictamen_url"]}
+    leyes = [x["nombre"] for x in almacen.leer(datos / "leyes.jsonl")]
+    escritos = [r["titulo"] for r in registros] + [d["titulo"] for d in dictamenes]
+    for otro in ("minutas", "proposiciones"):
+        escritos += [r["titulo"] for r in almacen.leer(datos / f"{otro}.jsonl")]
+    palabras = aprende_mayusculas(escritos, leyes)
     v = []
     for x in sorted(votos, key=lambda x: (x["fecha"], int(x["clave"])), reverse=True):
         titulo, etapa = cruces.partes(x["asunto"])
         d = lugar.get(union.get(x["clave"]), -1)
-        v.append({"id": x["clave"], "f": x["fecha"], "a": dictamenes[d]["titulo"] if d >= 0 else titulo,
+        v.append({"id": x["clave"], "f": x["fecha"], "a": sin_mayusculas(dictamenes[d]["titulo"] if d >= 0 else titulo, leyes, palabras),
                   "e": etapa[:1].upper() + etapa[1:].lower(), "d": d, "t": [x["total"][c] for c in COLUMNAS],
                   "g": {g: [n[c] for c in COLUMNAS] for g, n in x["grupos"].items() if n["total"]}})
     # x: en qué paso está después de votarse (destino.py); xf, desde cuándo; xc, comisiones del Senado; z, dictamen con que se votó otra vez
     # vs: con cuántos votos lo aprobó el Senado y qué fuente lo dice (senado.py)
     decretos, leidos = almacen.leer(datos / "decretos.jsonl"), {r["proceso_url"]: r for r in almacen.leer(datos / "senado.jsonl")}
-    dd = [{"t": d["titulo"], "s": d["estado"], "f": d["fecha"], "sf": d["senado_fecha"] or "",
+    dd = [{"t": sin_mayusculas(d["titulo"], leyes, palabras), "s": d["estado"], "f": d["fecha"], "sf": d["senado_fecha"] or "",
            "df": x["df"], "du": x["du"], "g": d["gaceta_url"], "i": [claves[n] for n in d["iniciativas"] if n in claves],
            "x": x["k"], **{k: v for k, v in (("xf", x["f"]), ("xc", x["c"]), ("dp", x["dp"]), ("z", x["z"]),
               ("vs", senado.resultado(d["proceso"], leidos.get(x["dp"]), d["senado_fecha"] or ""))) if v not in ("", None)}}

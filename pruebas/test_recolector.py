@@ -1580,3 +1580,17 @@ def test_los_dos_buscadores_buscan_igual():
     for desde, hasta in (("var SIGLAS={", "DATOS.forEach(function(r){ r._td"), ("function singular(t){", "function coincide("), ("function norm(s)", "\n")):
         i = uno.index(desde)
         assert uno[i:uno.index(hasta, i)].strip() in otro
+
+
+def test_los_titulos_en_mayusculas_se_escriben_normal():
+    from recolector.texto import aprende_mayusculas, sin_mayusculas
+    leyes = ["Ley General de Salud", "Ley Federal del Trabajo"]
+    sabe = aprende_mayusculas(["Un decreto por el que se reforma el artículo de la Ley General de Salud, en materia de salud mental"] * 2, leyes)
+    t = "DECRETO POR EL QUE SE REFORMA EL ARTÍCULO 2 A, FRACCIÓN IX, DE LA LEY GENERAL DE SALUD, EN MATERIA DE SALUD MENTAL"
+    assert sin_mayusculas(t, leyes, sabe) == t                                     # no conoce «fracción»: se queda igual
+    assert sin_mayusculas(t, leyes, {**sabe, "fraccion": False}) == \
+        "Decreto por el que se reforma el artículo 2 A, fracción IX, de la Ley General de Salud, en materia de salud mental"
+    persona = "DECRETO POR EL QUE SE REFORMA LA SALUD MENTAL DEL CIUDADANO MENTAL"
+    assert sin_mayusculas(persona, leyes, {**sabe, "ciudadano": False, "del": False}) == persona
+    normal = "Reforma el artículo 2 de la Ley General de Salud."
+    assert sin_mayusculas(normal, leyes, sabe) == normal
