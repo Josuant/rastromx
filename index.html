@@ -415,7 +415,7 @@ table.res{width:100%;border-collapse:collapse;table-layout:fixed}
 .fichalink{display:block;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
 .tope{padding:18px 0 0;color:var(--tinta2)}
 .tope .mas{color:var(--tinta);min-height:44px}.cntlo .mas{padding:0;font-size:inherit}
-.ficha-rep .onta:last-child{border-bottom:0}.ficha-rep{margin:18px 0 30px;padding:12px 14px;border:2px solid var(--tinta);border-radius:14px}
+.antes h3{font:700 16px/1.35 var(--texto,inherit);margin:12px 0 2px}.antes p{margin:6px 0;font-size:15px}.antes .an-d,.antes .an-n{font-size:14px;color:var(--tinta2)}.antes summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.antes .os{color:var(--tinta)}.antes .os.Aprobada{color:var(--aprobada-tx)}.ficha-rep .onta:last-child{border-bottom:0}.ficha-rep{margin:18px 0 30px;padding:12px 14px;border:2px solid var(--tinta);border-radius:14px}
 .empty{border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;margin-top:8px}
 .empty h1{font-size:20px}
 .sentido{background:var(--anden);border-radius:22px;padding:20px 24px;margin:12px 0 10px}
@@ -879,8 +879,8 @@ a.brand{color:inherit;text-decoration:none}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
-<script src="datos.js?v=rmx30"></script>
-<script src="votaciones.js?v=rmx30"></script>
+<script src="datos.js?v=rmx31"></script>
+<script src="votaciones.js?v=rmx31"></script>
 <script>
 "use strict";
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
@@ -1371,7 +1371,7 @@ function openFicha(r){
             (r.gm?' <span class="ono"><b>Enlace corregido.</b> El del SITL abre el documento de otra iniciativa. Ubicamos este por título y autor.</span>':r.gx?' <span class="ono">El SITL no la enlaza. La ubicamos en la Gaceta por título y autor.</span>':(gd&&gd!==r.f)?' <span class="ono">En la Gaceta del '+fmtFecha(gd)+'. El SITL registra la presentación el '+fmtFecha(r.f)+'.</span>':'');
         })()+
       '</div>'+
-      repetido(r)+otraVez(r)+
+      repetido(r)+otraVez(r)+antesLXV(r)+
       '<div class="ficha-onta"><h3>'+esc(esBusquedaAutor(autor)?'Otras iniciativas de '+nn:'Historia de '+nn)+'</h3>'+
         historia(autor, r.id, r.tc, r)+
       '</div>'+
@@ -1379,7 +1379,7 @@ function openFicha(r){
   p.querySelectorAll('.voto').forEach(function(d){ d.classList.add('en-ficha'); });
   p.classList.add('open');
   p.scrollTop=0;
-  ponResumen(r); ponLeyes(r); ponCmp();
+  ponResumen(r); ponLeyes(r); ponCmp(); ponAntes(r);
   document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   document.getElementById('fichaClose').focus({preventScroll:true});
@@ -3048,6 +3048,24 @@ var porAnterior={}; DATOS.forEach(function(r){ if(r.rp)(porAnterior[r.rp]=porAnt
 function otraVez(r){
   var a=r.rp&&porClaveSitio.get(r.rp), d=porAnterior[claveDe(r)]||[]; if(!a&&!d.length)return '';
   return '<div class="ficha-rep"><p><b>'+(a?'Su texto es casi igual al de otra que ya se había presentado.':'Después se presentó otra vez con un texto casi igual.')+'</b> <a href="metodologia.html#senales">Cómo se calcula</a></p>'+(a?ontaFila(a)+huecoCmp(r):'')+d.map(function(x){ return ontaFila(x)+huecoCmp(x); }).join('')+'</div>';
+}
+
+// Algo parecido en la legislatura anterior (recolector/antecedentes.py). r.an dice si hay; el detalle llega aparte
+var ANTES=null, antesPide=null;
+function antesLXV(r){
+  return r.an?'<div class="ficha-rep antes"><p><b>En la legislatura anterior (2021-2024) ya se había propuesto algo parecido.</b> <a href="metodologia.html#senales">Cómo se calcula</a></p><div id="antesFicha" aria-live="polite"></div></div>':'';
+}
+function ponAntes(r){
+  if(!r.an)return;
+  (antesPide=antesPide||pideJSON('antecedentes.json').then(function(d){ ANTES=d; }).catch(function(e){ antesPide=null; throw e; })).then(function(){
+    var e=document.getElementById('antesFicha'), x=ANTES[claveDe(r)]; if(!e||fichaAbierta!==r)return;
+    if(!x){ e.innerHTML='<p>No se pudo cargar. Recarga la página.</p>'; return; }
+    var corto=x.r.length>480?x.r.slice(0,400).replace(/\s+\S*$/,''):x.r;
+    e.innerHTML='<h3>'+esc(x.t)+'</h3><p class="an-d">'+fmtFecha(x.f)+' · '+esc(x.a)+(x.p&&x.p!==x.a?' ('+esc(x.p)+')':'')+' · <b class="os '+esc(x.s)+'">'+esc(x.s)+'</b></p>'+
+      '<p><b>Resumen oficial de esa iniciativa.</b> '+esc(corto)+(corto===x.r?'':'…')+'</p>'+(corto===x.r?'':'<details><summary>Ver el resumen completo</summary><p>'+esc(x.r)+'</p></details>')+
+      '<p class="an-n">Compara los dos resúmenes: la anterior pudo proponer solo una parte, o lo contrario.</p>'+
+      '<p class="cmp-g">'+(/^https:\/\/gaceta\.diputados\.gob\.mx\//.test(x.ga||'')?'<a href="'+esc(x.ga)+'" target="_blank" rel="noopener">Publicación en Gaceta</a>':'')+(x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'')+'</p>';
+  },function(){ var e=document.getElementById('antesFicha'); if(e)e.innerHTML='<p>No se pudo cargar. Revisa tu conexión y recarga la página.</p>'; });
 }
 
 /* ---- PORTADA ----

@@ -1517,3 +1517,43 @@ def test_tarjetas_usan_los_colores_y_archivos_del_sitio():
         c, t = re.search(rf"{g}:{{c:'(#\w+)',t:'(#\w+)'", sitio).groups()
         assert f"{g}:['{c}','{t}'" in tarjeta
     assert f"%65521; return h%{publicar.GRUPOS}" in tarjeta
+
+
+def test_archivo_no_se_guarda_si_no_suma():
+    from recolector import archivo
+    # La misma forma de página, como la publica la legislatura anterior
+    vieja = HTML.replace("LXVI_leg", "LXV_leg").replace("lxvi", "lxv")
+    for a, b in (("2024", "2021"), ("2025", "2022"), ("2026", "2023")):
+        vieja = vieja.replace(a, b)
+    n = len(ini.leer_pagina(vieja, archivo.BASE))
+    filas = archivo.armar([vieja], n)
+    assert len({f["clave"] for f in filas}) == n and all(set(f) == set(archivo.CAMPOS) for f in filas)
+    assert not any("LXVI_leg" in f["pdf_url"] for f in filas)
+    with pytest.raises(ini.PaginaRara):
+        archivo.armar([vieja], n + 1)
+    with pytest.raises(ini.PaginaRara):
+        archivo.armar([HTML], len(ini.leer_pagina(HTML)))      # fechas de otra legislatura
+
+
+def test_antecedentes_piden_misma_ley_y_mismo_asunto():
+    from recolector import antecedentes
+    leyes = [{"clave": k, "nombre": n, "publicada": "2000-01-01"} for k, n in (("cpeum", "Constitución Política de los Estados Unidos Mexicanos"), ("lss", "Ley del Seguro Social"))]
+    def r(clave, fecha, ley, sinopsis, titulo="Proyecto de decreto que reforma el artículo 73 de la "):
+        return {"clave": clave, "fecha": fecha, "titulo": titulo + ley, "sinopsis": sinopsis}
+    C, S = "Constitución Política de los Estados Unidos Mexicanos.", "Ley del Seguro Social."
+    formula = "Facultar al Congreso de la Unión para expedir la ley general en materia de "
+    viejas = [r("humanidades", "2022-01-01", C, formula + "humanidades"), r("humanidades2", "2022-02-01", C, formula + "humanidades y artes"),
+              r("extorsion", "2022-03-01", S, formula + "extorsión"), r("extorsion2", "2022-04-01", S, formula + "extorsión y secuestro"),
+              r("guarderias", "2021-10-01", S, "Extender el servicio de guarderías a los hijos de padres trabajadores"),
+              r("corta", "2021-10-01", S, "Cambiar guarderías")]
+    viejas += [r(f"otra{i}", "2023-01-01", S, f"Regular el asunto{i} con reglas{i} propias{i} para cada{i} caso{i} previsto{i}") for i in range(30)]
+    busca = lambda *a: antecedentes.buscar([r("x", *a)], viejas, leyes).get("x", ("",))[0]
+    assert busca("2025-01-01", S, "Ampliar el servicio de guarderías a los hijos de los padres trabajadores") == "guarderias"
+    assert busca("2025-01-01", C, "Ampliar el servicio de guarderías a los hijos de los padres trabajadores") == ""      # otra ley
+    assert busca("2025-01-01", C, formula + "extorsión") == ""            # misma fórmula, otro asunto
+    assert busca("2025-01-01", C, formula + "humanidades") == "humanidades"
+    assert busca("2025-01-01", S, "") == "" and busca("2025-01-01", S, "Cambiar guarderías") == ""       # sin resumen que comparar
+    assert busca("2021-09-15", S, "Ampliar el servicio de guarderías a los hijos de los padres trabajadores") == ""      # no era anterior
+    dia = "Declarar el 3 de mayo de cada año como Día Nacional de "
+    viejas.append(r("dia", "2022-01-01", S, dia + "la Seguridad Social", "Proyecto de decreto que declara el 3 de mayo Día Nacional, y reforma la "))
+    assert antecedentes.buscar([r("x", "2025-01-01", S, dia + "la Seguridad Social", "Proyecto de decreto que declara el 3 de mayo Día Nacional, y reforma la ")], viejas, leyes) == {}
