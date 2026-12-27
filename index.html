@@ -477,6 +477,12 @@ button.fbtnlink:hover{background:var(--tinta)}
 .seguir li{margin:7px 0;padding-left:3px}
 .seguir input{width:100%;height:44px;border:0;border-bottom:3px solid var(--tinta);background:var(--anden);padding:0 12px;font-size:16px;text-overflow:ellipsis}
 .seguir .ono{margin-top:14px}
+.seguir h3{font-size:17px;margin:18px 0 4px}.seguir details{margin-top:18px;border-top:1px solid var(--filete)}.seguir summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;text-underline-offset:3px}.seguir details input{margin-top:12px}
+.eltemas{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:12px}.eltemas label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.seguir .eltemas input{width:22px;height:22px;flex:none;accent-color:var(--tinta);margin:0}#sgMal{color:var(--tinta);font-weight:700}
+.sg-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-top:20px;align-items:start}.sg-l .sg::after{margin-top:-33px;margin-bottom:11px}.sg-y a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--tinta)}.sg{background:var(--anden);border-radius:20px;padding:20px 22px 10px;display:flex;flex-direction:column}.sg h3{font-size:21px}.sg>p{font-size:15px;color:var(--tinta2);margin-top:4px}.sg>p b{color:var(--tinta)}
+.sg ul{list-style:none;padding:0;margin:12px 0 6px}.sg li{border-top:1px solid #c4c4be}.sg li a{display:block;padding:10px 0;color:inherit;text-decoration:none}.sg li a:hover .tt{text-decoration:underline;text-underline-offset:3px}.sg small{display:block;font-size:14px;color:var(--tinta2)}.sg .tt{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;line-height:1.4}
+.sg .nu{display:inline-block;background:var(--tinta);color:#fff;border-radius:10px;padding:0 9px;margin-right:4px;font-size:13px}.sg .mas{align-self:flex-start;margin-top:auto}.sg-b{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:16px}.por-s .sg-inv{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px;font-size:16px;color:var(--tinta);max-width:none}.sg-b .negro,.sg-inv .negro{margin-top:0}
+@media(max-width:479px){.eltemas{grid-template-columns:1fr}}
 .seguir .fin{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .fbtnlink:hover{background:var(--tinta);color:#fff}
 .ono{color:var(--tinta2);font-size:14px}
@@ -661,7 +667,7 @@ button.fbtnlink:hover{background:var(--tinta)}
 @media(max-width:380px){.g1 button{font-size:13px}.g2 button{padding:8px;font-size:14px}}
 /* ----- firma: el logo dentro de cada tarjeta y gráfica, para que salga en las capturas ----- */
 :root{--marca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23fff' stroke='%23111' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23111'/%3E%3C/svg%3E");--marca-clara:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23e5007d' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23111' stroke='%23fff' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23fff'/%3E%3C/svg%3E")}
-.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after{
+.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after{
   content:"RastroMX";content:"RastroMX" / "";display:block;width:max-content;margin:10px 0 0 auto;padding-left:39px;background:var(--marca) left center/32px 16px no-repeat;font:700 15px/22px var(--rotulo);color:var(--tinta);text-align:left;text-transform:none}
 .tc.osc::before,.tarj.osc::before,#flujo::after,#porMovs::after{background-image:var(--marca-clara);color:#fff}
 .tc::before,.tarj::before{margin:0 0 16px}
@@ -3108,16 +3114,17 @@ function verPortada(){
     '<div class="por-ple"><div class="luces" role="group" aria-label="Qué se resalta">'+Object.keys(LUCES).map(function(k){ return '<button type="button" data-luz="'+k+'" aria-pressed="'+(k===porLuz)+'">'+LUCES[k][0]+'</button>'; }).join('')+'</div>'+
     '<div class="lienzo" id="porLienzo"></div><div class="detalle bdet" id="porDet" aria-live="polite"></div>'+
     '<p class="por-pie">Cada círculo es una persona; el color, su partido. Toca uno para saber quién es. '+periodoPortada()[1]+'. <button type="button" class="mas" data-ir="luz">Ver la lista completa</button></p></div></div>';
-  por.innerHTML='<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
+  por.innerHTML='<section class="por-s" id="porSigo" hidden><div class="ancho"><h2 tabindex="-1">Lo que sigues</h2><p>Iniciativas, votos y cambios que la Cámara registró. Se guarda solo en este navegador.</p><div class="sg-l"></div><div class="sg-b"><button type="button" class="negro" id="sgMas" hidden></button><button type="button" class="mas" data-elegir>Elegir temas</button></div></div></section>'+
+    '<section class="por-s" id="compartelo"><div class="ancho"><h2 id="tTitulo">Compártelo</h2><p>Una cifra oficial por tarjeta, con su fuente y su fecha. <a href="metodologia.html#tarjetas">Cómo se cuentan</a></p><div class="tfila"><label class="tsel">De dónde <select id="tEstado" disabled><option value="">Todo el país</option></select></label><button type="button" class="tenl" id="tEnlace" hidden></button></div><div class="tcs" id="porTarj"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div></div></section>'+
     '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+(enReceso()?'La Cámara no está en periodo ordinario de sesiones; esto es lo último que se movió. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos.</p>'+
       movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div></div></section>'+
     '<section class="por-s" id="porNoti" hidden><div class="ancho"><h2>Noticias del Congreso</h2><p>Los titulares más recientes de Expansión Política, tal como los publica. RastroMX no los escribe ni los elige. <a href="metodologia.html#noticias">Por qué este medio</a></p><div class="noti"></div></div></section>'+
     '<section class="por-s gris por-dato"><div class="ancho" id="porDato"></div></section>'+
     '<section class="por-s" aria-label="Más cifras"><div class="ancho por-c" id="porCifras">'+cifrasPortada()+'</div></section>'+
-    '<section class="por-s" style="padding-top:0"><div class="ancho"><h2>Explora por tema</h2><p>Clasificación de RastroMX, no oficial. Una iniciativa puede tener varios temas.</p><div class="por-t">'+
+    '<section class="por-s" style="padding-top:0"><div class="ancho"><h2>Explora por tema</h2><p>Clasificación de RastroMX, no oficial. Una iniciativa puede tener varios temas.</p><p class="sg-inv"><button type="button" class="negro" id="sgElige" data-elegir>Seguir temas</button> Elige los que te importan y, cuando vuelvas, verás lo nuevo de cada uno.</p><div class="por-t">'+
       Object.keys(T).map(function(k){ return T[k]; }).filter(function(x){ return x.k!==SINTEMA; }).sort(function(a,b){ return b.t-a.t||a.n.localeCompare(b.n,'es'); }).slice(0,10).map(function(x){ return '<button type="button" data-tema="'+esc(x.k)+'">'+esc(x.n)+'<span>'+mil(x.t)+'</span></button>'; }).join('')+
       '<button type="button" class="osc" data-ir="temas">Los '+TEMAS.length+' temas</button><button type="button" class="osc" data-ir="todas">Las '+mil(DATOS.length)+' iniciativas</button></div></div></section>';
-  pideSecciones(); pintaDato(); pintaNoti();
+  pideSecciones(); pintaDato(); pintaNoti(); pintaSigo();
   cargaDip().then(function(){
     if(VISTA!=='portada')return;
     resumeAnio(periodoPortada()[0]); document.getElementById('porBaja').textContent='Cómo votó, cuánto faltó y qué propuso cada una de las '+DIP.en.length+' diputaciones.';
@@ -3310,25 +3317,99 @@ document.getElementById('linkBtn').addEventListener('click',function(){
   comparte(this,una?enlaceA('l',una[1]):uv?enlaceA('v',uv[1]):BASE_URL+u,'RastroMX');
 });
 
-/* ---- SEGUIR: el enlace RSS de un tema, una ley o una diputación (recolector/avisos.py) ---- */
-var AVISA={ley:'Te avisa cuando se presenta o se resuelve una iniciativa que nombra esta ley.',tema:'Te avisa cuando se presenta o se resuelve una iniciativa de este tema.',
-  diputado:'Te avisa cómo votó, qué iniciativas presentó, cuáles se resolvieron y si pide licencia.'};
-function botonSeguir(tipo,k,n){ return '<button type="button" class="fbtnlink" data-seguir="'+tipo+'" data-k="'+esc(k)+'" data-n="'+esc(n)+'">Seguir</button>'; }
+/* ---- SEGUIR ----
+  Lo que alguien sigue se guarda solo en su navegador; las novedades salen de los archivos RSS (recolector/avisos.py).
+  «Nuevo» es lo que no estaba en la visita anterior, que es la de otro día: recargar la página no lo borra.
+  Cada seguido: t tipo, k clave, n nombre, d día de la última visita, h avisos que había entonces; p y a, lo mismo de la visita anterior. */
+var AVISA={ley:'Iniciativas que nombran esta ley, cuando se presentan o se resuelven.',tema:'Iniciativas de este tema, cuando se presentan o se resuelven.',
+  diputado:'Cómo votó, qué iniciativas presentó, cuáles se resolvieron y si pidió licencia.'};
+var SIGO_K='rastromx-sigo', sigoTodos=false, avisosDe={};
+function leeSigo(){ try{ var l=JSON.parse(localStorage.getItem(SIGO_K)); return Array.isArray(l)?l.filter(function(x){ return x&&AVISA[x.t]&&/^[\w-]+$/.test(x.k)&&typeof x.n==='string'; }):[]; }catch(e){ return []; } }
+function guardaSigo(l){ try{ localStorage.setItem(SIGO_K,JSON.stringify(l)); return true; }catch(e){ return false; } }
+function siguiendo(t,k){ return leeSigo().some(function(x){ return x.t===t&&x.k===k; }); }
+function hoyAqui(){ var d=new Date(), z=function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+function urlAvisos(t,k){ return BASE_URL.replace(/[^\/]*$/,'')+'avisos/'+t+'/'+k+'.xml'; }
+function pideAvisos(t,k){
+  var c=t+'/'+k;
+  return avisosDe[c]=avisosDe[c]||fetch('avisos/'+c+'.xml?v='+CORTE.replace(/-/g,'')).then(function(r){ if(!r.ok)throw 0; return r.text(); }).then(function(s){
+    var x=new DOMParser().parseFromString(s,'text/xml'); if(x.querySelector('parsererror'))throw 0;
+    return [].map.call(x.querySelectorAll('item'),function(i){ var g=function(n){ return (i.querySelector(n)||{}).textContent||''; };
+      return {id:g('guid'),t:g('title'),u:g('link'),d:g('description'),f:new Date(g('pubDate')).toISOString().slice(0,10)}; });
+  }).catch(function(e){ delete avisosDe[c]; throw e; });
+}
+// Pasa a la visita de hoy y dice qué avisos no estaban en la anterior
+function visita(x,l,hoy){
+  if(x.d!==hoy){ x.p=x.d; x.a=x.h; x.d=hoy; }
+  x.h=l.map(function(i){ return i.id; });
+  return !x.p?[]:l.filter(function(i){ return x.a?x.a.indexOf(i.id)<0:i.f>x.p; });
+}
+function cambiaSigo(t,k,n,si){
+  var l=leeSigo().filter(function(x){ return x.t!==t||x.k!==k; });
+  if(si)l.push({t:t,k:k,n:n,d:hoyAqui()});
+  var ok=guardaSigo(l); pintaBotonesSigo();
+  if(ok&&si)pideAvisos(t,k).then(function(i){ var m=leeSigo(); m.forEach(function(x){ if(x.t===t&&x.k===k&&!x.h)visita(x,i,hoyAqui()); }); guardaSigo(m); },function(){});
+  return ok;
+}
+function pintaBotonesSigo(){ document.querySelectorAll('[data-seguir]').forEach(function(b){ b.textContent=siguiendo(b.dataset.seguir,b.dataset.k)?'Siguiendo':'Seguir'; }); }
+function botonSeguir(tipo,k,n){ return '<button type="button" class="fbtnlink" data-seguir="'+tipo+'" data-k="'+esc(k)+'" data-n="'+esc(n)+'">'+(siguiendo(tipo,k)?'Siguiendo':'Seguir')+'</button>'; }
+function filaAviso(i,nuevo){
+  var m=/^(Nueva|Aprobada|Desechada|Retirada|[^:]{3,20}): ([\s\S]+)$/.exec(i.t), ini=/\/i\/[^\/]+$/.test(i.u);
+  return '<li'+(nuevo?' class="nv"':'')+'><a href="'+esc(i.u)+'"><small>'+(nuevo?'<b class="nu">Nuevo</b> ':'')+fmtFecha(i.f)+(ini&&m?' · '+(m[1]==='Nueva'?'Presentada':esc(m[1])):'')+'</small><span class="tt">'+esc(ini&&m?m[2]:i.t)+'</span></a></li>';
+}
+function pintaSigo(){
+  var s=document.getElementById('porSigo'); if(!s)return;
+  var l=leeSigo(), c=s.querySelector('.sg-l'); s.hidden=!l.length; if(!l.length)return;
+  Promise.all(l.map(function(x){ return pideAvisos(x.t,x.k).catch(function(){ return null; }); })).then(function(av){
+    var hoy=hoyAqui(), m=leeSigo(), tot=0;
+    if(m.map(function(x){ return x.t+x.k; }).join()!==l.map(function(x){ return x.t+x.k; }).join())return;       // cambió mientras cargaba: ya viene otra
+    var T=m.map(function(x,i){ var n=av[i]?visita(x,av[i],hoy):[]; tot+=n.length; return {x:x,l:av[i],n:n}; });
+    guardaSigo(m);
+    T.sort(function(a,b){ return b.n.length-a.n.length||a.x.n.localeCompare(b.x.n,'es'); });
+    var ver=sigoTodos?T:T.slice(0,6);
+    c.innerHTML=ver.map(function(o){
+      var x=o.x, n=o.n.length, todo=n&&n===o.l.length, l3=!o.l?[]:x.p?o.n.slice(0,5):o.l.slice(0,3), va='?'+x.t+'='+encodeURIComponent(x.k);
+      return '<article class="sg"><h3><a href="'+va+'">'+esc(x.n)+'</a></h3><p>'+
+        (!o.l?'No se pudieron cargar sus novedades. Recarga la página.':!x.p?'Lo sigues desde hoy. Esto es lo más reciente.':n?'<b>'+(todo?'Al menos ':'')+mil(n)+(n===1?' novedad':' novedades')+'</b> desde tu visita del '+fmtFecha(x.p)+'.':'Sin novedades desde tu visita del '+fmtFecha(x.p)+'.')+'</p>'+
+        (l3.length?'<ul>'+l3.map(function(i){ return filaAviso(i,o.n.indexOf(i)>=0); }).join('')+'</ul>':'')+(n>5?'<p class="sg-y">'+(todo?'Hay más. ':'Y '+mil(n-5)+' más. ')+'<a href="'+va+'">Ver todo<span class="vh"> de '+esc(x.n)+'</span></a></p>':'')+
+        '<button type="button" class="mas" data-deja="'+x.t+'" data-k="'+esc(x.k)+'">Dejar de seguir<span class="vh"> '+esc(x.n)+'</span></button></article>';
+    }).join('');
+    var b=document.getElementById('sgMas'); b.hidden=ver.length===T.length; b.textContent='Ver los otros '+(T.length-ver.length);
+  });
+}
+function abreElegir(){
+  var d=document.getElementById('seguir');
+  d.innerHTML='<h2 id="seguirTit" tabindex="-1">¿Qué temas te importan?</h2><p>Al volver verás en la portada lo nuevo de cada uno. Se guarda solo en este navegador, sin registro.</p><div class="eltemas">'+
+    TEMAS.map(function(t){ return '<label><input type="checkbox" value="'+esc(t[0])+'"'+(siguiendo('tema',t[0])?' checked':'')+'><span>'+esc(t[1])+'</span></label>'; }).join('')+
+    '</div><p class="ono" id="sgMal" role="alert"></p><div class="fin"><button type="button" class="copybtn" data-cierra>Listo</button></div>';
+  d.showModal(); document.getElementById('seguirTit').focus();
+}
+var SIN_GUARDAR='Tu navegador no permite guardar lo que sigues. Pasa, por ejemplo, en modo privado.';
 (function(){
   var d=document.getElementById('seguir');
   document.addEventListener('click',function(ev){
+    var q=ev.target.closest('[data-deja]');
+    if(q){ cambiaSigo(q.dataset.deja,q.dataset.k,'',false); pintaSigo(); var h=document.querySelector('#porSigo:not([hidden]) h2')||document.getElementById('sgElige'); if(h)h.focus(); return; }
+    if(ev.target.closest('[data-elegir]')){ abreElegir(); return; }
+    if(ev.target.id==='sgMas'){ sigoTodos=true; pintaSigo(); document.querySelector('#porSigo h2').focus(); return; }
+    var i=ev.target.closest('.sg li a');
+    if(i&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey){ var k=/\/i\/([^\/]+)\.html$/.exec(i.href), r=k&&porClaveSitio.get(decodeURIComponent(k[1])); if(r){ ev.preventDefault(); fichaOrigen=i; openFicha(r); } return; }
     var b=ev.target.closest('[data-seguir]'); if(!b)return;
-    var u=BASE_URL.replace(/[^\/]*$/,'')+'avisos/'+b.dataset.seguir+'/'+b.dataset.k+'.xml', n=b.dataset.n;
-    d.innerHTML='<h2 id="seguirTit" tabindex="-1">Seguir: '+esc(n)+'</h2><p>'+AVISA[b.dataset.seguir]+'</p>'+
-      '<ol><li>Copia este enlace.</li><li>Agrégalo en una app que lea RSS, como Feedly, Inoreader o Thunderbird.</li><li>La app te muestra cada novedad.</li></ol>'+
-      '<input readonly aria-label="Enlace de los avisos" value="'+esc(u)+'">'+
-      '<div class="fin"><button type="button" class="copybtn">'+ROTULO_ENLACE+'</button><button type="button" class="fbtnlink" data-cierra>Cerrar</button></div>'+
-      '<p class="ono">Sin correo ni registro: no guardamos quién sigue qué. La Cámara a veces registra los cambios días después. <a href="metodologia.html#avisos">Más sobre los avisos</a></p>';
+    var t=b.dataset.seguir, k=b.dataset.k, n=b.dataset.n, u=urlAvisos(t,k);
+    d.innerHTML='<h2 id="seguirTit" tabindex="-1">Seguir: '+esc(n)+'</h2><p>'+AVISA[t]+'</p>'+
+      '<h3>En la portada de RastroMX</h3><p id="sgEstado" aria-live="polite"></p><div class="fin"><button type="button" class="copybtn" id="sgBoton"></button></div>'+
+      '<details><summary>En una app de noticias (RSS)</summary><p>Copia este enlace y agrégalo en una app como Feedly, Inoreader o Thunderbird. Ella te muestra cada novedad.</p>'+
+      '<input readonly aria-label="Enlace de los avisos" value="'+esc(u)+'"><div class="fin"><button type="button" class="fbtnlink" id="sgCopia">'+ROTULO_ENLACE+'</button></div></details>'+
+      '<p class="ono">Sin correo ni registro. La Cámara a veces registra los cambios días después. <a href="metodologia.html#avisos">Más sobre los avisos</a></p><div class="fin"><button type="button" class="fbtnlink" data-cierra>Cerrar</button></div>';
+    var e=document.getElementById('sgEstado'), s=document.getElementById('sgBoton');
+    function pon(mal){ var si=siguiendo(t,k); s.textContent=si?'Dejar de seguir':'Seguir aquí'; e.textContent=mal||(si?'Lo estás siguiendo. Al volver otro día verás lo nuevo en la portada.':'Al volver otro día verás lo nuevo desde tu última visita. Se guarda solo en este navegador.'); }
+    pon(); s.addEventListener('click',function(){ pon(cambiaSigo(t,k,n,!siguiendo(t,k))?'':SIN_GUARDAR); });
     d.showModal(); document.getElementById('seguirTit').focus();
-    d.querySelector('.copybtn').addEventListener('click',function(){ comparte(this,u,n+' | RastroMX'); });
+    document.getElementById('sgCopia').addEventListener('click',function(){ comparte(this,u,n+' | RastroMX'); });
     d.querySelector('input').addEventListener('focus',function(){ this.select(); });
   });
+  d.addEventListener('change',function(ev){ var x=ev.target; if(x.type!=='checkbox')return; var ok=cambiaSigo('tema',x.value,temaPor[x.value],x.checked); if(!ok)x.checked=false; document.getElementById('sgMal').textContent=ok?'':SIN_GUARDAR; });
   d.addEventListener('click',function(ev){ if(ev.target===d||ev.target.closest('[data-cierra]'))d.close(); });
+  d.addEventListener('close',pintaSigo);
   d.addEventListener('keydown',function(ev){ ev.stopPropagation(); });      // Escape cierra solo este cuadro, no la ficha
 })();
 

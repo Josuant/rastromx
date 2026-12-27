@@ -175,5 +175,6 @@ Actions to create and approve pull requests*.
 
 - `avisos.py` arma un RSS por tema, ley y diputación en `avisos/`. Lleva 45 días hasta su último aviso o, si es poco, los 20 avisos más recientes.
 - La fecha de cada aviso es la oficial o, si el SITL lo registró después, el día en que se detectó (`datos/cambios/iniciativas.jsonl`). El texto siempre dice la oficial.
+- «Lo que sigues», en la portada, lee esos mismos archivos y guarda en el navegador los `guid` ya vistos.
 - El `guid` usa la primera clave de la iniciativa: no lo cambies, o las apps repetirán todos los avisos.
 - Salen cuando se fusiona el PR de datos. Cada archivo cambia solo si hay un aviso nuevo.
