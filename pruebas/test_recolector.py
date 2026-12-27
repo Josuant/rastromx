@@ -1691,3 +1691,11 @@ def test_fotos_solo_de_quien_tiene(tmp_path):
     (sitio / "fotos").mkdir()
     (sitio / "fotos" / "7.jpg").write_bytes(b"x")
     assert gente() == {"7": 1, "8": None}
+
+
+def test_la_medicion_no_lleva_lo_que_se_busca():
+    raiz = Path(publicar.__file__).parents[1]
+    cuenta = re.search(r"function cuentaVista\(\)\{.*?\n\}", (raiz / "index.html").read_text(encoding="utf-8"), re.S)[0]
+    for privado in ("CAMPOS", "location", "direccion", "DF.", "bSeccion", "TARE", "value"):
+        assert privado not in cuenta
+    assert "medir.js" not in (raiz / "inserta.html").read_text(encoding="utf-8")      # no se cuenta a lectores de otros sitios

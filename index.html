@@ -890,7 +890,7 @@ a.brand{color:inherit;text-decoration:none}
     <a href="estado.html">Estado de los datos</a>
     <a href="https://github.com/Josuant/rastromx" target="_blank" rel="noopener">Datos</a>
     <a href="https://github.com/Josuant/rastromx/issues/new" target="_blank" rel="noopener">Reportar un error</a>
-    <a href="mailto:alvarez.nava.antonio@gmail.com">Contacto</a>
+    <a href="mailto:hola@rastromx.com">Contacto</a>
   </nav>
   <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, consultado el <span class="corte"></span>. Cada resultado enlaza a los documentos oficiales que el SITL ya publicó. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica.</p>
 </div></footer>
@@ -900,6 +900,7 @@ a.brand{color:inherit;text-decoration:none}
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
+<script src="medir.js"></script>
 <script src="datos.js?v=rmx32"></script>
 <script src="votaciones.js?v=rmx32"></script>
 <script>
@@ -1754,6 +1755,7 @@ function pieMotivo(){
   return 'en todo el periodo';
 }
 function exportCSV(){
+  if(window.medir)medir.accion('exportar-csv');
   if(PROPIAS[VISTA])return PROPIAS[VISTA].csv();
   if(!lisT.length)return;
   var rows=[["expediente","titulo","partido","origen","autor","fecha","comision","estatus","enlace_oficial","fecha_corte","fecha_estatus","temas_rastromx"]];
@@ -2384,6 +2386,7 @@ function marcaEn(x,a,b,osc){
 }
 // Imagen con título, gráfica, nota, fuente y dirección del sitio
 function bajaImagen(b,d){
+  if(window.medir)medir.accion('descargar-imagen');
   var W=1200, M=70, cv=document.createElement('canvas'), x=cv.getContext('2d'), tinta=d.osc?'#fff':'#111', gris=d.osc?'#c9c9c3':'#565652';
   Promise.all([document.fonts.load('700 40px "Montserrat Alternates"'),document.fonts.load('500 20px "Hanken Grotesk"')]).then(function(){
     var k=(W-2*M)/d.w; if(d.num)k=Math.min(k,2.6);
@@ -3491,7 +3494,15 @@ function guardaURL(nuevoPaso){
   if(!nuevoPaso){ esperaURL=setTimeout(function(){ escribeURL(false); },250); return; }   // no una vez por tecla
   escribeURL(true);
 }
+// Para contar visitas: la sección o la ficha abierta, nunca lo que se busca, los filtros ni la sección electoral
+function cuentaVista(){
+  if(!window.medir)return;
+  if(fichaAbierta)medir.pagina((fichaAbierta.v?'/diputado/':'/iniciativa/')+(fichaAbierta.v?fichaAbierta.id:claveDe(fichaAbierta)),fichaAbierta.v?nombreNatural(fichaAbierta.n):fichaAbierta.td||fichaAbierta.t);
+  else if(LEY&&!PROPIAS[VISTA])medir.pagina('/ley/'+LEY.k,LEY.n);
+  else medir.pagina('/'+(VISTA==='portada'?'':VISTA||'iniciativas'),VISTA==='portada'?'Portada':'');
+}
 function escribeURL(nuevoPaso){
+  cuentaVista();
   var d=direccion(true); if(d===location.search)return;
   // El navegador limita cuántas veces se cambia la dirección; si se niega, no pasa nada
   try{ history[nuevoPaso?'pushState':'replaceState'](nuevoPaso?{ficha:!!fichaAbierta}:history.state,'',BASE_URL+d); }catch(e){}
@@ -3537,7 +3548,7 @@ function leeURL(){
   if(kd&&!r){
     cargaDip().then(function(){
       if(new URLSearchParams(location.search).get('diputado')!==kd)return;
-      var x=porDip[kd]; if(x&&x!==fichaAbierta){ leyendoURL=true; openFicha(x); leyendoURL=false; }
+      var x=porDip[kd]; if(x&&x!==fichaAbierta){ leyendoURL=true; openFicha(x); leyendoURL=false; cuentaVista(); }
       if(!x){ av.hidden=false; av.firstElementChild.textContent='No encontramos a la persona de este enlace.'; }
     },function(){});
     if(fichaAbierta&&fichaAbierta.id===kd&&fichaAbierta.v)r=fichaAbierta;
@@ -3545,11 +3556,13 @@ function leeURL(){
   if(r){ if(r!==fichaAbierta)openFicha(r); }
   else if(fichaAbierta){ fichaAbierta=null; document.getElementById('fichaPanel').classList.remove('open'); document.body.classList.remove('ficha-open'); }
   leyendoURL=false;
+  if((!kd||fichaAbierta)&&!(kl&&!LEYES))cuentaVista();
 }
 window.addEventListener('popstate',function(){ if(location.search!==direccion(true))leeURL(); });
 // Página propia de cada cosa: al pegar el enlace, WhatsApp y X muestran de qué trata
 function enlaceA(tipo,k){ return BASE_URL.replace(/[^\/]*$/,'')+tipo+'/'+encodeURIComponent(k.replace(/\//g,'_'))+'.html'; }
 function comparte(boton,url,titulo){
+  if(window.medir)medir.accion('compartir-enlace');
   if(ROTULO_ENLACE==='Compartir'){ navigator.share({title:titulo,url:url}).catch(function(){}); return; }
   navigator.clipboard.writeText(url).then(function(){
     boton.textContent='¡Copiado!'; setTimeout(function(){ boton.textContent=ROTULO_ENLACE; },1600);
