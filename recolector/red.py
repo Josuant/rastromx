@@ -72,7 +72,19 @@ class Cliente:
         """Los bytes de un PDF completo. No se archiva: pesan mucho y tienen dirección fija."""
         return self._bajar(url, lambda b: "" if b[:1024].find(b"%PDF") >= 0 and b"%%EOF" in b[-2048:] else "el PDF llegó cortado")
 
-    def _bajar(self, url, valida):
+    def pedir_tramo(self, url, desde, hasta):
+        """(bytes, tamaño total) de un pedazo de un archivo grande, para no bajarlo entero."""
+        total = [0]
+
+        def valida(r):
+            m = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", r.headers.get("Content-Range", ""))
+            if not m or int(m[1]) != desde or len(r.content) != int(m[2]) - desde + 1:
+                return "el pedazo llegó cortado"
+            total[0] = int(m[3])
+            return ""
+        return self._bajar(url, valida, {"Range": f"bytes={desde}-{hasta}"}, 206), total[0]
+
+    def _bajar(self, url, valida, cabeceras=None, codigo=200):
         sitio = urlparse(url).netloc
         if self._fallas.get(sitio, 0) >= self.fallas_max:
             raise ErrorDescarga(f"{sitio}: se dejó de insistir tras {self.fallas_max} páginas fallidas seguidas")
@@ -82,9 +94,9 @@ class Cliente:
             self.peticiones += 1
             espera = 2 ** intento + random.random()
             try:
-                r = self.sesion.get(url, timeout=self.espera)
-                if r.status_code == 200:
-                    motivo = valida(r.content)
+                r = self.sesion.get(url, timeout=self.espera, **({"headers": cabeceras} if cabeceras else {}))
+                if r.status_code == codigo:
+                    motivo = valida(r if cabeceras else r.content)
                     if not motivo:
                         self._fallas[sitio] = 0
                         return r.content
@@ -145,4 +157,7 @@ class ClienteDeArchivo:
         return Pagina(url, b.decode(codificacion, "replace"), d["obtenida"], d["sha256"])
 
     def pedir_pdf(self, url):
+        raise ErrorDescarga(f"{url}: los PDF no se archivan")
+
+    def pedir_tramo(self, url, desde, hasta):
         raise ErrorDescarga(f"{url}: los PDF no se archivan")

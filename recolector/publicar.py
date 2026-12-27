@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, avisos, comparar, cruces, destino, enlaces, noticias, repetidas, salud, significado, temas
+from . import almacen, avisos, comparar, cruces, destino, enlaces, noticias, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -206,10 +206,13 @@ def armar_votaciones(datos, registros):
                   "e": etapa[:1].upper() + etapa[1:].lower(), "d": d, "t": [x["total"][c] for c in COLUMNAS],
                   "g": {g: [n[c] for c in COLUMNAS] for g, n in x["grupos"].items() if n["total"]}})
     # x: en qué paso está después de votarse (destino.py); xf, desde cuándo; xc, comisiones del Senado; z, dictamen con que se votó otra vez
+    # vs: con cuántos votos lo aprobó el Senado y qué fuente lo dice (senado.py)
+    decretos, leidos = almacen.leer(datos / "decretos.jsonl"), {r["proceso_url"]: r for r in almacen.leer(datos / "senado.jsonl")}
     dd = [{"t": d["titulo"], "s": d["estado"], "f": d["fecha"], "sf": d["senado_fecha"] or "",
            "df": x["df"], "du": x["du"], "g": d["gaceta_url"], "i": [claves[n] for n in d["iniciativas"] if n in claves],
-           "x": x["k"], **{k: v for k, v in (("xf", x["f"]), ("xc", x["c"]), ("dp", x["dp"]), ("z", x["z"])) if v not in ("", None)}}
-          for d, x in zip(dictamenes, destino.armar(dictamenes, almacen.leer(datos / "decretos.jsonl")))]
+           "x": x["k"], **{k: v for k, v in (("xf", x["f"]), ("xc", x["c"]), ("dp", x["dp"]), ("z", x["z"]),
+              ("vs", senado.resultado(d["proceso"], leidos.get(x["dp"]), d["senado_fecha"] or ""))) if v not in ("", None)}}
+          for d, x in zip(dictamenes, destino.armar(dictamenes, decretos))]
     return {"v": v, "d": dd}
 
 
