@@ -1,4 +1,7 @@
 """La regla de «Grandes cambios con votos divididos» es fija: aquí está qué entra y qué no."""
+import re
+from pathlib import Path
+
 import pytest
 
 from recolector.divididas import CONSTITUCION, DINERO, LEY, corto, dividida, marca, tipo
@@ -44,3 +47,9 @@ def test_tipo(titulo, oficial, esperado):
 ])
 def test_nombre_corto_sale_del_titulo(titulo, de, esperado):
     assert corto(titulo, de) == esperado
+
+
+def test_el_estilo_de_los_cuadros_no_toca_otras_partes():
+    # «Últimos movimientos» usaba también la clase «q»: los cuadros de voto taparon sus títulos
+    html = (Path(__file__).parent.parent / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r'<(?!i\b)\w+ class="q[ "]', html) and ".pm .q" not in html
