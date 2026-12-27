@@ -296,3 +296,10 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - «Compártelo» abre con una tarjeta de reelección, para todo el país y para cada estado: cuántas de sus diputaciones en funciones entregaron carta, por grupo. No cambia ningún conteo: son los mismos de Balance, separados por entidad.
 - Su imagen es vertical (4:5). Lleva los nombres de quienes entregaron carta si son 28 o menos; si son más, las cifras por grupo.
 - Las 32 vistas previas de los enlaces por estado seguían en rosa. Pasan a negro, como el resto del sitio.
+
+## 32. Página de datos abiertos (27/12/2026)
+
+- `datos.html` ofrece 15 tablas para Excel, con qué trae cada columna, cómo se unen y cómo citarlas.
+- Se arman en el navegador con los mismos archivos de `datos/`. No hay copias que puedan quedar atrasadas.
+- La tabla de iniciativas aplica las correcciones de `datos/correcciones.json` y dice en cuáles filas. El archivo original no cambia.
+- No cambian los datos, conteos, filtros ni orden que ya había.

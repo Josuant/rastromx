@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datos abiertos — RastroMX</title>
+<meta name="description" content="Descarga en Excel las iniciativas, votaciones, asistencias y diputaciones de la LXVI Legislatura: qué trae cada tabla y cómo citarla.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 16h16' stroke='%23111' stroke-width='7'/%3E%3Ccircle cx='8' cy='16' r='5.5' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='24' cy='16' r='7.5' fill='%23111'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(fuentes/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Montserrat Alternates";src:url(fuentes/montserrat-alternates-700.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;color:#111;background:#fff;font:17px/1.55 "Hanken Grotesk",system-ui,Arial,sans-serif}
+h1,h2,.brand{font-family:"Montserrat Alternates","Hanken Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.15}
+.c{max-width:1080px;margin:0 auto;padding:0 32px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:23px;color:inherit;text-decoration:none;padding:18px 0}
+h1{font-size:40px;margin:26px 0 10px}h2{font-size:25px;margin:0 0 10px}
+.ent{max-width:66ch;color:#565652;margin:0 0 34px}
+a{text-underline-offset:3px}section p a,footer a{display:inline-block;padding:2px 0}:focus-visible{outline:3px solid #111;outline-offset:2px}
+footer{background:#efefec;padding:24px 0 34px;font-size:15px}
+@media(max-width:767px){.c{padding:0 16px}h1{font-size:30px;margin-top:10px}h2{font-size:22px}}
+section{margin-bottom:56px}section>p,section>ul{max-width:68ch}section a,footer a{color:inherit}
+.bt{font:700 15px/1 "Hanken Grotesk",sans-serif;border:2.5px solid #111;border-radius:22px;background:#fff;color:#111;min-height:44px;padding:0 18px;cursor:pointer}.bt.ll{background:#111;color:#fff}.bt:hover:not(:disabled){text-decoration:underline}.bt:disabled{cursor:progress;opacity:.6}
+.gr{border-top:3px solid #111}.t{border-bottom:1px solid #d5d5d0;padding:20px 0 12px;display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:4px 32px;align-items:start}
+.t h3{font:700 19px/1.25 "Hanken Grotesk",sans-serif;margin:0 0 3px}.t p{margin:0;color:#565652;max-width:60ch}.t .n b{display:block;font:700 22px/1.2 "Montserrat Alternates",sans-serif;color:#111}.t .n{font-size:15px}
+.t .ojo{color:#111;margin-top:10px;padding-left:14px;border-left:4px solid #111}.t details,.t .av{grid-column:1/-1}.t .av:empty{display:none}.t .av{color:#111;font-weight:650}
+summary{cursor:pointer;font-weight:650;padding:10px 0;width:max-content;max-width:100%}
+.cs{margin:4px 0 14px;display:grid}.cs div{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:2px 24px;padding:9px 0;border-top:1px solid #e4e4df;font-size:15px}
+.cs dt{font-weight:750;overflow-wrap:anywhere}.cs dd{margin:0}.cs .ej{color:#565652;overflow-wrap:anywhere}
+.cj{font-size:15px;margin:0 0 12px}.cj a{margin-right:14px;overflow-wrap:anywhere}
+.un{list-style:none;margin:18px 0 0;padding:0;max-width:none!important;border-top:3px solid #111}.un li{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,1.1fr) minmax(0,1fr);gap:18px;align-items:center;padding:13px 0;border-bottom:1px solid #d5d5d0}
+.un b{display:block}.un span{color:#565652;font-size:15px}.un li>:last-child{padding-left:4px}
+.via{position:relative;height:16px}.via::before{content:"";position:absolute;left:8px;right:8px;top:5px;height:6px;background:#111}.via i{position:absolute;top:0;width:16px;height:16px;border-radius:50%;background:#111}.via i:first-child{left:0;background:#fff;border:4px solid #111}.via i:last-child{right:0}
+.ci{background:#efefec;padding:20px 22px;max-width:760px}.ci p{margin:0 0 14px;font-size:18px;overflow-wrap:anywhere}
+pre{background:#efefec;padding:16px 18px;overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;max-width:760px;margin:10px 0 20px}code{font:.92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}pre code{font:inherit}
+.li li{margin-bottom:9px}.li{padding-left:20px}
+@media(max-width:767px){.t{grid-template-columns:minmax(0,1fr);gap:10px}.t .n b{display:inline}.cs div{grid-template-columns:minmax(0,1fr)}.un li{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:10px}}
+</style>
+</head>
+<body>
+<header class="c"><a class="brand" href="./"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#111" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#fff" stroke="#111" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7"/></svg>RastroMX</a></header>
+<main class="c">
+<h1>Datos abiertos</h1>
+<p class="ent">Las tablas con las que se arma RastroMX: iniciativas, votaciones, asistencias y diputaciones. Descárgalas gratis, sin registro. Se abren en Excel o en Google Sheets, y casi todas se revisan cada día.</p>
+<div id="tablas" aria-live="polite"><p>Cargando…</p></div>
+<section id="unir"><h2>Cómo se unen las tablas</h2><p>Para cruzar dos tablas, busca el mismo valor en estas columnas.</p>
+<ul class="un">
+<li><div><b>Voto de cada persona</b><span>votacion</span></div><div class="via" role="img" aria-label="se une con"><i></i><i></i></div><div><b>Votaciones del Pleno</b><span>clave</span></div></li>
+<li><div><b>Voto de cada persona, Asistencia, Comisiones</b><span>diputacion</span></div><div class="via" role="img" aria-label="se une con"><i></i><i></i></div><div><b>Diputaciones</b><span>clave</span></div></li>
+<li><div><b>Dictámenes votados</b><span>iniciativas</span></div><div class="via" role="img" aria-label="se une con"><i></i><i></i></div><div><b>Iniciativas</b><span>clave</span></div></li>
+</ul>
+<p>En Votos y Asistencia también hay personas que ya no están en funciones: no aparecerán en Diputaciones.</p></section>
+<section id="antes"><h2>Antes de publicar una cifra</h2><ul class="li">
+<li><b>Compruébala en el documento oficial.</b> Casi todas las tablas traen el enlace.</li>
+<li><b>Son los datos de la Cámara, con sus huecos.</b> No rellenamos ni estimamos nada. Si corregimos un error evidente, la columna «corregido» lo dice. En <a href="estado.html">Estado de los datos</a> está lo que falta y hasta qué fecha llega cada fuente.</li>
+<li><b>Una casilla vacía quiere decir que la fuente no lo dice,</b> no que sea cero.</li>
+<li><b>Los nombres van con los apellidos primero,</b> como los escribe la Cámara.</li>
+</ul><p><a href="metodologia.html">Cómo se cuenta cada cosa</a></p></section>
+<section id="citar"><h2>Cómo citar</h2><p>Puedes usar estos datos gratis, también en notas y trabajos comerciales. Te pedimos citar la fuente y la fecha, porque cambian cada día.</p>
+<div class="ci"><p id="cita"></p><button class="bt" type="button" id="copia">Copiar la cita</button></div></section>
+<section id="programar"><h2>Si programas</h2><p>Cada archivo tiene una dirección fija y se puede leer desde tu código, sin clave. Es JSON por líneas: un registro por renglón. Ejemplo en Python:</p>
+<pre tabindex="0" aria-label="Ejemplo en Python"><code>import pandas as pd
+t = pd.read_json("https://rastromx.com/datos/iniciativas.jsonl", lines=True)
+t.groupby("origen").size().sort_values()</code></pre>
+<p>Algunos archivos vienen más compactos que la tabla de Excel: los votos, por ejemplo, traen una letra por votación. El de iniciativas viene sin nuestras correcciones. Las columnas de las tablas están en <a href="diccionario.json">diccionario.json</a> y el código que las arma, en <a href="tablas.js">tablas.js</a>.</p>
+<p>También puedes descargar:</p><ul class="li" id="otros"></ul>
+<p>Cada actualización queda guardada en <a href="https://github.com/Josuant/rastromx/commits/main/datos" target="_blank" rel="noopener">el historial de GitHub</a>, desde diciembre de 2026.</p></section>
+<section id="ayuda"><h2>¿Falta algo o ves un error?</h2><p>Escribe a <a href="mailto:hola@rastromx.com">hola@rastromx.com</a>.</p></section>
+</main>
+<footer><div class="c"><a href="./">Volver al buscador</a> &nbsp; <a href="estado.html">Estado de los datos</a> &nbsp; <a href="metodologia.html">Metodología y glosario</a></div></footer>
+<script src="tablas.js"></script>
+<script>
+(function(){
+  var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], LARGO=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function $(i){ return document.getElementById(i); }
+  function fe(f){ var p=f.split('-'); return +p[2]+' '+MES[p[1]-1]+' '+p[0]; }
+  function mil(n){ return String(n).replace(/\B(?=(\d{3})+$)/g,','); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function pide(u){ return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok)throw 0; return r.text(); }); }
+  var hoy=new Date(Date.now()-216e5).toISOString().slice(0,10), h=hoy.split('-'), DIC={}, EDO={};      // la fecha del centro de México
+  $('cita').textContent='RastroMX, con datos de la Cámara de Diputados. Consultado el '+(+h[2])+' de '+LARGO[h[1]-1]+' de '+h[0]+'. https://rastromx.com/datos.html';
+  $('copia').onclick=function(){ var b=this; navigator.clipboard.writeText($('cita').textContent).then(function(){ b.textContent='Cita copiada'; },function(){ getSelection().selectAllChildren($('cita')); b.textContent='Cópiala con Ctrl+C'; }); };
+  Promise.all([pide('diccionario.json').then(JSON.parse),pide('datos/estado.jsonl').then(tablas.leer).catch(function(){ return []; })]).then(function(r){
+    r[1].forEach(function(e){ EDO[e.fuente]=e; });
+    $('tablas').innerHTML=r[0].grupos.map(function(g){ return '<section><h2>'+esc(g.t)+'</h2><div class="gr">'+g.tablas.map(function(t){
+      DIC[t.k]=t; var e=EDO[t.f];
+      return '<div class="t" id="'+t.k+'"><div><h3>'+esc(t.t)+'</h3><p>'+esc(t.q)+'</p>'+(t.ojo?'<p class="ojo">'+esc(t.ojo)+'</p>':'')+'</div><p class="n">'+(e?'<b>'+mil(e.registros)+'</b> '+esc(t.u)+(e.ultima_buena?'<br>Consultado el '+fe(e.ultima_buena.slice(0,10)):''):'')+'</p>'+
+        '<button class="bt ll" type="button" data-t="'+t.k+'" aria-label="Descargar para Excel: '+esc(t.t)+'">Descargar para Excel</button><p class="av" role="status"></p>'+
+        '<details><summary>Qué trae cada columna ('+t.col.length+')</summary><dl class="cs">'+t.col.map(function(c){ return '<div><dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd>'+(c[2]?'<dd class="ej">Ejemplo: '+esc(c[2])+'</dd>':'')+'</div>'; }).join('')+'</dl>'+
+        '<p class="cj">Archivo original: '+t.archivos.map(function(a){ return '<a href="datos/'+a+'.jsonl" download>datos/'+a+'.jsonl</a>'; }).join('')+'</p></details></div>'; }).join('')+'</div></section>'; }).join('');
+    $('otros').innerHTML=r[0].otros.map(function(o){ return '<li><a href="'+(/\/$/.test(o[0])?'https://github.com/Josuant/rastromx/tree/main/':'')+esc(o[0])+'">'+esc(o[0])+'</a>. '+esc(o[1])+'</li>'; }).join('');
+    if(location.hash.length>1&&$(location.hash.slice(1)))$(location.hash.slice(1)).scrollIntoView();
+  }).catch(function(){ $('tablas').innerHTML='<p>No se pudo cargar la lista de tablas. Revisa tu conexión y vuelve a intentar.</p>'; });
+  $('tablas').onclick=function(ev){
+    var b=ev.target.closest('[data-t]'); if(!b||b.disabled)return;
+    var t=DIC[b.dataset.t], av=b.nextElementSibling, e=EDO[t.f]; b.disabled=true; b.textContent='Preparando…'; av.textContent='';
+    Promise.all(t.archivos.map(function(a){ return pide('datos/'+a+'.jsonl'); }).concat(t.k==='iniciativas'?pide('datos/correcciones.json').then(JSON.parse):{})).then(function(l){
+      var x=tablas.csv(t,l.slice(0,t.archivos.length).map(tablas.leer),l[t.archivos.length]), a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([x.csv],{type:'text/csv;charset=utf-8'})); a.download='rastromx_'+t.k+'_'+(e&&e.ultima_buena?e.ultima_buena.slice(0,10):hoy)+'.csv'; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },6e4);
+      av.textContent='Listo: '+mil(x.n)+' filas en '+a.download; if(window.medir)medir.accion('datos-'+t.k);
+    }).catch(function(){ av.textContent='No se pudo descargar. Revisa tu conexión y vuelve a intentar.'; }).then(function(){ b.disabled=false; b.textContent='Descargar para Excel'; });
+  };
+})();
+</script>
+<script src="medir.js" data-pagina></script>
+</body>
+</html>

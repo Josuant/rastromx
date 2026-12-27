@@ -63,6 +63,9 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/estado.jsonl` | Resultado de la última corrida y fecha de la última buena, por fuente |
 | `datos/correcciones.json` | Correcciones a mano, por clave. El dato oficial no se altera |
 
+`datos.html` ofrece estos archivos como tablas para Excel. `diccionario.json` describe cada columna y `tablas.js` las arma en
+el navegador. Si un archivo gana un campo, `pruebas/test_datos_abiertos.py` falla hasta que se explique en el diccionario.
+
 ## Tarjetas para insertar en una nota
 
 `inserta.html?i=<clave>` e `inserta.html?v=<votación>` son lo que se ve dentro de la nota de un medio. El código lo copia
