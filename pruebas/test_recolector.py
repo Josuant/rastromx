@@ -1471,3 +1471,32 @@ def test_ensayo_relee_expedientes_del_senado(monkeypatch):
     monkeypatch.setattr(s, "leer_acta", lambda c, u, n: [])
     assert [m.split(" expediente ")[1][:3] for m in s.releer(None, [a, b])] == ["001", "002", "001"]
     assert s.releer(None, []) == ["no hay expedientes guardados para probar la lectura"]
+
+
+def test_tarjetas_dicen_solo_lo_que_consta():
+    from recolector import inserta
+    f = {"a": "Uno", "p": "PAN", "or": "", "td": "Reforma", "c": "Salud", "s": "Aprobada", "sf": "2026-03-01", "f": "2026-01-02", "n": "1PO1/1.pdf"}
+    d = {"f": "2026-03-01", "sf": "", "df": "", "x": "senado", "xf": "2026-03-04", "xc": "Comisiones unidas de Salud", "i": ["a"]}
+    forma = lambda f, d, dd=(): ([(e[0], e[2]) for e in inserta.pasos(f, d, dd)[0]], inserta.pasos(f, d, dd)[1])
+    assert forma(f | {"s": "Pendiente"}, None)[0][1] == ("Comisión", "aqui")
+    assert forma(f | {"s": "Desechada"}, None)[0][-1] == ("Desechada", "alto")
+    assert forma(f, None)[0][-1] == ("Aprobada", "aqui")                      # sin dictamen no se dibuja lo que sigue
+    e, dice = forma(f, d)
+    assert e[-2:] == [("Senado", "aqui"), ("Diario Oficial", "no")] and dice == "En el Senado desde el 4 mar 2026, en comisiones unidas de Salud."
+    assert forma(f, d | {"x": "camino"})[0][2:] == [("Pleno", "aqui"), ("Senado", "no"), ("Diario Oficial", "no")]
+    e, _ = forma(f, d | {"x": "dof", "df": "2026-04-01"})
+    assert e[2:] == [("Pleno", ""), ("Diario Oficial", "fin")]                # el Senado no consta: no se dibuja
+    otro = {"f": "2026-05-01", "sf": "2026-05-09", "df": "2026-06-01", "x": "dof"}
+    assert [n for n, _ in forma(f, d | {"x": "vuelve", "sf": "2026-04-01", "z": 0}, [otro])[0]] == ["Presentada", "Pleno", "Senado", "Pleno", "Diario Oficial"]
+    v = {"id": "7", "f": "2026-01-02", "e": "En lo general", "a": "Decreto", "t": [1, 0, 0, 0, 0, 1], "g": {}}
+    t = inserta.armar([f | {"k": "a", "kp": ["b"]}], {"d": [d], "v": [v]}, lambda f: f["k"], str)
+    assert set(t) == {"a", "b", "v:7"} and t["b"]["k"] == "a" and "k" not in t["a"]
+
+
+def test_tarjetas_usan_los_colores_y_archivos_del_sitio():
+    raiz = Path(__file__).parents[1]
+    sitio, tarjeta = ((raiz / n).read_text(encoding="utf-8") for n in ("index.html", "inserta.html"))
+    for g in ("MORENA", "PAN", "PRI", "PVEM", "PT", "MC"):
+        c, t = re.search(rf"{g}:{{c:'(#\w+)',t:'(#\w+)'", sitio).groups()
+        assert f"{g}:['{c}','{t}'" in tarjeta
+    assert f"%65521; return h%{publicar.GRUPOS}" in tarjeta

@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, avisos, comparar, cruces, destino, enlaces, noticias, repetidas, salud, senado, significado, temas
+from . import almacen, avisos, comparar, cruces, destino, enlaces, inserta, noticias, repetidas, salud, senado, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .texto import limpio, llano
@@ -507,6 +507,12 @@ def archivos(datos):
         salida[f"exhortos/{i}.json"] = js(g) + "\n"
     for i, g in enumerate(armar_resumenes(registros)):
         salida[f"resumenes/{i}.json"] = js(g) + "\n"
+    tarjetas = [{} for _ in range(GRUPOS)]
+    for k, x in inserta.armar(filas, votaciones, lambda f: f.get("k") or f["n"].split("/")[-1][:-4], lambda n: nombre_natural(n, propios)).items():
+        tarjetas[grupo(k)][k] = x
+    for i, g in enumerate(tarjetas):
+        salida[f"inserta/{i}.json"] = js(g) + "\n"
+    salida["inserta/corte.json"] = js(inserta.fecha(corte["corte"])) + "\n"      # aparte: así las tarjetas sin cambios no se vuelven a subir
     salida["significado/iniciativas.bin"] = significado.armar(datos, registros)      # en el mismo orden que datos.js
     return salida, filas, corte
 

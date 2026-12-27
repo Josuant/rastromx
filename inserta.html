@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarjeta para insertar | RastroMX</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="fuentes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/montserrat-alternates-700.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Se abre dentro de la nota de un medio: ?i=clave de la iniciativa o ?v=número de la votación.
+     Baja un solo archivo chico de inserta/, que arma recolector/inserta.py. No usa cookies ni mide a quien lee. -->
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(fuentes/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Montserrat Alternates";src:url(fuentes/montserrat-alternates-700.woff2) format("woff2");font-weight:700;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}*{margin:0;padding:0}
+html,body{height:100%}html{-webkit-text-size-adjust:100%}
+body{--rotulo:"Montserrat Alternates","Hanken Grotesk",system-ui,sans-serif;font:15px/1.4 "Hanken Grotesk",system-ui,Arial,sans-serif;color:#111;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:inherit}a:focus-visible{outline:3px solid #ff6bb5;outline-offset:2px}
+.t{height:100%;background:#fff;border:3px solid #111;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.c{flex:1;min-height:0;padding:16px 18px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.q{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.25;color:#565652}
+.q i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--rotulo)}
+.q b{display:block;color:#111;font-size:15px}
+.q b,.q span,h1,.dice{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.q b{-webkit-line-clamp:1}.q span,.dice{-webkit-line-clamp:2}
+h1{font:700 19px/1.24 var(--rotulo);-webkit-line-clamp:4;flex-shrink:0}
+.via{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;list-style:none;text-align:center;margin:0 -8px}
+.via li{position:relative;padding-top:31px;font-size:13px;line-height:1.2;color:#565652}
+.via b{display:block;color:#111}.via .no b{font-weight:500;color:#565652}
+.via li::before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:7px;background:var(--linea)}
+.via li:first-child::before{display:none}
+.via .no::before{height:0;top:12px;background:none;border-top:3px dashed #b0b0aa}
+.via li::after{content:"";position:absolute;z-index:1;top:3px;left:calc(50% - 10.5px);width:21px;height:21px;border-radius:50%;background:#fff;border:4.5px solid #111}
+.via .no::after{border:3px solid #b0b0aa}.via .aqui::after{background:#111}.via .fin::after{background:#e5007d}
+.via .alto::after{width:8px;left:calc(50% - 4px);top:2px;height:23px;border:0;border-radius:0;background:#111}
+.dice{font-size:15px;line-height:1.35}
+.voto h1{font-size:17px;-webkit-line-clamp:3}
+.hemi{display:block;width:100%;max-width:430px;margin:0 auto;min-height:0}
+.hemi text{text-anchor:middle;font-size:20px;fill:#565652}.hemi .r{font-family:var(--rotulo);font-weight:700;fill:#111}
+.hemi .g{font-size:62px}.hemi .m{font-size:30px}.hemi .p{font-size:19px}
+.gs{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 14px;list-style:none;font-size:13px}.gs li{white-space:nowrap}
+.gs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ley{font-size:12.5px;line-height:1.35;color:#565652;text-align:center}
+.falta{margin:auto 0;text-align:center}
+footer{flex:none;background:#111;color:#fff;display:flex;align-items:center;gap:6px 14px;padding:9px 18px;font-size:12.5px;line-height:1.3}
+footer .m{display:flex;align-items:center;gap:7px;font:700 15px var(--rotulo);text-decoration:none}
+footer span{color:#c9c9c3;flex:1}
+footer .v{font-weight:700;font-size:14px;white-space:nowrap;text-underline-offset:3px;text-decoration-color:#ff6bb5;text-decoration-thickness:2px}
+@media(max-width:480px){
+  .c{padding:14px 14px 10px}h1{font-size:17px}.voto h1{font-size:15.5px}
+  .via{margin:0 -12px}.via li{font-size:11.5px}
+  footer{flex-wrap:wrap;padding:9px 14px}footer .v{margin-left:auto}footer span{order:3;flex:1 0 100%}
+  .hemi text{font-size:27px}.hemi .p{font-size:25px}.hemi .g{font-size:66px}.hemi .m{font-size:36px}
+}
+</style>
+</head>
+<body>
+<article class="t" id="t"><div class="c" id="c" aria-live="polite"></div>
+<footer><a class="m" href="./" target="_blank" rel="noopener"><svg width="32" height="16" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/><circle cx="10" cy="11" r="7.5" fill="#111" stroke="#fff" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7" fill="#fff"/></svg>RastroMX</a><span id="corte">Cámara de Diputados</span><a class="v" id="ver" href="./" target="_blank" rel="noopener">Ver en RastroMX</a></footer></article>
+<script>
+(function(){
+// Los mismos colores y siglas que LINEAS en index.html: [color, texto encima, siglas, nombre]
+var LINEAS={MORENA:['#8c1d40','#fff','M','Morena'],PAN:['#1f5fd0','#fff','PAN','PAN'],PRI:['#0a7d4e','#fff','PRI','PRI'],PVEM:['#86bc25','#111','PV','PVEM'],
+  PT:['#f5c400','#111','PT','PT'],MC:['#f07d00','#111','MC','MC'],Ejecutivo:['#3a3a38','#fff','EJ',''],Senado:['#5f5f5b','#fff','SEN','Senado'],
+  'Congreso Local':['#6f6f6a','#fff','CL','Congreso local'],'Diversos Grupos':['#6f6f6a','#fff','DG','Varios grupos'],
+  Independiente:['#6f6f6a','#fff','IND','Independiente'],IND:['#6f6f6a','#fff','IND','Independiente'],Ciudadanos:['#6f6f6a','#fff','CIU','Ciudadanos'],PRD:['#6f6f6a','#fff','PRD','PRD']};
+var ARCO=['PT','MORENA','PVEM','IND','MC','PRD','PRI','PAN'];     // orden en el dibujo; no es el de las curules
+var q=new URLSearchParams(location.search), voto=q.get('v'), k=voto?'v:'+voto:q.get('i')||'', c=document.getElementById('c'), ver=document.getElementById('ver');
+function esc(s){ return String(s).replace(/[&<>"]/g,function(x){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]; }); }
+function linea(g){ return LINEAS[g]||['#6f6f6a','#fff','NP',g||'Sin partido']; }
+function grupo(k){ for(var h=0,i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%65521; return h%64; }     // igual que grupo() en publicar.py
+function asientos(n){
+  var r=[],suma=0,i,j,p=[]; for(i=0;i<10;i++){ r.push(172+174*i/9); suma+=r[i]; }
+  var cupo=r.map(function(x){ return n*x/suma; }), cuantos=cupo.map(Math.floor), faltan=n-cuantos.reduce(function(a,b){ return a+b; },0);
+  r.map(function(x,i){ return i; }).sort(function(a,b){ return (cuantos[a]-cupo[a])-(cuantos[b]-cupo[b]); }).slice(0,faltan).forEach(function(i){ cuantos[i]++; });
+  for(i=0;i<10;i++)for(j=0;j<cuantos[i];j++)p.push([cuantos[i]>1?Math.PI*(1-j/(cuantos[i]-1)):Math.PI/2,r[i]]);
+  return p.sort(function(a,b){ return b[0]-a[0]||a[1]-b[1]; }).map(function(x){ return [x[1]*Math.cos(x[0]),-x[1]*Math.sin(x[0])]; });
+}
+function hemiciclo(x){
+  var gs=Object.keys(x.g).sort(function(a,b){ return (ARCO.indexOf(a)+99)%99-(ARCO.indexOf(b)+99)%99; }), i=0, s='', n=x.n, otros=n[2]+n[3]+n[4];
+  var p=asientos(gs.reduce(function(a,g){ return a+x.g[g][5]; },0));
+  gs.forEach(function(g){ var v=x.g[g], col=linea(g)[0]; for(var j=0;j<v[5];j++,i++)
+    s+='<circle cx="'+p[i][0].toFixed(1)+'" cy="'+p[i][1].toFixed(1)+'" '+(j<v[0]?'r="6.4" fill="'+col+'"':j<v[0]+v[1]?'r="5.2" fill="none" stroke="'+col+'" stroke-width="2.4"':'r="2.3" fill="#8b8b86"')+'/>'; });
+  return '<svg class="hemi" viewBox="-356 -356 712 366" role="img" aria-label="'+n[0]+' votos a favor, '+n[1]+' en contra, '+n[2]+' en abstención y '+(n[3]+n[4])+' sin votar">'+s+
+    '<text y="-78" class="r g">'+n[0]+'</text><text y="-52">a favor</text><text x="-62" y="-18" class="r m">'+n[1]+'</text><text x="-62" y="4" class="p">en contra</text>'+
+    '<text x="62" y="-18" class="r m">'+otros+'</text><text x="62" y="4" class="p">'+(n[2]?'otros':'sin votar')+'</text></svg>';
+}
+function deIniciativa(x){
+  var l=linea(x.g), casa=l[3]||'';
+  c.innerHTML='<div class="q"><i style="background:'+l[0]+';color:'+l[1]+'" aria-hidden="true">'+l[2]+'</i><p><b>'+esc(x.a)+'</b><span>Iniciativa'+(casa&&casa.toLowerCase()!==x.a.toLowerCase()?' · '+casa:'')+'</span></p></div>'+
+    '<h1>'+esc(x.t)+'</h1><ol class="via" style="--linea:'+l[0]+'">'+x.e.map(function(e){ return '<li class="'+e[2]+'"><b>'+esc(e[0])+'</b>'+esc(e[1])+'</li>'; }).join('')+'</ol>'+
+    '<p class="dice"><b>'+esc(x.s)+'.</b> '+esc(x.q)+'</p>';
+}
+function deVotacion(x){
+  var n=x.n, gs=Object.keys(x.g).filter(function(g){ return x.g[g][5]>1; }).sort(function(a,b){ return x.g[b][5]-x.g[a][5]; });
+  document.getElementById('t').className='t voto';
+  c.innerHTML='<div class="q"><p><b>Votación del Pleno, '+esc(x.f)+'</b><span>'+esc(x.e)+'</span></p></div><h1>'+esc(x.t)+'</h1>'+hemiciclo(x)+
+    '<ul class="gs">'+gs.map(function(g){ return '<li><i style="background:'+linea(g)[0]+'"></i><b>'+linea(g)[3]+'</b> '+x.g[g][0]+'–'+x.g[g][1]+(n[2]?'–'+x.g[g][2]:'')+'</li>'; }).join('')+'</ul>'+
+    '<p class="ley">Votos a favor–en contra'+(n[2]?'–abstención':'')+' por grupo. Punto lleno: a favor; anillo: en contra.'+(n[2]?' Otros: '+n[2]+(n[2]===1?' abstención':' abstenciones')+' y '+(n[3]+n[4])+' sin votar.':'')+'</p>';
+}
+function pide(r){ return fetch('inserta/'+r).then(function(x){ if(!x.ok)throw 0; return x.json(); }); }
+function falta(t){ c.innerHTML='<p class="falta">'+t+'</p>'; }
+pide(grupo(k)+'.json').then(function(m){
+  var x=Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;
+  if(!x)return falta('No encontramos esta '+(voto?'votación':'iniciativa')+'. Búscala en RastroMX.');
+  ver.href=voto?'./?voto='+encodeURIComponent(voto):'./?ficha='+encodeURIComponent(x.k||k); ver.textContent=voto?'Ver votación':'Ver ficha';
+  document.title=x.t+' | RastroMX';
+  (voto?deVotacion:deIniciativa)(x);
+  pide('corte.json').then(function(f){ document.getElementById('corte').textContent='Cámara de Diputados · Datos al '+f; }).catch(function(){});
+}).catch(function(){ falta('No se pudo cargar la tarjeta. Consúltala en RastroMX.'); });
+})();
+</script>
+<noscript>Esta tarjeta necesita JavaScript. <a href="https://josuant.github.io/rastromx/" target="_blank" rel="noopener">Ver en RastroMX</a></noscript>
+</body>
+</html>
