@@ -40,7 +40,8 @@ def paginas(sitio):
     clave = f.get("k") or f["n"].split("/")[-1][:-4]
     previa = json.loads((sitio / "antecedentes.json").read_text(encoding="utf-8"))
     con = next(iter(previa))
-    reeleccion = [("?vista=diputados&reeleccion=si", f"{carta} diputaciones de {len(gente)} en funciones"), ("?vista=balance", f"{carta} de las {len(gente)} personas en funciones")] if dip.get("re") else []
+    chiapas = [p for p in gente if p["e"] == "Chiapas"]
+    reeleccion = [("?estado=chiapas", f"Reelección 2027 {sum('re' in p for p in chiapas)} de {len(chiapas)} diputaciones de Chiapas entregaron carta"), ("?vista=diputados&reeleccion=si", f"{carta} diputaciones de {len(gente)} en funciones"), ("?vista=balance", f"{carta} de las {len(gente)} personas en funciones")] if dip.get("re") else []
     return reeleccion + [("?ficha=" + quote(con), "Resumen oficial de esa iniciativa. " + previa[con]["r"][:60]), ("", f"cada una de las {len(gente)} diputaciones"), ("", f"Más faltas sin justificar {faltas} faltas sin justificar"), ("", "Seguir temas"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
             ("?diputado=" + persona["id"], "Cómo ha votado"), (f"?vista=comparar&entre={persona['id']}-{gente[1]['id']}", "Qué tanto votaron igual"), ("?vista=senales&tipo=repetidas", "Ver qué cambió"), ("?vista=senales&tipo=antes", "Comparar los dos resúmenes"), ("?vista=senales&tipo=destino", "En el Senado desde el"), ("?estado=chiapas", "Chiapas en la Cámara de Diputados"), ("?ley=" + ley["k"], ley["n"]),
             ("inserta.html?i=" + quote(clave), f["td"][:60]), ("inserta.html?v=" + votos[0]["id"], f"{votos[0]['t'][0]} a favor"),
