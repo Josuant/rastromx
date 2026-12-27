@@ -28,7 +28,7 @@ from .publicar import nombre_natural
 from .texto import llano
 
 AQUI = Path(__file__).resolve().parent
-RASTRO = "https://josuant.github.io/rastromx/"
+RASTRO = "https://rastromx.com/"
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 TOPE_DESTACADAS, FALTA = 10, "[POR ESCRIBIR]"
 # color, texto encima, color sobre negro, siglas, nombre: los mismos de index.html (LINEAS)
@@ -369,7 +369,7 @@ def html(e, d):
 
     def pie(p):
         return (f'<footer>{marca(ancho=34)}<b>RastroMX</b><span>Datos: Cámara de Diputados (SITL y Gaceta), consultados el {corte}</span>'
-                f'<a href="{RASTRO}">josuant.github.io/rastromx</a><em>{p}</em></footer>')
+                f'<a href="{RASTRO}">rastromx.com</a><em>{p}</em></footer>')
 
     cab = (f'<div class="cab">{marca("#fff", "#111", 52)}<b>RastroMX</b><span>Reporte semanal · {esc(d.nombre_tema)}</span></div>'
            f'<h1>{esc(e["titular"])}</h1><p class="ent">{esc(e["entrada"])}</p>')
