@@ -290,3 +290,9 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - Mientras el plazo siga abierto (vence el 3 de enero de 2027), se marca como información preliminar.
 - La lista se actualiza a mano con `recolector/reeleccion.py`, porque la Cámara rechaza la consulta automática.
 - No cambian los datos, conteos, filtros ni orden que ya había.
+
+## 31. Tarjetas de reelección por estado (27/12/2026)
+
+- «Compártelo» abre con una tarjeta de reelección, para todo el país y para cada estado: cuántas de sus diputaciones en funciones entregaron carta, por grupo. No cambia ningún conteo: son los mismos de Balance, separados por entidad.
+- Su imagen es vertical (4:5). Lleva los nombres de quienes entregaron carta si son 28 o menos; si son más, las cifras por grupo.
+- Las 32 vistas previas de los enlaces por estado seguían en rosa. Pasan a negro, como el resto del sitio.
