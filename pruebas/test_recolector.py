@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, avisos, comparar, cruces, enlaces, propuesta, publicar, repetidas
+from recolector import almacen, avisos, comparar, cruces, enlaces, propuesta, publicar, repetidas, reporte
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -1119,3 +1119,57 @@ def test_comparar_no_llama_quitado_a_lo_que_sigue_en_el_texto():
     assert comparar.comparar([*BASE, BASE[3]], BASE)[0] == 0
     # un párrafo partido en dos tampoco cambió
     assert comparar.comparar([*BASE[:3], BASE[3] + " " + BASE[4]], BASE)[0] == 0
+
+
+# --- Reporte semanal ---------------------------------------------------------------------------
+def sitio_reporte(ruta):
+    """Lo mínimo que lee el reporte: tres iniciativas de salud (dos en la semana), una votación y una comisión."""
+    def f(k, fecha, p, s="Pendiente", sf="", a="Pérez Luna Ana"):
+        return {"k": k, "n": "", "td": "Reforma la Ley General de Salud, en materia de cáncer", "t": "Reforma la Ley General de Salud", "a": a, "p": p, "or": "",
+                "c": "Salud", "s": s, "sf": sf, "f": fecha, "m": ["salud"], "ga": ""}
+    filas = [f("A", "2026-12-08", "PT"), f("B", "2026-12-13", "PAN", a="Vargas del Villar Enrique"), f("C", "2026-12-01", "PRI", "Aprobada", "2026-12-10"), f("D", "2026-12-14", "PT")]
+    v = {"id": "9", "f": "2026-12-10", "a": "Ley General de Salud", "e": "En lo general y en lo particular", "d": -1, "t": [3, 2, 0, 0, 1, 6],
+         "g": {"PT": [3, 0, 0, 0, 0, 3], "PAN": [0, 2, 0, 0, 1, 3]}}
+    (ruta / "datos.js").write_text('window.DATOS_INFO={"corte":"2026-12-25"};\nwindow.NOMBRES={};\nwindow.DATOS=' + json.dumps(filas) + ";", encoding="utf-8")
+    (ruta / "votaciones.js").write_text("window.VOTACIONES=" + json.dumps({"v": [v], "d": []}) + ";", encoding="utf-8")
+    (ruta / "minutas.json").write_text("[]", encoding="utf-8")
+    (ruta / "diputados.json").write_text(json.dumps({"c": [{"n": "Salud"}], "p": [{"n": "Ruiz Mora Luz", "g": "PT", "k": [[0, "P"]]}]}), encoding="utf-8")
+    e = {"tema": "salud", "semana": "2026-12-07", "titular": "Titular", "entrada": "Entrada.", "votacion": "9", "recorrido": [], "claves": [{"titulo": "Uno", "texto": "Dos."}],
+         "sectores": ["Hospitales"], "asuntos": [{"nombre": "Cáncer", "palabras": ["cáncer"]}], "destacadas": [{"clave": "B", "titulo": "Cáncer <b>", "propone": "Algo.", "toca": [0]}],
+         "vigilar": [{"cuando": "Pronto", "que": "Algo", "texto": "Más."}], "fuentes": []}
+    return reporte.Datos(ruta, "salud", "2026-12-07"), e
+
+
+def test_reporte_cuenta_solo_la_semana(tmp_path):
+    d, e = sitio_reporte(tmp_path)
+    assert [f["k"] for f in d.nuevas] == ["A", "B"] and [f["k"] for f in d.resueltas] == ["C"]
+    assert d.semanas[-2:] == [("2026-11-30", 1), ("2026-12-07", 2)]         # la siguiente semana no se cuela
+    assert [v["id"] for v in d.votadas] == ["9"] and reporte.cuenta_asuntos(d, e) == [("Cáncer", 2)]
+    with pytest.raises(SystemExit, match="2026-12-07"):
+        reporte.Datos(tmp_path, "salud", "2026-12-09")
+
+
+def test_reporte_no_se_imprime_a_medias(tmp_path):
+    d, e = sitio_reporte(tmp_path)
+    assert reporte.revisa(e, d) == []
+    assert "sin escribir" in reporte.revisa(reporte.borrador(d) | {"destacadas": e["destacadas"]}, d)[0]
+    assert "no es una iniciativa nueva" in reporte.revisa(e | {"destacadas": [{**e["destacadas"][0], "clave": "D"}]}, d)[0]
+    assert "sector" in reporte.revisa(e | {"destacadas": [{**e["destacadas"][0], "toca": [1]}]}, d)[0]
+
+
+def test_reporte_dibuja_cada_dato(tmp_path):
+    d, e = sitio_reporte(tmp_path)
+    for n in (1, 6, 128, 500):
+        assert len(reporte.asientos(n)) == n
+    h = reporte.hemiciclo(d.votos["9"])
+    assert (h.count('r="6.4"'), h.count('r="5.2"'), h.count('r="2.3"')) == (3, 2, 1)
+    (tmp_path / "fuentes").mkdir()
+    x = reporte.html(e, d)
+    assert "Cáncer &lt;b&gt;" in x and "Vargas del Villar Enrique" in x and "Preside Luz Ruiz Mora" in x and "se resolvió una del tema: 1 aprobada" in x
+    g = reporte.guion(e, d)
+    assert "3 votos a favor y 2 en contra. A favor votó la mayoría del Partido del Trabajo. En contra, la del PAN." in g
+
+
+def test_reporte_fechas():
+    assert reporte.rango("2026-12-07", "2026-12-13") == "7 al 13 de diciembre de 2026"
+    assert reporte.rango("2026-12-28", "2027-01-03") == "28 de diciembre de 2026 al 3 de enero de 2027"
