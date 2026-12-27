@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, avisos, clientes, comparar, cruces, enlaces, propuesta, publicar, repetidas, reporte, voz
+from recolector import almacen, avisos, clientes, comparar, cruces, enlaces, firmas, propuesta, publicar, repetidas, reporte, voz
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -1636,3 +1636,47 @@ def test_el_sitio_no_repite_nombres():
         t = (Path(__file__).parent.parent / f).read_text("utf-8")
         nombres = [n for l in re.findall(r"^var (.*)", t, re.M) for n in re.findall(r"(?:^|, )([A-Z][A-Z_]+)=", l)]
         assert len(nombres) == len(set(nombres)), sorted(n for n in set(nombres) if nombres.count(n) > 1)
+
+
+# --- Quiénes firman, según la Gaceta -------------------------------------------
+
+GENTE = ["Rodríguez Pérez Luz María", "De La Mora Torreblanca Marco Antonio", "Bolaños-Cacho Cué Raúl", "Díaz Luis Armando",
+         "Blanco Bravo Cuauhtémoc", "Ruiz Mora Ana", "Muñiz Cabrera Kenia Gisell"]
+
+
+def test_quienes_firman():
+    f = firmas.buscador(GENTE)
+    assert f("Que reforma la ley, suscrita por los diputados Luz María Rodríguez Pérez, Candelaria, Haces Barba y Salim Alle") == {GENTE[0]}
+    assert f("Que reforma la ley, a car go de la dipu tada Kenia G isell Muñiz Cabrera") == {GENTE[6]}      # palabras partidas
+    assert f("Que reforma, suscrita por el diputado Raúl Bolaños Cacho Cué y la diputada Ana Ruiz Mora") == {GENTE[2], GENTE[5]}
+    assert f("Que reforma, a cargo de la diputada María de la Luz Pérez, del Grupo Parlamentario de Morena") == set()
+    assert f("Que reforma, suscrita por diputados de la Mora y otros del Grupo Parlamentario de Morena") == set()
+    assert f("Que inscribe el nombre de Cuauhtémoc Blanco Bravo, a cargo de la diputada Ana Ruiz Mora") == {GENTE[5]}      # en el título no firma
+    assert f("Que inscribe el nombre de Ana Ruiz Mora") == set()
+    # Si dos personas pueden llamarse así, no se adivina
+    assert firmas.buscador(["Ruiz Mora Ana Sol", "Ruiz Mora Ana Luz"])("Que reforma, a cargo de la diputada Ana Ruiz Mora") == set()
+
+
+def test_firmas_conjuntas():
+    g = "https://gaceta.diputados.gob.mx/Gaceta/66/2026/nov/A.html#"
+    fila = lambda a, n, p="MORENA", o="": {"a": a, "p": p, "or": o, "ga": g + n if n else ""}
+    renglones = [["#1", "Que reforma, suscrita por las diputadas Ana Ruiz Mora y Luz María Rodríguez Pérez"],
+                 ["#2", "Que reforma, suscrita por las diputadas Ana Ruiz Mora y Luz María Rodríguez Pérez"],
+                 ["#3", "Que reforma, a cargo de la diputada Ana Ruiz Mora"]]
+    filas = [fila(GENTE[5], "1"),                                  # la tiene Ana: Luz María la firmó
+             fila("Grupos Parlamentarios", "2", "", "Diversos Grupos"),      # de varios grupos: valen las dos
+             fila(GENTE[3], "3"),                                  # la Gaceta nombra a otra: puede ser otro documento
+             fila(GENTE[0], "3"), fila(GENTE[5], ""), fila("Congreso de Jalisco", "1", "", "Congresos locales")]
+    r = firmas.conjuntas(GENTE, filas, [{"clave": "/Gaceta/66/2026/nov/A.html", "iniciativas": renglones}])
+    assert r == {GENTE[0]: [0, 1], GENTE[5]: [1]}
+
+
+def test_las_firmas_no_cambian_los_conteos():
+    raiz = Path(__file__).parents[1]
+    s = (raiz / "datos.js").read_text(encoding="utf-8")
+    filas = json.JSONDecoder().raw_decode(s[s.index("window.DATOS=") + 13:])[0]
+    autor = {f.get("k") or f["n"].split("/")[-1][:-4]: f["a"] for f in filas}
+    con = [p for p in json.loads((raiz / "diputados.json").read_text(encoding="utf-8"))["p"] if "fc" in p]
+    assert len(con) > 80
+    for p in con:
+        assert len(set(p["fc"])) == len(p["fc"]) and all(autor[k] != p["n"] for k in p["fc"])
