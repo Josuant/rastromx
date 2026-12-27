@@ -331,3 +331,10 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - En el recorrido, los tramos en funciones salen de las votaciones en que contaba y de las licencias y regresos registrados.
 - Menú: Inicio, Diputados, Iniciativas, Votaciones, Señales y Más (antes «Otros asuntos»). En celular va fijo abajo, con Señales dentro de Más.
 - Portada: título «Sigue las decisiones que mueven a México», buscador grande y «¿Quién te representa?» debajo. Suben los últimos movimientos; se agrega «De dónde salen los datos».
+
+## 37. Ficha de iniciativa en tres partes (27/12/2026)
+
+- Resumen, Recorrido y Documentos, con menú fijo, como la ficha de diputación. No se quitó información; cambió el orden.
+- Nuevo: «En qué va», con el último paso registrado y solo las estaciones que constan. Las frases son fijas por estatus, iguales para todas.
+- Los documentos quedan en una lista: iniciativa, cuadro comparativo, dictamen, votación y Diario Oficial. Si falta uno, se dice.
+- Portada en celular: las tarjetas de «Compártelo» se estiraban hasta la altura de la de reelección. Ahora esa va sola arriba y las demás se deslizan con su propia altura.
