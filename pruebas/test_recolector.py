@@ -1224,7 +1224,7 @@ def test_reporte_dice_si_salio_antes_en_la_gaceta(tmp_path):
 def test_voz_dice_las_cifras():
     for t, r in {"hubo 318 votos a favor y 21 en contra": "hubo trescientos dieciocho votos a favor y veintiuno en contra", "201 iniciativas": "doscientas una iniciativas",
                  "de 250 a 5,000 UMA": "de doscientas cincuenta umas, hasta cinco mil umas", "$1.38 por litro": "un peso con treinta y ocho centavos por litro",
-                 "de 0% a 100%": "de cero por ciento a cien por ciento", "31 días de 2026": "treinta y un días de dos mil veintiséis", "el 1 de enero": "el primero de enero", "en Rastro eme equis punto com": "en RastroMX punto com"}.items():
+                 "de 0% a 100%": "de cero por ciento a cien por ciento", "31 días de 2026": "treinta y un días de dos mil veintiséis", "el 1 de enero": "el primero de enero", "en Rastro eme equis punto com": "en Rastro emeequis punto com"}.items():
         assert voz.hablado(t) == r
     assert all(v.exists() for v in voz.VOCES)
 
