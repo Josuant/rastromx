@@ -1,7 +1,7 @@
 /* Cuenta visitas sin cookies y sin identificar a nadie. Qué se manda y qué no: metodologia.html#privacidad
    CUENTA es el nombre de la cuenta en goatcounter.com. Vacía, no se manda nada. */
 (function(){
-  var CUENTA='', SITIO='rastromx.com', NO='rastromx-no-contar', ya={};
+  var CUENTA='rastromx', SITIO='rastromx.com', NO='rastromx-no-contar', ya={};
   function guardado(){ try{ return localStorage.getItem(NO)==='1'; }catch(e){ return false; } }
   // También se respeta a quien pide en su navegador que no lo rastreen
   function apagado(){ return !CUENTA||location.hostname!==SITIO||window!==window.top||navigator.webdriver||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||guardado(); }
