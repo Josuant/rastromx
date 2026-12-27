@@ -303,3 +303,10 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - Se arman en el navegador con los mismos archivos de `datos/`. No hay copias que puedan quedar atrasadas.
 - La tabla de iniciativas aplica las correcciones de `datos/correcciones.json` y dice en cuáles filas. El archivo original no cambia.
 - No cambian los datos, conteos, filtros ni orden que ya había.
+
+## 33. Grandes cambios con votos divididos (27/12/2026)
+
+- **Votaciones**: botón «más divididas», con las votaciones en lo general de cambios a la Constitución, leyes nuevas, ingresos y presupuesto en que al menos 1 de cada 5 votos fue contrario al resultado. Hoy son 32 de 326.
+- **Ficha de cada diputación**: cómo votó en ellas; primero, cuando votó distinto a su grupo o no votó. Si no estaba en funciones, se dice y no cuenta como falta.
+- La regla está en `recolector/divididas.py` y en Metodología. Se aplica sola en cada actualización; `votaciones.js` solo gana el campo `k` en esas votaciones.
+- No cambian los datos, conteos, filtros ni orden que ya había.
