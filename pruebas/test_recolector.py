@@ -836,9 +836,26 @@ def test_temas_aciertan_en_lo_clasificado_a_mano():
     casos = [json.loads(l) for l in (MUESTRAS / "temas_a_mano.jsonl").read_text(encoding="utf-8").splitlines()]
     assert all(set(c["temas"]) <= claves | {"otro"} for c in casos)
     dados = [(c, temas.clasifica(regs[c["clave"]]["titulo"], regs[c["clave"]]["sinopsis"])) for c in casos if c["clave"] in regs]
-    con = [(c, t) for c, t in dados if t]
-    assert len(con) >= len(dados) * .9
-    assert sum(t[0] in c["temas"] for c, t in con) >= len(con) * .95
+    # las tandas 5 a 8 son solo de las que las reglas principales dejaban sin tema: ahí se clasifican menos
+    for grupo, minimo in (([d for d in dados if d[0]["tanda"] < 5], .9), ([d for d in dados if d[0]["tanda"] >= 5], .6)):
+        con = [(c, t) for c, t in grupo if t]
+        assert len(con) >= len(grupo) * minimo
+        assert sum(t[0] in c["temas"] for c, t in con) >= len(con) * .95
+
+
+def test_temas_de_respaldo():
+    """Solo entra si no hay otro tema, y una sola frase en el resumen no basta."""
+    from recolector.temas import clasifica
+    assert clasifica("Reforma la Ley de la Industria Eléctrica", "") == ["energia"]
+    assert clasifica("Reforma el artículo 4o. de la Constitución", "Impulsar la competitividad y atender los desastres.") == []
+    assert clasifica("Reforma el artículo 4o. de la Constitución", "Permitir la eutanasia y la muerte digna.") == ["salud"]
+    assert clasifica("Reforma la Ley General de Salud", "Regular el arraigo y la amnistía.") == ["salud"]
+
+
+def test_programas_sociales_acompana_sin_desplazar():
+    from recolector.temas import clasifica
+    assert clasifica("Reforma la Ley General de Desarrollo Social", "") == ["social"]
+    assert set(clasifica("Reforma la Ley de Asistencia Social, en materia de deporte", "")) == {"cultura", "social"}
 
 
 # --- Señales: enlaces a otro documento y textos que se vuelven a presentar -------------
