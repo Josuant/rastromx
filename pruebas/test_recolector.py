@@ -1203,7 +1203,7 @@ def test_reporte_dibuja_cada_dato(tmp_path):
     sin = reporte.html(e | {"votacion": None, "icono": "camion"}, d)
     assert 'class="picto"' in sin and 'class="picto"' not in x
     p = reporte.pictograma(27, 9, "camion")
-    assert (p.count("<g transform"), p.count('fill="#ff6bb5"') // 2) == (27, 9)
+    assert (p.count("<g transform"), p.count('fill="#fff"') // 2) == (27, 9)
     g = reporte.guion(e, d)
     assert "3 votos a favor y 2 en contra. A favor votó la mayoría del Partido del Trabajo. En contra, la del PAN." in g
     d.por_clave["B"].update(p="", **{"or": "Senadores"})
@@ -1628,3 +1628,11 @@ def test_boletin_semanal_cuenta_lo_mismo_que_los_datos(monkeypatch):
     assert "La votación más dividida" in t and "<svg" not in t and len(re.sub(r"base64,[^)]+", "", t)) < 100_000
     sin = boletin.html(boletin.Semana(raiz, "2026-12-14"))              # una semana sin votaciones
     assert "votación más" not in sin and "También se votó" not in sin and "iniciativas registradas" in sin
+
+
+def test_el_sitio_no_repite_nombres():
+    """Dos `var` con el mismo nombre se pisan sin avisar: así se rompió «En qué terminaron» del Balance."""
+    for f in ("index.html", "anterior.html", "inserta.html"):
+        t = (Path(__file__).parent.parent / f).read_text("utf-8")
+        nombres = [n for l in re.findall(r"^var (.*)", t, re.M) for n in re.findall(r"(?:^|, )([A-Z][A-Z_]+)=", l)]
+        assert len(nombres) == len(set(nombres)), sorted(n for n in set(nombres) if nombres.count(n) > 1)

@@ -35,7 +35,7 @@ MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre no
 TOPE_DESTACADAS, FALTA = 11, "[POR ESCRIBIR]"
 # color, texto encima, color sobre negro, siglas, nombre: los mismos de index.html (LINEAS)
 LINEAS = {
-    "PT": ("#f5c400", "#111", "#f5c400", "PT", "PT"), "MORENA": ("#8c1d40", "#fff", "#d1547c", "M", "Morena"),
+    "PT": ("#f5c400", "#111", "#f5c400", "PT", "PT"), "MORENA": ("#8c1d40", "#fff", "#b83250", "M", "Morena"),
     "PVEM": ("#86bc25", "#111", "#86bc25", "PV", "PVEM"), "MC": ("#f07d00", "#111", "#f07d00", "MC", "MC"),
     "PRI": ("#0a7d4e", "#fff", "#28b67b", "PRI", "PRI"), "PAN": ("#1f5fd0", "#fff", "#5b93f5", "PAN", "PAN"),
     "IND": ("#6f6f6a", "#fff", "#c9c9c3", "IND", "Independiente"), "Senado": ("#5f5f5b", "#fff", "#c9c9c3", "SEN", "Senado"),
@@ -198,7 +198,7 @@ def revisa(e, d):
 # ---------------------------------------------------------------- dibujos
 
 def marca(tinta="#111", hueco="#fff", ancho=44):
-    return (f'<svg width="{ancho}" height="{ancho / 2}" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="#e5007d" stroke-width="7"/>'
+    return (f'<svg width="{ancho}" height="{ancho / 2}" viewBox="0 0 44 22" aria-hidden="true"><path d="M9 11H35" stroke="{tinta}" stroke-width="7"/>'
             f'<circle cx="10" cy="11" r="7.5" fill="{hueco}" stroke="{tinta}" stroke-width="4.5"/><circle cx="34" cy="11" r="9.7" fill="{tinta}"/></svg>')
 
 
@@ -248,9 +248,9 @@ def recorrido(paradas):
     n, ancho = len(paradas), 720
     paso = ancho / n
     xs = [paso * (i + .5) for i in range(n)]
-    s = f'<path d="M{xs[0]} 16H{xs[-1]}" stroke="#e5007d" stroke-width="10"/>'
+    s = f'<path d="M{xs[0]} 16H{xs[-1]}" stroke="#111" stroke-width="10"/>'
     for i, x in enumerate(xs):
-        s += f'<circle cx="{x}" cy="16" r="{12 if i == n - 1 else 9}" fill="{"#e5007d" if i == n - 1 else "#fff"}" stroke="#111" stroke-width="5"/>'
+        s += f'<circle cx="{x}" cy="16" r="{12 if i == n - 1 else 9}" fill="{"#111" if i == n - 1 else "#fff"}" stroke="#111" stroke-width="5"/>'
     textos = "".join(f'<li><time>{escape(p["fecha"])}</time><b>{escape(p["donde"])}</b><span>{escape(p["que"])}</span></li>' for p in paradas)
     return f'<svg viewBox="0 0 {ancho} 32" aria-hidden="true">{s}</svg><ol style="grid-template-columns:repeat({n},1fr)">{textos}</ol>'
 
@@ -297,7 +297,7 @@ def tendencia(d):
         h, x, esta = 100 * c / top, i * paso, i == n - 1
         r = min(4, h / 2)
         if c:
-            s.append(f'<path d="M{x + 3:.1f} {base}v{-h + r:.1f}q0 {-r} {r} {-r}h{paso - 6 - 2 * r:.1f}q{r} 0 {r} {r}v{h - r:.1f}z" fill="{"#e5007d" if esta else "#b0b0aa"}"/>')
+            s.append(f'<path d="M{x + 3:.1f} {base}v{-h + r:.1f}q0 {-r} {r} {-r}h{paso - 6 - 2 * r:.1f}q{r} 0 {r} {r}v{h - r:.1f}z" fill="{"#111" if esta else "#b0b0aa"}"/>')
         if esta or c == max(v for _, v in d.semanas[:-1]):
             s.append(f'<text x="{x + paso / 2:.1f}" y="{base - h - 6:.1f}" class="{"v" if esta else "w"}">{c}</text>')
         m = lunes[5:7]
@@ -326,7 +326,7 @@ def burbujas(cuentas):
         s.append(f'<circle cx="{x:.1f}" cy="50" r="{r - 2.5:.1f}" fill="#fff" stroke="#111" stroke-width="5"/><text x="{x:.1f}" y="{50 + r * .31:.1f}" style="font-size:{max(13, r * .85):.0f}px">{n}</text>')
         t.append(f'<li style="left:{x / 7.2:.2f}%">{escape(nombre)}</li>')
         x += r + hueco
-    return f'<svg viewBox="0 0 720 100" aria-hidden="true"><path d="M0 50H720" stroke="#e5007d" stroke-width="10"/>{"".join(s)}</svg><ul>{"".join(t)}</ul>'
+    return f'<svg viewBox="0 0 720 100" aria-hidden="true"><path d="M0 50H720" stroke="#111" stroke-width="10"/>{"".join(s)}</svg><ul>{"".join(t)}</ul>'
 
 
 # Dibujos de 60 × 40; `C` es el color de la pieza
@@ -338,18 +338,18 @@ ICONOS = {
 
 
 def pictograma(n, k, icono="hoja"):
-    """Una pieza por iniciativa nueva; las primeras `k`, en rosa, son las destacadas."""
+    """Una pieza por iniciativa nueva; las primeras `k`, en blanco, son las destacadas."""
     col = 9 if n <= 36 else 15
     w = 720 / col
     e = min(1.12, w / 60 * .84)
     alto = 40 * e + 15
-    s = "".join(f'<g transform="translate({i % col * w:.1f} {i // col * alto:.1f}) scale({e:.3f})">{ICONOS[icono].replace("C", "#ff6bb5" if i < k else "#7d7d78")}</g>' for i in range(n))
+    s = "".join(f'<g transform="translate({i % col * w:.1f} {i // col * alto:.1f}) scale({e:.3f})">{ICONOS[icono].replace("C", "#fff" if i < k else "#7d7d78")}</g>' for i in range(n))
     return f'<svg class="picto" viewBox="0 0 720 {-(-n // col) * alto:.0f}" role="img" aria-label="{n} iniciativas registradas; {k} destacadas">{s}</svg>'
 
 
 def calendario(g):
     """Barras apiladas con un calendario de la ley: `partes` da el nombre de cada tramo y `filas`, [etiqueta, valor, valor…]."""
-    tonos = (("#111", "#fff"), ("#e5007d", "#fff"), ("#b0b0aa", "#111"))[:len(g["partes"])]
+    tonos = (("#111", "#fff"), ("#6f6f6a", "#fff"), ("#cbcbc5", "#111"))[:len(g["partes"])]
     top = max(sum(v) for _, *v in g["filas"])
     ley = "".join(f'<span><i style="background:{f}"></i>{escape(n)}</span>' for (f, _), n in zip(tonos, g["partes"]))
     filas = ""
@@ -362,10 +362,10 @@ def calendario(g):
 def balance(d):
     """Qué ha pasado con todo lo del tema en la legislatura."""
     c, total = Counter(f["s"] for f in d.del_tema), len(d.del_tema)
-    tono = {"Aprobada": "#e5007d", "Pendiente": "#d5d5d0", "Retirada": "#8b8b86"}
+    tono = {"Aprobada": "#111", "Pendiente": "#dcdcd6", "Retirada": "#b0b0aa"}
     orden = sorted(c, key=lambda s: (s != "Aprobada", s == "Pendiente", -c[s]))
-    barra = "".join(f'<i style="flex:{c[s]};background:{tono.get(s, "#111")}"></i>' for s in orden)
-    texto = "".join(f'<li><i style="background:{tono.get(s, "#111")}"></i><b>{c[s]:,}</b> {s.lower()}{"s" if c[s] != 1 else ""}</li>' for s in orden)
+    barra = "".join(f'<i style="flex:{c[s]};background:{tono.get(s, "#7d7d78")}"></i>' for s in orden)
+    texto = "".join(f'<li><i style="background:{tono.get(s, "#7d7d78")}"></i><b>{c[s]:,}</b> {s.lower()}{"s" if c[s] != 1 else ""}</li>' for s in orden)
     return total, c, f'<div class="tira">{barra}</div><ul class="ley">{texto}</ul>'
 
 
@@ -395,7 +395,7 @@ def html(e, d):
                   f'No es el orden de las curules. <a href="{RASTRO}v/{v["id"]}.html">Votación del {dia(v["f"])}</a></figcaption>{firma(True)}</figure>')
     else:
         figura = (f'<div class="enorme"><b>{n}</b><span>{"iniciativa" if n == 1 else "iniciativas"} de {esc(d.nombre_tema.lower())} {"registrada" if n == 1 else "registradas"} en la semana</span></div>'
-                  f'<figure>{pictograma(n, len(e["destacadas"]), e.get("icono", "hoja"))}<figcaption>Cada figura es una iniciativa. En <b>rosa</b>, las que se explican en la página 3.</figcaption>{firma(True)}</figure>')
+                  f'<figure>{pictograma(n, len(e["destacadas"]), e.get("icono", "hoja"))}<figcaption>Cada figura es una iniciativa. En <b>blanco</b>, las que se explican en la página 3.</figcaption>{firma(True)}</figure>')
     rec = f'<section class="rec"><h2>El recorrido</h2>{recorrido(e["recorrido"])}</section>' if e["recorrido"] else ""
     claves = "".join(f'<li><h3>{esc(c["titulo"])}</h3><p>{esc(c["texto"])}</p></li>' for c in e["claves"])
     uno = (f'<section class="pag una"><div class="noche">{cab}{meta}{figura}</div>{rec}'
@@ -434,7 +434,7 @@ def html(e, d):
                   f'<td class="quien"><small><i style="background:{L[0]};color:{L[1]}">{L[3]}</i><span>{esc(d.autor(f))}{salio}</span></small></td>{toca}</tr>')
     cabeza = "".join(f"<th scope=\"col\">{esc(s)}</th>" for s in e["sectores"])
     k = len(e["destacadas"])
-    tres = (f'<section class="pag"><h2 class="gran"><b>{k}</b> para seguir de cerca</h2><p class="baj">El punto rosa marca a quién le toca cada una. Cada título abre su ficha, con el enlace al documento oficial.</p>'
+    tres = (f'<section class="pag"><h2 class="gran"><b>{k}</b> para seguir de cerca</h2><p class="baj">El punto negro marca a quién le toca cada una. Cada título abre su ficha, con el enlace al documento oficial.</p>'
             f'<table class="diez{" once" if k > 10 else ""}" style="height:{min(825, 100 * k)}px"><thead><tr><td></td><td></td><th scope="col" class="quien">Quién la presentó</th>{cabeza}</tr></thead><tbody>{filas}</tbody></table>{pie(3)}</section>')
 
     vig = "".join(f'<li><time>{esc(x["cuando"])}</time><div><h3>{esc(x["que"])}</h3><p>{esc(x["texto"])}</p></div></li>' for x in e["vigilar"])

@@ -31,7 +31,7 @@ DESTINO = {"senado": "Pasó al Senado", "ejecutivo": "Pasó al Ejecutivo para pu
            "vuelve": "El Senado la devolvió", "estados": "Pasó a los congresos locales"}
 LETRA = "font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;"
 TITULAR = "font-family:'Montserrat Alternates','Trebuchet MS',Helvetica,Arial,sans-serif;font-weight:700;"
-ROSA, NEGRO, GRIS, TENUE = "#e5007d", "#111111", "#efefec", "#5f5f5b"
+NEGRO, GRIS, TENUE = "#111111", "#efefec", "#5f5f5b"
 
 
 def mil(n):
@@ -198,7 +198,7 @@ def html(e):
             s += seccion("También se votó", tabla(c) + firma(negro) + boton("Ver cómo votó cada diputación", liga(vista="votaciones")), "Color, a favor por partido. Negro, en contra. Gris, sin votar o en abstención.")
     tope = max(x for _, x in e.ritmo) or 1
     barras = "".join(f'<td valign="bottom" align="center" style="padding:0 2px"><div style="{LETRA}font-size:13px;line-height:18px;font-weight:700;color:{NEGRO}">{x or ""}</div>'
-                     f'<div style="height:{max(2, round(110 * x / tope))}px;line-height:1px;font-size:1px;background:{ROSA if i == 11 else NEGRO}">&nbsp;</div></td>' for i, (_, x) in enumerate(e.ritmo))
+                     f'<div style="height:{max(2, round(110 * x / tope))}px;line-height:1px;font-size:1px;background:{NEGRO if i == 11 else "#b0b0aa"}">&nbsp;</div></td>' for i, (_, x) in enumerate(e.ritmo))
     pies = "".join(f'<td align="center" style="{LETRA}font-size:12px;line-height:15px;padding-top:5px;color:{TENUE}">{a.day}<br>{"ene feb mar abr may jun jul ago sep oct nov dic".split()[a.month - 1] if i == 0 or a.month != e.ritmo[i - 1][0].month else "&nbsp;"}</td>' for i, (a, _) in enumerate(e.ritmo))
     if e.nuevas:
         c = tabla(f"<tr>{barras}</tr><tr>{pies}</tr>", 'style="table-layout:fixed"') + firma(negro)
