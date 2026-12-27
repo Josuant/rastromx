@@ -281,3 +281,11 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - **En un día normal**, los datos nuevos se publican sin esperar a nadie, después de revisar las cifras y abrir el sitio en Chrome.
 - **Espera a una persona** si falla una fuente, si el sitio no abre bien o si hay cambios fuera de lo común. El pull request dice por qué. Los límites están en `recolector/LEEME.md`.
 - **Avisos**: cada archivo cambia solo cuando hay algo nuevo; antes habría cambiado cada día.
+
+## 30. Quiénes entregaron carta para reelegirse (27/12/2026)
+
+- **Ficha de cada diputación**: dice si entregó carta y cuándo, con la fecha de la lista de la Cámara.
+- **Tu diputado**: filtro «Reelección» y dos columnas al final del CSV.
+- **Balance**: cuántas cartas por grupo, y cómo votaron y qué presentaron quienes la entregaron y quienes no aparecen.
+- La lista se actualiza a mano con `recolector/reeleccion.py`, porque la Cámara rechaza la consulta automática.
+- No cambian los datos, conteos, filtros ni orden que ya había.
