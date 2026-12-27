@@ -79,7 +79,7 @@ class Datos:
                            "toca": self._toca(v["a"]).union(*(toca.get(k, set()) for k in (d["i"] if d else [])))})
         for d in self.dictamenes:
             if d["df"]:
-                salida.append({"id": "dof-" + (d["g"] or llano(d["t"])), "que": "dof", "f": d["df"], "t": d["t"], "u": d["du"], "de": d["i"],
+                salida.append({"id": "dof-" + (d["g"] or llano(d["t"])), "que": "dof", "f": d["df"], "t": d["t"], "u": d["du"] or d.get("dp", ""), "de": d["i"],
                                "toca": self._toca(d["t"]).union(*(toca.get(k, set()) for k in d["i"]))})
         return salida
 
