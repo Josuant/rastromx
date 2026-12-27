@@ -322,3 +322,10 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 
 - Desde la 33, los títulos de esa lista en la portada salían detrás de un recuadro blanco: el estilo de los cuadros de voto usaba el mismo nombre. Se cambió el nombre y hay una prueba para que no se repita.
 - Solo era la vista; los datos siempre estuvieron bien.
+
+## 36. Portada y ficha de diputaciones más claras (27/12/2026)
+
+- Portada: cuatro accesos (Diputados, Iniciativas, Votaciones, Señales) y «¿Hasta dónde llega una iniciativa?», con las presentadas, aprobadas y publicadas. Usa los mismos conteos que ya daban la lista y Señales.
+- Ficha de diputación en tres partes: Resumen, Actividad y Fuentes. No se quitó nada; cambió el orden.
+- Nuevo: «Su recorrido, mes a mes», con tabla equivalente, y «De dónde sale cada dato», con la fecha de cada fuente.
+- En el recorrido, los tramos en funciones salen de las votaciones en que contaba y de las licencias y regresos registrados.
