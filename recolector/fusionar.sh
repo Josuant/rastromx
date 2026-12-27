@@ -14,7 +14,7 @@ for i in 1 2 3 4 5 6; do
 done
 
 SITIO=${SITIO:-https://${REPO%%/*}.github.io/${REPO##*/}/}
-publicado() { curl -sf "${SITIO}datos.js?r=$RANDOM" | cmp -s - datos.js; }
+publicado() { curl -sfL "${SITIO}datos.js?r=$RANDOM" | cmp -s - datos.js; }
 espera() { for _ in $(seq "$1"); do publicado && return; sleep "${PAUSA:-10}"; done; return 1; }
 espera 24 && { echo "Publicado."; exit 0; }
 # Según GitHub, lo que fusiona un flujo no siempre publica el sitio: se pide de forma expresa

@@ -346,7 +346,7 @@ def armar_leyes(datos, filas):
             for r in leyes]
 
 
-SITIO = "https://josuant.github.io/rastromx/"
+SITIO = "https://rastromx.com/"
 
 
 def pagina_enlace(titulo, detalle, destino, aviso="", imagen="vista-previa.png"):
