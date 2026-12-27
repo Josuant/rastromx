@@ -25,7 +25,7 @@ python -m pytest pruebas
 5. **Comparar y guardar** (`almacen.py`). Se reemplaza el archivo completo o nada. Cada
    alta, baja o cambio queda en `datos/cambios/` con fecha, valor anterior y nuevo.
 6. **Publicar** (`publicar.py`). Aplica `datos/correcciones.json` y arma `datos.js`,
-   `votaciones.js`, `diputados.json`, `secciones.json`, `leyes.json` y `resumenes/`. Es un paso aparte: recolectar no modifica el sitio.
+   `votaciones.js`, `diputados.json`, `secciones.json`, `leyes.json`, `resumenes/` e `inserta/`. Es un paso aparte: recolectar no modifica el sitio.
 
 Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 
@@ -54,6 +54,13 @@ Si una fuente falla, las demás siguen y lo último bueno queda intacto.
 | `datos/cambios/*.jsonl` | Qué cambió y cuándo se detectó |
 | `datos/estado.jsonl` | Resultado de la última corrida y fecha de la última buena, por fuente |
 | `datos/correcciones.json` | Correcciones a mano, por clave. El dato oficial no se altera |
+
+## Tarjetas para insertar en una nota
+
+`inserta.html?i=<clave>` e `inserta.html?v=<votación>` son lo que se ve dentro de la nota de un medio. El código lo copia
+el botón «Insertar en tu nota» de cada ficha y votación. Cada tarjeta baja un solo archivo chico de `inserta/`, que arma
+`inserta.py` con lo mismo que publica el sitio, y se pone al día con él. Los códigos anteriores (`?voto=…&incrustar=1`)
+llevan a la tarjeta nueva.
 
 ## Relacionadas por significado
 

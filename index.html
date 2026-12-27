@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>if(/[?&]incrustar=1/.test(location.search)){ var v=new URLSearchParams(location.search).get('voto'); if(v)location.replace('inserta.html?v='+encodeURIComponent(v)); }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RastroMX — investiga el Congreso con datos verificables</title>
 <meta name="description" content="Buscador de iniciativas de la Cámara de Diputados de México (LXVI). Datos del SITL con enlace a los documentos oficiales.">
@@ -345,10 +346,6 @@ button.pers:hover{background:#f7f7f5}
 .vp .st{font-weight:700;text-align:right}
 .vp .st small{display:block;font-weight:500;font-size:13px;color:var(--aprobada-tx)}
 .vp .tt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.marca{display:none}
-.incrustada header.bar,.incrustada .vistas,.incrustada .filters,.incrustada .vis,.incrustada .res-head,.incrustada footer,.incrustada .acc,.incrustada .vd h4,.incrustada .onta{display:none!important}
-.incrustada .marca{display:block;padding:10px 0 14px;font-size:14px;color:var(--tinta2)}
-.incrustada .ancho{padding:0 12px}
 .aviso{background:var(--tinta);color:#fff;padding:12px 0}
 
 /* ----- mapa de líneas y recorrido ----- */
@@ -861,7 +858,6 @@ a.brand{color:inherit;text-decoration:none}
     </table>
     <div class="votos" id="votos" hidden></div>
     <div id="personas" hidden></div>
-    <p class="marca">Fuente: SITL, Cámara de Diputados, consultado el <span class="corte"></span>. <a id="marcaUrl" href="https://josuant.github.io/rastromx/" target="_blank" rel="noopener">Ver en RastroMX</a></p>
     <p class="tope" id="tope" hidden></p>
   </div>
 </main>
@@ -1359,6 +1355,7 @@ function openFicha(r){
       '</div>'+
       '<div class="ficha-links">'+
         '<button class="fbtnlink" id="linkFicha" type="button">'+ROTULO_ENLACE+'</button>'+
+        '<button class="fbtnlink" id="insertaFicha" type="button">Insertar en tu nota</button>'+
         (r.u?'<a class="fbtnlink" href="'+esc(r.u)+'" target="_blank" rel="noopener">PDF del cuadro comparativo</a>':'<span class="ono">El SITL aún no publica su PDF'+(r.n?'':' ni su <button type="button" class="glo" data-g="sinexp">expediente</button>')+'.</span> ')+
         (function(){
           var ga=r.ga||'';
@@ -1387,6 +1384,7 @@ function openFicha(r){
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   document.getElementById('fichaClose').focus({preventScroll:true});
   document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,enlaceA('i',claveDe(r)),tit); });
+  document.getElementById('insertaFicha').addEventListener('click',function(){ comparteCodigo(this,'i',claveDe(r)); });
   var cp=document.getElementById('copyCita');
   if(cp)cp.addEventListener('click',function(){
     navigator.clipboard.writeText(cita).then(function(){
@@ -1934,7 +1932,7 @@ function votoHTML(v,abierto,actual){
     (otras.length?'<h4>'+(actual?'Las otras del dictamen':otras.length===1?'Iniciativa del dictamen':'Iniciativas del dictamen')+'</h4>'+otras.map(ontaFila).join(''):'')+
     '<div class="prensa" data-no="'+esc(v.id)+'">'+prensaDe(v.id)+'</div>'+
     '<div class="pv"><button type="button" class="mas" data-pv="'+esc(v.id)+'">Ver el voto de cada diputado</button></div>'+
-    '<p class="acc"><button type="button" class="mas" data-lv="'+esc(v.id)+'">'+ROTULO_ENLACE+'</button><button type="button" class="mas" data-tv="'+esc(v.id)+'">'+ROTULO_IMG+'</button><button type="button" class="mas" data-iv="'+esc(v.id)+'">Insertar en tu sitio</button></p>'+
+    '<p class="acc"><button type="button" class="mas" data-lv="'+esc(v.id)+'">'+ROTULO_ENLACE+'</button><button type="button" class="mas" data-tv="'+esc(v.id)+'">'+ROTULO_IMG+'</button><button type="button" class="mas" data-iv="'+esc(v.id)+'">Insertar en tu nota</button></p>'+
     '<p><a href="https://sitl.diputados.gob.mx/LXVI_leg/estadistico_votacionnplxvi.php?votaciont='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener">Ver la votación en el SITL</a></p></div></details>';
 }
 function verVotaciones(terms){
@@ -2272,12 +2270,14 @@ function clicVoto(ev){
   if(d.pv){ porPersona(b.parentNode,d.pv); return true; }
   if(d.lv){ comparte(b,enlaceA('v',d.lv),'Votación en la Cámara de Diputados'); return true; }
   if(d.tv){ tarjetaVoto(b,votoPorId[d.tv]); return true; }
-  if(d.iv){ comparteCodigo(b,'<iframe src="'+BASE_URL+'?voto='+d.iv+'&incrustar=1" title="Votación en la Cámara de Diputados" width="100%" height="620" style="border:0" loading="lazy"></iframe>'); return true; }
+  if(d.iv){ comparteCodigo(b,'v',d.iv); return true; }
   if(d.dip){ if(!fichaAbierta)fichaOrigen=b; openFicha(porDip[d.dip]); return true; }
   if(d.voto){ saleA('votaciones',function(){ VOTO=d.voto; }); return true; }
   return false;
 }
-function comparteCodigo(b,codigo){
+// Tarjeta ligera para la nota de un medio (inserta.html); se pone al día con el sitio
+function comparteCodigo(b,tipo,k){
+  var codigo='<iframe src="'+BASE_URL.replace(/[^\/]*$/,'')+'inserta.html?'+tipo+'='+encodeURIComponent(k)+'" title="'+(tipo==='v'?'Votación':'Iniciativa')+' en la Cámara de Diputados, en RastroMX" width="100%" height="'+(tipo==='v'?500:350)+'" style="border:0;max-width:760px" loading="lazy"></iframe>';
   navigator.clipboard.writeText(codigo).then(function(){ var t=b.textContent; b.textContent='¡Código copiado!'; setTimeout(function(){ b.textContent=t; },1800); }).catch(function(){ prompt('Copia este código:',codigo); });
 }
 function nombres(l,conGrupo){ return '<div class="noms">'+l.map(function(p){ return '<button type="button" class="nom" data-dip="'+esc(p.id)+'">'+esc(p.n)+(conGrupo?' <small>'+esc(conGrupo(p))+'</small>':'')+'</button>'; }).join('')+'</div>'; }
@@ -3355,7 +3355,7 @@ function leeURL(){
   if(v&&v!=='todas'&&v!=='cambios'&&v!=='congeladora'&&!PROPIAS[v])malos.push('la vista «'+v+'»');
   var voto=p.get('voto'); voto=VOT.v.some(function(x){ return x.id===voto; })?voto:'';
   // Un enlace que pide algo abre la lista, como siempre; sin pedir nada, la portada
-  var pide=['vista','ley','ficha','diputado','incrustar'].concat(CAMPOS.map(function(c){ return c[0]; })).some(function(k){ return p.get(k); });
+  var pide=['vista','ley','ficha','diputado'].concat(CAMPOS.map(function(c){ return c[0]; })).some(function(k){ return p.get(k); });
   ponVista(voto?'votaciones':!pide?'portada':v==='cambios'||v==='congeladora'||PROPIAS[v]?v:'');
   CAMPOS.forEach(function(c){
     var el=document.getElementById(c[1]); el.value=p.get(c[0])||'';
@@ -3617,7 +3617,6 @@ function syncChips(){
 // tecla Escape cierra la ficha
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return; var c=document.getElementById('gloCaja'); if(c.matches&&c.showPopover&&c.matches(':popover-open')){ e.preventDefault(); c.hidePopover(); return; } closeFicha();});
 
-if(/[?&]incrustar=1/.test(location.search)){ document.body.classList.add('incrustada'); document.getElementById('marcaUrl').href=location.href.replace(/[?&]incrustar=1/,''); }
 anchoPan=document.documentElement.clientWidth;
 leeURL();
 </script>
