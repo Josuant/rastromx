@@ -41,7 +41,7 @@ LINEAS = {
 }
 ARCO = ["PT", "MORENA", "PVEM", "IND", "MC", "PRI", "PAN"]          # orden en el hemiciclo; no es el de las curules
 HABLADO = {"PRI": "el Pri", "PAN": "el PAN", "PT": "el Partido del Trabajo", "PVEM": "el Partido Verde", "MC": "Movimiento Ciudadano",
-           "MORENA": "Morena", "IND": "una diputación independiente"}
+           "MORENA": "Morena", "IND": "una diputación independiente", "Senado": "el Senado", "Ejecutivo": "el Ejecutivo"}
 
 
 def linea(g):
@@ -352,6 +352,9 @@ def html(e, d):
 
     estados = Counter(f["s"] for f in d.nuevas)
     como = "Todas siguen pendientes." if set(estados) == {"Pendiente"} else "Hoy: " + lista(f"{k} {s.lower()}{'s' if k > 1 else ''}" for s, k in estados.most_common()) + "."
+    # Un dictamen puede juntar decenas de iniciativas: «aprobada» no quiere decir que se aceptó lo que pedía
+    if estados["Aprobada"]:
+        como += " «Aprobada» es que la Cámara votó un dictamen que la tomó en cuenta."
     ant = [c for _, c in d.semanas[:-1]]
     med = sorted(ant)[len(ant) // 2]
     frente = f"La semana con más iniciativas del tema en tres meses." if n > max(ant) else f"En las 11 semanas anteriores, lo típico fueron {med}."
@@ -401,6 +404,7 @@ def html(e, d):
               f'<figure class="bal"><h3>{total:,} iniciativas de {esc(d.nombre_tema.lower())} en la legislatura: {est["Aprobada"]:,} aprobadas</h3>{tira}{firma()}</figure>'
               f'<div class="fu"><h2>De dónde sale esto</h2><ul>{fu}<li>Iniciativas, votos y comisiones: Cámara de Diputados (SITL y Gaceta Parlamentaria), consultados el {corte} por <a href="{RASTRO}">RastroMX</a>.</li>'
               f'<li>La clasificación por tema es de RastroMX, no oficial. <a href="{RASTRO}metodologia.html">Cómo se hace</a>. Solo cubre la Cámara de Diputados.</li>'
+              f'<li>Que una iniciativa cuente como aprobada no asegura que la ley recoja lo que pedía.</li>'
               f'<li>Los resúmenes orientan; no sustituyen la lectura del documento ni una asesoría legal.</li></ul></div>{pie(4)}</section>')
     css = (AQUI / "reporte.css").read_text(encoding="utf-8").replace("FUENTES", (d.sitio / "fuentes").resolve().as_uri())
     return (f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>{esc(d.nombre_tema)}: semana del {rango(d.ini, d.fin)} | RastroMX</title>'
@@ -428,7 +432,7 @@ def guion(e, d):
     r.append(f"En la semana se {'presentó una iniciativa' if n == 1 else f'presentaron {n} iniciativas'} de {d.nombre_tema.lower()}. " + ("Estas conviene seguirlas." if len(e["destacadas"]) > 1 else "Conviene seguirla."))
     for i, x in enumerate(e["destacadas"][:3]):
         f = d.por_clave[x["clave"]]
-        r.append(f"{('Primera', 'Segunda', 'Tercera')[i]}. {x['titulo'].rstrip('.')}. {x['propone'].rstrip('.')}. La presentó {d.autor(f)}, de {HABLADO.get(f['p'], origen(f))}.".replace(" de el ", " del "))
+        r.append(f"{('Primera', 'Segunda', 'Tercera')[i]}. {x['titulo'].rstrip('.')}. {x['propone'].rstrip('.')}. La presentó {d.autor(f)}, de {HABLADO.get(origen(f), origen(f))}.".replace(" de el ", " del "))
     r += [f"Qué vigilar. {e['vigilar'][0]['que'].rstrip('.')}. {e['vigilar'][0]['texto']}"] if e["vigilar"] else []
     r.append("Los enlaces a cada documento están en el reporte escrito. Esta voz es generada por computadora.")
     return "\n".join(r) + "\n"

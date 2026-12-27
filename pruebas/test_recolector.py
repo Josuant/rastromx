@@ -1181,6 +1181,8 @@ def test_reporte_dibuja_cada_dato(tmp_path):
     assert "Cáncer &lt;b&gt;" in x and "Vargas del Villar Enrique" in x and "Preside Luz Ruiz Mora" in x and "se resolvió una del tema: 1 aprobada" in x
     g = reporte.guion(e, d)
     assert "3 votos a favor y 2 en contra. A favor votó la mayoría del Partido del Trabajo. En contra, la del PAN." in g
+    d.por_clave["B"].update(p="", **{"or": "Senadores"})
+    assert "Vargas del Villar, del Senado." in reporte.guion(e, d).replace("Vargas del Villar Enrique", "Vargas del Villar")
 
 
 def test_reporte_fechas():
