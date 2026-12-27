@@ -11,7 +11,7 @@ from .fuentes import ACCESORIAS, DIARIAS, FUENTES
 from .red import Cliente, ClienteDeArchivo
 
 
-def correr(modulo, cliente, datos, ahora):
+def correr(modulo, cliente, datos, ahora, ensayo=False):
     """Una fuente de principio a fin. Si algo falla, lo guardado antes queda intacto."""
     ruta = datos / f"{modulo.NOMBRE}.jsonl"
     antes = almacen.leer(ruta)
@@ -20,6 +20,9 @@ def correr(modulo, cliente, datos, ahora):
         registros = modulo.bajar(cliente, anteriores=antes, datos=datos)
         rev = Revision()
         modulo.revisar(registros, antes, rev, ahora[:10])
+        if ensayo and hasattr(modulo, "releer"):    # lo que se lee una sola vez, aquí se vuelve a leer para probarlo
+            for m in modulo.releer(cliente, antes):
+                rev.exige(False, m)
     except Exception as e:  # una fuente rota no debe tirar a las demás
         traceback.print_exc()
         return {**informe, "resultado": "error", "motivo": f"{type(e).__name__}: {e}"}
@@ -44,6 +47,7 @@ def main(argv=None):
     p.add_argument("--cruda", default="cruda", type=Path, help="dónde guardar las páginas originales")
     p.add_argument("--desde-archivo", type=Path, help="releer una corrida guardada, sin internet")
     p.add_argument("--pausa", default=1.0, type=float, help="segundos entre peticiones a un mismo sitio")
+    p.add_argument("--ensayo", action="store_true", help="para un pull request: las accesorias también cuentan como falla y se relee una muestra")
     a = p.parse_args(argv)
     desconocidas = set(a.fuentes) - set(FUENTES)
     if desconocidas:
@@ -56,11 +60,11 @@ def main(argv=None):
     estado = {i["fuente"]: i for i in almacen.leer(a.datos / "estado.jsonl")}
     fallas = 0
     for nombre in a.fuentes or DIARIAS:
-        i = correr(FUENTES[nombre], cliente, a.datos, ahora)
+        i = correr(FUENTES[nombre], cliente, a.datos, ahora, a.ensayo)
         # Se recuerda la última vez que salió bien aunque hoy falle
         i["ultima_buena"] = ahora if i["resultado"] == "ok" else estado.get(nombre, {}).get("ultima_buena")
         estado[nombre] = i
-        fallas += i["resultado"] != "ok" and nombre not in ACCESORIAS
+        fallas += i["resultado"] != "ok" and (a.ensayo or nombre not in ACCESORIAS)
         print(f"{nombre}: {i['resultado']} · {i.get('registros', '—')} registros · {i.get('cambios', '')} {i.get('motivo', '')}")
         for m in i.get("altos", []):
             print("   ALTO ", m)

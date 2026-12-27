@@ -72,6 +72,22 @@ def bajar(cliente, anteriores=(), datos=None, **_):
     return salida
 
 
+def releer(cliente, guardados, portadas=3):
+    """Vuelve a leer las últimas portadas y el acta más corta: deben decir lo mismo que lo guardado."""
+    mal = []
+    muestra = [r for r in guardados if r["portada"]][-portadas:]
+    actas = [r for r in guardados if r["acta"] and r["acta"][-1][1]]
+    for r in muestra:
+        if leer_portada(cliente, r["proceso_url"]) != r["portada"]:
+            mal.append(f"la portada del expediente {r['clave']} ya no se lee igual")
+    for r in sorted(actas, key=lambda r: len(r["acta"]))[:1]:
+        if leer_acta(cliente, r["proceso_url"], [r["acta"][-1][0]]) != r["acta"]:
+            mal.append(f"el acta del expediente {r['clave']} ya no se lee igual")
+    if not muestra or not actas:
+        mal.append("no hay expedientes guardados para probar la lectura")
+    return mal
+
+
 def revisar(registros, anteriores, rev, hoy):
     revisar_comun(registros, anteriores, ("proceso_url",), rev, baja_max=0.05)
     rev.exige(sum(bool(r["portada"]) for r in registros) >= len(registros) * 0.8, "muchas portadas sin votación del Senado: pudo cambiar el formato")

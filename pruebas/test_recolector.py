@@ -1446,3 +1446,28 @@ def test_fuente_senado(tmp_path):
         def pedir_tramo(self, *a):
             raise ErrorDescarga("sin red")
     assert senado_votos.bajar(Caido(), datos=tmp_path) == []          # se intenta otro día
+
+
+def test_ensayo_cuenta_las_fuentes_accesorias(tmp_path, monkeypatch):
+    from recolector import __main__ as principal
+    from recolector.fuentes import decretos
+
+    def rota(*a, **k):
+        raise ValueError("cambió la página")
+    monkeypatch.setattr(decretos, "bajar", rota)
+    args = ["decretos", "--datos", str(tmp_path), "--cruda", str(tmp_path / "cruda")]
+    assert principal.main(args) == 0                    # en la corrida diaria no detiene lo demás
+    assert principal.main(["--ensayo", *args]) == 1
+
+
+def test_ensayo_relee_expedientes_del_senado(monkeypatch):
+    from recolector.fuentes import senado_votos as s
+    a = {"clave": "001", "proceso_url": "a", "portada": [["2025-01-01", [100, 0, 0]]], "acta": [[[90, 10, 0], True]]}
+    b = {"clave": "002", "proceso_url": "b", "portada": [["2025-02-01", [80, 20, 0]]], "acta": None}
+    monkeypatch.setattr(s, "leer_portada", lambda c, u: {"a": a, "b": b}[u]["portada"])
+    monkeypatch.setattr(s, "leer_acta", lambda c, u, n: [[n[0], True]])
+    assert s.releer(None, [a, b]) == []
+    monkeypatch.setattr(s, "leer_portada", lambda c, u: [])
+    monkeypatch.setattr(s, "leer_acta", lambda c, u, n: [])
+    assert [m.split(" expediente ")[1][:3] for m in s.releer(None, [a, b])] == ["001", "002", "001"]
+    assert s.releer(None, []) == ["no hay expedientes guardados para probar la lectura"]
