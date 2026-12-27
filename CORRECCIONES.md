@@ -287,5 +287,6 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - **Ficha de cada diputación**: dice si entregó carta y cuándo, con la fecha de la lista de la Cámara.
 - **Tu diputado**: filtro «Reelección» y dos columnas al final del CSV.
 - **Balance**: cuántas cartas por grupo, y cómo votaron y qué presentaron quienes la entregaron y quienes no aparecen.
+- Mientras el plazo siga abierto (vence el 3 de enero de 2027), se marca como información preliminar.
 - La lista se actualiza a mano con `recolector/reeleccion.py`, porque la Cámara rechaza la consulta automática.
 - No cambian los datos, conteos, filtros ni orden que ya había.

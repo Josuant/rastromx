@@ -2250,7 +2250,8 @@ function csvDiputados(){
 /* Cartas de intención de reelección, de la lista de la Cámara (recolector/reeleccion.py): DIP.re={f:al día, n:cartas}, p.re=fecha de la carta */
 var REEL='https://eleccionconsecutiva2026-2027.diputados.gob.mx/contendientes', REEL_FIN='2027-01-03';
 function notaReel(){
-  return '<a href="'+REEL+'" target="_blank" rel="noopener">Lista de la Cámara</a> al '+fmtFecha(DIP.re.f)+'. '+(DIP.re.f<REEL_FIN?'El plazo para entregar carta vence el '+fmtFecha(REEL_FIN)+', así que puede haber más. ':'El plazo venció el '+fmtFecha(REEL_FIN)+'. ')+
+  var pre=DIP.re.f<REEL_FIN;
+  return (pre?'<b>Información preliminar</b>: ':'')+'<a href="'+REEL+'" target="_blank" rel="noopener">'+(pre?'lista':'Lista')+' de la Cámara</a> al '+fmtFecha(DIP.re.f)+'. '+(pre?'El plazo para entregar carta vence el '+fmtFecha(REEL_FIN)+', así que puede haber más. ':'El plazo venció el '+fmtFecha(REEL_FIN)+'. ')+
     'Entregarla no es ser candidata o candidato: faltan los trámites ante el INE y el partido. <a href="metodologia.html#reeleccion">Cómo se cuenta</a>';
 }
 function reelDe(p){
