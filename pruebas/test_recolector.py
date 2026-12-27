@@ -1594,3 +1594,18 @@ def test_los_titulos_en_mayusculas_se_escriben_normal():
     assert sin_mayusculas(persona, leyes, {**sabe, "ciudadano": False, "del": False}) == persona
     normal = "Reforma el artículo 2 de la Ley General de Salud."
     assert sin_mayusculas(normal, leyes, sabe) == normal
+
+
+def test_boletin_semanal_cuenta_lo_mismo_que_los_datos(monkeypatch):
+    from pathlib import Path
+    from recolector import almacen, boletin
+    monkeypatch.setattr(boletin, "imagen", lambda *a: "data:,")
+    raiz = Path(__file__).resolve().parent.parent
+    e = boletin.Semana(raiz, "2026-12-07")
+    dentro = lambda f: "2026-12-07" <= f <= "2026-12-13"
+    assert len(e.nuevas) == sum(dentro(r["fecha"]) for r in almacen.leer(raiz / "datos/iniciativas.jsonl")) == sum(n for _, n in e.partidos) + e.fuera
+    assert e.votaciones == sum(dentro(v["fecha"]) for v in almacen.leer(raiz / "datos/votaciones.jsonl"))
+    t = boletin.html(e)
+    assert "La votación más dividida" in t and "<svg" not in t and len(re.sub(r"base64,[^)]+", "", t)) < 100_000
+    sin = boletin.html(boletin.Semana(raiz, "2026-12-14"))              # una semana sin votaciones
+    assert "votación más" not in sin and "También se votó" not in sin and "iniciativas nuevas" in sin
