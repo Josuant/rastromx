@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from recolector import almacen, avisos, cruces, enlaces, propuesta, publicar, repetidas
+from recolector import almacen, avisos, comparar, cruces, enlaces, propuesta, publicar, repetidas
 from recolector.__main__ import correr
 from recolector.calidad import Revision
 from recolector.fuentes import ine_secciones as ine
@@ -1088,3 +1088,34 @@ def test_si_fallan_las_noticias_lo_oficial_sigue(tmp_path, monkeypatch):
     assert m.main(["leyes", "--datos", str(tmp_path), "--cruda", str(tmp_path)]) == 1
     assert propuesta.motivos([], [], "2026-10-07", [{"fuente": "noticias", "resultado": "error"}]) == []
     assert len(propuesta.motivos([], [], "2026-10-07", [{"fuente": "leyes", "resultado": "error"}])) == 1
+
+
+# --- Qué cambió entre dos versiones ------------------------------------------------------------
+BASE = ["Único. Se reforma el artículo 4o. de la Ley X, para quedar como sigue:", "Artículo 4o. ...", "I. a VI. ...",
+        "Se impondrá una pena de quince a treinta años de prisión a quien cometa el delito.", "La autoridad podrá intervenir cuando lo solicite la víctima."]
+
+
+def test_comparar_deja_fuera_motivos_transitorios_y_notas():
+    t = "\n".join(["Exposición de Motivos", "Primero. La ley necesita cambios.", "Decreto por el que se reforma la Ley X", *BASE, "Transitorios",
+                   "Único. El presente decreto entrará en vigor mañana.", "Notas", "1 https://ejemplo.mx"])
+    assert comparar.propuesto(t) == BASE
+    assert comparar.propuesto("Un texto cualquiera\nque no propone nada") is None
+
+
+def test_comparar_ignora_la_forma():
+    otra = ["Artículo Único.- Se reforma el artículo 4 de la ley X para quedar como sigue:", "Artículo 4. …", "I. al VI. ...", *BASE[3:]]
+    assert comparar.comparar(BASE, otra)[0] == 0
+    assert comparar.comparar(["I. Recibir información;", "II. Acceder a la salud;"], ["1. Recibir información;", "b) Acceder a la salud;"])[0] == 0
+
+
+def test_comparar_marca_lo_que_cambia():
+    n, filas = comparar.comparar(BASE, [*BASE[:4], "La autoridad deberá intervenir cuando lo solicite la víctima."])
+    assert n == 2 and filas == [2, [["La autoridad", "podrá", "intervenir cuando lo solicite la víctima."], ["La autoridad", "deberá", "intervenir cuando lo solicite la víctima."]]]
+    assert comparar.comparar(BASE, BASE[:4])[1][-1][1] == 0          # ya no está
+
+
+def test_comparar_no_llama_quitado_a_lo_que_sigue_en_el_texto():
+    """Pasó con una pena de prisión: venía dos veces, quitaron la repetida y parecía que la eliminaban."""
+    assert comparar.comparar([*BASE, BASE[3]], BASE)[0] == 0
+    # un párrafo partido en dos tampoco cambió
+    assert comparar.comparar([*BASE[:3], BASE[3] + " " + BASE[4]], BASE)[0] == 0
