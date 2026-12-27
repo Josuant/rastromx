@@ -1179,6 +1179,9 @@ def test_reporte_dibuja_cada_dato(tmp_path):
     (tmp_path / "fuentes").mkdir()
     x = reporte.html(e, d)
     assert "Cáncer &lt;b&gt;" in x and "Vargas del Villar Enrique" in x and "Preside Luz Ruiz Mora" in x and "se resolvió una del tema: 1 aprobada" in x
+    assert 'class="cal"' not in x
+    cal = reporte.html(e | {"calendario": {"titulo": "Horas", "texto": "Por año", "partes": ["Normal", "Extra"], "filas": [["2027", 46, 9], ["2030", 40, 12]]}}, d)
+    assert "width:83.64%" in cal and ">12</i>" in cal and cal.count("<li><span>20") == 2
     g = reporte.guion(e, d)
     assert "3 votos a favor y 2 en contra. A favor votó la mayoría del Partido del Trabajo. En contra, la del PAN." in g
     d.por_clave["B"].update(p="", **{"or": "Senadores"})
