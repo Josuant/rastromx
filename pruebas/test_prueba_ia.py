@@ -86,6 +86,21 @@ def test_corrida_completa_simulada(monkeypatch, tmp_path):
     assert "openrouter" not in (tmp_path / "ciegas.json").read_text().lower()
 
 
+def test_si_un_modelo_no_contesta_no_gasta_en_las_demas(monkeypatch, tmp_path):
+    pedidos = []
+
+    def post(self, url, json=None, timeout=None):
+        pedidos.append(json)
+        return _R({"error": {"code": 404, "message": "nadie lo ofrece"}} if "deepseek" in json["model"] else _bien(json))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr(p, "precios_de_hoy", lambda: None)
+    monkeypatch.setattr(p.requests.Session, "post", post)
+    monkeypatch.setattr("sys.argv", ["x", "--cuantas", "3", "--salida", str(tmp_path), "--gastar"])
+    with pytest.raises(SystemExit, match="nadie lo ofrece"):
+        p.main()
+    assert len(pedidos) == 3
+
+
 def test_se_detiene_sin_saldo_sin_modelo_o_si_sube_el_precio(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "x")
     monkeypatch.setattr(p.requests.Session, "post", lambda *a, **k: _R({"error": {"code": 402, "message": "sin saldo"}}))

@@ -30,12 +30,13 @@ TOPE = 10.0                  # dólares: si el peor caso lo pasa, no empieza
 VOTAR = 12                   # iniciativas en la página para votar
 
 API = "https://openrouter.ai/api/v1"
-# Quién lo atiende (siempre su propio fabricante: en otros servidores el mismo modelo puede contestar distinto) y precio
+# Quién lo atiende (siempre el mismo: en cada servidor el mismo modelo puede contestar distinto; DeepSeek no se ofrece
+# desde su fabricante, así que va con DeepInfra) y precio
 # en dólares por millón de tokens (entrada, salida), solo para calcular sin conexión: al gastar se usa el del momento.
 MODELOS = {
     "anthropic/claude-haiku-5.5": ("anthropic", .10, .50),
     "anthropic/claude-sonnet-5.6": ("anthropic", 2.0, 10.0),
-    "deepseek/deepseek-v4.1-flash": ("deepseek", .30, 1.20),
+    "deepseek/deepseek-v4.1-flash": ("deepinfra", .30, 1.20),
 }
 
 INSTRUCCIONES = """Explicas iniciativas de ley de la Cámara de Diputados de México a personas que no saben de leyes.
@@ -156,7 +157,7 @@ def contesta(modelo, muestra):
                             "modelo": d.get("model"), "proveedor": d.get("provider")}
                     sale.update({"texto": c["message"].get("content") or ""} if c["finish_reason"] == "stop" else {"error": str(c["finish_reason"])})
                     return sale
-                codigo, error = mal.get("code"), f"{mal.get('code')}: {str(mal.get('message'))[:200]}"
+                codigo, error = mal.get("code"), f"{mal.get('code')}: {str(mal.get('message'))[:900]}"
                 if codigo in (401, 402):       # llave mala o sin saldo: no tiene caso seguir
                     raise SystemExit("OpenRouter: " + error)
                 if codigo != 429 and not (isinstance(codigo, int) and codigo >= 500):
@@ -164,11 +165,8 @@ def contesta(modelo, muestra):
             time.sleep(5 * 3 ** intento)
         return {"error": error}
 
-    primera = una(muestra[0])                  # si el modelo rechaza la petición, se sabe con una sola
-    if "error" in primera:
-        print(f"  {modelo}: la primera falló ({primera['error']})", flush=True)
     with ThreadPoolExecutor(5) as grupo:
-        return [primera, *grupo.map(una, muestra[1:])]
+        return list(grupo.map(una, muestra))
 
 
 # ---------- la revisión automática
@@ -281,7 +279,13 @@ def main():
         raise SystemExit(f"Pasa del tope de ${TOPE:.0f}: no se llamó a ningún modelo.")
     if not a.gastar:
         return
-    respuestas = {m: contesta(m, muestra) for m in MODELOS}
+    # Primero una de cada modelo: si alguno rechaza la petición, se detiene antes de gastar en las demás
+    respuestas = {m: contesta(m, muestra[:1]) for m in MODELOS}
+    mal = [f"{m}: {r[0]['error']}" for m, r in respuestas.items() if "error" in r[0]]
+    if mal:
+        raise SystemExit("No contestó bien a la primera: " + " | ".join(mal))
+    for m in MODELOS:
+        respuestas[m] += contesta(m, muestra[1:])
     ciegas, clave = a_ciegas(muestra, respuestas)
     uso = {}
     for m, rs in respuestas.items():
