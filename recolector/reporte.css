@@ -1,0 +1,65 @@
+/* Reporte semanal impreso: carta vertical, 816 × 1056 px. Mismos colores y letras que el sitio. */
+@font-face{font-family:"Hanken Grotesk";src:url(FUENTES/hanken-grotesk.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Montserrat Alternates";src:url(FUENTES/montserrat-alternates-700.woff2) format("woff2");font-weight:700}
+@page{size:8.5in 11in;margin:0}
+*,:before,:after{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:14px/1.4 "Hanken Grotesk",sans-serif;color:#111;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Montserrat Alternates",sans-serif;font-weight:700;line-height:1.15;text-wrap:balance}
+ul,ol{list-style:none} svg{display:block} a{color:inherit;text-decoration-color:#e5007d;text-decoration-thickness:2px;text-underline-offset:3px}
+.pag{position:relative;width:816px;height:1055px;padding:46px 48px 58px;break-after:page;display:flex;flex-direction:column}
+.pag:last-child{break-after:auto}
+footer{position:absolute;left:48px;right:48px;bottom:20px;display:flex;align-items:center;gap:8px;font-size:11px;color:#565652}
+footer b{font:700 13px "Montserrat Alternates";color:#111} footer span{margin-left:8px} footer a{margin-left:auto}
+footer em{font:700 13px "Montserrat Alternates";color:#111;margin-left:8px}
+.firma{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:700 11px "Montserrat Alternates"}
+
+/* portada */
+.una{padding-top:0}
+.una .noche{flex:1 0 auto;display:flex;flex-direction:column} .noche .enorme{margin:auto 0}
+.noche{background:#111;color:#fff;margin:0 -48px;padding:26px 48px 14px;position:relative}
+.cab{display:flex;align-items:center;gap:10px;font:700 21px "Montserrat Alternates"} .cab span{margin-left:auto;font:600 14px "Hanken Grotesk";color:#d5d5d0}
+h1{font-size:39px;margin-top:18px;letter-spacing:-.01em}
+.ent{font-size:16.5px;margin-top:10px;color:#efefec;max-width:640px;text-wrap:pretty} .meta{font-size:13px;color:#b0b0aa;margin-top:8px}
+.noche figure{margin-top:8px;position:relative} .hemi{width:590px;margin:0 auto}
+.hemi text{text-anchor:middle;fill:#fff} .hemi .r{font-family:"Montserrat Alternates";font-weight:700} .hemi .g{font-size:84px;letter-spacing:-.03em} .hemi .m{font-size:29px}
+.hemi .n{font-size:18px;font-weight:600} .hemi .n.p{font-size:14px;font-weight:500;fill:#d5d5d0}
+.grupos{display:flex;justify-content:space-between;margin-top:12px} .grupos li{position:relative;padding-left:17px;font-size:12px;line-height:1.35;color:#d5d5d0}
+.grupos i{position:absolute;left:0;top:3px;width:11px;height:11px;border-radius:50%} .grupos b{display:block;color:#fff;font-size:14px;line-height:1.2} 
+.noche figcaption{font-size:11.5px;color:#b0b0aa;margin-top:10px;max-width:590px} .noche .firma{position:absolute;right:0;bottom:0}
+.enorme{display:flex;align-items:center;gap:26px;padding:44px 0 50px} .enorme b{font:700 230px/.85 "Montserrat Alternates";color:#ff6bb5;letter-spacing:-.05em} .enorme span{font:700 30px/1.2 "Montserrat Alternates"}
+.rec{margin-top:20px} .rec h2{font-size:17px;margin-bottom:10px}
+.rec ol{display:grid;margin-top:6px;text-align:center} .rec li{padding:0 12px;text-wrap:balance;font-size:12.5px;line-height:1.3} .rec time{display:block;color:#565652} .rec li b{display:block;font-size:14px} .rec li span{display:block}
+.claves{display:grid;gap:12px;margin-top:20px} .claves li{background:#efefec;padding:13px 15px} .claves h3{font-size:14.5px;margin-bottom:4px} .claves p{font-size:13px;line-height:1.36}
+
+/* mapa de la semana */
+.gran{font-size:36px;letter-spacing:-.01em} .gran b{font-size:70px;line-height:.9;color:#e5007d;letter-spacing:-.04em;margin-right:6px}
+.baj{font-size:15px;color:#565652;margin:6px 0 14px;max-width:700px;text-wrap:pretty}
+.anden{background:#efefec;margin:0 -48px;padding:22px 48px 10px}
+.mapa{width:100%} .mapa circle[fill="#fff"]{fill:#efefec} .mapa .t{font:700 23px "Montserrat Alternates"} .mapa .e{font-size:15px;font-weight:600} .mapa .k{font:700 12px "Montserrat Alternates";fill:#fff;text-anchor:middle}
+.asu{padding-top:16px;border-top:3px solid #111;position:relative} .asu h3{font-size:19px} .asu p{color:#565652;margin:3px 0 8px} .asu text{text-anchor:middle;font-family:"Montserrat Alternates";font-weight:700} .asu ul{position:relative;height:36px;margin-top:4px} .asu li{position:absolute;transform:translateX(-50%);width:104px;text-align:center;font-size:13px;line-height:1.2;font-weight:600} .asu .firma{position:absolute;right:0;top:20px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin:auto 0;padding:16px 0 10px} .par figure{display:flex;flex-direction:column} .par h3{font-size:19px} .par p{color:#565652;margin:3px 0 12px} .par .firma{margin-top:auto;padding-top:8px}
+.par text{text-anchor:middle;font-size:12px} .par .q{text-anchor:start;fill:#565652} .par .v{font:700 20px "Montserrat Alternates"} .par .w{fill:#565652;font-weight:600}
+.barras li{display:grid;grid-template-columns:1fr auto;margin-bottom:9px;font-size:13.5px} .barras b{font:700 15px "Montserrat Alternates"} .barras i{grid-column:1/-1;height:8px;background:#111;border-radius:0 4px 4px 0}
+
+/* destacadas */
+.diez{border-collapse:collapse;width:100%} .diez thead th{font-size:11.5px;line-height:1.15;font-weight:700;width:82px;vertical-align:bottom;padding:0 3px 8px} .diez thead{border-bottom:3px solid #111}
+.diez tbody tr{border-bottom:1px solid #d5d5d0} .diez tbody tr:last-child{border:0} .diez td,.diez tbody th{vertical-align:middle;padding:5px 0}
+.diez tbody th{width:42px;text-align:left;position:relative} .diez th em{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;font:700 14px "Montserrat Alternates";position:relative;z-index:1}
+.diez tbody th:before{content:"";position:absolute;left:12px;width:6px;top:-1px;bottom:-1px;background:#e5007d} .diez tbody tr:first-child th:before{top:50%} .diez tbody tr:last-child th:before{bottom:50%}
+.diez .que{padding-right:12px} .diez h3{font-size:15px;text-wrap:wrap} .diez h3 a{text-decoration:none} .diez .que p{font-size:12.8px;line-height:1.3;margin:2px 0 0;text-wrap:pretty}
+.diez td:not(.que){text-align:center} .diez td>i{display:inline-block;width:19px;height:19px;border-radius:50%;background:#e5007d;border:3.5px solid #111;vertical-align:middle} .diez td:nth-child(even):not(.que){background:#efefec}
+.diez .quien{width:138px;text-align:left!important;padding-right:10px!important;background:none!important} .quien small{align-items:flex-start;line-height:1.25;color:#111} .quien small i{flex:none}
+.diez thead td{background:none!important}
+small{display:flex;align-items:center;gap:6px;font-size:12px;color:#565652} small i{font:700 9.5px/17px "Montserrat Alternates";min-width:28px;text-align:center;border-radius:9px;padding:0 5px}
+
+/* agenda */
+.vig{position:relative} .vig li{display:grid;grid-template-columns:150px 1fr;gap:58px;position:relative;padding-bottom:26px} .vig time{font:700 17px/1.2 "Montserrat Alternates";text-align:right;padding-top:2px}
+.vig li:before{content:"";position:absolute;left:175px;top:14px;bottom:-10px;border-left:6px dotted #b0b0aa} .vig li:last-child:before{display:none}
+.vig li:after{content:"";position:absolute;left:166px;top:0;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid #111} .vig li:first-child:after{background:#e5007d}
+.vig h3{font-size:18px} .vig p{font-size:14.5px;margin-top:3px;text-wrap:pretty}
+.cam ol{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;padding-top:34px} .cam li{position:relative;padding:32px 10px 0;font-size:12.5px;line-height:1.3} .cam b{display:block;font-size:14px} .cam span{color:#565652}
+.cam li:before{content:"";position:absolute;top:10px;left:50%;width:100%;border-top:6px dotted #b0b0aa} .cam li:last-child:before{display:none} .cam li:after{content:"";position:absolute;top:1px;left:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid #111} .cam .aqui:after{background:#e5007d}
+.cam em{position:absolute;top:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 12.5px/22px "Montserrat Alternates";background:#111;color:#fff;border-radius:11px;padding:0 11px} .cam .firma{margin-top:4px}
+.nota{font-size:12.5px;color:#565652} .bal{margin-top:24px} .bal h3{font-size:17px;margin-bottom:9px} .tira{display:flex;gap:2px;height:22px} .ley{display:flex;gap:22px;margin-top:8px;font-size:13.5px} .ley i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px} .bal .firma{margin-top:-18px}
+.sub{font-size:22px;margin:4px 0 10px;padding-top:20px;border-top:3px solid #111} .dec{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px} .dec li{display:flex;gap:14px;align-items:center;background:#efefec;padding:12px 16px} .dec li>b{font:700 34px/1 "Montserrat Alternates"} .dec h3{font-size:15px;margin-bottom:3px}
+.fu{margin-top:auto;font-size:12.5px;color:#3a3a38} .fu h2{font-size:15px;color:#111;margin-bottom:6px} .fu li{padding-left:14px;position:relative;margin-bottom:4px} .fu li:before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:50%;background:#e5007d}

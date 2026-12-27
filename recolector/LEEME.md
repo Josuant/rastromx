@@ -157,6 +157,16 @@ en `datos/correcciones.json`, en `main`.
 Requiere activar una vez, en el repositorio: Settings > Actions > General > *Allow GitHub
 Actions to create and approve pull requests*.
 
+## Reporte semanal en PDF
+
+`reporte.py` arma un reporte de cuatro páginas sobre un tema y una semana, con el guion para leerlo en voz alta. No es parte del sitio ni de la corrida diaria: se usa a mano.
+
+1. `python -m recolector.reporte borrador --tema salud --semana 2026-12-07` (el lunes) escribe `reportes/salud_2026-12-07.json`. En `_para_escribir` vienen las iniciativas nuevas con su enlace y el inicio de lo que proponen, las votaciones, las minutas y lo resuelto.
+2. Una persona llena los `[POR ESCRIBIR]`: titular, qué destacar (hasta 10), a qué sectores les toca, asuntos que contar y qué vigilar. El programa no redacta ni elige.
+3. `python -m recolector.reporte pdf reportes/salud_2026-12-07.json` imprime el PDF y el guion. Con `--voz modelo.onnx` también graba el audio con [Piper](https://github.com/OHF-Voice/piper1-gpl), en la propia máquina (pide `piper-tts` y `ffmpeg`).
+
+Votos, conteos, nombres, presidencias y enlaces salen siempre de los datos publicados. No se imprime si queda algo sin escribir, si una destacada no es de ese tema y semana, o si un texto no cabe. `reportes/` está en `.gitignore`: el repositorio es público y esos trabajos no.
+
 ## Señales y enlaces equivocados
 
 - `enlaces.py` detecta los enlaces del SITL que abren el documento de otra iniciativa: el título y el resumen oficiales no aparecen en el texto. Esos documentos se buscan otra vez en la Gaceta por título y autor. Los que la búsqueda no distingue se ponen a mano en `datos/correcciones.json`, con `gaceta_url`.
