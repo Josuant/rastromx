@@ -1635,6 +1635,19 @@ def test_boletin_semanal_cuenta_lo_mismo_que_los_datos(monkeypatch):
     assert "votación más" not in sin and "También se votó" not in sin and "iniciativas registradas" in sin
 
 
+def test_el_titulo_corto_nunca_borra_el_oficial():
+    from recolector.publicar import pon_cortos
+    t = lambda i, f, a: {"id": i, "f": f, "a": a}
+    salud, otra = "Decreto por el que se reforma el artículo 1 de la Ley General de Salud", "Decreto por el que se adiciona el artículo 2 de la Ley General de Salud"
+    v = [t("1", "2026-01-02", salud), t("2", "2026-01-02", salud), t("3", "2026-01-03", salud), t("4", "2026-01-03", otra), t("5", "2026-01-04", "Ley A"),
+         t("6", "2026-01-05", "Decreto por el que se reforman disposiciones del decreto " + "por el que se cambia algo " * 10)]
+    antes = [x["a"] for x in v]
+    pon_cortos(v, ["Ley General de Salud"])
+    assert [x["a"] for x in v] == antes
+    # 3 y 4 son asuntos distintos del mismo día que quedarían iguales; 5 ya es corto y 6 solo se podría recortar
+    assert [x.get("b") for x in v] == ["Cambios a la Ley General de Salud"] * 2 + [None] * 4
+
+
 def test_titulos_cortos_no_dicen_otra_cosa():
     from recolector.semanas import breve
     leyes = ["Constitución Política de los Estados Unidos Mexicanos", "Ley Federal de Protección al Consumidor", "Código Fiscal de la Federación",

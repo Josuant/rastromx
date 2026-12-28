@@ -193,6 +193,18 @@ def armar_exhortos(datos):
     return lista, grupos
 
 
+def pon_cortos(v, leyes):
+    """b: título corto, solo si no es el oficial entero o recortado. Si dos asuntos del mismo día quedaran con el mismo, van los dos con el oficial."""
+    from .semanas import breve         # aquí y no arriba: semanas.py usa boletin.py, que usa este archivo
+    cortos, iguales = {x["id"]: breve(x["a"], leyes) for x in v}, {}
+    for x in v:
+        iguales.setdefault((x["f"], cortos[x["id"]]), set()).add(x["a"])
+    for x in v:
+        b = cortos[x["id"]]
+        if not b.endswith("…") and len(b) < len(x["a"].rstrip(".")) and len(iguales[x["f"], b]) == 1:
+            x["b"] = b
+
+
 def armar_votaciones(datos, registros):
     votos, dictamenes = almacen.leer(datos / "votaciones.jsonl"), almacen.leer(datos / "dictamenes.jsonl")
     union = cruces.votaciones_con_dictamen(votos, dictamenes)
@@ -213,6 +225,7 @@ def armar_votaciones(datos, registros):
         k = divididas.marca(v[-1]["a"], etapa, x["total"]["favor"], x["total"]["contra"], dictamenes[d]["tipo"] if d >= 0 else "")
         if k:
             v[-1]["k"] = k
+    pon_cortos(v, sorted(leyes, key=len, reverse=True))
     # x: en qué paso está después de votarse (destino.py); xf, desde cuándo; xc, comisiones del Senado; z, dictamen con que se votó otra vez
     # vs: con cuántos votos lo aprobó el Senado y qué fuente lo dice (senado.py)
     decretos, leidos = almacen.leer(datos / "decretos.jsonl"), {r["proceso_url"]: r for r in almacen.leer(datos / "senado.jsonl")}
