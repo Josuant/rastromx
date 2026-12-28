@@ -1,5 +1,6 @@
 /* Arma el correo para entrar: node cuentas/correo/arma.cjs
-   Saca nueva.png y regreso.png (encabezados) y nueva.html y regreso.html, con [ENLACE] y [CORREO] por llenar.
+   Saca nueva.png y regreso.png (encabezados), nueva.html y regreso.html para verlos, y ../envio/plantillas.js, que usa el servicio.
+   [ENLACE] y [CORREO] los llena el servicio.
    Los colores se quedan en negro, gris y blanco: los demás son de los partidos. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const F = n => 'data:font/woff2;base64,' + fs.readFileSync(path.join(__dirname, '../../fuentes', n)).toString('base64');
@@ -27,6 +28,18 @@ ${v.l.length ? `<tr><td class="m" style="padding:34px 40px 0"><table role="prese
 <tr><td class="m" style="padding:34px 40px 34px;${S}font-size:14px;line-height:1.5;color:#565652">Este correo es para [CORREO]. Si no lo pediste, ignóralo: sin abrir el enlace no pasa nada.<br><br><a href="${SITIO}" style="color:#111111;font-weight:700">RastroMX.com</a> · Sigue las decisiones que mueven a México</td></tr>
 </table></td></tr></table></body></html>
 `;
+const texto = v => `${v.alt}
+
+${v.p.replace('Toca el botón', 'Abre este enlace')}
+
+[ENLACE]
+
+Ábrelo en el mismo navegador donde lo pediste. Sirve una sola vez.
+
+Este correo es para [CORREO]. Si no lo pediste, ignóralo: sin abrir el enlace no pasa nada.
+
+RastroMX.com
+`;
 const cab = v => `<style>@font-face{font-family:M;src:url(${F('montserrat-alternates-700.woff2')})}@font-face{font-family:H;src:url(${F('hanken-grotesk.woff2')});font-weight:100 900}*{margin:0}body{width:560px;height:330px;background:#111;position:relative;overflow:hidden;color:#fff}
 svg{position:absolute;inset:0}h1{position:absolute;left:40px;top:82px;font:700 41px/1.13 M;letter-spacing:-.5px}.lo{position:absolute;left:40px;top:30px;font:700 22px M;display:flex;gap:10px;align-items:center}.lo svg{position:static}</style>
 <svg viewBox="0 0 560 330" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><filter id="g" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs>
@@ -42,5 +55,7 @@ svg{position:absolute;inset:0}h1{position:absolute;left:40px;top:82px;font:700 4
     await p.setContent(cab(v)); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: path.join(__dirname, k + '.png') });
     fs.writeFileSync(path.join(__dirname, k + '.html'), correo(k, v));
   }
+  const sale = Object.fromEntries(Object.entries(V).map(([k, v]) => [k, { asunto: v.asunto, html: correo(k, v), texto: texto(v) }]));
+  fs.writeFileSync(path.join(__dirname, '../envio/plantillas.js'), '/* Lo arma cuentas/correo/arma.cjs: no se edita a mano */\nexport default ' + JSON.stringify(sale, null, 1) + ';\n');
   await b.close();
 })();

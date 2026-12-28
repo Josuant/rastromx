@@ -28,8 +28,16 @@ export async function conGoogle() {
   await carga(); const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
   const r = await F.signInWithPopup(auth, p); marca(r.user); return quien(r.user);
 }
+/* Nuestro servicio (cuentas/envio). Si no está o falla, false: lo manda Firebase. Los límites sí se respetan. */
+async function porServicio(correo) {
+  if (!R.ENVIO) return false;
+  let r, d; try { r = await fetch(R.ENVIO, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ correo }), signal: AbortSignal.timeout(12e3) }); d = await r.json(); } catch { return false; }
+  const code = { correo: "auth/invalid-email", muchos: "auth/too-many-requests", dia: "auth/quota-exceeded" }[d.error];
+  if (code) throw { code };
+  return r.ok && d.ok && !d.ensayo;
+}
 export async function mandaEnlace(correo) {
-  await carga(); await F.sendSignInLinkToEmail(auth, correo, { url: new URL("mi-rastro.html", location.href).href, handleCodeInApp: true });
+  if (!await porServicio(correo)) { await carga(); await F.sendSignInLinkToEmail(auth, correo, { url: new URL("mi-rastro.html", location.href).href, handleCodeInApp: true }); }
   localStorage.setItem(CORREO, correo);
 }
 export async function esEnlace() { if (!HAY || !/[?&]oobCode=/.test(location.search)) return false; await carga(); return F.isSignInWithEmailLink(auth, location.href); }
