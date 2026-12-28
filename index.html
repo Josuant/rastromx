@@ -495,6 +495,7 @@ body.ficha-open .ficha-backdrop{opacity:1;visibility:visible}
 .niveles button{border:0;border-bottom:4px solid transparent;background:none;min-height:48px;padding:4px 0 0;font:700 16px/1.2 var(--rotulo);color:var(--tinta2)}.niveles button:hover{color:var(--tinta)}
 .niveles [aria-current]{color:var(--tinta);border-color:var(--tinta)}
 .niv{padding-top:18px}.niv+.niv{border-top:3px solid var(--tinta);margin-top:34px}.ficha-body .nt{font-size:23px;margin-bottom:14px;outline:none}
+.sia{border:3px solid var(--tinta);border-radius:20px;padding:18px 20px 14px;margin-bottom:26px;font-size:16px;line-height:1.5}.sia-e{display:inline-block;border:1.5px dashed var(--tinta);border-radius:12px;font-size:14px;font-weight:700;padding:1px 10px;margin-bottom:10px}.ficha-ini .sia h4{margin:0 0 6px}.sia .sia-q{font-size:18.5px;line-height:1.45}.sia h5{font:700 16px/1.35 var(--texto);margin:16px 0 4px}.sia ul{margin:0;padding-left:20px}.sia li{margin-top:5px}.sia details{border-top:1px solid #d8d8d3;margin-top:16px}.sia summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700}.sia summary::after{content:"+";font-size:24px}.sia details[open] summary::after{content:"−"}.sia .sia-a{color:var(--tinta2)}.sia-p{border-top:1px solid #d8d8d3;padding-top:12px;margin-top:12px;font-size:14.5px;color:var(--tinta2)}.sia details+.sia-p{margin-top:0}.sia details[open]{padding-bottom:14px}.sia-p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .eqv{background:var(--tinta);color:#fff;border-radius:20px;padding:20px 20px 16px;margin-bottom:24px}.eqv p{font-size:15.5px;line-height:1.45}.eqv .eqv-t{font:700 25px/1.15 var(--rotulo);margin-bottom:6px}.eqv-t small{display:block;font:600 14.5px/1.3 var(--texto);color:var(--via);margin-bottom:3px}.eqv .eqv-n{font-size:14px;color:var(--via);margin-top:10px}
 .eqv ol{list-style:none;margin:18px 0 0;padding:0;display:flex}.eqv li{position:relative;flex:1 1 0;min-width:0;padding:30px 5px 0 0;font-size:13.5px;line-height:1.25}.eqv li b{display:block;font-weight:700}.eqv li span{color:var(--via);font-size:12.5px}
 .eqv li::before{content:"";position:absolute;left:10px;right:-10px;top:8px;height:6px;background:#fff}.eqv li:last-child::before{display:none}.eqv .sigue li:last-child::before{display:block;right:0;height:3px;top:9.5px;background:repeating-linear-gradient(90deg,var(--via) 0 3px,transparent 3px 8px)}
@@ -775,7 +776,7 @@ button.fbtnlink:hover{background:var(--tinta)}
 }
 /* ----- firma: el logo dentro de cada tarjeta y gráfica, para que salga en las capturas ----- */
 :root{--marca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23111' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23fff' stroke='%23111' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23111'/%3E%3C/svg%3E");--marca-clara:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M9 11H35' stroke='%23fff' stroke-width='7'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23111' stroke='%23fff' stroke-width='4.5'/%3E%3Ccircle cx='34' cy='11' r='9.7' fill='%23fff'/%3E%3C/svg%3E")}
-.tc::before,.tarj::before,.lienzo::after,#mapa::after,#flujo::after,.hist-via::after,.rec::after,.lle::after,.eqv::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after,.dv::after,#fDivi::after,.reel .bdos::after{
+.tc::before,.tarj::before,.lienzo::after,.sia::after,#mapa::after,#flujo::after,.hist-via::after,.rec::after,.lle::after,.eqv::after,.por-dato .fig::after,.hielo::after,.dleg::after,.bsec.fin::after,.vd::after,.cifras::after,.por-c::after,#porMovs::after,.cmp-c::after,.sg::after,.dv::after,#fDivi::after,.reel .bdos::after{
   content:"RastroMX";content:"RastroMX" / "";display:block;width:max-content;margin:10px 0 0 auto;padding-left:39px;background:var(--marca) left center/32px 16px no-repeat;font:700 15px/22px var(--rotulo);color:var(--tinta);text-align:left;text-transform:none}
 .eqv::after,.tc.osc::before,.tarj.osc::before,#flujo::after,#porMovs::after{background-image:var(--marca-clara);color:#fff}
 .tc::before,.tarj::before{margin:0 0 16px}
@@ -1002,7 +1003,7 @@ a.brand{color:inherit;text-decoration:none}
     <a href="https://github.com/Josuant/rastromx/issues/new" target="_blank" rel="noopener">Reportar un error</a>
     <a href="mailto:hola@rastromx.com">Contacto</a>
   </nav>
-  <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, consultado el <span class="corte"></span>. Cada resultado enlaza a los documentos oficiales que el SITL ya publicó. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Sin texto generado: tú decides qué se publica.</p>
+  <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, consultado el <span class="corte"></span>. Cada resultado enlaza a los documentos oficiales que el SITL ya publicó. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Los resúmenes «En palabras sencillas» están hechos con IA y llevan su etiqueta. Los oficiales van sin cambios.</p>
   <p id="visitas" hidden></p>
 </div></footer>
 
@@ -1428,6 +1429,16 @@ function dofUrl(tit){ return 'https://www.dof.gob.mx/busqueda_detalle.php?textob
 function gacetaDate(u){ if(!u)return null; var m=String(u).match(/(\d{8})(?:[^0-9]|$)/); if(!m)return null; var d=m[1]; return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8); }
 // Abrir la ficha (panel lateral)
 var fichaAbierta=null;
+/* Resumen hecho con IA: aparte de lo oficial y con su etiqueta; lo que dedujo va cerrado */
+function sencillo(r,x){
+  var pas=r.s==='Desechada'||r.s==='Retirada', ul=function(l){ return '<ul>'+l.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>'; };
+  return '<section class="sia" aria-labelledby="siaTit"><p class="sia-e">Hecho con IA</p><h4 id="siaTit">En palabras sencillas</h4><p class="sia-q">'+esc(x.q)+'</p>'+
+    (r.s==='Aprobada'?'<p class="sia-a">Explica la propuesta original. Lo que se aprobó pudo cambiar.</p>':'')+
+    (x.t?'<h5>'+(pas?'Qué habría cambiado, según el texto':'Qué cambiaría, según el texto')+'</h5>'+ul(x.t):'')+
+    (x.n?'<h5>Qué no aclara</h5><p>'+esc(x.n)+'</p>':'')+
+    (x.d?'<details><summary>Posibles consecuencias</summary><p class="sia-a">Las dedujo la IA. Pueden estar equivocadas.</p>'+ul(x.d)+'</details>':'')+
+    '<p class="sia-p">Puede tener errores. Compáralo con el resumen oficial, aquí abajo. <a href="metodologia.html#ia">Cómo se hace</a> · <a href="mailto:hola@rastromx.com?subject='+encodeURIComponent('Error en el resumen con IA de '+claveDe(r))+'">Reportar un error</a></p></section>';
+}
 /* En qué va: el último paso registrado, con frases fijas por estatus. Solo se dibujan estaciones que constan */
 function enQueVa(r,dic,otro,fin){
   var st=r.s||'Pendiente', f=fechaCorregida(r), n=f?dias(f,CORTE):0, x=fin&&fin.x, sen=dic&&(dic.sf||dic.vs&&dic.vs.f>=dic.f&&dic.vs.f), l=[['Presentada',f]];
@@ -1501,7 +1512,7 @@ function openFicha(r){
     '<div class="ficha-body ficha-ini">'+
       nivel(0,
       enQueVa(r,dic,otro,fin)+
-      '<div class="ficha-res"><h3>Resumen oficial</h3><p class="ono" id="resumen">Cargando…</p></div>'+
+      '<div id="sencillo"></div><div class="ficha-res"><h3>Resumen oficial</h3><p class="ono" id="resumen">Cargando…</p></div>'+
       '<p class="ficha-temas">'+(r.m&&r.m.length?'<b>'+(r.m.length===1?'Tema':'Temas')+':</b> '+r.m.map(function(k){ return '<button type="button" data-tema="'+esc(k)+'">'+esc(temaPor[k])+'</button>'; }).join(''):'<b>Tema:</b> sin clasificar.')+' <span class="ono">Clasificación de RastroMX, no oficial. <a href="metodologia.html#temas">Cómo se hace</a></span></p>'+
       '<div class="ficha-sec" id="fichaLeyes" hidden></div>',NIVELES_INI)+
       nivel(1,
@@ -3846,12 +3857,16 @@ var PROPIAS={portada:{ver:verPortada,pinta:function(){},csv:function(){}},senale
   Sinopsis del SITL, sin editar. Vive en 64 archivos chicos y se baja al abrir la ficha. */
 var resCache={};
 function grupoDe(k){ var h=0; for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%65521; return h%64; }
-function pideResumen(k){
-  var g=grupoDe(k);
+function pideResumen(k,de){
+  var g=grupoDe(de||k);
   resCache[g]=resCache[g]||fetch('resumenes/'+g+'.json?v='+CORTE.replace(/-/g,'')).then(function(x){ if(!x.ok)throw 0; return x.json(); });
   return resCache[g].then(function(m){ return m[k]||''; },function(e){ delete resCache[g]; throw e; });
 }
 function ponResumen(r){
+  pideResumen('ia',claveDe(r)).then(function(m){
+    var el=document.getElementById('sencillo'), x=m&&m[claveDe(r)];
+    if(el&&x&&fichaAbierta===r)el.innerHTML=sencillo(r,x);
+  },function(){});
   pideResumen(claveDe(r)).then(pon,function(){ pon(null); });
   function pon(t){
     var el=document.getElementById('resumen'); if(!el||fichaAbierta!==r)return;

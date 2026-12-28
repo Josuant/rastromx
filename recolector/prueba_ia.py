@@ -12,6 +12,7 @@ import json
 import os
 import random
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -30,12 +31,13 @@ TOPE = 10.0                  # dólares: si el peor caso lo pasa, no empieza
 VOTAR = 12                   # iniciativas en la página para votar
 
 API = "https://openrouter.ai/api/v1"
-# Quién lo atiende (siempre su propio fabricante: en otros servidores el mismo modelo puede contestar distinto) y precio
+# Quién lo atiende (siempre el mismo: en cada servidor el mismo modelo puede contestar distinto; DeepSeek no se ofrece
+# desde su fabricante, así que va con DeepInfra) y precio
 # en dólares por millón de tokens (entrada, salida), solo para calcular sin conexión: al gastar se usa el del momento.
 MODELOS = {
     "anthropic/claude-haiku-5.5": ("anthropic", .10, .50),
     "anthropic/claude-sonnet-5.6": ("anthropic", 2.0, 10.0),
-    "deepseek/deepseek-v4.1-flash": ("deepseek", .30, 1.20),
+    "deepseek/deepseek-v4.1-flash": ("deepinfra", .30, 1.20),
 }
 
 INSTRUCCIONES = """Explicas iniciativas de ley de la Cámara de Diputados de México a personas que no saben de leyes.
@@ -67,7 +69,7 @@ def elige(regs, textos, cuantas):
     for r in regs:
         if not r.get("sinopsis"):
             continue
-        t = textos.get(_ruta(r), "")
+        t = textos.get(ruta_texto(r), "")
         if len(t) > MAXIMO_LETRAS:
             continue
         if len(t) > 1500:
@@ -88,14 +90,16 @@ def elige(regs, textos, cuantas):
              "sinopsis": r["sinopsis"], "url": r.get("gaceta_url"), "texto": t} for r, t in elegidas]
 
 
-def _ruta(r):
+def ruta_texto(r):
     return (r.get("gaceta_url") or "").replace(SITIO, "")
 
 
-def lee_datos(datos):
-    """Las iniciativas, sin los enlaces que llevan al documento de otra, y los textos completos."""
+def lee_datos(datos, claves=None):
+    """Las iniciativas (todas o las de `claves`), sin los enlaces que llevan al documento de otra, y los textos completos."""
     datos = Path(datos)
     regs = sin_ajenas(datos, almacen.leer(datos / "iniciativas.jsonl"))
+    if claves is not None:
+        regs = [r for r in regs if r["clave"] in claves]
     textos = {}
     for dia in {partes(r["gaceta_url"])[2] for r in regs if r.get("gaceta_url")}:
         textos.update(leer_dia(datos, dia))
@@ -128,11 +132,38 @@ def precios_de_hoy():
     return {m: (max(a, float(hay[m]["prompt"]) * 1e6), max(b, float(hay[m]["completion"]) * 1e6)) for m, (_, a, b) in MODELOS.items()}
 
 
-def contesta(modelo, muestra):
+def saldo():
+    """Lo gastado con la llave y lo que le queda de su límite (no dice el saldo de la cuenta). No cuesta."""
+    r = requests.get(API + "/key", headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]}, timeout=60)
+    r.raise_for_status()
+    d = r.json()["data"]
+    return d.get("usage"), d.get("limit_remaining")
+
+
+class SinSaldo(Exception):
+    pass
+
+
+def contesta(modelo, muestra, ya=None, anota=lambda: None):
+    """Las respuestas en orden. `ya` guarda por iniciativa lo contestado, para no pagarlo dos veces si se corta."""
+    ya = {} if ya is None else ya
+    alto = threading.Event()
     s = requests.Session()
     s.headers["Authorization"] = "Bearer " + os.environ["OPENROUTER_API_KEY"]
 
     def una(o):
+        if o["clave"] in ya and "error" not in ya[o["clave"]]:
+            return
+        if alto.is_set():
+            return
+        try:
+            ya[o["clave"]] = pide(o)
+            anota()
+        except SinSaldo as e:
+            alto.set()
+            return str(e)
+
+    def pide(o):
         cuerpo = {"model": modelo, "max_tokens": MAXIMO_RESPUESTA, "reasoning": {"effort": "medium"},
                   "provider": {"only": [MODELOS[modelo][0]], "allow_fallbacks": False}, "usage": {"include": True},
                   "response_format": {"type": "json_object"} if modelo.startswith("deepseek") else
@@ -156,19 +187,22 @@ def contesta(modelo, muestra):
                             "modelo": d.get("model"), "proveedor": d.get("provider")}
                     sale.update({"texto": c["message"].get("content") or ""} if c["finish_reason"] == "stop" else {"error": str(c["finish_reason"])})
                     return sale
-                codigo, error = mal.get("code"), f"{mal.get('code')}: {str(mal.get('message'))[:200]}"
-                if codigo in (401, 402):       # llave mala o sin saldo: no tiene caso seguir
-                    raise SystemExit("OpenRouter: " + error)
-                if codigo != 429 and not (isinstance(codigo, int) and codigo >= 500):
+                codigo, error = mal.get("code"), f"{mal.get('code')}: {str(mal.get('message'))[:900]}"
+                if codigo == 401:
+                    raise SinSaldo("OpenRouter: " + error)
+                # 402: aparta el costo máximo de lo que va en curso; puede bastar con esperar a que terminen
+                if codigo not in (402, 429) and not (isinstance(codigo, int) and codigo >= 500):
                     break
             time.sleep(5 * 3 ** intento)
+        if codigo == 402:
+            raise SinSaldo("OpenRouter: " + error)
         return {"error": error}
 
-    primera = una(muestra[0])                  # si el modelo rechaza la petición, se sabe con una sola
-    if "error" in primera:
-        print(f"  {modelo}: la primera falló ({primera['error']})", flush=True)
-    with ThreadPoolExecutor(5) as grupo:
-        return [primera, *grupo.map(una, muestra[1:])]
+    with ThreadPoolExecutor(3) as grupo:
+        cortes = [x for x in grupo.map(una, muestra) if x]
+    if cortes:
+        raise SystemExit(f"{cortes[0]}\nQuedaron guardadas {len(ya)} respuestas de {modelo}; al volver a correr sigue desde ahí.")
+    return [ya[o["clave"]] for o in muestra]
 
 
 # ---------- la revisión automática
@@ -189,17 +223,40 @@ def _cifras(s):
     return set(re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d{3})", "", s)))
 
 
+_UNO = ("cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho "
+        "diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve").split()
+_DIEZ = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
+_CIEN = "ciento doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos".split()
+
+
+def con_letra(n):
+    """180 → «ciento ochenta»: las leyes escriben así casi todas sus cifras. Hasta 999,999."""
+    if n < 30:
+        return _UNO[n]
+    if n < 100:
+        return _DIEZ[n // 10 - 3] + (f" y {_UNO[n % 10]}" if n % 10 else "")
+    if n < 1000:
+        return "cien" if n == 100 else _CIEN[n // 100 - 1] + (f" {con_letra(n % 100)}" if n % 100 else "")
+    return ("" if n < 2000 else con_letra(n // 1000) + " ") + "mil" + (f" {con_letra(n % 1000)}" if n % 1000 else "")
+
+
+def _esta(cita, limpio):
+    """Letra por letra; solo perdona un número de página que el PDF haya dejado en medio."""
+    return cita in limpio or bool(re.search(r"\b" + r" (?:\d{1,3} )?".join(cita.split()) + r"\b", limpio))
+
+
 def revisa(o, d):
     """Lo que una máquina puede comprobar contra el original. El sentido lo revisa una persona."""
     fallas = []
     fuente = " ".join((o["titulo"], o["sinopsis"], o["texto"]))
     dicho = " ".join([d["resumen"], d["no_aclara"], *d["consecuencias"], *(e["efecto"] for e in d["efectos"])])
-    raras = _cifras(dicho) - _cifras(fuente)
+    letras = f" {llano(fuente)} "
+    raras = {c for c in _cifras(dicho) - _cifras(fuente) if len(c) > 6 or f" {con_letra(int(c))} " not in letras}
     if raras:
         fallas.append("cifras que no están en el original: " + ", ".join(sorted(raras)))
     limpio = llano(o["texto"])
     for e in d["efectos"]:
-        if len(llano(e["cita"]).split()) < 4 or llano(e["cita"]) not in limpio:
+        if len(llano(e["cita"]).split()) < 4 or not _esta(llano(e["cita"]), limpio):
             fallas.append("cita que no está en el texto: " + e["cita"][:120])
     if len(d["resumen"].split()) > 60:
         fallas.append(f"resumen largo: {len(d['resumen'].split())} palabras")
@@ -267,6 +324,9 @@ def main():
     p.add_argument("--salida", required=True)
     p.add_argument("--gastar", action="store_true", help="llama a los modelos; sin esto solo calcula")
     a = p.parse_args()
+    if a.cuantas == 0:
+        gastado, queda = saldo()
+        return print(f"Gastado con la llave: ${gastado}. Le queda de su límite: ${queda}")
     if not 1 <= a.cuantas <= 100:
         p.error("de 1 a 100 iniciativas")
     muestra = elige(*lee_datos("datos"), a.cuantas)
@@ -281,7 +341,32 @@ def main():
         raise SystemExit(f"Pasa del tope de ${TOPE:.0f}: no se llamó a ningún modelo.")
     if not a.gastar:
         return
-    respuestas = {m: contesta(m, muestra) for m in MODELOS}
+    # Primero una de cada modelo: si alguno rechaza la petición, se detiene antes de gastar en las demás
+    avance = Path(a.salida) / "avance.json"
+    avance.parent.mkdir(parents=True, exist_ok=True)
+    ya = json.loads(avance.read_text(encoding="utf-8")) if avance.exists() else {}
+    candado = threading.Lock()
+
+    def anota():
+        with candado:
+            almacen.guardar_json(avance, {m: dict(v) for m, v in ya.items()})
+    for m in MODELOS:
+        ya.setdefault(m, {})
+    respuestas = {m: contesta(m, muestra[:1], ya[m], anota) for m in MODELOS}
+    mal = [f"{m}: {r[0]['error']}" for m, r in respuestas.items() if "error" in r[0]]
+    if mal:
+        raise SystemExit("No contestó bien a la primera: " + " | ".join(mal))
+    # Por grupitos y con los tres modelos: si se acaba el saldo, lo que se alcanzó a contestar completo sí sirve
+    for i in range(0, len(muestra), 3):
+        try:
+            for m in MODELOS:
+                contesta(m, muestra[i:i + 3], ya[m], anota)
+        except SystemExit as e:
+            print(e, flush=True)
+            break
+    muestra = [o for o in muestra if all(o["clave"] in ya[m] for m in MODELOS)]
+    print(f"{len(muestra)} iniciativas contestadas por los tres modelos")
+    respuestas = {m: [ya[m][o["clave"]] for o in muestra] for m in MODELOS}
     ciegas, clave = a_ciegas(muestra, respuestas)
     uso = {}
     for m, rs in respuestas.items():

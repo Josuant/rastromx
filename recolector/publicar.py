@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, divididas, enlaces, firmas, inserta, noticias, reeleccion, repetidas, salud, senado, significado, temas
+from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, divididas, enlaces, firmas, inserta, noticias, reeleccion, repetidas, salud, senado, sencillo, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .paginas import MAX_LISTA, PARTIDO, SITIO, datos as ficha, e, indice, liga, lista, mapa as armar_mapa, pagina_enlace, votos
@@ -612,6 +612,8 @@ def archivos(datos, fotos=()):
     salida["exhortos.json"] = js(exhortos) + "\n"
     for i, g in enumerate(textos):
         salida[f"exhortos/{i}.json"] = js(g) + "\n"
+    for k, x in sencillo.armar(datos, clave_sitio).items():         # en el mismo archivo: la ficha ya lo baja
+        resumenes[grupo(k)].setdefault("ia", {})[k] = x
     for i, g in enumerate(resumenes):
         salida[f"resumenes/{i}.json"] = js(g) + "\n"
     tarjetas = [{} for _ in range(GRUPOS)]

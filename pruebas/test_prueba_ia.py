@@ -86,7 +86,68 @@ def test_corrida_completa_simulada(monkeypatch, tmp_path):
     assert "openrouter" not in (tmp_path / "ciegas.json").read_text().lower()
 
 
+def test_reconoce_las_cifras_con_letra_y_perdona_el_numero_de_pagina():
+    assert [p.con_letra(n) for n in (16, 81, 100, 180, 365, 1000, 5000, 21600)] == [
+        "dieciseis", "ochenta y uno", "cien", "ciento ochenta", "trescientos sesenta y cinco", "mil", "cinco mil", "veintiuno mil seiscientos"]
+    o = {"titulo": "", "sinopsis": "", "texto": "Tendrá ciento ochenta días para que las 94 dependencias publiquen las reglas"}
+    d = {"resumen": "Habría 180 días.", "no_aclara": "", "consecuencias": [],
+         "efectos": [{"efecto": "x", "cita": "para que las dependencias publiquen las reglas"}]}
+    assert p.revisa(o, d) == []
+    assert "90" in p.revisa(o, {**d, "resumen": "Habría 90 días."})[0]
+    d["efectos"][0]["cita"] = "para que las oficinas publiquen las reglas"
+    assert "cita" in p.revisa(o, d)[0]
+
+
+def test_si_cambia_el_original_el_resumen_con_ia_se_quita(monkeypatch, tmp_path):
+    from recolector import sencillo
+    r = {"clave": "a", "titulo": "T", "sinopsis": "S", "gaceta_url": None}
+    x = {"clave": "a", "huella": sencillo.huella(r, ""), "resumen": "Propone algo.", "efectos": [], "consecuencias": [], "no_aclara": ""}
+    monkeypatch.setattr(sencillo.almacen, "leer", lambda ruta: [x])
+    monkeypatch.setattr(sencillo, "lee_datos", lambda datos, claves: ([r], {}))
+    assert sencillo.armar(tmp_path, lambda r: "corta") == {"corta": {"q": "Propone algo."}}
+    r["sinopsis"] = "Otra"
+    assert sencillo.armar(tmp_path, lambda r: "corta") == {}
+
+
+def test_si_un_modelo_no_contesta_no_gasta_en_las_demas(monkeypatch, tmp_path):
+    pedidos = []
+
+    def post(self, url, json=None, timeout=None):
+        pedidos.append(json)
+        return _R({"error": {"code": 404, "message": "nadie lo ofrece"}} if "deepseek" in json["model"] else _bien(json))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr(p, "precios_de_hoy", lambda: None)
+    monkeypatch.setattr(p.requests.Session, "post", post)
+    monkeypatch.setattr("sys.argv", ["x", "--cuantas", "3", "--salida", str(tmp_path), "--gastar"])
+    with pytest.raises(SystemExit, match="nadie lo ofrece"):
+        p.main()
+    assert len(pedidos) == 3
+
+
+def test_si_se_acaba_el_saldo_guarda_y_retoma_sin_pagar_dos_veces(monkeypatch, tmp_path):
+    pagadas, limite = [], [5]
+
+    def post(self, url, json=None, timeout=None):
+        if len(pagadas) >= limite[0]:
+            return _R({"error": {"code": 402, "message": "sin saldo"}})
+        pagadas.append((json["model"], json["messages"][1]["content"]))
+        return _R(_bien(json))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr(p, "precios_de_hoy", lambda: None)
+    monkeypatch.setattr(p.time, "sleep", lambda s: None)
+    monkeypatch.setattr(p.requests.Session, "post", post)
+    monkeypatch.setattr("sys.argv", ["x", "--cuantas", "4", "--salida", str(tmp_path), "--gastar"])
+    p.main()                      # se corta, pero entrega las que contestaron los tres
+    assert len(json.loads((tmp_path / "ciegas.json").read_text())) == 1
+    assert sum(map(len, json.loads((tmp_path / "avance.json").read_text()).values())) == 5
+    limite[0] = 99
+    p.main()
+    assert len(json.loads((tmp_path / "ciegas.json").read_text())) == 4
+    assert len(pagadas) == len(set(pagadas)) == 12
+
+
 def test_se_detiene_sin_saldo_sin_modelo_o_si_sube_el_precio(monkeypatch):
+    monkeypatch.setattr(p.time, "sleep", lambda s: None)
     monkeypatch.setenv("OPENROUTER_API_KEY", "x")
     monkeypatch.setattr(p.requests.Session, "post", lambda *a, **k: _R({"error": {"code": 402, "message": "sin saldo"}}))
     with pytest.raises(SystemExit, match="sin saldo"):
