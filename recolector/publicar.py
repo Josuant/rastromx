@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
-from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, divididas, enlaces, firmas, inserta, noticias, reeleccion, repetidas, salud, senado, sencillo, significado, temas
+from . import almacen, antecedentes, anterior, avisos, comparar, cruces, destino, divididas, enlaces, firmas, inserta, noticias, portada, reeleccion, repetidas, salud, senado, sencillo, significado, temas
 from .fuentes.sitl_dictamenes import numero
 from .fuentes.sitl_votaciones import COLUMNAS
 from .paginas import MAX_LISTA, PARTIDO, SITIO, datos as ficha, e, indice, liga, lista, mapa as armar_mapa, pagina_enlace, votos
@@ -631,9 +631,11 @@ def main(argv=None):
     p.add_argument("--datos", default="datos", type=Path)
     p.add_argument("--sitio", required=True, type=Path, help="carpeta con index.html")
     a = p.parse_args(argv)
-    salida, _, corte = archivos(a.datos, con_foto(a.sitio))
+    salida, filas, corte = archivos(a.datos, con_foto(a.sitio))
     for ruta, texto in salida.items():
         almacen._escribir(a.sitio / ruta, texto)
+    indice_html = a.sitio / "index.html"
+    almacen._escribir(indice_html, portada.poner(indice_html.read_text(encoding="utf-8"), salida, filas, corte))
     print(f"{len(salida)} archivos en {a.sitio}: {corte}")
 
 
