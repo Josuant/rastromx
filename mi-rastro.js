@@ -1,5 +1,6 @@
 /* Mi Rastro: lo que sigues, lo que guardaste y, si hay cuentas, entrar y salir */
 import * as C from "./cuenta.js";
+import { evento, pregunta } from "./analitica.js";
 const R = window.Rastro, $ = i => document.getElementById(i), PAGINA = 20;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const MES = "ene feb mar abr may jun jul ago sep oct nov dic".split(" "), fecha = f => { const [a, m, d] = f.split("-"); return `${+d} ${MES[m - 1]} ${a}`; };
@@ -81,6 +82,8 @@ $("guC").addEventListener("submit", async e => {
   R.anota(k, { n: f.get("n").trim(), c: f.get("c").trim().replace(/\s+/g, " ") }); await pintaGuardadas(); $("guC").querySelector(`li[data-k="${CSS.escape(k)}"] summary`)?.focus();
 });
 
+$("mide").addEventListener("click", pregunta);
+
 /* ---- Cuenta ---- */
 const G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.600c0-1.600-.2-3.100-.4-4.600H24v9h12.900c-.6 3-2.300 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.600z"/><path fill="#FBBC05" d="M10.500 28.600c-.5-1.500-.8-3-.8-4.600s.3-3.100.8-4.600l-8-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>';
 const FALLA = { "auth/popup-closed-by-user": "Se cerró la ventana de Google antes de terminar.", "auth/cancelled-popup-request": "", "auth/popup-blocked": "Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes o entra con tu correo.",
@@ -91,7 +94,7 @@ async function intenta(boton, hace) { boton.disabled = true; $("cuMal").textCont
 
 function pintaCuenta(di = "") {
   if (!C.HAY) return;
-  $("cuenta").hidden = $("entrar").hidden = false; $("entrar").textContent = yo ? "Mi cuenta" : "Entrar";
+  $("cuenta").hidden = $("entrar").hidden = $("mide").hidden = false; $("entrar").textContent = yo ? "Mi cuenta" : "Entrar";
   if (yo) {
     $("cuT").textContent = "Tu cuenta";
     $("cuC").innerHTML = `<div class="caja"><div><p>Entraste como <b>${esc(yo.correo)}</b>.</p><p class="av">Lo que sigues y guardas aparece en todos los aparatos donde entres.</p><div class="ac"><button class="li" id="sal">Salir de este aparato</button><button class="li" id="borra">Borrar mi cuenta</button></div></div>
@@ -103,19 +106,19 @@ function pintaCuenta(di = "") {
       <div><label class="pr"><input type="checkbox" id="quiero">Quiero el resumen semanal por correo, cuando empiece</label><button class="b c" id="google">${G}Continuar con Google</button><p class="o">o recibe un enlace para entrar, sin contraseña:</p><form id="enlace"><label>Correo electrónico<input type="email" name="correo" required autocomplete="email" value="${esc(C.correoPedido())}"></label><button class="b">Enviarme el enlace</button></form><p class="av">Guardamos tu correo y lo que elijas seguir y guardar. Puedes borrar todo cuando quieras. <a href="metodologia.html#privacidad">Privacidad</a></p></div></div><p class="mal" id="cuMal" role="alert">${esc(di)}</p><p class="av">Buscar y consultar RastroMX sigue abierto, sin cuenta.</p>`;
   }
 }
-async function entro(u) { yo = u; const p = R.cumple(), q = localStorage.getItem(QUIERO); localStorage.removeItem(QUIERO); try { correo = await C.sincroniza(q ? { semana: true } : undefined); pintaCuenta(); } catch (e) { pintaCuenta(); falla(e); $("cuT").focus(); return pinta(); } await pinta(); $("saludo").insertAdjacentHTML("afterbegin", `Entraste como <b>${esc(u.correo)}</b>. ${p?.csv ? `<a href="${esc(p.u)}">Volver a descargar el CSV</a>. ` : p ? `Ya ${p.que} <a href="${esc(p.u)}">${esc(p.n)}</a>. ` : ""}`); scrollTo(0, 0); }
+async function entro(u, por) { yo = u; evento(u.nueva ? "sign_up" : "login", { method: por }); const p = R.cumple(), q = localStorage.getItem(QUIERO); localStorage.removeItem(QUIERO); try { correo = await C.sincroniza(q ? { semana: true } : undefined); pintaCuenta(); } catch (e) { pintaCuenta(); falla(e); $("cuT").focus(); return pinta(); } await pinta(); $("saludo").insertAdjacentHTML("afterbegin", `Entraste como <b>${esc(u.correo)}</b>. ${p?.csv ? `<a href="${esc(p.u)}">Volver a descargar el CSV</a>. ` : p ? `Ya ${p.que} <a href="${esc(p.u)}">${esc(p.n)}</a>. ` : ""}`); scrollTo(0, 0); }
 $("cuenta").addEventListener("pointerover", () => { if (!yo) C.prepara().catch(() => {}); }, { once: true });
 $("cuenta").addEventListener("focusin", () => { if (!yo) C.prepara().catch(() => {}); }, { once: true });
 $("cuenta").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.id === "google") intenta(b, async () => { quiero(); return entro(await C.conGoogle()); });
+  if (b.id === "google") intenta(b, async () => { quiero(); return entro(await C.conGoogle(), "google"); });
   if (b.id === "sal") intenta(b, async () => { await C.sal(); yo = correo = null; pintaCuenta("Saliste. En este aparato ya no queda nada; en tu cuenta sigue todo."); await pinta(); enfoca("cuT"); });
   if (b.id === "borra" && confirm("Se borrarán tu cuenta y lo que sigues y guardaste, también en este aparato. En otros donde hayas entrado puede quedar una copia. No se puede deshacer. ¿Borrar?")) intenta(b, async () => { await C.borra(); yo = correo = null; pintaCuenta("Se borró tu cuenta con todos sus datos."); await pinta(); enfoca("cuT"); });
 });
 $("cuenta").addEventListener("change", e => { if (e.target.type === "checkbox" && yo) { const x = e.target; intenta(x, async () => { try { correo = await C.sincroniza({ [x.name]: x.checked }); } catch (f) { x.checked = !x.checked; throw f; } }); } });
 $("cuenta").addEventListener("submit", e => {
   e.preventDefault(); const c = new FormData(e.target).get("correo").trim(), b = e.target.querySelector("button");
-  if (e.target.dataset.confirma) return intenta(b, async () => entro(await C.conEnlace(c)));
+  if (e.target.dataset.confirma) return intenta(b, async () => entro(await C.conEnlace(c), "correo"));
   intenta(b, async () => { quiero(); await C.mandaEnlace(c); $("cuC").innerHTML = `<div class="caja" style="display:block"><p><b>Te mandamos un enlace a ${esc(c)}.</b> Ábrelo en este mismo navegador para entrar. Si no llega en unos minutos, revisa el correo no deseado.</p></div><p class="mal" id="cuMal"></p>`; $("cuT").textContent = "Revisa tu correo"; enfoca("cuT"); });
 });
 async function arranca() {
@@ -123,7 +126,7 @@ async function arranca() {
   if (!R.dentro()) { pintaCuenta(); pinta(); }
   try {
     if (await C.esEnlace()) {
-      const c = C.correoPedido(); if (c) return await entro(await C.conEnlace(c));
+      const c = C.correoPedido(); if (c) return await entro(await C.conEnlace(c), "correo");
       $("cuT").textContent = "Confirma tu correo"; setTimeout(() => $("cuT").focus());
       $("cuC").innerHTML = '<div class="caja" style="display:block"><form data-confirma="1"><label>El correo donde recibiste el enlace<input type="email" name="correo" required autocomplete="email"></label><button class="b">Entrar</button></form></div><p class="mal" id="cuMal" role="alert"></p>'; return;
     }

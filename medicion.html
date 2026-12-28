@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>medicion</title></head>
+<body><script>
+/* Página vacía donde corre Google Analytics, dentro de un marco invisible que pone analitica.js.
+   Está aparte porque Analytics lee por su cuenta la dirección completa de la página: aquí no hay búsquedas ni fichas que leer. */
+if(window!==window.top&&/^G-[A-Z0-9]+$/.test(location.hash.slice(1))){
+  var id=location.hash.slice(1), listo=false; history.replaceState(null,'','medicion.html');
+  window.dataLayer=[]; function gtag(){ dataLayer.push(arguments); }
+  addEventListener('message',function(e){
+    if(e.origin!==location.origin||e.source!==parent||!e.data||!e.data.rastromx)return; var m=e.data;
+    if(!listo){ listo=true;
+      history.replaceState(null,'',m.base.page_location); document.title=m.base.page_title;    // la limpia: Analytics cuenta la visita solo, con lo que lea aquí
+      gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+      gtag('js',new Date()); gtag('config',id,Object.assign({allow_google_signals:false,allow_ad_personalization_signals:false},m.base));
+      var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+id; document.head.appendChild(s); }
+    if(m.evento)gtag('event',m.evento,Object.assign({},m.base,m.datos));
+  });
+  parent.postMessage({rastromx:'listo'},location.origin);
+}
+</script></body></html>

@@ -4153,6 +4153,7 @@ function invita(x,n,rss){
   d.innerHTML='<h2 id="seguirTit" tabindex="-1">'+(!x?'Elige qué seguir':x.csv?'Descarga el CSV':g?'Guarda esta iniciativa':'Sigue: '+esc(n))+'</h2>'+(g?'<p class="inv-n">'+esc(n)+'</p>':x&&x.csv?'<p>Es gratis: solo necesitas una cuenta. Después te regresamos aquí, con los mismos filtros.</p>':x?'<p>'+AVISA[x.t]+'</p>':'')+
     '<p class="inv-t">Con tu cuenta gratis:</p><ul class="inv"><li>Ves juntas las novedades de lo que sigues.</li><li>Guardas iniciativas y sabes si cambia su estatus.</li><li>Les pones notas y carpetas.</li><li>Descargas los datos en CSV para Excel.</li><li>Lo tienes en tu celular y en tu computadora.</li></ul>'+
     '<div class="fin"><a class="copybtn" href="mi-rastro.html">Crear mi cuenta o entrar</a><button type="button" class="fbtnlink" data-cierra>Ahora no</button></div><p class="ono">Buscar y consultar RastroMX sigue abierto, sin cuenta.'+(rss?' También hay <a href="'+esc(rss)+'">avisos por RSS</a>.':'')+'</p>';
+  import('./analitica.js').then(function(m){ m.evento('ver_invitacion',{motivo:!x?'elegir':x.csv?'csv':g?'guardar':'seguir'}); }).catch(function(){});
   if(x)d.querySelector('a.copybtn').addEventListener('click',function(){ Rastro.pendiente(x); });
   if(!d.open)d.showModal(); document.getElementById('seguirTit').focus();
 }

@@ -25,6 +25,6 @@ def test_une(base, aqui, alla, queda):
 
 def test_privacidad_al_dia_si_hay_cuentas():
     """No se encienden las cuentas mientras Metodología diga que el sitio no pide registro."""
-    encendidas = "CONFIG=null" not in RASTRO.read_text(encoding="utf-8")
+    encendidas = "ENCENDIDAS=false" not in RASTRO.read_text(encoding="utf-8")
     texto = (RASTRO.parent / "metodologia.html").read_text(encoding="utf-8")
     assert not encendidas or not ("no pide registro" in texto or "No pide correo ni registro" in texto)

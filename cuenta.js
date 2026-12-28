@@ -1,5 +1,5 @@
 /* Cuentas: entrar con Google o con un enlace al correo, y tener lo mismo en todos los aparatos.
-   Se encienden con CONFIG, en rastro.js. firebase.js se baja únicamente cuando alguien va a entrar. */
+   Se encienden con ENCENDIDAS, en rastro.js. firebase.js se baja únicamente cuando alguien va a entrar. */
 const R = window.Rastro, { CONFIG, PRUEBA } = R;
 export const HAY = R.HAY;
 const BASE = "rastromx-base", CORREO = "rastromx-correo";
@@ -15,7 +15,7 @@ function carga() {
   }).catch(e => { listo = null; throw e; });
 }
 const marca = u => u ? localStorage.setItem(R.CUENTA, "1") : localStorage.removeItem(R.CUENTA);
-const quien = u => u && { id: u.uid, correo: u.email || "", nombre: u.displayName || "" };
+const quien = u => u && { id: u.uid, correo: u.email || "", nombre: u.displayName || "", nueva: u.metadata.creationTime === u.metadata.lastSignInTime };
 
 /* Quién está dentro, sin bajar nada si nunca entró */
 export async function sesion() {
