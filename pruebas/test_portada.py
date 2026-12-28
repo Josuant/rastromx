@@ -21,7 +21,7 @@ def test_trae_las_cifras_de_los_datos_publicados():
 
 def test_un_solo_titulo_y_enlaces_que_existen():
     assert ESCRITA.count("<h1>") == 1 and len(HTML.encode()) < 2_000_000
-    rutas = [r for r in re.findall(r'href="([^"]+)"', ESCRITA) if not r.startswith("?")]
+    rutas = [r for r in re.findall(r'href="([^"]+)"', ESCRITA) if not r.startswith(("?", "#"))]
     assert len([r for r in rutas if r.startswith("e/")]) == 32
     assert len([r for r in rutas if r.startswith("v/")]) == portada.VOTACIONES and len([r for r in rutas if r.startswith("l/")]) == portada.LEYES
     assert all((RAIZ / r).exists() for r in rutas)
@@ -49,3 +49,11 @@ def test_de_un_mismo_dictamen_toma_la_votacion_en_lo_general():
     v = lambda i, e, n: {"id": i, "f": "2026-12-09", "a": "Decreto", "e": e, "d": 0, "t": [n, 0, 0, 0, 0, n]}
     t = portada.escrita([], {"corte": "2026-12-10"}, {"v": [v("2", "En lo particular", 382), v("1", "En lo general y en lo particular", 420)], "d": [{"s": "Aprobado", "i": []}]}, [], [], [])
     assert "420 a favor" in t and "382" not in t and t.count('href="v/') == 1
+
+
+def test_cada_icono_que_se_usa_existe():
+    """Los de tema llevan la clave de temas/temas.txt: un tema nuevo sin icono saldría con el hueco."""
+    hay = set(re.findall(r'<symbol id="i-([^"]+)"', HTML))
+    temas = re.findall(r"^\[([^\]]+)\]", (RAIZ / "temas/temas.txt").read_text(encoding="utf-8"), re.M)
+    puertas = re.findall(r'href="#i-([^"]+)"', ESCRITA)
+    assert len(puertas) == 4 and hay >= {*temas, *puertas, "si", "no"}
