@@ -838,6 +838,8 @@ button.fbtnlink:hover{background:var(--tinta)}
 @media(max-width:1023px){.tcs{display:block}.tcs>.tc{margin-bottom:12px}.tcf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(50% - 50vw);padding-bottom:12px;padding-right:16px}.tc{min-height:0;padding:20px}.tcf .tc{flex:0 0 min(306px,calc(100vw - 56px));scroll-snap-align:start}.tc .tn{font-size:clamp(46px,15vw,56px)}.ancha .tn{font-size:min(48px,12.3vw)}}
 /* ----- portada ----- */
 a.brand{color:inherit;text-decoration:none}
+.seguir a.copybtn{display:inline-flex;align-items:center;text-decoration:none}.seguir .inv-t{margin-top:14px}.inv{margin:6px 0 18px;padding-left:20px;line-height:1.6}.inv-n{font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ficha-guarda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 20px;font-size:15px;color:var(--tinta2)}.ficha-guarda button{display:inline-flex;align-items:center;gap:8px}
 .v-portada main>.ancho,.v-portada .filters{display:none}
 .v-portada .g1{padding-bottom:14px}
 .v-portada .vis{padding:36px 0 34px}
@@ -968,6 +970,7 @@ body:has(#previa) .g2{display:none}#previa .por-h{min-height:540px}.pre-c p{padd
     <button type="button" data-v="senales" class="nv-cel">Señales</button>
     <button type="button" data-v="minutas">Del Senado</button>
     <button type="button" data-v="exhortos">Exhortos</button>
+    <a href="mi-rastro.html" id="irRastro" hidden>Mi Rastro</a>
     <a href="semanas.html">Semana a semana</a>
     <a href="datos.html">Datos abiertos</a>
     <a href="metodologia.html">Metodología</a>
@@ -1065,6 +1068,7 @@ body:has(#previa) .g2{display:none}#previa .por-h{min-height:540px}.pre-c p{padd
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
 
 <script src="medir.js"></script>
+<script src="rastro.js"></script>
 <script src="datos.js?v=20261227"></script>
 <script src="votaciones.js?v=20261227"></script>
 <script>
@@ -1564,6 +1568,7 @@ function openFicha(r){
     menuNiveles(NIVELES_INI)+
     '<div class="ficha-body ficha-ini">'+
       nivel(0,
+      (Rastro.HAY?'<div class="ficha-guarda"><button type="button" class="fbtnlink" id="guardaIni" aria-pressed="false"></button><span id="guardaDi" role="status"></span></div>':'')+
       enQueVa(r,dic,otro,fin)+
       '<div id="sencillo"></div><div class="ficha-res"><h3>Resumen oficial</h3><p class="ono" id="resumen">Cargando…</p></div>'+
       '<p class="ficha-temas">'+(r.m&&r.m.length?'<b>'+(r.m.length===1?'Tema':'Temas')+':</b> '+r.m.map(function(k){ return '<button type="button" data-tema="'+esc(k)+'">'+ico(k)+' '+esc(temaPor[k])+'</button>'; }).join(''):'<b>Tema:</b> sin clasificar.')+' <span class="ono">Clasificación de RastroMX, no oficial. <a href="metodologia.html#temas">Cómo se hace</a></span></p>'+
@@ -1601,6 +1606,12 @@ function openFicha(r){
   document.body.classList.add('ficha-open');
   document.getElementById('fichaClose').addEventListener('click',closeFicha);
   document.getElementById('fichaClose').focus({preventScroll:true});
+  (function(){
+    var b=document.getElementById('guardaIni'), di=document.getElementById('guardaDi'), k=claveDe(r); if(!b)return;
+    function pon(){ var si=Rastro.guardada(k); b.setAttribute('aria-pressed',si); b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="'+(si?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>'+(si?'Guardada':'Guardar'); }
+    pon(); b.addEventListener('click',function(){ if(!Rastro.puede()){ invita({k:k,t:tit,s:st},tit); return; } var si=!Rastro.guardada(k), ok=Rastro.cambiaGuardada({k:k,t:tit,s:st},si); pon();
+      di.innerHTML=!ok?esc(sinGuardar(Rastro.guardadas(),Rastro.TOPE.guardo)):si?'Te diremos si cambia, en <a href="mi-rastro.html">Mi Rastro</a>.':'Se quitó.'; });
+  })();
   document.getElementById('linkFicha').addEventListener('click',function(){ comparte(this,enlaceA('i',claveDe(r)),tit); });
   document.getElementById('insertaFicha').addEventListener('click',function(){ comparteCodigo(this,'i',claveDe(r)); });
   var cp=document.getElementById('copyCita');
@@ -1949,6 +1960,7 @@ function pieMotivo(){
   return 'en todo el periodo';
 }
 function exportCSV(){
+  if(!Rastro.puede()){ invita({csv:location.href}); return; }
   if(window.medir)medir.accion('exportar-csv');
   if(PROPIAS[VISTA])return PROPIAS[VISTA].csv();
   if(!lisT.length)return;
@@ -1960,6 +1972,7 @@ function exportCSV(){
   bajaCSV(rows,'rastromx_resultados.csv');
 }
 function bajaCSV(rows,nombre){
+  if(!Rastro.puede()){ invita({csv:location.href}); return; }
   var csv=rows.map(row=>row.map(c=>'"'+c+'"').join(',')).join('\n');
   var blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -3838,7 +3851,7 @@ function verPortada(){
     '<div class="busca"><label>Estado<select id="bEstado"><option value="">Elige tu estado</option></select></label><label>Sección de tu credencial<input id="bSeccion" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" disabled></label>'+
     '<span class="o">o</span><label class="bm">Municipio o alcaldía<select id="bMunicipio" disabled><option value="">Primero elige tu estado</option></select></label></div><div id="hallado" aria-live="polite"></div></div></div>';
   por.innerHTML='<section class="por-s por-x"><div class="ancho"><h2>Explora la Cámara</h2><ol class="xpl">'+puertas().map(function(x){ return '<li><button type="button" data-ir="'+x[0]+'"><i>'+ico(x[0])+'</i><b>'+x[1]+'</b><span>'+x[2]+'</span><em>'+x[3]+'</em></button></li>'; }).join('')+'</ol></div></section>'+
-    '<section class="por-s" id="porSigo" hidden><div class="ancho"><h2 tabindex="-1">Lo que sigues</h2><p>Iniciativas, votos y cambios que la Cámara registró. Se guarda solo en este navegador.</p><div class="sg-l"></div><div class="sg-b"><button type="button" class="negro" id="sgMas" hidden></button><button type="button" class="mas" data-elegir>Elegir temas</button></div></div></section>'+
+    '<section class="por-s" id="porSigo" hidden><div class="ancho"><h2 tabindex="-1">Lo que sigues</h2><p>Iniciativas, votos y cambios que la Cámara registró. '+(!Rastro.HAY?'Se guarda solo en este navegador.':Rastro.dentro()?'<a href="mi-rastro.html">Ver Mi Rastro</a>':'Está solo en este navegador: <a href="mi-rastro.html">crea tu cuenta</a> para no perderlo.')+'</p><div class="sg-l"></div><div class="sg-b"><button type="button" class="negro" id="sgMas" hidden></button><button type="button" class="mas" data-elegir>Elegir temas</button></div></div></section>'+
     '<section class="por-s neg"><div class="ancho" id="porMovs"><h2>Últimos movimientos</h2><p>'+plegar('Lo último que se votó o se desechó.',(enReceso()?'La Cámara no está en periodo ordinario de sesiones. ':'')+'Dictámenes votados e iniciativas desechadas, sin conmemoraciones ni trámites internos. Datos del SITL al '+fmtFecha(CORTE)+'.')+'</p>'+
       movimientos(5).map(filaMov).join('')+'<div class="pley"><span>A favor:</span>'+GRUPOS_BAL.map(function(g){ return '<span>'+sig(g)+'</span>'; }).join('')+'<span>Rayas, en contra. Gris, abstenciones. Blanco, sin votar.</span></div><p class="por-sem"><a href="semanas.html">Ver qué pasó semana por semana</a></p></div></section>'+
     '<section class="por-s"><div class="ancho"><h2>¿Hasta dónde llega una iniciativa?</h2><p>'+plegar('«Aprobada» quiere decir que pasó en la Cámara de Diputados; no siempre es ley todavía.','Se cuentan todas las de esta Legislatura, según el SITL y el Diario Oficial, al '+fmtFecha(CORTE)+'.')+'</p>'+llegadas()+'</div></section>'+
@@ -3846,7 +3859,7 @@ function verPortada(){
     '<section class="por-s" id="porNoti" hidden><div class="ancho"><h2>Noticias del Congreso</h2><p>Los titulares más recientes de Expansión Política, tal como los publica. RastroMX no los escribe ni los elige. <a href="metodologia.html#noticias">Por qué este medio</a></p><div class="noti"></div></div></section>'+
     '<section class="por-s gris por-dato"><div class="ancho" id="porDato"></div></section>'+
     '<section class="por-s" aria-label="Más cifras"><div class="ancho por-c" id="porCifras">'+cifrasPortada()+'</div></section>'+
-    '<section class="por-s" style="padding-top:0"><div class="ancho"><h2>Explora por tema</h2><p>'+plegar('Clasificación de RastroMX, no oficial.','Una iniciativa puede tener varios temas.')+'</p><p class="sg-inv"><button type="button" class="negro" id="sgElige" data-elegir>Seguir temas</button> Elige los que te importan y, cuando vuelvas, verás lo nuevo de cada uno.</p><div class="por-t">'+
+    '<section class="por-s" style="padding-top:0"><div class="ancho"><h2>Explora por tema</h2><p>'+plegar('Clasificación de RastroMX, no oficial.','Una iniciativa puede tener varios temas.')+'</p><p class="sg-inv"><button type="button" class="negro" id="sgElige" data-elegir>Seguir temas</button> Elige los que te importan y, cuando vuelvas, verás lo nuevo de cada uno.'+(Rastro.puede()?'':' Con tu cuenta gratis.')+'</p><div class="por-t">'+
       Object.keys(T).map(function(k){ return T[k]; }).filter(function(x){ return x.k!==SINTEMA; }).sort(function(a,b){ return b.t-a.t||a.n.localeCompare(b.n,'es'); }).slice(0,10).map(function(x){ return '<button type="button" data-tema="'+esc(x.k)+'">'+ico(x.k)+'<div>'+esc(x.n)+'<span>'+mil(x.t)+'</span></div></button>'; }).join('')+
       '<button type="button" class="osc" data-ir="temas">Los '+TEMAS.length+' temas</button><button type="button" class="osc" data-ir="todas">Las '+mil(DATOS.length)+' iniciativas</button></div></div></section>'+
     '<section class="por-s gris"><div class="ancho por-f"><div><h2>De dónde salen los datos</h2><p>De los registros públicos de la Cámara de Diputados, el Senado y el Diario Oficial, consultados el '+fmtFecha(CORTE)+'. RastroMX es un proyecto independiente, no un sitio oficial.</p></div><p class="por-fl"><a href="metodologia.html">Cómo se cuenta cada cosa</a><a href="estado.html">Qué tan al día están</a><a href="datos.html">Descargar los datos</a></p></div></section>';
@@ -4086,35 +4099,25 @@ document.getElementById('linkBtn').addEventListener('click',function(){
 });
 
 /* ---- SEGUIR ----
-  Lo que alguien sigue se guarda solo en su navegador; las novedades salen de los archivos RSS (recolector/avisos.py).
+  Lo que alguien sigue y guarda está en rastro.js; las novedades salen de los archivos RSS (recolector/avisos.py).
   «Nuevo» es lo que no estaba en la visita anterior, que es la de otro día: recargar la página no lo borra.
   Cada seguido: t tipo, k clave, n nombre, d día de la última visita, h avisos que había entonces; p y a, lo mismo de la visita anterior. */
 var AVISA={ley:'Iniciativas que nombran esta ley, cuando se presentan o se resuelven.',tema:'Iniciativas de este tema, cuando se presentan o se resuelven.',
   diputado:'Cómo votó, qué iniciativas presentó, cuáles se resolvieron y si pidió licencia.'};
-var SIGO_K='rastromx-sigo', sigoTodos=false, avisosDe={};
-function leeSigo(){ try{ var l=JSON.parse(localStorage.getItem(SIGO_K)); return Array.isArray(l)?l.filter(function(x){ return x&&AVISA[x.t]&&/^[\w-]+$/.test(x.k)&&typeof x.n==='string'; }):[]; }catch(e){ return []; } }
-function guardaSigo(l){ try{ localStorage.setItem(SIGO_K,JSON.stringify(l)); return true; }catch(e){ return false; } }
+var sigoTodos=false, avisosDe={};
+var leeSigo=Rastro.sigo, hoyAqui=Rastro.hoy, visita=Rastro.visita;
+function guardaSigo(l){ return Rastro.escribe(Rastro.SIGO,l); }
 function siguiendo(t,k){ return leeSigo().some(function(x){ return x.t===t&&x.k===k; }); }
-function hoyAqui(){ var d=new Date(), z=function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
 function urlAvisos(t,k){ return BASE_URL.replace(/[^\/]*$/,'')+'avisos/'+t+'/'+k+'.xml'; }
 function pideAvisos(t,k){
   var c=t+'/'+k;
-  return avisosDe[c]=avisosDe[c]||fetch('avisos/'+c+'.xml?v='+CORTE.replace(/-/g,'')).then(function(r){ if(!r.ok)throw 0; return r.text(); }).then(function(s){
-    var x=new DOMParser().parseFromString(s,'text/xml'); if(x.querySelector('parsererror'))throw 0;
-    return [].map.call(x.querySelectorAll('item'),function(i){ var g=function(n){ return (i.querySelector(n)||{}).textContent||''; };
-      return {id:g('guid'),t:g('title'),u:g('link'),d:g('description'),f:new Date(g('pubDate')).toISOString().slice(0,10)}; });
-  }).catch(function(e){ delete avisosDe[c]; throw e; });
-}
-// Pasa a la visita de hoy y dice qué avisos no estaban en la anterior
-function visita(x,l,hoy){
-  if(x.d!==hoy){ x.p=x.d; x.a=x.h; x.d=hoy; }
-  x.h=l.map(function(i){ return i.id; });
-  return !x.p?[]:l.filter(function(i){ return x.a?x.a.indexOf(i.id)<0:i.f>x.p; });
+  return avisosDe[c]=avisosDe[c]||fetch('avisos/'+c+'.xml?v='+CORTE.replace(/-/g,'')).then(function(r){ if(!r.ok)throw 0; return r.text(); }).then(Rastro.avisosDe).catch(function(e){ delete avisosDe[c]; throw e; });
 }
 function cambiaSigo(t,k,n,si){
   var l=leeSigo().filter(function(x){ return x.t!==t||x.k!==k; });
+  if(si&&l.length>=Rastro.TOPE.sigo)return false;
   if(si)l.push({t:t,k:k,n:n,d:hoyAqui()});
-  var ok=guardaSigo(l); pintaBotonesSigo();
+  var ok=guardaSigo(l); pintaBotonesSigo(); if(ok)Rastro.avisa();
   if(ok&&si)pideAvisos(t,k).then(function(i){ var m=leeSigo(); m.forEach(function(x){ if(x.t===t&&x.k===k&&!x.h)visita(x,i,hoyAqui()); }); guardaSigo(m); },function(){});
   return ok;
 }
@@ -4144,14 +4147,25 @@ function pintaSigo(){
     var b=document.getElementById('sgMas'); b.hidden=ver.length===T.length; b.textContent='Ver los otros '+(T.length-ver.length);
   });
 }
+// Sin cuenta: qué se gana y a dónde ir. Lo que quiso hacer se cumple al entrar (Rastro.cumple)
+function invita(x,n,rss){
+  var d=document.getElementById('seguir'), g=x&&!x.n&&!x.csv;
+  d.innerHTML='<h2 id="seguirTit" tabindex="-1">'+(!x?'Elige qué seguir':x.csv?'Descarga el CSV':g?'Guarda esta iniciativa':'Sigue: '+esc(n))+'</h2>'+(g?'<p class="inv-n">'+esc(n)+'</p>':x&&x.csv?'<p>Es gratis: solo necesitas una cuenta. Después te regresamos aquí, con los mismos filtros.</p>':x?'<p>'+AVISA[x.t]+'</p>':'')+
+    '<p class="inv-t">Con tu cuenta gratis:</p><ul class="inv"><li>Ves juntas las novedades de lo que sigues.</li><li>Guardas iniciativas y sabes si cambia su estatus.</li><li>Les pones notas y carpetas.</li><li>Descargas los datos en CSV para Excel.</li><li>Lo tienes en tu celular y en tu computadora.</li></ul>'+
+    '<div class="fin"><a class="copybtn" href="mi-rastro.html">Crear mi cuenta o entrar</a><button type="button" class="fbtnlink" data-cierra>Ahora no</button></div><p class="ono">Buscar y consultar RastroMX sigue abierto, sin cuenta.'+(rss?' También hay <a href="'+esc(rss)+'">avisos por RSS</a>.':'')+'</p>';
+  import('./analitica.js').then(function(m){ m.evento('ver_invitacion',{motivo:!x?'elegir':x.csv?'csv':g?'guardar':'seguir'}); }).catch(function(){});
+  if(x)d.querySelector('a.copybtn').addEventListener('click',function(){ Rastro.pendiente(x); });
+  if(!d.open)d.showModal(); document.getElementById('seguirTit').focus();
+}
 function abreElegir(){
+  if(!Rastro.puede()){ invita(null); return; }
   var d=document.getElementById('seguir');
-  d.innerHTML='<h2 id="seguirTit" tabindex="-1">¿Qué temas te importan?</h2><p>Al volver verás en la portada lo nuevo de cada uno. Se guarda solo en este navegador, sin registro.</p><div class="eltemas">'+
+  d.innerHTML='<h2 id="seguirTit" tabindex="-1">¿Qué temas te importan?</h2><p>Al volver verás lo nuevo de cada uno en la portada'+(Rastro.HAY?' y en Mi Rastro':', sin registro')+'.</p><div class="eltemas">'+
     TEMAS.map(function(t){ return '<label><input type="checkbox" value="'+esc(t[0])+'"'+(siguiendo('tema',t[0])?' checked':'')+'>'+ico(t[0])+'<span>'+esc(t[1])+'</span></label>'; }).join('')+
     '</div><p class="ono" id="sgMal" role="alert"></p><div class="fin"><button type="button" class="copybtn" data-cierra>Listo</button></div>';
   d.showModal(); document.getElementById('seguirTit').focus();
 }
-var SIN_GUARDAR='Tu navegador no permite guardar lo que sigues. Pasa, por ejemplo, en modo privado.';
+function sinGuardar(l,tope){ return l.length>=tope?'Llegaste al máximo de '+tope+'. Quita algo para agregar otro.':'Tu navegador no permite guardar. Pasa, por ejemplo, en modo privado.'; }
 (function(){
   var d=document.getElementById('seguir');
   document.addEventListener('click',function(ev){
@@ -4163,24 +4177,26 @@ var SIN_GUARDAR='Tu navegador no permite guardar lo que sigues. Pasa, por ejempl
     if(i&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey){ var k=/\/i\/([^\/]+)\.html$/.exec(i.href), r=k&&porClaveSitio.get(decodeURIComponent(k[1])); if(r){ ev.preventDefault(); fichaOrigen=i; openFicha(r); } return; }
     var b=ev.target.closest('[data-seguir]'); if(!b)return;
     var t=b.dataset.seguir, k=b.dataset.k, n=b.dataset.n, u=urlAvisos(t,k);
+    if(!Rastro.puede()&&!siguiendo(t,k)){ invita({t:t,k:k,n:n},n,u); return; }
     d.innerHTML='<h2 id="seguirTit" tabindex="-1">Seguir: '+esc(n)+'</h2><p>'+AVISA[t]+'</p>'+
-      '<h3>En la portada de RastroMX</h3><p id="sgEstado" aria-live="polite"></p><div class="fin"><button type="button" class="copybtn" id="sgBoton"></button></div>'+
+      '<h3>'+(Rastro.HAY?'En <a href="mi-rastro.html">Mi Rastro</a>':'En la portada de RastroMX')+'</h3><p id="sgEstado" aria-live="polite"></p><div class="fin"><button type="button" class="copybtn" id="sgBoton"></button></div>'+
       '<details><summary>En una app de noticias (RSS)</summary><p>Copia este enlace y agrégalo en una app como Feedly, Inoreader o Thunderbird. Ella te muestra cada novedad.</p>'+
       '<input readonly aria-label="Enlace de los avisos" value="'+esc(u)+'"><div class="fin"><button type="button" class="fbtnlink" id="sgCopia">'+ROTULO_ENLACE+'</button></div></details>'+
-      '<p class="ono">Sin correo ni registro. La Cámara a veces registra los cambios días después. <a href="metodologia.html#avisos">Más sobre los avisos</a></p><div class="fin"><button type="button" class="fbtnlink" data-cierra>Cerrar</button></div>';
+      '<p class="ono">'+(Rastro.HAY?'':'Sin correo ni registro. ')+'La Cámara a veces registra los cambios días después. <a href="metodologia.html#avisos">Más sobre los avisos</a></p><div class="fin"><button type="button" class="fbtnlink" data-cierra>Cerrar</button></div>';
     var e=document.getElementById('sgEstado'), s=document.getElementById('sgBoton');
-    function pon(mal){ var si=siguiendo(t,k); s.textContent=si?'Dejar de seguir':'Seguir aquí'; e.textContent=mal||(si?'Lo estás siguiendo. Al volver otro día verás lo nuevo en la portada.':'Al volver otro día verás lo nuevo desde tu última visita. Se guarda solo en este navegador.'); }
-    pon(); s.addEventListener('click',function(){ pon(cambiaSigo(t,k,n,!siguiendo(t,k))?'':SIN_GUARDAR); });
+    function pon(mal){ var si=siguiendo(t,k); s.textContent=si?'Dejar de seguir':'Seguir aquí'; e.textContent=mal||(si?'Lo estás siguiendo. Al volver otro día verás lo nuevo en la portada'+(Rastro.HAY?' y en Mi Rastro.':'.'):'Al volver otro día verás lo nuevo desde tu última visita.'); }
+    pon(); s.addEventListener('click',function(){ if(!Rastro.puede()&&!siguiendo(t,k)){ invita({t:t,k:k,n:n},n,u); return; } pon(cambiaSigo(t,k,n,!siguiendo(t,k))?'':sinGuardar(leeSigo(),Rastro.TOPE.sigo)); });
     d.showModal(); document.getElementById('seguirTit').focus();
     document.getElementById('sgCopia').addEventListener('click',function(){ comparte(this,u,n+' | RastroMX'); });
     d.querySelector('input').addEventListener('focus',function(){ this.select(); });
   });
-  d.addEventListener('change',function(ev){ var x=ev.target; if(x.type!=='checkbox')return; var ok=cambiaSigo('tema',x.value,temaPor[x.value],x.checked); if(!ok)x.checked=false; document.getElementById('sgMal').textContent=ok?'':SIN_GUARDAR; });
+  d.addEventListener('change',function(ev){ var x=ev.target; if(x.type!=='checkbox')return; var ok=cambiaSigo('tema',x.value,temaPor[x.value],x.checked); if(!ok)x.checked=false; document.getElementById('sgMal').textContent=ok?'':sinGuardar(leeSigo(),Rastro.TOPE.sigo); });
   d.addEventListener('click',function(ev){ if(ev.target===d||ev.target.closest('[data-cierra]'))d.close(); });
   d.addEventListener('close',pintaSigo);
   d.addEventListener('keydown',function(ev){ ev.stopPropagation(); });      // Escape cierra solo este cuadro, no la ficha
 })();
 
+document.getElementById('irRastro').hidden=!Rastro.HAY;
 function bordes(){ document.querySelectorAll('#vistas .g2:not([hidden])').forEach(function(v){ var m=v.scrollWidth-v.clientWidth; v.classList.toggle('hay-izq',v.scrollLeft>4); v.classList.toggle('hay-der',v.scrollLeft<m-4); }); }
 document.querySelectorAll('#vistas .g2').forEach(function(v){ v.addEventListener('scroll',bordes,{passive:true}); }); addEventListener('resize',bordes);
 /* events */
