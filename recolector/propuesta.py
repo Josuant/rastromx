@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from . import almacen, publicar
+from . import almacen, portada, publicar
 from .fuentes import ACCESORIAS
 from .fuentes.sitl_iniciativas import renombradas
 
@@ -158,7 +158,7 @@ def preparar(datos, sitio, antes):
         cuerpo = "\n".join(["## Espera tu revisión", "", "No se fusiona solo porque algo no es normal:", "", *(f"- {seguro(x, 300)}" for x in alto), "", cuerpo])
     for ruta, texto in salida.items():
         almacen._escribir(sitio / ruta, texto)
-    almacen._escribir(indice, VERSION.sub(lambda m: m[1] + corte["corte"].replace("-", ""), html))
+    almacen._escribir(indice, portada.poner(VERSION.sub(lambda m: m[1] + corte["corte"].replace("-", ""), html), salida, filas, corte))
     if solo_fecha:
         return (f"Datos al {corte['corte']}. Sin cambios, solo la fecha de consulta",
                 f"Nada ha cambiado en el sitio desde la consulta del {publicada}. Este cambio solo pone al día la fecha.\n\n{cuerpo}", alto)

@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <script>if(/[?&]incrustar=1/.test(location.search)){ var v=new URLSearchParams(location.search).get('voto'); if(v)location.replace('inserta.html?v='+encodeURIComponent(v)); }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RastroMX — investiga el Congreso con datos verificables</title>
-<meta name="description" content="Buscador de iniciativas de la Cámara de Diputados de México (LXVI). Datos del SITL con enlace a los documentos oficiales.">
+<title>RastroMX: iniciativas, votaciones y diputados de México</title>
+<meta name="description" content="Busca qué se propone, cómo se vota y quién te representa en la Cámara de Diputados. Gratis, con datos oficiales y enlace a cada documento.">
 <link rel="canonical" href="https://rastromx.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">
 <meta property="og:title" content="RastroMX: qué hace la Cámara de Diputados">
 <meta property="og:description" content="Busca una iniciativa, una ley, una votación o a quien te representa. Datos oficiales, con enlace a cada documento.">
 <meta property="og:image" content="https://rastromx.com/vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"RastroMX","alternateName":"rastromx.com","url":"https://rastromx.com/","inLanguage":"es-MX"}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 16h16' stroke='%23111' stroke-width='7'/%3E%3Ccircle cx='8' cy='16' r='5.5' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='24' cy='16' r='7.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preload" href="fuentes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -829,11 +830,14 @@ a.brand{color:inherit;text-decoration:none}
 .por-s{padding:52px 0}.por-s h2{font-size:32px;text-wrap:balance}.por-s h2+p{color:var(--tinta2);font-size:15px;margin-top:6px;max-width:80ch}
 .por-s.neg{background:var(--tinta);color:#fff}.por-s.neg h2+p,.por-s.neg .pley{color:#c9c9c3}.por-s.gris{background:var(--anden)}
 .por-s .mas{min-height:44px}
+body:has(#previa) .g2{display:none}#previa .por-h{min-height:540px}.pre-c p{padding:18px 0;border-top:3px solid var(--tinta);font-size:17px}.pre-c b{display:block;font:700 46px/1.1 var(--rotulo)}.pre-c small{color:var(--tinta2);font-size:14.5px}
+.pre-l{list-style:none;margin:18px 0 0;padding:0;columns:3;column-gap:40px}.pre-l li{break-inside:avoid;padding:9px 0;font-size:16px;line-height:1.4}.pre-l a{color:var(--tinta);font-weight:650;text-underline-offset:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pre-l span{display:block;color:var(--tinta2);font-size:14.5px}#previa .por-s p a{color:var(--tinta);font-weight:700;display:inline-block;padding:10px 0}
+@media(max-width:1023px){.pre-l{columns:2}#previa .por-h{min-height:0}}@media(max-width:767px){.pre-l{columns:1}.pre-l.cortos{columns:2}.pre-c p{padding:12px 0;font-size:16px}.pre-c b{font-size:38px}}
 .por-x{padding:44px 0 10px}.xpl,.lle{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.xpl button{position:relative;display:block;width:100%;height:100%;border:0;background:none;text-align:left;padding:46px 20px 14px 0}
-.xpl button::before{content:"";position:absolute;left:0;right:0;top:12px;height:7px;background:var(--tinta)}.xpl li:last-child button::before{right:auto;width:14px}
-.xpl i{position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;border:7px solid var(--tinta);background:#fff}.xpl button:hover i,.xpl button:focus-visible i{background:var(--tinta)}
-.xpl b{display:block;font:700 23px/1.2 var(--rotulo)}.xpl b::after{content:' →';content:' →' / ''}.xpl button:hover b{text-decoration:underline;text-underline-offset:4px}.xpl span{display:block;font-size:15.5px;line-height:1.4;margin-top:4px}.xpl em{display:block;font-style:normal;color:var(--tinta2);font-size:14.5px;margin-top:4px}
+.xpl :is(button,a){position:relative;display:block;width:100%;height:100%;border:0;background:none;text-align:left;padding:46px 20px 14px 0;color:inherit;text-decoration:none}
+.xpl :is(button,a)::before{content:"";position:absolute;left:0;right:0;top:12px;height:7px;background:var(--tinta)}.xpl li:last-child :is(button,a)::before{right:auto;width:14px}
+.xpl i{position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;border:7px solid var(--tinta);background:#fff}.xpl :is(button,a):hover i,.xpl :is(button,a):focus-visible i{background:var(--tinta)}
+.xpl b{display:block;font:700 23px/1.2 var(--rotulo)}.xpl b::after{content:' →';content:' →' / ''}.xpl :is(button,a):hover b{text-decoration:underline;text-underline-offset:4px}.xpl span{display:block;font-size:15.5px;line-height:1.4;margin-top:4px}.xpl em{display:block;font-style:normal;color:var(--tinta2);font-size:14.5px;margin-top:4px}
 .lle{grid-template-columns:5fr 4fr 3fr}.lle li{position:relative;padding:62px 20px 0 0}.lle li::before{content:"";position:absolute;left:14px;right:-14px;top:6px;height:30px;background:var(--tinta);clip-path:var(--v)}.lle .fin::before{display:none}
 .lle i{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;border:9px solid var(--tinta);background:#fff}.lle .fin i{background:var(--tinta)}
 .lle b{display:block;font:700 46px/1.1 var(--rotulo)}.lle span{display:block;font-size:16.5px;line-height:1.4;margin-top:4px;max-width:24ch}.lle::after{grid-column:1/-1}
@@ -864,7 +868,7 @@ a.brand{color:inherit;text-decoration:none}
   .por-ple .lienzo{aspect-ratio:auto;padding-top:30px;min-height:calc((100vw - 32px)*.5 + 30px)}
   .v-portada .vis{padding:24px 0 26px}.vis .por-h h1{font-size:33px}#porBaja{font-size:16px;margin-top:10px}
   .por-ple .luces{justify-content:flex-start}.por-ple .luces button{padding:0 13px;font-size:14px}
-  .por-x{padding:30px 0 0}.xpl{grid-template-columns:minmax(0,1fr);margin-top:14px}.xpl button{padding:9px 0 9px 46px;min-height:78px}.xpl button::before,.xpl li:last-child button::before{left:12px;right:auto;width:7px;top:14px;bottom:-14px;height:auto}.xpl li:last-child button::before{display:none}.xpl i{top:10px}.xpl b{font-size:19px}.xpl span{font-size:15px;margin-top:1px}.xpl em{margin-top:0}
+  .por-x{padding:30px 0 0}.xpl{grid-template-columns:minmax(0,1fr);margin-top:14px}.xpl :is(button,a){padding:9px 0 9px 46px;min-height:78px}.xpl :is(button,a)::before,.xpl li:last-child :is(button,a)::before{left:12px;right:auto;width:7px;top:14px;bottom:-14px;height:auto}.xpl li:last-child :is(button,a)::before{display:none}.xpl i{top:10px}.xpl b{font-size:19px}.xpl span{font-size:15px;margin-top:1px}.xpl em{margin-top:0}
   .lle{grid-template-columns:minmax(0,1fr)}.lle li{padding:0 0 22px 60px}.lle li::before{left:6px;right:auto;width:30px;top:21px;bottom:-21px;height:auto;clip-path:var(--c)}.lle b{font-size:38px}.lle span{max-width:none;margin-top:0}
   .por-s{padding:34px 0}.por-s h2{font-size:26px}.por-dato h2{font-size:33px}
   .pm{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.pm .es{grid-column:2}.pm .asu{grid-column:1/-1;grid-row:2}.pm .vo{grid-column:1/-1;grid-row:3}.pm .vo:empty{display:none}
@@ -883,8 +887,8 @@ a.brand{color:inherit;text-decoration:none}
 @media(max-width:345px){.vistas .g1 button{font-size:11.5px}}
 </style>
 </head>
-<body>
-<a class="salta" id="salta" href="#stats">Saltar a los resultados</a>
+<body class="v-portada">
+<a class="salta" id="salta" href="#previa">Saltar al contenido</a>
 
 <header class="bar">
   <div class="ancho bar-in">
@@ -951,10 +955,13 @@ a.brand{color:inherit;text-decoration:none}
 </nav>
 
 <main>
+  <!-- La escribe recolector/portada.py cada día: es lo que leen los buscadores y lo que se ve mientras cargan los datos. leeURL() la quita -->
+  <!-- portada escrita --><div id="previa"><section class="vis"><div class="ancho"><div class="por-h"><div><h1>Sigue las decisiones que mueven a México</h1><p class="por-sub">Qué se propone, cómo se vota y en qué van las leyes en la Cámara de Diputados.</p><form class="por-q" action="./" role="search"><input type="search" name="q" id="previaQ" aria-label="Buscar en RastroMX" placeholder="Tema, ley o representante" autocomplete="off"><button type="submit" aria-label="Buscar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></button></form></div><div class="pre-c"><p><b>9,363</b> iniciativas presentadas en esta Legislatura</p><p><b>649</b> aprobadas por la Cámara, 7 de cada 100</p><p><b>339</b> ya publicadas en el Diario Oficial, 4 de cada 100</p><small>Datos del SITL y del Diario Oficial al 27/12/2026.</small></div></div></div></section><section class="por-s por-x"><div class="ancho"><h2>Explora la Cámara</h2><ol class="xpl"><li><a href="?vista=diputados"><i></i><b>Diputados</b><span>Quién te representa y qué ha hecho</span><em>500 en funciones</em></a></li><li><a href="?vista=todas"><i></i><b>Iniciativas</b><span>Qué quieren cambiar y en qué va</span><em>9,363 presentadas</em></a></li><li><a href="?vista=votaciones"><i></i><b>Votaciones</b><span>Qué se decidió y quién votó qué</span><em>326 del Pleno</em></a></li><li><a href="?vista=senales"><i></i><b>Señales</b><span>Qué vale la pena mirar con calma</span><em>Textos repetidos, trámites rápidos y más</em></a></li></ol></div></section><section class="por-s"><div class="ancho"><h2>Últimas votaciones del Pleno</h2><p>Cómo se decidió cada asunto y cómo votó cada persona.</p><ul class="pre-l"><li><a href="v/348.html">Decreto por el que se reforman y adicionan diversas disposiciones transitorias del &quot;Decreto por el que se reforman y adicionan diversas disposiciones a la Ley de Amparo, reglamentaria de los artículos 103 y 107 de la Constitución Política de los Estados Unidos Mexicanos, al Código Fiscal de la Federación y a la Ley Orgánica del Tribunal Federal de Justicia Administrativa&quot;, publicado en el Diario Oficial de la Federación el 16 de octubre de 2025.</a><span>10/12/2026 · 337 a favor, 71 en contra</span></li><li><a href="v/346.html">Minuta con proyecto de decreto por el que se reforma, adiciona y deroga diversas disposiciones de la Ley Federal de Protección al Consumidor; de la Ley Sobre el Contrato de Seguro; de la Ley de Instituciones de Seguros y de Fianzas; de la Ley de Protección y Defensa al Usuario de Servicios Financieros; y de la Ley General de Salud</a><span>10/12/2026 · 318 a favor, 105 en contra</span></li><li><a href="v/345.html">Decreto por el que se reforman y adicionan diversas disposiciones del Código Nacional de Procedimientos Penales, en materia de protección procesal a víctimas de violencia sexual y violencia de género</a><span>09/12/2026 · 416 a favor, 0 en contra</span></li><li><a href="v/343.html">Decreto por el que se expide la Ley General de Protección Ecológica y Justicia Ambiental, y se abroga la Ley General del Equilibrio Ecológico y la Protección al Ambiente</a><span>09/12/2026 · 420 a favor, 0 en contra</span></li><li><a href="v/342.html">Decreto que adiciona diversas disposiciones a la Ley Federal de Protección al Consumidor, en materia de transparencia de precios en plataformas digitales</a><span>08/12/2026 · 444 a favor, 0 en contra</span></li><li><a href="v/341.html">Decreto por el que se declara el 23 de abril de cada año, como el &quot;Día Nacional del Movimiento Scout&quot;.</a><span>08/12/2026 · 402 a favor, 0 en contra</span></li></ul></div></section><section class="por-s"><div class="ancho"><h2>¿Quién te representa?</h2><p>Las diputaciones de tu estado: cómo votan, cuánto faltan y qué proponen.</p><ul class="pre-l cortos"><li><a href="e/aguascalientes.html">Aguascalientes</a></li><li><a href="e/baja-california.html">Baja California</a></li><li><a href="e/baja-california-sur.html">Baja California Sur</a></li><li><a href="e/campeche.html">Campeche</a></li><li><a href="e/chiapas.html">Chiapas</a></li><li><a href="e/chihuahua.html">Chihuahua</a></li><li><a href="e/ciudad-de-mexico.html">Ciudad de México</a></li><li><a href="e/coahuila.html">Coahuila</a></li><li><a href="e/colima.html">Colima</a></li><li><a href="e/durango.html">Durango</a></li><li><a href="e/estado-de-mexico.html">Estado de México</a></li><li><a href="e/guanajuato.html">Guanajuato</a></li><li><a href="e/guerrero.html">Guerrero</a></li><li><a href="e/hidalgo.html">Hidalgo</a></li><li><a href="e/jalisco.html">Jalisco</a></li><li><a href="e/michoacan.html">Michoacán</a></li><li><a href="e/morelos.html">Morelos</a></li><li><a href="e/nayarit.html">Nayarit</a></li><li><a href="e/nuevo-leon.html">Nuevo León</a></li><li><a href="e/oaxaca.html">Oaxaca</a></li><li><a href="e/puebla.html">Puebla</a></li><li><a href="e/queretaro.html">Querétaro</a></li><li><a href="e/quintana-roo.html">Quintana Roo</a></li><li><a href="e/san-luis-potosi.html">San Luis Potosí</a></li><li><a href="e/sinaloa.html">Sinaloa</a></li><li><a href="e/sonora.html">Sonora</a></li><li><a href="e/tabasco.html">Tabasco</a></li><li><a href="e/tamaulipas.html">Tamaulipas</a></li><li><a href="e/tlaxcala.html">Tlaxcala</a></li><li><a href="e/veracruz.html">Veracruz</a></li><li><a href="e/yucatan.html">Yucatán</a></li><li><a href="e/zacatecas.html">Zacatecas</a></li></ul></div></section><section class="por-s"><div class="ancho"><h2>Las leyes que más quieren cambiar</h2><p>Cuántas iniciativas de esta Legislatura las nombran en su título.</p><ul class="pre-l"><li><a href="l/cpeum.html">Constitución Política de los Estados Unidos Mexicanos</a><span>856 iniciativas</span></li><li><a href="l/lgs.html">Ley General de Salud</a><span>743 iniciativas</span></li><li><a href="l/cpf.html">Código Penal Federal</a><span>683 iniciativas</span></li><li><a href="l/lge.html">Ley General de Educación</a><span>509 iniciativas</span></li><li><a href="l/lft.html">Ley Federal del Trabajo</a><span>502 iniciativas</span></li><li><a href="l/lgdnna.html">Ley General de los Derechos de Niñas, Niños y Adolescentes</a><span>451 iniciativas</span></li><li><a href="l/lisr.html">Ley del Impuesto sobre la Renta</a><span>306 iniciativas</span></li><li><a href="l/lgeepa.html">Ley General del Equilibrio Ecológico y la Protección al Ambiente</a><span>246 iniciativas</span></li><li><a href="l/lfpc.html">Ley Federal de Protección al Consumidor</a><span>225 iniciativas</span></li><li><a href="l/lgamvlv.html">Ley General de Acceso de las Mujeres a una Vida Libre de Violencias</a><span>180 iniciativas</span></li><li><a href="l/lss.html">Ley del Seguro Social</a><span>161 iniciativas</span></li><li><a href="l/lgmsv.html">Ley General de Movilidad y Seguridad Vial</a><span>144 iniciativas</span></li></ul><p><a href="indice.html">Todas las leyes y votaciones</a></p></div></section><section class="por-s"><div class="ancho"><h2>Qué es RastroMX</h2><p>Un buscador gratuito e independiente para saber qué hace la Cámara de Diputados de México. No es un sitio oficial: usa los registros públicos de la Cámara, el Senado y el Diario Oficial, y enlaza a cada documento.</p><p><a href="metodologia.html">Cómo se cuenta cada cosa</a> · <a href="datos.html">Descargar los datos</a></p></div></section></div><!-- fin de la portada escrita -->
+  <script>if(['vista','ley','ficha','diputado','voto','q','partido','tema','estatus','comision','desde','hasta'].some(function(k){ return new URLSearchParams(location.search).get(k); })){ document.body.classList.remove('v-portada'); document.getElementById('previa').remove(); }</script>
   <section class="vis" id="leyCab" aria-live="polite" hidden><div class="ancho" id="leyIn"></div></section>
   <section class="pan" id="pan" aria-label="Panorama de los resultados">
     <div class="mapa"><div class="ancho">
-      <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: <button type="button" class="glo" data-g="sitl">SITL</button>, consultado el <span class="corte"></span>. Base: <span id="tot">…</span></div></div>
+      <div class="mapa-head"><h1><span id="mapaTit"></span> <small id="mapaSub"></small></h1><div class="fuente">Fuente: <button type="button" class="glo" data-g="sitl">SITL</button>, consultado el <span class="corte">27/12/2026</span>. Base: <span id="tot">…</span></div></div>
       <div id="mapa"></div>
       <div class="detalle" id="detalle" aria-live="polite"></div>
       <details class="mapa-tabla" id="mapaTabla"><summary>Ver estos datos en tabla</summary><div id="mapaT" tabindex="0" role="region" aria-label="Tabla de iniciativas por partido y fecha"></div></details>
@@ -1003,7 +1010,7 @@ a.brand{color:inherit;text-decoration:none}
     <a href="https://github.com/Josuant/rastromx/issues/new" target="_blank" rel="noopener">Reportar un error</a>
     <a href="mailto:hola@rastromx.com">Contacto</a>
   </nav>
-  <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, consultado el <span class="corte"></span>. Cada resultado enlaza a los documentos oficiales que el SITL ya publicó. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Los resúmenes «En palabras sencillas» están hechos con IA y llevan su etiqueta. Los oficiales van sin cambios.</p>
+  <p>Datos del SITL (Cámara de Diputados, LXVI), 2024–2026, consultado el <span class="corte">27/12/2026</span>. Cada resultado enlaza a los documentos oficiales que el SITL ya publicó. Con búsqueda los resultados se ordenan por relevancia; sin búsqueda, los más recientes van primero. No se ordenan por bancada. Los resúmenes «En palabras sencillas» están hechos con IA y llevan su etiqueta. Los oficiales van sin cambios.</p>
   <p id="visitas" hidden></p>
 </div></footer>
 
@@ -1017,6 +1024,7 @@ a.brand{color:inherit;text-decoration:none}
 <script src="votaciones.js?v=20261227"></script>
 <script>
 "use strict";
+if(!window.DATOS||!window.VOTACIONES)throw new Error('Los datos no cargaron');   // la portada escrita se queda como está
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -3949,6 +3957,7 @@ function escribeURL(nuevoPaso){
 }
 function leeURL(){
   clearTimeout(esperaURL);
+  var previa=document.getElementById('previa'), escrito=document.getElementById('previaQ'), enfocado=escrito&&document.activeElement===escrito; escrito=escrito&&escrito.value; if(previa)previa.remove();
   var p=new URLSearchParams(location.search), v=p.get('vista'), s=p.get('semana'), t=p.get('tipo');
   leyendoURL=true; malos=[];
   if(v&&v!=='todas'&&v!=='cambios'&&v!=='congeladora'&&!PROPIAS[v])malos.push('la vista «'+v+'»');
@@ -3980,6 +3989,7 @@ function leeURL(){
   SENTIDO=p.get('significado')==='1';
   if(VISTA==='diputados')DF={e:p.get('entidad')||'',g:p.get('grupo')||'',o:p.get('orden')||'',a:p.get('anio')||'',r:p.get('reeleccion')||''};
   src(); if(VISTA==='portada'&&DIP)pintaTarjetas();
+  if(VISTA==='portada'&&(escrito||enfocado)){ var pq=document.getElementById('porQ'); pq.value=escrito; if(enfocado)pq.focus(); }   // lo que ya se había escrito mientras cargaba
   var k=p.get('ficha'), r=k&&buscaClave(k), av=document.getElementById('aviso');
   av.hidden=!k||!!r;
   av.firstElementChild.textContent=k&&!r?'No encontramos la iniciativa de este enlace. Búscala por título, autor o expediente.':'';
