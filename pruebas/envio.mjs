@@ -40,7 +40,7 @@ let [s, d, h] = await pide(env, ' ana@example.com '); assert.deepEqual([s, d], [
 const r2 = await pide(env, 'eva@example.com'); assert.deepEqual(r2[1], d, 'no dice si ya tenía cuenta');
 const [ana, eva] = mandados();
 assert.match(ana.subject, /Felicidades/); assert.doesNotMatch(eva.subject, /Felicidades/);
-assert.deepEqual(ana.to, [{ email: 'ana@example.com' }]); assert.equal(ana.sender.email, 'hola@rastromx.com');
+assert.deepEqual(ana.to, [{ email: 'ana@example.com' }]); assert.deepEqual(ana.sender, { name: 'RastroMX', email: 'hola@rastromx.com' });
 assert(ana.htmlContent.includes('href="https://rastromx.com/mi-rastro.html?mode=signIn&#38;oobCode=SECRETO&#38;apiKey=K"')); assert(ana.textContent.includes('https://rastromx.com/mi-rastro.html?mode=signIn&oobCode=SECRETO&apiKey=K'));
 for (const x of [ana, eva]) assert(!/\[(ENLACE|CORREO)\]|firebaseapp/.test(x.htmlContent + x.textContent));
 assert(![...m.keys()].some(k => /ana|eva|1\.1\.1/.test(k)), 'el contador no guarda correos ni direcciones');

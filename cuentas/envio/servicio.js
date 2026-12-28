@@ -113,6 +113,6 @@ export function arma(correo, enlace, nueva) {
 async function manda(env, correo, que) {
   if (!env.BREVO_CLAVE) throw new Falla('falta BREVO_CLAVE');
   const r = await fetch(env.BREVO || 'https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_CLAVE, 'content-type': 'application/json' },
-    body: JSON.stringify({ sender: { name: env.REMITENTE || 'Antonio Alvarez, de RastroMX', email: 'hola@rastromx.com' }, to: [{ email: correo }], tags: ['entrar'], ...que }) });
+    body: JSON.stringify({ sender: { name: 'RastroMX', email: 'hola@rastromx.com' }, to: [{ email: correo }], tags: ['entrar'], ...que }) });
   if (!r.ok) throw new Falla('Brevo ' + r.status);
 }
