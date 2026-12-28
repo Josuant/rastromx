@@ -93,7 +93,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add datos datos.js votaciones.js diputados.json secciones.json leyes.json exhortos.json minutas.json salud.json noticias.json comparaciones.json antecedentes.json anterior.json anterior_hoy.json exhortos resumenes significado inserta i v d e l m avisos mapas sitemap.xml indice.html index.html
+          git add datos datos.js votaciones.js diputados.json secciones.json leyes.json exhortos.json minutas.json salud.json noticias.json comparaciones.json antecedentes.json anterior.json anterior_hoy.json exhortos resumenes significado inserta i v d e l m semana semanas.html avisos mapas sitemap.xml indice.html index.html
           git diff --cached --quiet && exit 0
           git commit -qm "Datos al $(TZ=America/Mexico_City date +%F)"
           git push --force origin HEAD:refs/heads/datos-diarios

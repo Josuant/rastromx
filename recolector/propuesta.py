@@ -159,6 +159,8 @@ def preparar(datos, sitio, antes):
     for ruta, texto in salida.items():
         almacen._escribir(sitio / ruta, texto)
     almacen._escribir(indice, portada.poner(VERSION.sub(lambda m: m[1] + corte["corte"].replace("-", ""), html), salida, filas, corte))
+    from . import semanas          # aquí y no arriba: semanas.py usa boletin.py, que usa este archivo
+    semanas.dibujar(sitio)
     if solo_fecha:
         return (f"Datos al {corte['corte']}. Sin cambios, solo la fecha de consulta",
                 f"Nada ha cambiado en el sitio desde la consulta del {publicada}. Este cambio solo pone al día la fecha.\n\n{cuerpo}", alto)

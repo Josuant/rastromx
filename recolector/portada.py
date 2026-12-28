@@ -57,7 +57,7 @@ def escrita(filas, corte, votaciones, gente, leyes, estados):
             '<section class="por-s por-x"><div class="ancho"><h2>Explora la Cámara</h2><ol class="xpl">'
             + "".join(f'<li><a href="{e(r)}"><i></i><b>{t}</b><span>{d}</span><em>{c}</em></a></li>' for r, t, d, c in puertas) + "</ol></div></section>"
             + seccion("Últimas votaciones del Pleno", "Cómo se decidió cada asunto y cómo votó cada persona.",
-                      enlaces([(f"v/{v['id']}.html", v["a"], f"{fecha(v['f'])} · {v['t'][0]} a favor, {v['t'][1]} en contra") for v in ultimas[:VOTACIONES]]))
+                      enlaces([(f"v/{v['id']}.html", v["a"], f"{fecha(v['f'])} · {v['t'][0]} a favor, {v['t'][1]} en contra") for v in ultimas[:VOTACIONES]]) + '<p><a href="semanas.html">Qué pasó cada semana</a></p>')
             + seccion("¿Quién te representa?", "Las diputaciones de tu estado: cómo votan, cuánto faltan y qué proponen.", enlaces([(r, t, "") for r, t in estados], " cortos"))
             + seccion("Las leyes que más quieren cambiar", "Cuántas iniciativas de esta Legislatura las nombran en su título.",
                       enlaces([(f"l/{l['k']}.html", l["n"], f"{mil(len(l['i']))} iniciativas") for l in mencionadas if l["i"]]) + '<p><a href="indice.html">Todas las leyes y votaciones</a></p>')

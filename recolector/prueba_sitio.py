@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from datetime import date, timedelta
 from html import unescape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -47,7 +48,11 @@ def paginas(sitio):
     sencillo = [("?ficha=" + quote(ia[0]), "En palabras sencillas " + ia[1]["q"][:60]), ("metodologia.html", "Resúmenes hechos con IA")] if ia else []
     chiapas = [p for p in gente if p["e"] == "Chiapas"]
     reeleccion = [("?estado=chiapas", f"Reelección 2027 {sum('re' in p for p in chiapas)} de {len(chiapas)} diputaciones de Chiapas entregaron carta"), ("?vista=diputados&reeleccion=si", f"{carta} diputaciones de {len(gente)} en funciones"), ("?vista=balance", f"{carta} de las {len(gente)} personas en funciones")] if dip.get("re") else []
-    return reeleccion + sencillo + [("?ficha=" + quote(con), "Resumen oficial de esa iniciativa. " + previa[con]["r"][:60]), ("?ficha=" + quote(con), "En qué va"), ("?ficha=" + quote(con), "PDF del cuadro comparativo"), ("", f"cada una de las {len(gente)} diputaciones"), ("", f"Más faltas sin justificar {faltas} faltas sin justificar"), ("", "Seguir temas"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?vista=todas", f"Ver la lista: {len(filas):,} ↓"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
+    ultima = max((sitio / "semana").glob("*.html")).stem                  # la página de la semana y su enlace al buscador dan la misma cifra
+    fin = str(date.fromisoformat(ultima) + timedelta(6))
+    suyas = sum(ultima <= f["f"] <= fin for f in filas)
+    semana = [("semanas.html", "La semana en la Cámara"), (f"semana/{ultima}.html", f"{suyas:,} iniciativa"), (f"?desde={ultima}&hasta={fin}", f"{suyas:,} iniciativa")]
+    return reeleccion + sencillo + semana + [("?ficha=" + quote(con), "Resumen oficial de esa iniciativa. " + previa[con]["r"][:60]), ("?ficha=" + quote(con), "En qué va"), ("?ficha=" + quote(con), "PDF del cuadro comparativo"), ("", f"cada una de las {len(gente)} diputaciones"), ("", f"Más faltas sin justificar {faltas} faltas sin justificar"), ("", "Seguir temas"), ("?vista=todas", f"{len(filas):,} iniciativas"), ("?vista=todas", f"Ver la lista: {len(filas):,} ↓"), ("?ficha=" + clave, f["td"][:60]), ("?vista=votaciones", f"{len(votos):,} votaciones del Pleno"),
             ("?diputado=" + persona["id"], "Cómo ha votado"), ("?diputado=" + persona["id"], "En los grandes cambios con votos divididos"), ("?diputado=" + persona["id"], "Su recorrido, mes a mes"), ("?diputado=" + persona["id"], "De dónde sale cada dato"), ("", "¿Hasta dónde llega una iniciativa?"),
             # la portada con datos cuenta lo mismo que la escrita para buscadores (recolector/portada.py)
             ("", f"{n['iniciativas']:,} presentadas"), ("", f"{n['aprobadas']:,} aprobadas por la Cámara,"), ("", f"{n['publicadas']:,} ya publicadas en el Diario Oficial,"),
