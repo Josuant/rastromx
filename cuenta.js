@@ -1,10 +1,8 @@
 /* Cuentas: entrar con Google o con un enlace al correo, y tener lo mismo en todos los aparatos.
-   CONFIG es la del proyecto de Firebase. No es secreta: lo que protege los datos son las reglas (cuentas/firestore.rules).
-   Vacía, no hay cuentas y el sitio funciona igual, solo en el navegador. firebase.js se baja únicamente cuando alguien entra. */
-const CONFIG = null;
-const PRUEBA = ["localhost", "127.0.0.1"].includes(location.hostname) && localStorage.getItem("rastromx-simulador") === "1";
-export const HAY = !!CONFIG || PRUEBA;
-const BASE = "rastromx-base", CORREO = "rastromx-correo", R = window.Rastro;
+   Se encienden con CONFIG, en rastro.js. firebase.js se baja únicamente cuando alguien va a entrar. */
+const R = window.Rastro, { CONFIG, PRUEBA } = R;
+export const HAY = R.HAY;
+const BASE = "rastromx-base", CORREO = "rastromx-correo";
 let F, auth, bd, listo;
 
 function carga() {

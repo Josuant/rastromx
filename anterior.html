@@ -183,7 +183,7 @@ $('fv').addEventListener('change',function(){F.v=this.checked;ver=40;pon();});
 $('fin').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var s=b.dataset.s;F.s=F.s===s?'':s;ver=40;pon();$('fin').querySelector('[data-s='+s+']').focus();});
 $('ver').addEventListener('click',function(){var k=ver;ver+=40;pon();var e=$('lista').children[k];if(e)e.querySelector('summary').focus({preventScroll:true});});
 $('lim').addEventListener('click',function(){F={q:'',s:'',o:'',t:'',c:'',a:'',v:false};$('q').value='';['fo','ft','fc','fa'].forEach(function(i){$(i).value='';});$('fv').checked=false;ver=40;pon();$('q').focus();});
-$('csv').addEventListener('click',function(){var q=function(s){return '"'+String(s).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';};
+$('csv').addEventListener('click',function(){if(!Rastro.pideCSV())return;var q=function(s){return '"'+String(s).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';};
   var f=[['expediente','fecha','titulo','presento','partido_u_origen','comisiones','estatus','resumen_oficial','gaceta','cuadro_comparativo']].concat(res.map(function(r){return [r.k,r.f,r.t,r.a,ORI[r.o]||r.o,r.cm,r.s,r.r,liga(GAC,r.g),liga(CUA,r.u)];}));
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+f.map(function(l){return l.map(q).join(',');}).join('\r\n')],{type:'text/csv'}));a.download='rastromx_legislatura_2021_2024.csv';a.click();});
 var rz,an=innerWidth;addEventListener('resize',function(){if(innerWidth===an)return;an=innerWidth;clearTimeout(rz);rz=setTimeout(function(){meses(res);},150);});
@@ -204,6 +204,6 @@ Promise.all([trae('anterior.json'),trae('anterior_hoy.json').catch(function(){re
   if(v)DATOS.forEach(function(r){if(v[r.k])r.v=v[r.k];});else $('fv').parentNode.hidden=true;
   $('cuerpo').hidden=false;$('carga').hidden=true;inicia();
 }).catch(function(){$('carga').innerHTML='<h2>No se pudieron cargar los datos</h2><p>Revisa tu conexión y recarga la página.</p>';});
-</script><script src="medir.js" data-pagina></script>
+</script><script src="medir.js" data-pagina></script><script src="rastro.js"></script>
 </body></html>
 

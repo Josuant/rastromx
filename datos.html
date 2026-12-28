@@ -92,7 +92,7 @@ t.groupby("origen").size().sort_values()</code></pre>
     if(location.hash.length>1&&$(location.hash.slice(1)))$(location.hash.slice(1)).scrollIntoView();
   }).catch(function(){ $('tablas').innerHTML='<p>No se pudo cargar la lista de tablas. Revisa tu conexión y vuelve a intentar.</p>'; });
   $('tablas').onclick=function(ev){
-    var b=ev.target.closest('[data-t]'); if(!b||b.disabled)return;
+    var b=ev.target.closest('[data-t]'); if(!b||b.disabled||!Rastro.pideCSV())return;
     var t=DIC[b.dataset.t], av=b.nextElementSibling, e=EDO[t.f]; b.disabled=true; b.textContent='Preparando…'; av.textContent='';
     Promise.all(t.archivos.map(function(a){ return pide('datos/'+a+'.jsonl'); }).concat(t.k==='iniciativas'?pide('datos/correcciones.json').then(JSON.parse):{})).then(function(l){
       var x=tablas.csv(t,l.slice(0,t.archivos.length).map(tablas.leer),l[t.archivos.length]), a=document.createElement('a');
@@ -102,6 +102,6 @@ t.groupby("origen").size().sort_values()</code></pre>
   };
 })();
 </script>
-<script src="medir.js" data-pagina></script>
+<script src="medir.js" data-pagina></script><script src="rastro.js"></script>
 </body>
 </html>

@@ -1,8 +1,13 @@
-/* Lo que cada quien sigue y guarda. Vive en su navegador; con cuenta, cuenta.js lo lleva a sus otros aparatos.
-   Lo usan index.html y mi-rastro.html.
+/* Lo que cada quien sigue y guarda. Lo usan index.html y mi-rastro.html; cuenta.js lo lleva a la cuenta.
+   CONFIG es la del proyecto de Firebase. No es secreta: lo que protege los datos son las reglas (cuentas/firestore.rules).
+   Vacía, no hay cuentas: se sigue en el navegador, como siempre, y no se ofrecen Guardar ni Mi Rastro.
+   Con ella, seguir, guardar, Mi Rastro y bajar CSV piden cuenta. Lo que alguien ya seguía se queda y pasa a su cuenta al entrar.
    Seguido: t tipo, k clave, n nombre, d día de la última visita, h avisos que había entonces; p y a, lo mismo de la visita anterior.
    Guardada: k clave de la iniciativa, t título, s estatus al guardarla, d día, n nota, c carpeta. */
 var Rastro=(function(){
+  var CONFIG=null, PEND='rastromx-pendiente', PRUEBA=false;
+  try{ PRUEBA=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rastromx-simulador')==='1'; }catch(e){}
+  var HAY=!!CONFIG||PRUEBA;
   var SIGO='rastromx-sigo', GUARDO='rastromx-guardadas', CUENTA='rastromx-cuenta', TIPOS={ley:1,tema:1,diputado:1}, TOPE={sigo:100,guardo:300}, espera;
   function lee(k,bien){ try{ var l=JSON.parse(localStorage.getItem(k)); return Array.isArray(l)?l.filter(bien):[]; }catch(e){ return []; } }
   function escribe(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -11,10 +16,23 @@ var Rastro=(function(){
   function sigo(){ return lee(SIGO,esSigo); }
   function guardadas(){ return lee(GUARDO,esGuardada); }
   function hoy(){ var d=new Date(), z=function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  function dentro(){ try{ return HAY&&localStorage.getItem(CUENTA)==='1'; }catch(e){ return false; } }
+  function puede(){ return !HAY||dentro(); }
+  // Lo que alguien quiso seguir, guardar o bajar ({csv: página}) sin cuenta: se hace en cuanto entra, si es el mismo día
+  function pendiente(x){ return escribe(PEND,{x:x,d:hoy()}); }
+  function quiso(){ try{ var p=JSON.parse(localStorage.getItem(PEND)); return p&&p.d===hoy()&&p.x||null; }catch(e){ return null; } }
+  function pideCSV(){ if(puede())return true; pendiente({csv:location.href}); location.href='mi-rastro.html'; return false; }
+  function cumple(){
+    var x=quiso(), l=sigo(); try{ localStorage.removeItem(PEND); }catch(e){}
+    if(!x)return null;
+    if(x.csv){ try{ var u=new URL(x.csv); if(u.origin===location.origin)return {csv:1,u:u.pathname+u.search+u.hash}; }catch(e){} return null; }
+    if(esSigo(x)){ if(!l.some(function(y){ return y.t===x.t&&y.k===x.k; })){ if(l.length>=TOPE.sigo)return null; l.push({t:x.t,k:x.k,n:x.n,d:hoy()}); if(!escribe(SIGO,l))return null; } return {que:'sigues',n:x.n,u:'./?'+x.t+'='+encodeURIComponent(x.k)}; }
+    if(esGuardada(x)&&(guardada(x.k)||cambiaGuardada(x,true)))return {que:'guardaste',n:x.t,u:'./?ficha='+encodeURIComponent(x.k)};
+    return null;
+  }
   // Con sesión abierta, un cambio se manda a la cuenta poco después
   function avisa(){
-    var hay; try{ hay=localStorage.getItem(CUENTA); }catch(e){}
-    if(!hay)return; clearTimeout(espera);
+    if(!dentro())return; clearTimeout(espera);
     espera=setTimeout(function(){ import('./cuenta.js').then(function(c){ return c.sincroniza(); }).catch(function(){}); },1200);
   }
   function guardada(k){ return guardadas().some(function(x){ return x.k===k; }); }
@@ -45,5 +63,5 @@ var Rastro=(function(){
     for(var i in ids){ var b=base[i], a=aqui[i], c=alla[i], v=a===c?a:a===b?c:c===b?a:a===undefined?c:a; if(v!==undefined)r[i]=v; }
     return r;
   }
-  return {SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
+  return {CONFIG:CONFIG,PRUEBA:PRUEBA,HAY:HAY,dentro:dentro,puede:puede,pendiente:pendiente,quiso:quiso,pideCSV:pideCSV,cumple:cumple,SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
 })();

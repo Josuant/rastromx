@@ -4,6 +4,7 @@ const R = window.Rastro, $ = i => document.getElementById(i), PAGINA = 20;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const MES = "ene feb mar abr may jun jul ago sep oct nov dic".split(" "), fecha = f => { const [a, m, d] = f.split("-"); return `${+d} ${MES[m - 1]} ${a}`; };
 const TIPO = { tema: "Tema", ley: "Ley", diputado: "Diputación" };
+const QUIERO = "rastromx-quiero", quiero = () => $("quiero")?.checked ? localStorage.setItem(QUIERO, "1") : localStorage.removeItem(QUIERO);
 let carpeta = "", ver = PAGINA, vuelta = 0, yo = null, correo = null;
 const cosas = (n, una, varias) => n.toLocaleString("es-MX") + " " + (n === 1 ? una : varias);
 
@@ -55,6 +56,8 @@ async function pintaGuardadas() {
   return todas.filter(cambio).length;
 }
 async function pinta() {
+  $("mio").hidden = !yo;
+  if (!yo) { const q = R.quiso(); $("saludo").textContent = C.HAY ? q ? q.csv ? "Para descargar el CSV, crea tu cuenta gratis o entra." : `Para ${q.n ? "seguir" : "guardar"} «${q.n || q.t}», crea tu cuenta gratis o entra.` : "Entérate de lo que te importa en la Cámara de Diputados." : "Esta parte de RastroMX abre pronto. Mientras tanto, puedes buscar y consultar todo sin cuenta."; return; }
   const [a, b] = await Promise.all([pintaSigo(), pintaGuardadas()]), n = R.sigo().length, g = R.guardadas().length;
   $("saludo").innerHTML = !n && !g ? "Junta en un solo lugar lo que te importa de la Cámara de Diputados." :
     a || b ? "Hay " + [a && `<b>${cosas(a, "novedad", "novedades")}</b> en lo que sigues`, b && `<b>${cosas(b, "cambio", "cambios")}</b> en lo que guardaste`].filter(Boolean).join(" y ") + "." : "Sin novedades desde tu última visita.";
@@ -94,36 +97,37 @@ function pintaCuenta(di = "") {
     $("cuC").innerHTML = `<div class="caja"><div><p>Entraste como <b>${esc(yo.correo)}</b>.</p><p class="av">Lo que sigues y guardas aparece en todos los aparatos donde entres.</p><div class="ac"><button class="li" id="sal">Salir de este aparato</button><button class="li" id="borra">Borrar mi cuenta</button></div></div>
       <div><h3>Avisos por correo</h3><label class="pr"><input type="checkbox" name="semana"${correo?.semana ? " checked" : ""}>El resumen de cada semana</label><label class="pr"><input type="checkbox" name="avisos"${correo?.avisos ? " checked" : ""}>Novedades de lo que sigo y guardé</label><p class="av">Todavía no enviamos correos. Si lo marcas, te llegarán cuando empecemos.</p></div></div><p class="mal" id="cuMal" role="alert">${esc(di)}</p>`;
   } else {
-    $("cuT").textContent = "Llévalo a todos tus aparatos";
-    $("cuC").innerHTML = `<div class="caja"><div><p>Hoy esto se guarda solo en este navegador. Con una cuenta gratis lo tienes también en tu celular o en otra computadora.</p><p class="av">Para consultar RastroMX no hace falta cuenta.</p></div>
-      <div><button class="b c" id="google">${G}Continuar con Google</button><p class="o">o recibe un enlace para entrar, sin contraseña:</p><form id="enlace"><label>Correo electrónico<input type="email" name="correo" required autocomplete="email" value="${esc(C.correoPedido())}"></label><button class="b">Enviarme el enlace</button></form><p class="av">Guardamos tu correo y lo que elijas seguir. Puedes borrar todo cuando quieras. <a href="metodologia.html#privacidad">Privacidad</a></p></div></div><p class="mal" id="cuMal" role="alert">${esc(di)}</p>`;
+    const n = R.sigo().length, g = R.guardadas().length, ya = [n && cosas(n, "cosa que sigues", "cosas que sigues"), g && cosas(g, "iniciativa guardada", "iniciativas guardadas")].filter(Boolean).join(" y ");
+    $("cuT").textContent = "Crea tu cuenta gratis o entra";
+    $("cuC").innerHTML = `<div class="caja"><div><ul class="ga"><li><b>Sigue lo que te importa.</b> Temas, leyes y diputaciones: ves juntas las novedades desde tu última visita.</li><li><b>Guarda iniciativas.</b> Te decimos si las aprueban, desechan o retiran.</li><li><b>Organízalas.</b> Con notas y carpetas que solo ves tú.</li><li><b>Descarga los datos.</b> En CSV, para abrirlos en Excel.</li><li><b>Llévalo contigo.</b> Lo mismo en tu celular y en tu computadora.</li></ul>${ya ? `<p class="ya">En este navegador ya tienes ${ya}. Al entrar pasan a tu cuenta.</p>` : ""}</div>
+      <div><label class="pr"><input type="checkbox" id="quiero">Quiero el resumen semanal por correo, cuando empiece</label><button class="b c" id="google">${G}Continuar con Google</button><p class="o">o recibe un enlace para entrar, sin contraseña:</p><form id="enlace"><label>Correo electrónico<input type="email" name="correo" required autocomplete="email" value="${esc(C.correoPedido())}"></label><button class="b">Enviarme el enlace</button></form><p class="av">Guardamos tu correo y lo que elijas seguir y guardar. Puedes borrar todo cuando quieras. <a href="metodologia.html#privacidad">Privacidad</a></p></div></div><p class="mal" id="cuMal" role="alert">${esc(di)}</p><p class="av">Buscar y consultar RastroMX sigue abierto, sin cuenta.</p>`;
   }
 }
-async function entro(u) { yo = u; try { correo = await C.sincroniza(); pintaCuenta(); } catch (e) { pintaCuenta(); falla(e); $("cuT").focus(); return pinta(); } await pinta(); $("saludo").insertAdjacentHTML("afterbegin", `Entraste como <b>${esc(u.correo)}</b>. `); scrollTo(0, 0); }
+async function entro(u) { yo = u; const p = R.cumple(), q = localStorage.getItem(QUIERO); localStorage.removeItem(QUIERO); try { correo = await C.sincroniza(q ? { semana: true } : undefined); pintaCuenta(); } catch (e) { pintaCuenta(); falla(e); $("cuT").focus(); return pinta(); } await pinta(); $("saludo").insertAdjacentHTML("afterbegin", `Entraste como <b>${esc(u.correo)}</b>. ${p?.csv ? `<a href="${esc(p.u)}">Volver a descargar el CSV</a>. ` : p ? `Ya ${p.que} <a href="${esc(p.u)}">${esc(p.n)}</a>. ` : ""}`); scrollTo(0, 0); }
 $("cuenta").addEventListener("pointerover", () => { if (!yo) C.prepara().catch(() => {}); }, { once: true });
 $("cuenta").addEventListener("focusin", () => { if (!yo) C.prepara().catch(() => {}); }, { once: true });
 $("cuenta").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.id === "google") intenta(b, async () => entro(await C.conGoogle()));
+  if (b.id === "google") intenta(b, async () => { quiero(); return entro(await C.conGoogle()); });
   if (b.id === "sal") intenta(b, async () => { await C.sal(); yo = correo = null; pintaCuenta("Saliste. En este aparato ya no queda nada; en tu cuenta sigue todo."); await pinta(); enfoca("cuT"); });
   if (b.id === "borra" && confirm("Se borrarán tu cuenta y lo que sigues y guardaste, también en este aparato. En otros donde hayas entrado puede quedar una copia. No se puede deshacer. ¿Borrar?")) intenta(b, async () => { await C.borra(); yo = correo = null; pintaCuenta("Se borró tu cuenta con todos sus datos."); await pinta(); enfoca("cuT"); });
 });
-$("cuenta").addEventListener("change", e => { if (e.target.type === "checkbox") { const x = e.target; intenta(x, async () => { try { correo = await C.sincroniza({ [x.name]: x.checked }); } catch (f) { x.checked = !x.checked; throw f; } }); } });
+$("cuenta").addEventListener("change", e => { if (e.target.type === "checkbox" && yo) { const x = e.target; intenta(x, async () => { try { correo = await C.sincroniza({ [x.name]: x.checked }); } catch (f) { x.checked = !x.checked; throw f; } }); } });
 $("cuenta").addEventListener("submit", e => {
   e.preventDefault(); const c = new FormData(e.target).get("correo").trim(), b = e.target.querySelector("button");
   if (e.target.dataset.confirma) return intenta(b, async () => entro(await C.conEnlace(c)));
-  intenta(b, async () => { await C.mandaEnlace(c); $("cuC").innerHTML = `<div class="caja" style="display:block"><p><b>Te mandamos un enlace a ${esc(c)}.</b> Ábrelo en este mismo navegador para entrar. Si no llega en unos minutos, revisa el correo no deseado.</p></div><p class="mal" id="cuMal"></p>`; $("cuT").textContent = "Revisa tu correo"; enfoca("cuT"); });
+  intenta(b, async () => { quiero(); await C.mandaEnlace(c); $("cuC").innerHTML = `<div class="caja" style="display:block"><p><b>Te mandamos un enlace a ${esc(c)}.</b> Ábrelo en este mismo navegador para entrar. Si no llega en unos minutos, revisa el correo no deseado.</p></div><p class="mal" id="cuMal"></p>`; $("cuT").textContent = "Revisa tu correo"; enfoca("cuT"); });
 });
 async function arranca() {
-  pintaCuenta(); pinta();
-  if (!C.HAY) return;
+  if (!C.HAY) return pinta();
+  if (!R.dentro()) { pintaCuenta(); pinta(); }
   try {
     if (await C.esEnlace()) {
       const c = C.correoPedido(); if (c) return await entro(await C.conEnlace(c));
       $("cuT").textContent = "Confirma tu correo"; setTimeout(() => $("cuT").focus());
       $("cuC").innerHTML = '<div class="caja" style="display:block"><form data-confirma="1"><label>El correo donde recibiste el enlace<input type="email" name="correo" required autocomplete="email"></label><button class="b">Entrar</button></form></div><p class="mal" id="cuMal" role="alert"></p>'; return;
     }
-    const u = await C.sesion(); if (u) { yo = u; pintaCuenta(); correo = await C.sincroniza(); pintaCuenta(); await pinta(); }
-  } catch (e) { falla(e); }
+    const u = await C.sesion(); if (u) { yo = u; pintaCuenta(); pinta(); correo = await C.sincroniza(); } pintaCuenta(); await pinta();
+  } catch (e) { if (!$("cuMal")) pintaCuenta(); falla(e); if (!yo) pinta(); }
 }
 arranca();
