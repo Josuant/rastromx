@@ -64,7 +64,16 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 
 /* ----- filtros ----- */
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-top:2px;padding-bottom:14px}
-.fgroup{display:flex;gap:22px}
+.fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;flex:1 0 100%;position:static;width:auto;max-width:none;margin:0;padding:0;border:0;background:none;color:inherit}
+@media(min-width:768px){.f-cel{display:none!important}}
+.fmas{border:0;background:var(--anden);border-radius:18px;height:34px;padding:0 14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.fmas:hover{background:#deded9}
+.fmas::after{content:"+";font-size:18px;line-height:1}.fmas[aria-expanded=true]::after{content:"\2212"}
+.fmas .n,.fbtn .n{background:var(--tinta);color:#fff;border-radius:10px;min-width:20px;padding:0 6px;font-size:13px;line-height:20px;text-align:center}
+.fextra{display:none;flex-wrap:wrap;gap:8px 22px;flex:1 0 100%}.fmas[aria-expanded=true]~.fextra{display:flex}
+/* Donde no se filtra por estatus ni fecha solo queda la comisión: va a la vista */
+.v-cambios .fmas,.v-congeladora .fmas{display:none}.v-cambios .fextra,.v-congeladora .fextra{display:contents}
+#fLista{margin-left:auto}.v-cambios #fLista,.v-congeladora #fLista{order:1}.res-head{scroll-margin-top:74px}
 .ffilter{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tinta2);white-space:nowrap}
 .ffilter select,.ffilter input{border:0;border-bottom:2px solid var(--tinta);border-radius:0;background:none;color:var(--tinta);font-weight:700;height:32px;padding:0;max-width:210px;field-sizing:content;cursor:pointer}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -573,13 +582,12 @@ button.fbtnlink:hover{background:var(--tinta)}
   .bar-in{flex-wrap:wrap;gap:10px 20px}
   .chips{flex:1 0 100%}
   .vistas.fija .g1{top:74px;left:0;right:0;height:46px;padding:0 32px}
-  .fgroup{gap:16px}
+  .fgroup{gap:8px 16px}.res-head{scroll-margin-top:118px}
   .ffilter select{max-width:150px}
   .oscuro-in{gap:36px}
   .res .c-com{width:150px}
 }
 @media(max-width:959px){
-  .fgroup{flex-wrap:wrap}
   .oscuro-in{grid-template-columns:1fr;gap:22px}
 }
 
@@ -597,9 +605,24 @@ button.fbtnlink:hover{background:var(--tinta)}
   .chips.abajo .chip{height:40px;flex:none}
   .filters{gap:8px;padding-bottom:10px}
   .fbtn{display:inline-flex;align-items:center;gap:7px;border:3px solid var(--tinta);background:#fff;border-radius:20px;height:40px;padding:0 13px;font-weight:700;font-size:14.5px}
-  .fbtn .n{background:var(--tinta);color:#fff;border-radius:10px;min-width:20px;padding:0 6px;font-size:13px;line-height:20px;text-align:center}
-  .fgroup{display:none}
-  .filters.open .fgroup{display:grid;flex:1 0 100%;order:3;gap:0}
+  .res-head{scroll-margin-top:58px}
+  .fgroup{display:none}.f-compu{display:none!important}
+  .fgroup[open]{display:block;position:fixed;inset:auto 0 0;max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:#fff;color:var(--tinta);border-radius:24px 24px 0 0;padding:16px 16px 0}
+  .fgroup::backdrop{background:rgba(17,17,17,.55)}html:has(.fgroup[open]){overflow:hidden}
+  .fcab{display:flex;justify-content:space-between;align-items:center}.fcab h2{font-size:22px}
+  .fcab button{border:0;background:none;font-size:32px;line-height:1;width:44px;height:44px;margin-right:-10px}
+  .fgroup h3{font-size:16px;margin:8px 0 9px}
+  .fops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}.fops.tres{grid-template-columns:repeat(auto-fit,minmax(106px,1fr))}
+  .fops button{border:2px solid var(--filete);background:#fff;border-radius:14px;min-height:52px;padding:6px 8px;display:flex;align-items:center;gap:7px;text-align:left;font-weight:700;font-size:14px;line-height:1.15}
+  .fops small{display:block;font-weight:400;font-size:13px;color:var(--tinta2)}
+  .fops i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--rotulo)}
+  #fEstados i{width:18px;height:18px;border:4px solid var(--via);background:#fff}
+  .fops [aria-pressed=true]{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}#fEstados [aria-pressed=true] i{border-color:var(--tinta);background:var(--tinta)}
+  .fgroup>.ffilter{border-top:1px solid var(--filete)}
+  .fmas{width:100%;background:none!important;border-radius:0;height:52px;padding:0;font-size:16px}.fmas::after{margin-left:auto;font-size:24px}
+  .fmas[aria-expanded=true]~.fextra{display:block}
+  .fpie{display:flex;position:sticky;bottom:0;background:#fff;align-items:center;gap:18px;padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+  .fver{flex:1;border:0;background:var(--tinta);color:#fff;border-radius:26px;height:52px;font-weight:700;font-size:16px}.fver:disabled{background:var(--anden);color:var(--tinta2)}
   .ffilter{justify-content:space-between;height:48px;border-bottom:1px solid var(--filete);font-size:16px}
   .ffilter select,.ffilter input{border:0;height:46px;font-size:16px;max-width:230px;text-align:right}
   .tags,.clear{order:4}
@@ -941,15 +964,25 @@ body:has(#previa) .g2{display:none}#previa .por-h{min-height:540px}.pre-c p{padd
 </nav>
 
 <nav class="filters ancho" id="filters" aria-label="Filtros">
-  <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="fgroup">Filtros <span class="n" id="fbtnN">0</span></button>
-  <div class="fgroup" id="fgroup">
-    <label class="ffilter">Partido u origen <select id="fPartido"></select></label>
+  <button class="fbtn" id="fbtn" type="button" aria-haspopup="dialog">Filtros <span class="n" id="fbtnN">0</span></button>
+  <!-- En compu es una fila; en celular, un cuadro que se abre desde abajo -->
+  <dialog class="fgroup" id="fgroup" role="group" aria-label="Filtros">
+    <div class="f-cel fcab"><h2>Filtros</h2><button type="button" id="fCierra" aria-label="Cerrar los filtros">×</button></div>
+    <div class="f-cel" role="group" aria-label="Partido"><h3>Partido</h3><div class="fops tres" id="fPartidos"></div></div>
+    <div class="f-cel f-est" role="group" aria-label="En qué va"><h3>En qué va</h3><div class="fops" id="fEstados"></div></div>
+    <label class="ffilter f-compu">Partido u origen <select id="fPartido"></select></label>
     <label class="ffilter">Tema <select id="fTema"><option value="">Todos</option></select></label>
-    <label class="ffilter f-est">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></label>
+    <label class="ffilter f-compu f-est">Estatus <select id="fStatus"><option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Desechada</option><option>Retirada</option></select></label>
+    <button type="button" class="fmas" id="fMas" aria-expanded="false" aria-controls="fExtra">Más filtros <span class="n" id="fMasN" hidden></span></button>
+    <button type="button" class="clear f-compu" id="fLista"></button>
+    <div class="fextra" id="fExtra">
+    <label class="ffilter f-cel">Otro origen <select id="fOrigen"><option value="">Todos</option></select></label>
     <label class="ffilter">Comisión <select id="fCom"><option value="">Todas</option></select></label>
     <label class="ffilter f-fec">Desde <input type="date" id="fDesde"></label>
     <label class="ffilter f-fec">Hasta <input type="date" id="fHasta"></label>
-  </div>
+    </div>
+    <div class="f-cel fpie"><button type="button" class="fver" id="fVer"></button><button type="button" class="clear" id="fLimpia">Limpiar</button><span class="vh" role="status" id="fDice"></span></div>
+  </dialog>
   <div class="tags" id="tags"></div>
   <button class="clear" id="clearBtn" type="button" disabled>Limpiar todo</button>
 </nav>
@@ -4131,7 +4164,55 @@ document.querySelectorAll('#vistas .g2').forEach(function(v){ v.addEventListener
   var ev=(id==='q')?'input':'change';
   el.addEventListener(ev,function(){VOTO='';src();});
 });
-document.querySelector('#fbtn').addEventListener('click',function(){this.setAttribute('aria-expanded',document.getElementById('filters').classList.toggle('open'));});
+/* Filtros. Los menús son los que mandan: los botones del cuadro solo les ponen valor, así que
+   se filtra, se cuenta y se ordena igual en compu y en celular. */
+var ESTADOS=['Pendiente','Aprobada','Desechada','Retirada'], fCuadro=document.getElementById('fgroup');
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function botones(caja,lista,dibujo){ $(caja).innerHTML=lista.map(function(k){ return '<button type="button" data-k="'+k+'">'+dibujo(k)+'<span>'+k+'<small></small></span></button>'; }).join(''); }
+  botones('fPartidos',Object.keys(PARTYCOL),function(k){ var l=linea(k); return '<i style="background:'+l.c+';color:'+l.t+'" aria-hidden="true">'+l.s+'</i>'; });
+  botones('fEstados',ESTADOS,function(){ return '<i aria-hidden="true"></i>'; });
+  [['fPartidos','fPartido'],['fEstados','fStatus']].forEach(function(x){ $(x[0]).addEventListener('click',function(ev){
+    var b=ev.target.closest('button'); if(!b)return;
+    var s=$(x[1]); s.value=s.value===b.dataset.k?'':b.dataset.k; s.dispatchEvent(new Event('change'));
+  }); });
+  [].forEach.call($('fPartido').querySelectorAll('optgroup option'),function(o){ $('fOrigen').appendChild(o.cloneNode(true)); });
+  $('fOrigen').addEventListener('change',function(){ $('fPartido').value=this.value; $('fPartido').dispatchEvent(new Event('change')); });
+  $('fMas').addEventListener('click',function(){ this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true'); });
+  function aLista(){
+    var r=document.querySelector('.res-head'); r.scrollIntoView(); $('stats').focus({preventScroll:true});
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ r.scrollIntoView(); }); });    // al bajar, el encabezado se encoge y mueve la página
+  }
+  $('fLista').addEventListener('click',aLista);
+  $('fbtn').addEventListener('click',function(){ fCuadro.removeAttribute('role'); fCuadro.showModal(); pintaFiltros(); $('fCierra').focus(); });
+  $('fCierra').addEventListener('click',function(){ fCuadro.close(); });
+  $('fVer').addEventListener('click',function(){ fCuadro.close(); aLista(); });
+  $('fLimpia').addEventListener('click',function(){ limpiaTodo(); $('fCierra').focus(); });
+  fCuadro.addEventListener('click',function(ev){ if(ev.target===this&&ev.clientY<this.getBoundingClientRect().top)this.close(); });   // tocar afuera
+  fCuadro.addEventListener('close',function(){ this.setAttribute('role','group'); });
+  fCuadro.addEventListener('keydown',function(ev){ if(ev.key==='Escape')ev.stopPropagation(); });
+  matchMedia('(max-width:767px)').addEventListener('change',function(m){ if(!m.matches&&fCuadro.open)fCuadro.close(); });
+})();
+// Cuántas quedarían con cada opción, sin quitar los demás filtros
+function cuentaPor(campo,clave){
+  var antes=F[campo], n={}, lim=VISTA==='congeladora'?hoyMenos(1):''; F[campo]='';
+  DATOS.forEach(function(r){ if(fiOk(r)&&(!lim||(r.s==='Pendiente'&&r.f&&r.f<lim))){ var k=clave(r); n[k]=(n[k]||0)+1; } });
+  F[campo]=antes; return n;
+}
+function pintaFiltros(){
+  function $(i){ return document.getElementById(i); }
+  var n=lisT.length, mas=[F.c,F.d1,F.d2].filter(Boolean).length, en=mil(n)+(n===1?' iniciativa':' iniciativas');
+  $('fMasN').textContent=mas; $('fMasN').hidden=!mas;
+  $('fLista').textContent='Ver la lista: '+mil(n)+' ↓'; $('fLista').hidden=!n;
+  $('fOrigen').value=ORIGENES[F.p]?F.p:'';
+  if(!fCuadro.open)return;
+  [['fPartidos','p',function(r){ return label(r.p,r.or); }],['fEstados','s',function(r){ return r.s; }]].forEach(function(x){
+    var c=VISTA==='cambios'?null:cuentaPor(x[1],x[2]);                        // Qué cambió va por semana: ahí no se cuentan
+    $(x[0]).querySelectorAll('button').forEach(function(b){ var k=b.dataset.k; b.setAttribute('aria-pressed',F[x[1]]===k); b.querySelector('small').textContent=c?mil(c[k]||0):''; });
+  });
+  $('fVer').textContent=n?'Ver '+en:'Ninguna coincide'; $('fVer').disabled=!n; $('fDice').textContent=n?en:'Ninguna coincide';
+  $('fLimpia').hidden=!(F.p||F.t||F.s||F.c||F.d1||F.d2||F.q||LEY);
+}
 document.getElementById('csvBtn').addEventListener('click',exportCSV);
 document.getElementById('mapaTabla').addEventListener('toggle',llenaTabla);
 document.getElementById('tope').addEventListener('click',function(ev){
@@ -4160,7 +4241,8 @@ document.getElementById('gloCaja').addEventListener('toggle',function(ev){ if(ev
 addEventListener('scroll',function(){ var c=document.getElementById('gloCaja'), b=c.previousElementSibling; if(c.showPopover&&c.matches(':popover-open')&&Math.abs(b.getBoundingClientRect().top-c._y)>40)c.hidePopover(); },{passive:true,capture:true});
 document.getElementById('stats').addEventListener('click',function(ev){ if(ev.target.id!=='exacta')return; var q=document.getElementById('q'); q.value='"'+q.value.trim()+'"'; src(); q.focus(); });
 document.getElementById('limpiaVacio').addEventListener('click',function(){ document.getElementById('clearBtn').click(); document.getElementById('q').focus(); });
-document.getElementById('clearBtn').addEventListener('click',function(){
+document.getElementById('clearBtn').addEventListener('click',limpiaTodo);
+function limpiaTodo(){
   LEY=null;
   document.getElementById('q').value='';
   document.getElementById('fPartido').value='';
@@ -4170,9 +4252,7 @@ document.getElementById('clearBtn').addEventListener('click',function(){
   document.getElementById('fDesde').value='';
   document.getElementById('fHasta').value='';
   src();
-  var f=document.getElementById('filters'), b=document.getElementById('fbtn');
-  if(f.classList.contains('open')){ f.classList.remove('open'); b.setAttribute('aria-expanded','false'); if(b.offsetParent)b.focus(); }
-});
+}
 // render filtros activos (tags) + estado del boton Limpiar todo / Filtros (n)
 function renderActiveFilters(){
   getF();
@@ -4200,6 +4280,7 @@ function renderActiveFilters(){
   document.getElementById('filters').classList.toggle('solo-q',n===1&&!!F.q);
   var fb=document.getElementById('fbtnN'); if(fb){ fb.textContent=n-(F.q?1:0); fb.hidden=fb.textContent==='0'; }
   if(typeof syncChips==='function')syncChips();
+  pintaFiltros();
 }
 // tecla Enter en el buscador no recarga la pagina
 document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault();});
