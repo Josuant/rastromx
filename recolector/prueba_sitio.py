@@ -58,7 +58,7 @@ def paginas(sitio):
             ("", f"{n['iniciativas']:,} presentadas"), ("", f"{n['aprobadas']:,} aprobadas por la Cámara,"), ("", f"{n['publicadas']:,} ya publicadas en el Diario Oficial,"),
             ("?vista=votaciones&tipo=grandes", next(v["k"][1] for v in votos if "k" in v)), (f"?vista=comparar&entre={persona['id']}-{gente[1]['id']}", "Qué tanto votaron igual"), ("?vista=senales&tipo=repetidas", "Ver qué cambió"), ("?vista=senales&tipo=antes", "Comparar los dos resúmenes"), ("?vista=senales&tipo=destino", "En el Senado desde el"), ("?estado=chiapas", "Chiapas en la Cámara de Diputados"), ("?ley=" + ley["k"], ley["n"]),
             ("inserta.html?i=" + quote(clave), f["td"][:60]), ("inserta.html?v=" + votos[0]["id"], f"{votos[0]['t'][0]} a favor"),
-            ("anterior.html?q=" + quote(previa[con]["k"].split("/")[-1]), "En la legislatura actual se propuso algo parecido"), ("estado.html", "Consultado por última vez"), ("datos.html", f"{len(filas):,} iniciativas Consultado el")]
+            ("anterior.html?q=" + quote(previa[con]["k"].split("/")[-1]), "En la legislatura actual se propuso algo parecido"), ("estado.html", "Consultado por última vez"), ("mi-rastro.html", "Todavía no sigues nada"), ("datos.html", f"{len(filas):,} iniciativas Consultado el")]
 
 
 def texto(dom):

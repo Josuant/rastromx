@@ -1,0 +1,16 @@
+rules_version = '2';
+// Cada persona lee y escribe solo lo suyo, y solo con esta forma. Todo lo demás está cerrado.
+service cloud.firestore {
+  match /databases/{base}/documents {
+    match /personas/{id} {
+      function suya() { return request.auth != null && request.auth.uid == id; }
+      function bien(d) {
+        return d.keys().hasOnly(['v', 'sigo', 'guardo', 'correo', 'act']) && d.keys().hasAll(['v', 'sigo', 'guardo', 'correo', 'act'])
+          && d.v == 1 && d.sigo is list && d.sigo.size() <= 100 && d.guardo is list && d.guardo.size() <= 300
+          && d.correo.keys().hasOnly(['semana', 'avisos']) && d.correo.semana is bool && d.correo.avisos is bool && d.act == request.time;
+      }
+      allow get, delete: if suya();
+      allow create, update: if suya() && bien(request.resource.data);
+    }
+  }
+}
