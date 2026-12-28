@@ -38,13 +38,13 @@ def test_abre(tmp_path):
     for a in archivos:
         (tmp_path / a).write_text((raiz / a).read_text(encoding="utf-8"), encoding="utf-8")
     corre = lambda *a: subprocess.run([sys.executable, str(raiz / "cuentas/abre.py"), *a, "--sitio", str(tmp_path)], capture_output=True, text=True)
-    for malo in [("", ""), ("[NOMBRE]", "Calle 1, Colonia, Ciudad"), ("Ana Pérez", "[DOMICILIO] por definir ya")]:
-        assert corre(*malo).returncode
+    for malo in ["", "Ana", "[NOMBRE] aquí"]:
+        assert corre(malo).returncode
     assert all((tmp_path / a).read_text(encoding="utf-8") == (raiz / a).read_text(encoding="utf-8") for a in archivos)
-    r = corre("Ana Pérez & Cía", "Calle Uno 1, Centro, Ciudad de México")
+    r = corre("Ana Pérez & Cía")
     assert r.returncode == 0, r.stderr
     m = (tmp_path / "metodologia.html").read_text(encoding="utf-8")
-    assert "Ana Pérez &amp; Cía, con domicilio en Calle Uno 1" in m and "no pide registro" not in m and "No pide correo ni registro" not in m
+    assert "Ana Pérez &amp; Cía. Escribe" in m and 'id="verDomi"' in m and "no pide registro" not in m and "No pide correo ni registro" not in m
     assert m.count('id="noContar"') == m.count('id="mide"') == m.count('id="gaceta"') == m.count('id="glosario"') == 1
     assert "ENCENDIDAS=true" in (tmp_path / "rastro.js").read_text(encoding="utf-8")
-    assert corre("Ana Pérez", "Calle Uno 1, Centro, Ciudad").returncode      # no se corre dos veces
+    assert corre("Ana Pérez").returncode      # no se corre dos veces
