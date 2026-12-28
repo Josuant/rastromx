@@ -28,7 +28,7 @@ export async function conGoogle() {
   await carga(); const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
   const r = await F.signInWithPopup(auth, p); marca(r.user); return quien(r.user);
 }
-/* Nuestro servicio (cuentas/envio). Si no está o falla, false: lo manda Firebase. Los límites sí se respetan. */
+/* Nuestro servicio (cuentas/envio). Si falla, false: lo manda Firebase. Los límites sí se respetan. */
 async function porServicio(correo) {
   if (!R.ENVIO) return false;
   let r, d; try { r = await fetch(R.ENVIO, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ correo }), signal: AbortSignal.timeout(12e3) }); d = await r.json(); } catch { return false; }

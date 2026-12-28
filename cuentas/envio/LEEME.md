@@ -2,7 +2,7 @@
 
 Servicio para Cloudflare Workers. Recibe el correo desde `mi-rastro.html`, pide el enlace a Firebase y lo manda desde hola@rastromx.com con el diseño de `../correo`.
 
-**Está en ensayo:** con `ENVIO` distinto de `si` hace todo menos mandar. El sitio tampoco lo usa mientras `ENVIO`, en `rastro.js`, esté vacío.
+**Está en ensayo:** con `ENVIO` distinto de `si` hace todo menos mandar. El sitio tampoco lo usa mientras `ENVIO`, en `rastro.js`, esté vacío: solo ofrece entrar con Google.
 
 ## Ponerlo en marcha
 
