@@ -37,15 +37,20 @@ def lista(titulo, renglones, total=None):
             "".join(f'<li><a href="../{e(ruta)}">{e(t)}</a>{f"<span>{e(d)}</span>" if d else ""}</li>' for ruta, t, d in renglones) + "</ul>")
 
 
-def documento(titulo, detalle, ruta, cuerpo, cabeza="", raiz="../", tipo="article", imagen="vista-previa.png"):
+def encabezado(titulo, detalle, ruta, cabeza="", raiz="../", tipo="article", imagen="vista-previa.png", estilo="enlace.css"):
+    """Hasta </head>: el título, la dirección buena y la vista previa para redes."""
     t, d = e(titulo), e(detalle)
     return ('<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{t} | RastroMX</title><meta name="description" content="{d}"><link rel="canonical" href="{SITIO}{e(quote(ruta, safe="/~"))}">{cabeza}'
             f'<meta property="og:type" content="{tipo}"><meta property="og:site_name" content="RastroMX"><meta property="og:locale" content="es_MX">'
             f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">'
             f'<meta property="og:image" content="{SITIO}{imagen}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            f'<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{raiz}enlace.css"></head>'
-            f'<body><header><a href="{raiz}">{FIRMA}</a></header><main><h1>{t}</h1>{cuerpo}</main>'
+            f'<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{raiz}{estilo}"></head>')
+
+
+def documento(titulo, detalle, ruta, cuerpo, cabeza="", raiz="../", tipo="article", imagen="vista-previa.png"):
+    return (encabezado(titulo, detalle, ruta, cabeza, raiz, tipo, imagen) +
+            f'<body><header><a href="{raiz}">{FIRMA}</a></header><main><h1>{e(titulo)}</h1>{cuerpo}</main>'
             f'<footer><a href="{raiz}">Buscar en RastroMX</a><a href="{raiz}indice.html">Índice</a><a href="{raiz}metodologia.html">Metodología</a></footer>'
             f'<script src="{raiz}medir.js" data-pagina></script></body></html>\n')
 
@@ -74,10 +79,10 @@ def indice(estados, leyes, votaciones):
     def ul(l):
         return "<ul>" + "".join(f'<li><a href="{e(r)}">{e(t)}</a>{f"<span>{e(d)}</span>" if d else ""}</li>' for r, t, d in l) + "</ul>"
     return documento("Índice: estados, leyes y votaciones", "Todos los estados, leyes federales y votaciones de la Cámara de Diputados que puedes consultar en RastroMX.",
-                     "indice.html", f"<h2>Estados</h2>{ul(estados)}<h2>Leyes federales</h2>{ul(leyes)}<h2>Votaciones</h2>{ul(votaciones)}", raiz="", tipo="website")
+                     "indice.html", f"<p><a href=\"semanas.html\">La semana en la Cámara: qué se votó y qué se propuso, semana por semana</a></p><h2>Estados</h2>{ul(estados)}<h2>Leyes federales</h2>{ul(leyes)}<h2>Votaciones</h2>{ul(votaciones)}", raiz="", tipo="website")
 
 
-FIJAS = ("", "indice.html", "metodologia.html", "datos.html", "anterior.html", "estado.html")
+FIJAS = ("", "semanas.html", "indice.html", "metodologia.html", "datos.html", "anterior.html", "estado.html")
 
 
 def mapa(rutas):

@@ -1635,6 +1635,42 @@ def test_boletin_semanal_cuenta_lo_mismo_que_los_datos(monkeypatch):
     assert "votación más" not in sin and "También se votó" not in sin and "iniciativas registradas" in sin
 
 
+def test_titulos_cortos_no_dicen_otra_cosa():
+    from recolector.semanas import breve
+    leyes = ["Constitución Política de los Estados Unidos Mexicanos", "Ley Federal de Protección al Consumidor", "Código Fiscal de la Federación",
+             "Ley General de Salud", "Ley General de Educación", "Ley Aduanera"]
+    b = lambda t: breve(t, sorted(leyes, key=len, reverse=True))
+    assert b("Decreto que adiciona la Ley Federal de Protección al Consumidor, en materia de precios en plataformas.") == "Precios en plataformas"
+    assert b("Decreto por el que se reforma el Código Fiscal de la Federación") == "Cambios al Código Fiscal de la Federación"
+    assert b("Decreto por el que se reforman la Ley General de Salud, la Ley Aduanera y la Ley General de Educación") == "Cambios a la Ley General de Salud y 2 leyes más"
+    assert b("Decreto por el que se reforman la Constitución Política de los Estados Unidos Mexicanos, en materia electoral") == "Materia electoral"
+    # el nombre de la ley nueva no se corta en la primera coma
+    assert b("Decreto por el que se expide la Ley General para Prevenir, Investigar y Sancionar la Extorsión, y se reforma la Ley Aduanera") == "Se expide la Ley General para Prevenir, Investigar y Sancionar la Extorsión"
+    assert b("Decreto por el que se expide la Ley A; la Ley B; y se reforma la Ley C") == "Se expide la Ley A y otras leyes"
+    assert b('Decreto por el que se declara al año 2027 como: "2027, Año de X"') == 'Se declara el año 2027 como "2027, Año de X"'
+    # con una ley que no reconoce, o si cambia un decreto anterior, va el oficial
+    for t in ("Decreto por el que se reforman la Ley Aduanera y la Ley de Marte", "Decreto por el que se reforman disposiciones del decreto por el que se expide el Código Fiscal de la Federación"):
+        assert b(t) == t
+
+
+def test_semanas_cuentan_lo_mismo_que_los_datos():
+    from datetime import date, timedelta
+    from recolector import boletin, semanas
+    raiz = Path(__file__).resolve().parent.parent
+    d = boletin.carga(lambda n: (raiz / n).read_text(encoding="utf-8"))
+    votos, inis = almacen.leer(raiz / "datos/votaciones.jsonl"), almacen.leer(raiz / "datos/iniciativas.jsonl")
+    ss = semanas.ediciones(d)
+    con = {str(date.fromisoformat(v["fecha"]) - timedelta(date.fromisoformat(v["fecha"]).weekday())) for v in votos if v["fecha"] >= semanas.DESDE}
+    assert {s.ini for s in ss} == {l for l in con if str(date.fromisoformat(l) + timedelta(6)) < d["corte"]} == {f.stem for f in (raiz / "semana").glob("*.html")}
+    for s in ss:
+        assert len(s.nuevas) == sum(s.ini <= r["fecha"] <= s.fin for r in inis if r["fecha"]) == sum(n for _, n in s.partidos) + s.fuera
+        assert s.votaciones == sum(s.ini <= v["fecha"] <= s.fin for v in votos)
+        assert (raiz / f"semana/{s.ini}.png").exists() and f"{d['corte']}" not in (raiz / f"semana/{s.ini}.html").read_text()
+    # la semana sale hasta que termina, no el domingo
+    ultima = ss[0]
+    assert ultima.ini not in {s.ini for s in semanas.ediciones({**d, "corte": ultima.fin})}
+
+
 def test_el_sitio_no_repite_nombres():
     """Dos `var` con el mismo nombre se pisan sin avisar: así se rompió «En qué terminaron» del Balance."""
     for f in ("index.html", "anterior.html", "inserta.html"):

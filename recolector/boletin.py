@@ -21,7 +21,6 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from . import temas
-from .propuesta import leer_js
 from .prueba_sitio import NAVEGADORES
 from .publicar import nombre_natural
 from .reporte import ARCO, RASTRO, clave, dia, hemiciclo, linea, marca, origen, rango
@@ -47,18 +46,25 @@ def liga(**q):
     return RASTRO + "?" + urlencode(q)
 
 
+def carga(lee):
+    """Lo que usa Semana. lee(archivo) devuelve el texto de un archivo del sitio."""
+    var = lambda n, v: json.loads(re.search(rf"^window\.{v}=(.*?);?$", lee(n), re.M)[1])
+    return {"corte": var("datos.js", "DATOS_INFO")["corte"], "propios": var("datos.js", "NOMBRES"), "filas": var("datos.js", "DATOS"),
+            "votaciones": var("votaciones.js", "VOTACIONES"), **{n: json.loads(lee(f"{n}.json")) for n in ("leyes", "exhortos", "antecedentes")}}
+
+
 class Semana:
     def __init__(self, sitio, lunes):
+        """sitio: la carpeta del sitio, o lo que devuelve carga()."""
         d = date.fromisoformat(lunes)
         if d.weekday():
             raise SystemExit(f"{lunes} no es lunes; el lunes de esa semana es {d - timedelta(d.weekday())}")
-        sitio, self.ini, self.fin = Path(sitio), lunes, str(d + timedelta(6))
+        s = sitio if isinstance(sitio, dict) else carga(lambda n: (Path(sitio) / n).read_text(encoding="utf-8"))
+        self.ini, self.fin = lunes, str(d + timedelta(6))
         dentro = lambda f: self.ini <= (f or "") <= self.fin
-        js = lambda n: json.loads((sitio / n).read_text(encoding="utf-8"))
-        self.corte = leer_js(sitio / "datos.js", "DATOS_INFO")["corte"]
+        self.corte, propios, filas = s["corte"], s["propios"], s["filas"]
         if self.corte < self.fin:
             raise SystemExit(f"los datos llegan al {self.corte}: esa semana todavía no está completa")
-        propios, filas = leer_js(sitio / "datos.js", "NOMBRES"), leer_js(sitio / "datos.js", "DATOS")
         self.nuevas = [f for f in filas if dentro(f["f"])]
         c = Counter(origen(f) if f["p"] else "" for f in self.nuevas)
         self.fuera = c.pop("", 0)                                     # las que no vienen de un grupo de la Cámara
@@ -70,15 +76,15 @@ class Semana:
         self.temas = [(m, nombres[m], n) for m, n in Counter(m for f in self.nuevas for m in f["m"]).most_common(6)]
         self.personas = [(nombre_natural(a, propios), p, n) for (a, p), n in Counter((f["a"], f["p"]) for f in self.nuevas if f["p"]).most_common(3)]
         fecha = {clave(f): f["f"] for f in filas}
-        self.leyes = sorted(((sum(dentro(fecha.get(i)) for i in x["i"]), x["n"], x["k"]) for x in js("leyes.json")), key=lambda x: (-x[0], x[1]))[:5]
-        self.exhortos = sum(dentro(x["f"]) for x in js("exhortos.json"))
-        antes = js("antecedentes.json")
+        self.leyes = sorted(((sum(dentro(fecha.get(i)) for i in x["i"]), x["n"], x["k"]) for x in s["leyes"]), key=lambda x: (-x[0], x[1]))[:5]
+        self.exhortos = sum(dentro(x["f"]) for x in s["exhortos"])
+        antes = s["antecedentes"]
         self.repetidas = [(f, antes[clave(f)]) for f in self.nuevas if clave(f) in antes]
         self.ritmo = []
         for i in range(11, -1, -1):
             a = d - timedelta(7 * i)
             self.ritmo.append((a, sum(str(a) <= f["f"] <= str(a + timedelta(6)) for f in filas)))
-        v = leer_js(sitio / "votaciones.js", "VOTACIONES")
+        v = s["votaciones"]
         asuntos = {}
         for x in sorted((x for x in v["v"] if dentro(x["f"])), key=lambda x: int(x["id"])):
             asuntos.setdefault(x["a"], []).append(x)
@@ -97,17 +103,21 @@ class Semana:
 
 
 def imagen(cuerpo, ancho, alto, css=""):
-    """El dibujo como PNG al doble de tamaño, en data:. Los programas de correo no muestran SVG."""
+    """El dibujo en data:, para el correo. Los programas de correo no muestran SVG."""
+    return "data:image/png;base64," + base64.b64encode(png(cuerpo, ancho, alto, css)).decode()
+
+
+def png(cuerpo, ancho, alto, css="", escala=2):
     navegador = next((n for n in map(shutil.which, NAVEGADORES) if n), None)
     if not navegador:
         raise SystemExit("no encontré Chrome, que es quien dibuja las imágenes")
     with tempfile.TemporaryDirectory() as t:
-        h, png = Path(t) / "i.html", Path(t) / "i.png"
+        h, sale = Path(t) / "i.html", Path(t) / "i.png"
         h.write_text(f"<!doctype html><meta charset=utf-8><style>{fuentes()}*{{margin:0}}body{{width:{ancho}px;height:{alto}px;overflow:hidden}}{css}</style>{cuerpo}", encoding="utf-8")
-        subprocess.run([navegador, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={t}/p", "--force-device-scale-factor=2",
-                        "--default-background-color=00000000", "--virtual-time-budget=2000", f"--window-size={ancho},{alto}", f"--screenshot={png}", h.as_uri()],
+        subprocess.run([navegador, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={t}/p", f"--force-device-scale-factor={escala}",
+                        "--default-background-color=00000000", "--virtual-time-budget=2000", f"--window-size={ancho},{alto}", f"--screenshot={sale}", h.as_uri()],
                        check=True, capture_output=True, timeout=60)
-        return "data:image/png;base64," + base64.b64encode(png.read_bytes()).decode()
+        return sale.read_bytes()
 
 
 def fuentes():

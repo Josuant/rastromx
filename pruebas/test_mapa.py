@@ -16,8 +16,8 @@ MAPAS = [x.text.removeprefix(paginas.SITIO) for x in ElementTree.parse(RAIZ / "s
 def test_robots_y_guardado_diario():
     assert "Sitemap: https://rastromx.com/sitemap.xml" in (RAIZ / "robots.txt").read_text()
     guarda = next(l for l in (RAIZ / ".github/workflows/recolectar.yml").read_text().splitlines() if "git add datos " in l).split()
-    assert {"mapas", "sitemap.xml", "indice.html", "i", "v", "d", "e", "l", "m"} <= set(guarda)
-    assert len(MAPAS) == 7
+    assert {"mapas", "sitemap.xml", "indice.html", "i", "v", "d", "e", "l", "m", "semana", "semanas.html"} <= set(guarda)
+    assert len(MAPAS) == 8
 
 
 @pytest.mark.parametrize("mapa", MAPAS)

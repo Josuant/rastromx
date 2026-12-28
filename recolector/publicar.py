@@ -469,10 +469,10 @@ def clave_estado(e):
     return "estado-de-mexico" if e == "México" else llano(e).replace(" ", "-")
 
 
-def armar_enlaces(datos, filas, votaciones, personas, sinopsis=None):
+def armar_enlaces(datos, filas, votaciones, personas, sinopsis=None, ediciones=()):
     """{ruta: página} de cada iniciativa, votación, diputación, estado y ley, con el índice y el mapa para buscadores.
 
-    Las claves viejas conservan su página, pero solo la vigente va en el mapa."""
+    Las claves viejas conservan su página, pero solo la vigente va en el mapa. ediciones: [(ruta, fecha)] de semana/."""
     salida, sinopsis = {}, sinopsis or {}
     mapa = {g: [] for g in ("iniciativas", "votaciones", "diputaciones", "estados", "leyes", "minutas")}
     natural = {d["clave"]: d for d in almacen.leer(datos / "diputados.jsonl")}
@@ -565,7 +565,7 @@ def armar_enlaces(datos, filas, votaciones, personas, sinopsis=None):
     salida["indice.html"] = indice(estados, sorted(((f"l/{l['k']}.html", l["n"], "") for l in leyes), key=lambda r: llano(r[1])),
                                    [(f"v/{v['id']}.html", corta(v["a"], 200), " · ".join(x for x in (fecha_mx(v["f"]), v.get("e")) if x))
                                     for v in sorted(votaciones["v"], key=lambda v: (v["f"], int(v["id"]) if v["id"].isdigit() else 0), reverse=True)])
-    salida.update(armar_mapa(mapa))
+    salida.update(armar_mapa({**mapa, **({"semanas": ediciones} if ediciones else {})}))
     return salida
 
 
@@ -598,7 +598,7 @@ def archivos(datos, fotos=()):
               "secciones.json": js(armar_secciones(datos)) + "\n",
               "leyes.json": js(leyes) + "\n"}
     resumenes = armar_resumenes(registros)
-    salida.update(armar_enlaces(datos, filas, votaciones, gente["p"], {k: t for g in resumenes for k, t in g.items()}))
+    sinopsis = {k: t for g in resumenes for k, t in g.items()}
     salida.update(avisos.armar(datos, filas, votaciones, gente, leyes, lambda n: nombre_natural(n, propios), SITIO))
     salida["minutas.json"] = js(armar_minutas(datos)) + "\n"
     salida["comparaciones.json"] = js(comparar.armar(datos, registros, filas)) + "\n"
@@ -610,6 +610,10 @@ def archivos(datos, fotos=()):
     salida["salud.json"] = js(salud.armar(datos, filas, votaciones, gente)) + "\n"
     exhortos, textos = armar_exhortos(datos)
     salida["exhortos.json"] = js(exhortos) + "\n"
+    from . import semanas          # aquí y no arriba: semanas.py usa boletin.py, que usa este archivo
+    paginas_semana, ediciones = semanas.armar(salida)
+    salida.update(paginas_semana)
+    salida.update(armar_enlaces(datos, filas, votaciones, gente["p"], sinopsis, ediciones))
     for i, g in enumerate(textos):
         salida[f"exhortos/{i}.json"] = js(g) + "\n"
     for k, x in sencillo.armar(datos, clave_sitio).items():         # en el mismo archivo: la ficha ya lo baja
@@ -636,6 +640,8 @@ def main(argv=None):
         almacen._escribir(a.sitio / ruta, texto)
     indice_html = a.sitio / "index.html"
     almacen._escribir(indice_html, portada.poner(indice_html.read_text(encoding="utf-8"), salida, filas, corte))
+    from . import semanas
+    semanas.dibujar(a.sitio)
     print(f"{len(salida)} archivos en {a.sitio}: {corte}")
 
 
