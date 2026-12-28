@@ -69,7 +69,7 @@ def elige(regs, textos, cuantas):
     for r in regs:
         if not r.get("sinopsis"):
             continue
-        t = textos.get(_ruta(r), "")
+        t = textos.get(ruta_texto(r), "")
         if len(t) > MAXIMO_LETRAS:
             continue
         if len(t) > 1500:
@@ -90,14 +90,16 @@ def elige(regs, textos, cuantas):
              "sinopsis": r["sinopsis"], "url": r.get("gaceta_url"), "texto": t} for r, t in elegidas]
 
 
-def _ruta(r):
+def ruta_texto(r):
     return (r.get("gaceta_url") or "").replace(SITIO, "")
 
 
-def lee_datos(datos):
-    """Las iniciativas, sin los enlaces que llevan al documento de otra, y los textos completos."""
+def lee_datos(datos, claves=None):
+    """Las iniciativas (todas o las de `claves`), sin los enlaces que llevan al documento de otra, y los textos completos."""
     datos = Path(datos)
     regs = sin_ajenas(datos, almacen.leer(datos / "iniciativas.jsonl"))
+    if claves is not None:
+        regs = [r for r in regs if r["clave"] in claves]
     textos = {}
     for dia in {partes(r["gaceta_url"])[2] for r in regs if r.get("gaceta_url")}:
         textos.update(leer_dia(datos, dia))
@@ -221,17 +223,40 @@ def _cifras(s):
     return set(re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d{3})", "", s)))
 
 
+_UNO = ("cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho "
+        "diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve").split()
+_DIEZ = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
+_CIEN = "ciento doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos".split()
+
+
+def con_letra(n):
+    """180 → «ciento ochenta»: las leyes escriben así casi todas sus cifras. Hasta 999,999."""
+    if n < 30:
+        return _UNO[n]
+    if n < 100:
+        return _DIEZ[n // 10 - 3] + (f" y {_UNO[n % 10]}" if n % 10 else "")
+    if n < 1000:
+        return "cien" if n == 100 else _CIEN[n // 100 - 1] + (f" {con_letra(n % 100)}" if n % 100 else "")
+    return ("" if n < 2000 else con_letra(n // 1000) + " ") + "mil" + (f" {con_letra(n % 1000)}" if n % 1000 else "")
+
+
+def _esta(cita, limpio):
+    """Letra por letra; solo perdona un número de página que el PDF haya dejado en medio."""
+    return cita in limpio or bool(re.search(r"\b" + r" (?:\d{1,3} )?".join(cita.split()) + r"\b", limpio))
+
+
 def revisa(o, d):
     """Lo que una máquina puede comprobar contra el original. El sentido lo revisa una persona."""
     fallas = []
     fuente = " ".join((o["titulo"], o["sinopsis"], o["texto"]))
     dicho = " ".join([d["resumen"], d["no_aclara"], *d["consecuencias"], *(e["efecto"] for e in d["efectos"])])
-    raras = _cifras(dicho) - _cifras(fuente)
+    letras = f" {llano(fuente)} "
+    raras = {c for c in _cifras(dicho) - _cifras(fuente) if len(c) > 6 or f" {con_letra(int(c))} " not in letras}
     if raras:
         fallas.append("cifras que no están en el original: " + ", ".join(sorted(raras)))
     limpio = llano(o["texto"])
     for e in d["efectos"]:
-        if len(llano(e["cita"]).split()) < 4 or llano(e["cita"]) not in limpio:
+        if len(llano(e["cita"]).split()) < 4 or not _esta(llano(e["cita"]), limpio):
             fallas.append("cita que no está en el texto: " + e["cita"][:120])
     if len(d["resumen"].split()) > 60:
         fallas.append(f"resumen largo: {len(d['resumen'].split())} palabras")

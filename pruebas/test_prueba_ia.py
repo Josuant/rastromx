@@ -86,6 +86,29 @@ def test_corrida_completa_simulada(monkeypatch, tmp_path):
     assert "openrouter" not in (tmp_path / "ciegas.json").read_text().lower()
 
 
+def test_reconoce_las_cifras_con_letra_y_perdona_el_numero_de_pagina():
+    assert [p.con_letra(n) for n in (16, 81, 100, 180, 365, 1000, 5000, 21600)] == [
+        "dieciseis", "ochenta y uno", "cien", "ciento ochenta", "trescientos sesenta y cinco", "mil", "cinco mil", "veintiuno mil seiscientos"]
+    o = {"titulo": "", "sinopsis": "", "texto": "Tendrá ciento ochenta días para que las 94 dependencias publiquen las reglas"}
+    d = {"resumen": "Habría 180 días.", "no_aclara": "", "consecuencias": [],
+         "efectos": [{"efecto": "x", "cita": "para que las dependencias publiquen las reglas"}]}
+    assert p.revisa(o, d) == []
+    assert "90" in p.revisa(o, {**d, "resumen": "Habría 90 días."})[0]
+    d["efectos"][0]["cita"] = "para que las oficinas publiquen las reglas"
+    assert "cita" in p.revisa(o, d)[0]
+
+
+def test_si_cambia_el_original_el_resumen_con_ia_se_quita(monkeypatch, tmp_path):
+    from recolector import sencillo
+    r = {"clave": "a", "titulo": "T", "sinopsis": "S", "gaceta_url": None}
+    x = {"clave": "a", "huella": sencillo.huella(r, ""), "resumen": "Propone algo.", "efectos": [], "consecuencias": [], "no_aclara": ""}
+    monkeypatch.setattr(sencillo.almacen, "leer", lambda ruta: [x])
+    monkeypatch.setattr(sencillo, "lee_datos", lambda datos, claves: ([r], {}))
+    assert sencillo.armar(tmp_path, lambda r: "corta") == {"corta": {"q": "Propone algo."}}
+    r["sinopsis"] = "Otra"
+    assert sencillo.armar(tmp_path, lambda r: "corta") == {}
+
+
 def test_si_un_modelo_no_contesta_no_gasta_en_las_demas(monkeypatch, tmp_path):
     pedidos = []
 
