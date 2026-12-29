@@ -895,6 +895,11 @@ def test_detecta_el_enlace_que_abre_otra_iniciativa(tmp_path):
     # Una corrección a mano manda sobre lo detectado
     (tmp_path / "correcciones.json").write_text('{"b": {"gaceta_url": "https://gaceta.diputados.gob.mx/x"}}', encoding="utf-8")
     assert {r["clave"]: r["gaceta_url"] for r in enlaces.sin_ajenas(tmp_path, l)}["b"].endswith("/x")
+    # Y si se deja vacía, el enlace del SITL se quita y se busca el correcto
+    (tmp_path / "correcciones.json").write_text('{"a": {"gaceta_url": ""}}', encoding="utf-8")
+    assert enlaces.ajenas(tmp_path) == {"a", "b"}
+    quitada = enlaces.sin_ajenas(tmp_path, l)[0]
+    assert quitada["gaceta_url"] == "" and quitada["gaceta_fecha"] == "2026-02-03" and quitada["mal_enlace"]
 
 
 def test_un_resumen_de_una_linea_no_descarta_el_enlace(tmp_path):
