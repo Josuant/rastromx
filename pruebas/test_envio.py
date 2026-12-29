@@ -11,6 +11,11 @@ def test_servicio():
     assert r.returncode == 0, r.stderr[-1500:]
 
 
+def test_resumen_semanal():
+    r = subprocess.run(["node", str(RAIZ / "pruebas" / "semana.mjs")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-1500:]
+
+
 def test_encendido_y_sin_claves():
     """Volver a subirlo no lo apaga; y el repositorio, que es público, no lleva claves."""
     ajustes = (RAIZ / "cuentas/envio/wrangler.jsonc").read_text(encoding="utf-8")

@@ -3,7 +3,9 @@
   "name": "rastromx-envio",
   "main": "servicio.js",
   "compatibility_date": "2026-12-01",
-  "vars": { "ENVIO": "si" },
+  "vars": { "ENVIO": "si", "SEMANA": "no", "BASE": "https://rastromx-envio.rastromx.workers.dev/" },
+  // Resumen semanal: cada media hora de 9 a. m. a 5:37 p. m. del centro de México; martes y miércoles, por si faltó alguien
+  "triggers": { "crons": ["7,37 15-23 * * MON-WED"] },
   "durable_objects": { "bindings": [{ "name": "CONTADOR", "class_name": "Contador" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Contador"] }]
 }

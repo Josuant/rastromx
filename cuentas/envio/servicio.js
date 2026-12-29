@@ -3,13 +3,18 @@
    Con ENVIO distinto de "si" está en ensayo: hace todo menos mandar. La respuesta nunca lleva el enlace, que es la llave de la cuenta,
    ni dice si el correo ya tenía cuenta. No guarda ni anota correos: los límites se cuentan con una huella que caduca. */
 import PLANTILLAS from './plantillas.js';
+import { baja, semana, TOPE_DIA } from './semana.js';
 
 export const TOPES = { correo: [3, 3600], ip: [10, 3600], dia: [250, 86400] };       // [cuántos, en cuántos segundos]
 const SITIO = 'https://rastromx.com/mi-rastro.html', ORIGENES = ['https://rastromx.com', 'https://www.rastromx.com'];
 const CORREO = /^[^\s@<>"'(),:;\\[\]]{1,64}@(?=.{4,190}$)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
 
 export default {
+  async scheduled(reloj, env) {                                                       // los días y horas, en wrangler.jsonc
+    try { console.log('semana:', await semana(env, reloj.scheduledTime)); } catch (e) { console.error('semana:', e instanceof Falla ? e.message : e?.name); }
+  },
   async fetch(pide, env) {
+    if (new URL(pide.url).pathname === '/baja') return baja(pide, env);
     const origen = pide.headers.get('origin'), vale = (env.ORIGENES ? env.ORIGENES.split(',') : ORIGENES).includes(origen);
     const di = (estado, que) => new Response(que && JSON.stringify(que), { status: estado, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'origin',
       ...(vale && { 'access-control-allow-origin': origen, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST', 'access-control-max-age': '86400' }) } });
@@ -32,10 +37,10 @@ export default {
     }
   },
 };
-class Falla extends Error {}
+export class Falla extends Error { constructor(m, estado) { super(m); this.estado = estado; } }
 
 /* ---- Límites ---- */
-async function huella(env, que) {
+export async function huella(env, que) {
   if (!env.SAL) throw new Falla('falta SAL');
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SAL), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(que)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -52,6 +57,7 @@ export class Contador {
   constructor(estado) { this.e = estado; }
   async fetch(pide) {
     const claves = await pide.json();
+    if (new URL(pide.url).pathname === '/semana') return Response.json({ va: await this.e.blockConcurrencyWhile(() => this.avanza(claves)) });
     return Response.json({ lleno: await this.e.blockConcurrencyWhile(() => this.suma(claves)) });
   }
   async suma(claves) {
@@ -65,6 +71,16 @@ export class Contador {
     if (await this.e.storage.getAlarm() === null) await this.e.storage.setAlarm(ya + 36e5);
     return null;
   }
+  /* El resumen semanal: hasta quién vamos. Sus correos cuentan en el mismo día que los enlaces */
+  async avanza({ semana, de, a, suma }) {
+    const ya = Date.now(), k = 'semana:' + semana, va = (await this.e.storage.get(k))?.[0] || '', v = await this.e.storage.get('dia:dia'), [n, vence] = v && v[1] > ya ? v : [0, ya + TOPES.dia[1] * 1000];
+    if (a === undefined) return va;
+    if (va !== (de || '')) return 'otra';                                              // otra corrida avanzó primero
+    if (suma && n >= TOPE_DIA) return 'lleno';
+    await this.e.storage.put({ [k]: [a, ya + 14 * 864e5], ...(suma && { 'dia:dia': [n + 1, vence] }) });
+    if (await this.e.storage.getAlarm() === null) await this.e.storage.setAlarm(ya + 36e5);
+    return 'tuya';
+  }
   async alarm() {                                                                     // borra lo que ya caducó
     const l = await this.e.storage.list(), ya = Date.now(), viejas = [...l].filter(([, v]) => v[1] <= ya).map(([k]) => k);
     for (let i = 0; i < viejas.length; i += 128) await this.e.storage.delete(viejas.slice(i, i + 128));
@@ -75,13 +91,13 @@ export class Contador {
 /* ---- Firebase ---- */
 const b64 = x => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 let pase;
-async function llave(env) {
+export async function llave(env) {
   if (env.SIMULADOR) return ['owner', 'demo-rastromx'];
   const c = JSON.parse(atob(env.FIREBASE_CUENTA || '') || '{}'); if (!c.private_key) throw new Falla('falta FIREBASE_CUENTA');
   if (!pase || pase.vence < Date.now()) {
     const ya = Math.floor(Date.now() / 1000), der = Uint8Array.from(atob(c.private_key.replace(/-----[^-]+-----|\s/g, '')), x => x.charCodeAt(0));
     const k = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
-    const dice = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64(JSON.stringify({ iss: c.client_email, scope: 'https://www.googleapis.com/auth/identitytoolkit', aud: 'https://oauth2.googleapis.com/token', iat: ya, exp: ya + 3600 }));
+    const dice = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64(JSON.stringify({ iss: c.client_email, scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: ya, exp: ya + 3600 }));
     const firma = b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', k, new TextEncoder().encode(dice)));
     const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: dice + '.' + firma }) });
     if (!r.ok) throw new Falla('Google no dio permiso ' + r.status);
@@ -105,14 +121,14 @@ async function pideEnlace(env, correo) {
 }
 
 /* ---- Correo ---- */
-const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+export const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export function arma(correo, enlace, nueva) {
   const p = PLANTILLAS[nueva ? 'nueva' : 'regreso'], pon = (s, f) => s.replace(/\[(ENLACE|CORREO)\]/g, (_, q) => f(q === 'ENLACE' ? enlace : correo));
   return { subject: p.asunto, htmlContent: pon(p.html, esc), textContent: pon(p.texto, x => x) };
 }
-async function manda(env, correo, que) {
+export async function manda(env, correo, que) {
   if (!env.BREVO_CLAVE) throw new Falla('falta BREVO_CLAVE');
   const r = await fetch(env.BREVO || 'https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_CLAVE, 'content-type': 'application/json' },
     body: JSON.stringify({ sender: { name: 'RastroMX', email: 'hola@rastromx.com' }, to: [{ email: correo }], tags: ['entrar'], ...que }) });
-  if (!r.ok) throw new Falla('Brevo ' + r.status);
+  if (!r.ok) throw new Falla('Brevo ' + r.status, r.status);
 }
