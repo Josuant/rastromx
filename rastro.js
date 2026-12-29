@@ -12,7 +12,7 @@ var Rastro=(function(){
   try{ PRUEBA=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rastromx-simulador')==='1'; if(PRUEBA)ENVIO=localStorage.getItem('rastromx-envio')||''; }catch(e){}
   try{ var pr=/[?&]probar=(si|no)\b/.exec(location.search); if(pr)pr[1]==='si'?localStorage.setItem(PROBAR,'1'):localStorage.removeItem(PROBAR); probando=localStorage.getItem(PROBAR)==='1'; }catch(e){}
   var HAY=ENCENDIDAS||probando||PRUEBA;
-  var SIGO='rastromx-sigo', GUARDO='rastromx-guardadas', CUENTA='rastromx-cuenta', INICIAL='rastromx-inicial', TIPOS={ley:1,tema:1,diputado:1}, TOPE={sigo:100,guardo:300}, espera;
+  var SIGO='rastromx-sigo', GUARDO='rastromx-guardadas', CUENTA='rastromx-cuenta', INICIAL='rastromx-inicial', PORSEGUIR='rastromx-porseguir', PORCORREO='rastromx-porcorreo', TIPOS={ley:1,tema:1,diputado:1}, TOPE={sigo:100,guardo:300}, espera;
   function lee(k,bien){ try{ var l=JSON.parse(localStorage.getItem(k)); return Array.isArray(l)?l.filter(bien):[]; }catch(e){ return []; } }
   function escribe(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
   function esSigo(x){ return !!x&&TIPOS[x.t]===1&&/^[\w-]{1,80}$/.test(x.k)&&typeof x.n==='string'; }
@@ -36,10 +36,14 @@ var Rastro=(function(){
     return null;
   }
   // Con sesión abierta, un cambio se manda a la cuenta poco después
-  function avisa(){
-    if(!dentro())return; clearTimeout(espera);
-    espera=setTimeout(function(){ import('./cuenta.js').then(function(c){ return c.sincroniza(); }).catch(function(){}); },1200);
+  // sigue: es algo nuevo que seguir, y eso activa el resumen por correo (cuenta.js), salvo a quien ya decidió
+  function avisa(sigue){
+    if(!dentro())return; clearTimeout(espera); if(sigue)try{ localStorage.setItem(PORSEGUIR,'1'); }catch(e){}
+    espera=setTimeout(function(){ manda().catch(function(){}); },1200);
   }
+  function manda(correo){ clearTimeout(espera); return import('./cuenta.js').then(function(c){ return c.sincroniza(correo); }); }
+  // Lo último que se supo de la cuenta: true, false o null
+  function porCorreo(){ try{ var v=localStorage.getItem(PORCORREO); return v===null?null:v==='1'; }catch(e){ return null; } }
   function guardada(k){ return guardadas().some(function(x){ return x.k===k; }); }
   function cambiaGuardada(x,si){
     var l=guardadas().filter(function(y){ return y.k!==x.k; });
@@ -69,5 +73,5 @@ var Rastro=(function(){
     return r;
   }
   if(HAY&&window===window.top)import('./analitica.js').then(function(m){ m.arranca(MEDICION); }).catch(function(){});
-  return {CONFIG:CONFIG,ENVIO:ENVIO,CORREO:!!ENVIO||PRUEBA,PRUEBA:PRUEBA,HAY:HAY,dentro:dentro,puede:puede,pendiente:pendiente,quiso:quiso,pideCSV:pideCSV,cumple:cumple,SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,INICIAL:INICIAL,inicial:inicial,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
+  return {CONFIG:CONFIG,ENVIO:ENVIO,CORREO:!!ENVIO||PRUEBA,PRUEBA:PRUEBA,HAY:HAY,dentro:dentro,puede:puede,pendiente:pendiente,quiso:quiso,pideCSV:pideCSV,cumple:cumple,SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,INICIAL:INICIAL,inicial:inicial,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,manda:manda,PORSEGUIR:PORSEGUIR,PORCORREO:PORCORREO,porCorreo:porCorreo,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
 })();

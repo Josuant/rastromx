@@ -79,5 +79,5 @@ r = await abre(url, 'POST'); assert.equal(r[0], 200); assert(!gente[0].semana &&
 gente = []; assert.equal((await abre(url, 'POST'))[0], 200, 'si la cuenta ya no existe, también');
 
 // La prueba llega a una sola cuenta, una vez, aunque esté apagado
-gente = personas(3); ({ env, m } = nuevo({ SEMANA: 'no', PRUEBA: 'p1@example.com' })); await corre(env, LUNES + 30 * 864e5); assert.deepEqual(mandados().map(x => x.to[0].email), ['p1@example.com']); await corre(env); assert.equal(mandados().length, 0);
+gente = []; ({ env, m } = nuevo({ SEMANA: 'no', PRUEBA: 'p1@example.com' })); await corre(env); assert.equal(mandados().length, 0); gente = personas(3); await corre(env, LUNES + 30 * 864e5); assert.deepEqual(mandados().map(x => x.to[0].email), ['p1@example.com']); await corre(env); assert.equal(mandados().length, 0);
 assert(!/example\.com|p000/.test(anotado.join() + [...m.keys()]), 'nada privado en el registro'); process.stdout.write('bien\n');

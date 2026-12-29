@@ -565,6 +565,11 @@ button.fbtnlink:hover{background:var(--tinta)}
 .seguir li{margin:7px 0;padding-left:3px}
 .seguir input{width:100%;height:44px;border:0;border-bottom:3px solid var(--tinta);background:var(--anden);padding:0 12px;font-size:16px;text-overflow:ellipsis}
 .seguir .ono{margin-top:14px}
+.sg-co{margin-top:16px;border:3px solid var(--tinta);border-radius:18px;padding:12px 16px}.sg-co[hidden]{display:none}.sg-co label{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.45;color:var(--tinta2)}.sg-co b{display:block;color:var(--tinta);font-size:17px}.sg-co input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:#111}.sg-co p{margin:0;font-size:14px;color:var(--tinta)}.sg-co p:not(:empty){margin-top:8px}
+.toque{position:fixed;z-index:60;right:24px;bottom:24px;width:min(380px,calc(100% - 32px));display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:18px;background:var(--tinta);color:#fff;box-shadow:0 0 0 3px #fff;animation:toque .25s ease-out}.toque[hidden]{display:none}
+.toque svg{flex:none;margin-top:1px}.toque b{display:block;font-size:16px;line-height:1.35}.toque p{margin:2px 0 0;font-size:14.5px;line-height:1.4}.toque>div{flex:1;min-width:0}.toque button{flex:none;align-self:center;min-height:44px;margin:-8px -8px -8px 0;padding:0 8px;border:0;background:none;color:#fff;font:700 14.5px var(--texto);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.toque button:focus-visible{outline:3px solid #fff;outline-offset:-3px}.toque a{color:#fff}
+@keyframes toque{from{opacity:0;transform:translateY(12px)}}@media(prefers-reduced-motion:reduce){.toque{animation:none}}@media(max-width:767px){.toque{left:16px;right:16px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom))}}
+.seguir .sg-otra{border:0;margin-top:14px;padding:0}.seguir .sg-otra summary{font-size:14px;font-weight:400;color:var(--tinta2)}
 .seguir h3{font-size:17px;margin:18px 0 4px}.seguir details{margin-top:18px;border-top:1px solid var(--filete)}.seguir summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;text-underline-offset:3px}.seguir details input{margin-top:12px}
 .eltemas{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:12px}.eltemas .ico{color:var(--tinta2)}.eltemas label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.seguir .eltemas input{width:22px;height:22px;flex:none;accent-color:var(--tinta);margin:0}#sgMal{color:var(--tinta);font-weight:700}
 .sg-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-top:20px;align-items:start}.sg-l .sg::after{margin-top:-33px;margin-bottom:11px}.sg-y a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--tinta)}.sg{background:var(--anden);border-radius:20px;padding:20px 22px 10px;display:flex;flex-direction:column}.sg h3{font-size:21px}.sg>p{font-size:15px;color:var(--tinta2);margin-top:4px}.sg>p b{color:var(--tinta)}
@@ -1069,6 +1074,7 @@ body:has(#previa) .g2{display:none}#previa .por-h{min-height:540px}.pre-c p{padd
 </div></footer>
 
 <!-- FICHA (panel lateral) -->
+<div class="toque" id="toque" hidden></div>
 <dialog id="seguir" class="seguir" aria-labelledby="seguirTit"></dialog>
 <div id="fichaPanel" class="ficha-panel" role="dialog" aria-modal="true" aria-labelledby="fichaTit"></div>
 <div id="fichaBackdrop" class="ficha-backdrop" onclick="closeFicha()"></div>
@@ -4123,7 +4129,7 @@ function cambiaSigo(t,k,n,si){
   var l=leeSigo().filter(function(x){ return x.t!==t||x.k!==k; });
   if(si&&l.length>=Rastro.TOPE.sigo)return false;
   if(si)l.push({t:t,k:k,n:n,d:hoyAqui()});
-  var ok=guardaSigo(l); pintaBotonesSigo(); if(ok)Rastro.avisa();
+  var ok=guardaSigo(l); pintaBotonesSigo(); if(ok)Rastro.avisa(si);
   if(ok&&si)pideAvisos(t,k).then(function(i){ var m=leeSigo(); m.forEach(function(x){ if(x.t===t&&x.k===k&&!x.h)visita(x,i,hoyAqui()); }); guardaSigo(m); },function(){});
   return ok;
 }
@@ -4154,22 +4160,47 @@ function pintaSigo(){
   });
 }
 // Sin cuenta: qué se gana y a dónde ir. Lo que quiso hacer se cumple al entrar (Rastro.cumple)
-function invita(x,n,rss){
+function invita(x,n){
   var d=document.getElementById('seguir'), g=x&&!x.n&&!x.csv;
   d.innerHTML='<h2 id="seguirTit" tabindex="-1">'+(!x?'Elige qué seguir':x.csv?'Descarga el CSV':g?'Guarda esta iniciativa':'Sigue: '+esc(n))+'</h2>'+(g?'<p class="inv-n">'+esc(n)+'</p>':x&&x.csv?'<p>Es gratis: solo necesitas una cuenta. Después te regresamos aquí, con los mismos filtros.</p>':x?'<p>'+AVISA[x.t]+'</p>':'')+
-    '<p class="inv-t">Con tu cuenta gratis:</p><ul class="inv"><li>Ves juntas las novedades de lo que sigues.</li><li>Guardas iniciativas y sabes si cambia su estatus.</li><li>Les pones notas y carpetas.</li><li>Descargas los datos en CSV para Excel.</li><li>Lo tienes en tu celular y en tu computadora.</li></ul>'+
-    '<div class="fin"><a class="copybtn" href="mi-rastro.html">Crear mi cuenta o entrar</a><button type="button" class="fbtnlink" data-cierra>Ahora no</button></div><p class="ono">Buscar y consultar RastroMX sigue abierto, sin cuenta.'+(rss?' También hay <a href="'+esc(rss)+'">avisos por RSS</a>.':'')+'</p>';
+    '<p class="inv-t">Con tu cuenta gratis:</p><ul class="inv"><li>Te mandamos por correo las novedades de lo que sigues, en el resumen de los lunes.</li><li>Las ves juntas en Mi Rastro.</li><li>Guardas iniciativas y sabes si cambia su estatus.</li><li>Les pones notas y carpetas.</li><li>Descargas los datos en CSV para Excel.</li><li>Lo tienes en tu celular y en tu computadora.</li></ul>'+
+    '<div class="fin"><a class="copybtn" href="mi-rastro.html">Crear mi cuenta o entrar</a><button type="button" class="fbtnlink" data-cierra>Ahora no</button></div><p class="ono">Buscar y consultar RastroMX sigue abierto, sin cuenta.</p>';
   import('./analitica.js').then(function(m){ m.evento('ver_invitacion',{motivo:!x?'elegir':x.csv?'csv':g?'guardar':'seguir'}); }).catch(function(){});
   if(x)d.querySelector('a.copybtn').addEventListener('click',function(){ Rastro.pendiente(x); });
   if(!d.open)d.showModal(); document.getElementById('seguirTit').focus();
+}
+// El aviso de la esquina al seguir algo. Se quita solo, pero espera mientras se lee con el cursor o el teclado encima
+var tqReloj, tqVez=0;
+function toque(titulo,texto,x,seg){
+  var a=document.getElementById('toque'), igual=!a.hidden&&a.dataset.de===titulo;
+  if(!igual){ a.hidden=true; a.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="'+(x?'M7.500 12.500l3 3 6-6.500':'M12 7v6M12 16.500v.1')+'"/></svg><div role="status"></div>'+(x?'<button type="button">Cambiar<span class="vh">: '+esc(x.n)+'</span></button>':''); a.dataset.de=titulo; a.hidden=false;
+    if(x)a.querySelector('button').onclick=function(){ a.hidden=true; abreSeguir(x.t,x.k,x.n); }; }
+  a.firstElementChild.nextElementSibling.innerHTML='<b>'+esc(titulo)+'</b>'+(texto?'<p>'+texto+'</p>':'');
+  clearTimeout(tqReloj); (function quita(s){ tqReloj=setTimeout(function(){ if(a.matches(':hover')||a.contains(document.activeElement))quita(2); else a.hidden=true; },s*1000); })(seg||6);
+}
+function sigueYa(t,k,n){
+  if(!cambiaSigo(t,k,n,true)){ toque('No se pudo seguir',esc(sinGuardar(leeSigo(),Rastro.TOPE.sigo)),null,9); return; }
+  var x={t:t,k:k,n:n}, dice='Ya sigues: '+n, mio=++tqVez; pintaSigo(); toque(dice,'',x,15);
+  if(!Rastro.dentro()){ toque(dice,'Verás lo nuevo en la portada.',x); return; }
+  function pon(s,seg){ if(mio===tqVez&&!document.getElementById('toque').hidden)toque(dice,s,x,seg); }
+  Rastro.manda().then(function(r){ if(!r){ pintaYo(); pon('Tu sesión terminó. <a href="mi-rastro.html">Vuelve a entrar</a>.',9); } else pon(r.semana?'Te llegará por correo, en el resumen de los lunes.':'Verás lo nuevo en Mi Rastro.'); },
+    function(){ pon('Quedó en este aparato, pero no en tu cuenta. Revisa tu conexión.',9); });
+}
+// La casilla del correo en los dos cuadros. Muestra lo que diga la cuenta; quien lo apagó lo ve apagado
+var pasoCorreo=0, abreSeguir;
+function filaCorreo(){ return !Rastro.dentro()?'':'<div class="sg-co"><label><input type="checkbox" id="sgCorreo"'+(Rastro.porCorreo()===false&&!localStorage.getItem(Rastro.PORSEGUIR)?'':' checked')+'><span><b>Por correo</b>Llega los lunes con todo lo que sigues, si hubo votaciones la semana anterior.</span></label><p id="sgCoMal" role="alert"></p></div>'; }
+function ponCorreo(espera,pide){
+  var c=document.getElementById('sgCorreo'), m=document.getElementById('sgCoMal'), mio=++pasoCorreo, era=c&&c.checked; if(!c)return; m.textContent=''; c.disabled=!!(espera||pide);
+  Rastro.manda(pide).then(function(r){ if(mio!==pasoCorreo)return; c.disabled=false; if(r)c.checked=r.semana; else { c.checked=false; m.innerHTML='Tu sesión terminó. <a href="mi-rastro.html">Vuelve a entrar</a>.'; pintaYo(); } },
+    function(){ if(mio!==pasoCorreo)return; c.disabled=false; c.checked=pide?!era:!!Rastro.porCorreo(); m.textContent='No se pudo guardar en tu cuenta. Revisa tu conexión e inténtalo otra vez.'; });
 }
 function abreElegir(){
   if(!Rastro.puede()){ invita(null); return; }
   var d=document.getElementById('seguir');
   d.innerHTML='<h2 id="seguirTit" tabindex="-1">¿Qué temas te importan?</h2><p>Al volver verás lo nuevo de cada uno en la portada'+(Rastro.HAY?' y en Mi Rastro':', sin registro')+'.</p><div class="eltemas">'+
     TEMAS.map(function(t){ return '<label><input type="checkbox" value="'+esc(t[0])+'"'+(siguiendo('tema',t[0])?' checked':'')+'>'+ico(t[0])+'<span>'+esc(t[1])+'</span></label>'; }).join('')+
-    '</div><p class="ono" id="sgMal" role="alert"></p><div class="fin"><button type="button" class="copybtn" data-cierra>Listo</button></div>';
-  d.showModal(); document.getElementById('seguirTit').focus();
+    '</div>'+filaCorreo()+'<p class="ono" id="sgMal" role="alert"></p><div class="fin"><button type="button" class="copybtn" data-cierra>Listo</button></div>';
+  d.showModal(); document.getElementById('seguirTit').focus(); ponCorreo(false);
 }
 function sinGuardar(l,tope){ return l.length>=tope?'Llegaste al máximo de '+tope+'. Quita algo para agregar otro.':'Tu navegador no permite guardar. Pasa, por ejemplo, en modo privado.'; }
 (function(){
@@ -4182,21 +4213,26 @@ function sinGuardar(l,tope){ return l.length>=tope?'Llegaste al máximo de '+top
     var i=ev.target.closest('.sg li a');
     if(i&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey){ var k=/\/i\/([^\/]+)\.html$/.exec(i.href), r=k&&porClaveSitio.get(decodeURIComponent(k[1])); if(r){ ev.preventDefault(); fichaOrigen=i; openFicha(r); } return; }
     var b=ev.target.closest('[data-seguir]'); if(!b)return;
-    var t=b.dataset.seguir, k=b.dataset.k, n=b.dataset.n, u=urlAvisos(t,k);
-    if(!Rastro.puede()&&!siguiendo(t,k)){ invita({t:t,k:k,n:n},n,u); return; }
-    d.innerHTML='<h2 id="seguirTit" tabindex="-1">Seguir: '+esc(n)+'</h2><p>'+AVISA[t]+'</p>'+
-      '<h3>'+(Rastro.HAY?'En <a href="mi-rastro.html">Mi Rastro</a>':'En la portada de RastroMX')+'</h3><p id="sgEstado" aria-live="polite"></p><div class="fin"><button type="button" class="copybtn" id="sgBoton"></button></div>'+
-      '<details><summary>En una app de noticias (RSS)</summary><p>Copia este enlace y agrégalo en una app como Feedly, Inoreader o Thunderbird. Ella te muestra cada novedad.</p>'+
-      '<input readonly aria-label="Enlace de los avisos" value="'+esc(u)+'"><div class="fin"><button type="button" class="fbtnlink" id="sgCopia">'+ROTULO_ENLACE+'</button></div></details>'+
-      '<p class="ono">'+(Rastro.HAY?'':'Sin correo ni registro. ')+'La Cámara a veces registra los cambios días después. <a href="metodologia.html#avisos">Más sobre los avisos</a></p><div class="fin"><button type="button" class="fbtnlink" data-cierra>Cerrar</button></div>';
-    var e=document.getElementById('sgEstado'), s=document.getElementById('sgBoton');
-    function pon(mal){ var si=siguiendo(t,k); s.textContent=si?'Dejar de seguir':'Seguir aquí'; e.textContent=mal||(si?'Lo estás siguiendo. Al volver otro día verás lo nuevo en la portada'+(Rastro.HAY?' y en Mi Rastro.':'.'):'Al volver otro día verás lo nuevo desde tu última visita.'); }
-    pon(); s.addEventListener('click',function(){ if(!Rastro.puede()&&!siguiendo(t,k)){ invita({t:t,k:k,n:n},n,u); return; } pon(cambiaSigo(t,k,n,!siguiendo(t,k))?'':sinGuardar(leeSigo(),Rastro.TOPE.sigo)); });
-    d.showModal(); document.getElementById('seguirTit').focus();
-    document.getElementById('sgCopia').addEventListener('click',function(){ comparte(this,u,n+' | RastroMX'); });
-    d.querySelector('input').addEventListener('focus',function(){ this.select(); });
+    var t=b.dataset.seguir, k=b.dataset.k, n=b.dataset.n;
+    if(siguiendo(t,k)){ abreSeguir(t,k,n); return; }
+    if(!Rastro.puede()){ invita({t:t,k:k,n:n},n); return; }
+    sigueYa(t,k,n);
   });
-  d.addEventListener('change',function(ev){ var x=ev.target; if(x.type!=='checkbox')return; var ok=cambiaSigo('tema',x.value,temaPor[x.value],x.checked); if(!ok)x.checked=false; document.getElementById('sgMal').textContent=ok?'':sinGuardar(leeSigo(),Rastro.TOPE.sigo); });
+  // Lo que ya se sigue: el correo, dejar de seguir y el RSS
+  abreSeguir=function(t,k,n){
+    var u=urlAvisos(t,k);
+    d.innerHTML='<h2 id="seguirTit" tabindex="-1"></h2><p id="sgEstado" aria-live="polite"></p>'+filaCorreo()+
+      '<div class="fin"><button type="button" class="copybtn" data-cierra>Listo</button><button type="button" class="fbtnlink" id="sgBoton"></button></div>'+
+      '<details class="sg-otra"><summary>Otras opciones</summary><p>Si usas un lector de noticias, como Feedly o Thunderbird, agrega este enlace RSS.</p>'+
+      '<input readonly aria-label="Enlace RSS" value="'+esc(u)+'"><div class="fin"><button type="button" class="fbtnlink" id="sgCopia">'+ROTULO_ENLACE+'</button></div><p><a href="metodologia.html#avisos">Más sobre los avisos</a></p></details>';
+    var e=document.getElementById('sgEstado'), s=document.getElementById('sgBoton');
+    function pon(mal){ var si=siguiendo(t,k); document.getElementById('seguirTit').textContent=(si?'Ya sigues: ':'No sigues: ')+n; s.textContent=si?'Dejar de seguir':'Seguir'; e.textContent=mal||AVISA[t]; var f=d.querySelector('.sg-co'); if(f)f.hidden=!si; }
+    pon(); s.addEventListener('click',function(){ var si=!siguiendo(t,k); if(si&&!Rastro.puede()){ invita({t:t,k:k,n:n},n); return; } var ok=cambiaSigo(t,k,n,si); pon(ok?'':sinGuardar(leeSigo(),Rastro.TOPE.sigo)); if(ok&&si)ponCorreo(true); });
+    d.showModal(); document.getElementById('seguirTit').focus(); ponCorreo(false);
+    document.getElementById('sgCopia').addEventListener('click',function(){ comparte(this,u,n+' | RastroMX'); });
+    d.querySelector('.sg-otra input').addEventListener('focus',function(){ this.select(); });
+  };
+  d.addEventListener('change',function(ev){ var x=ev.target; if(x.type!=='checkbox')return; if(x.id==='sgCorreo'){ ponCorreo(false,{semana:x.checked}); return; } var ok=cambiaSigo('tema',x.value,temaPor[x.value],x.checked); if(!ok)x.checked=false; else if(x.checked)ponCorreo(true); document.getElementById('sgMal').textContent=ok?'':sinGuardar(leeSigo(),Rastro.TOPE.sigo); });
   d.addEventListener('click',function(ev){ if(ev.target===d||ev.target.closest('[data-cierra]'))d.close(); });
   d.addEventListener('close',pintaSigo);
   d.addEventListener('keydown',function(ev){ ev.stopPropagation(); });      // Escape cierra solo este cuadro, no la ficha
