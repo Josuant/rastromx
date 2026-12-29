@@ -73,10 +73,12 @@ class Semana:
         gaceta = [re.search(r"/(\d{8})", f.get("ga") or "") for f in self.nuevas]
         self.antes = sum(bool(g) and g[1] < lunes.replace("-", "") for g in gaceta)
         nombres = {t["clave"]: t["nombre"] for t in temas.reglas()}
-        self.temas = [(m, nombres[m], n) for m, n in Counter(m for f in self.nuevas for m in f["m"]).most_common(6)]
+        self.todos_temas = [(m, nombres[m], n) for m, n in Counter(m for f in self.nuevas for m in f["m"]).most_common()]
+        self.temas = self.todos_temas[:6]
         self.personas = [(nombre_natural(a, propios), p, n) for (a, p), n in Counter((f["a"], f["p"]) for f in self.nuevas if f["p"]).most_common(3)]
         fecha = {clave(f): f["f"] for f in filas}
-        self.leyes = sorted(((sum(dentro(fecha.get(i)) for i in x["i"]), x["n"], x["k"]) for x in s["leyes"]), key=lambda x: (-x[0], x[1]))[:5]
+        self.todas_leyes = sorted(((sum(dentro(fecha.get(i)) for i in x["i"]), x["n"], x["k"]) for x in s["leyes"]), key=lambda x: (-x[0], x[1]))
+        self.leyes = self.todas_leyes[:5]
         self.exhortos = sum(dentro(x["f"]) for x in s["exhortos"])
         antes = s["antecedentes"]
         self.repetidas = [(f, antes[clave(f)]) for f in self.nuevas if clave(f) in antes]

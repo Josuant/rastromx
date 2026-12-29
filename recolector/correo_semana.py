@@ -1,17 +1,19 @@
-"""El resumen semanal por correo para quien tiene cuenta: corto, con el diseño del correo para entrar (cuentas/correo).
+"""El resumen semanal por correo para quien lo pidió en su cuenta: corto, con el diseño del correo para entrar (cuentas/correo).
 
-  python -m recolector.correo_semana --semana 2026-12-07 [--sigue salud,lgs --guarda 0106-2PO1-25]
+publicar.py deja semana/correo.json con el de la última semana con votaciones, y el servicio de cuentas/envio lo manda los lunes.
+Los datos y los títulos son los de la página de la semana (semanas.py); nadie redacta. Para ver una muestra, sin «Lo que sigues»:
 
-Escribe `reportes/correo_semana_AAAA-MM-DD.html`, una muestra con las imágenes adentro. No envía nada.
-Los datos y los títulos son los de la página de la semana (semanas.py); nadie redacta. --sigue y --guarda llenan «Lo tuyo».
+  python -m recolector.correo_semana --semana 2026-12-07        # escribe reportes/correo_semana_AAAA-MM-DD.html
 """
 import argparse
 import re
+from collections import Counter
 from html import escape as e
 from pathlib import Path
 from urllib.parse import urlencode
 
 from .boletin import Semana, carga, corta, imagen, mil, tira
+from .publicar import nombre_natural
 from .reporte import RASTRO, clave, dia, hemiciclo, linea, marca, rango
 from .semanas import breve, con_articulo, despues, grupos, nombres, sin_voto
 
@@ -27,7 +29,7 @@ def cabeza(s):
     alto = 496 if s.asuntos else 230
     vias = '<svg class="v" viewBox="0 0 560 230" fill="none" stroke="#2e2e2c" stroke-width="7" stroke-linejoin="round"><path d="M600 60H510l-60-60M600 82H501L419 0M600 104H492L388 0"/></svg>'
     sala = re.search(r"<svg.*?</svg>", hemiciclo(s.asuntos[0]["v"][0]), re.S)[0] if s.asuntos else ""
-    return imagen(f'<div class="k">{vias}<div class="lo">{marca("#fff", "#111", 44)}RastroMX</div><h1>La semana<br>en la Cámara</h1><div class="f">{rango(s.ini, s.fin)}</div>{sala}</div>', 560, alto, CSS % alto)
+    return (f'<div class="k">{vias}<div class="lo">{marca("#fff", "#111", 44)}RastroMX</div><h1>La semana<br>en la Cámara</h1><div class="f">{rango(s.ini, s.fin)}</div>{sala}</div>', 560, alto, CSS % alto)
 
 
 def fila(html, arriba=34, tam=16, color="#565652"):
@@ -60,19 +62,24 @@ def cuantos(n, uno, varios):
     return f"{mil(n)} {uno if n == 1 else varios}"
 
 
-def lo_tuyo(s, d, sigue, guarda):
-    """Lo que cambió en lo que sigue y guardó esa persona."""
-    xs, filas = [], {clave(f): f for f in d["filas"]}
-    for i in guarda:
-        a = next((a for a in s.asuntos if i in a["d"].get("i", [])), None)
-        if a and i in filas:
-            xs.append(f'{liga("La Cámara aprobó una iniciativa que guardaste", ficha=i)}<br>{e(corta(filas[i]["td"], 120))}<br>{paso(a)}')
-    for k in sigue:
-        for lista, campo in ((s.temas, "tema"), ([(x, n, c) for c, n, x in s.leyes], "ley")):
-            for c, n, x in lista:
-                if c == k and x:
-                    xs.append(f'{liga(e(n), **{campo: k}, desde=s.ini, hasta=s.fin)}<br>{cuantos(x, "iniciativa nueva", "iniciativas nuevas")} esta semana.')
-    return titulo("Lo que sigues") + estaciones(xs) if xs else ""
+def fila_sigue(url, t, x):
+    return (f'<tr><td width="34" valign="top" style="padding-top:1px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="22" height="22" style="width:22px;height:22px;box-sizing:border-box;'
+            f'border:5px solid #111111;border-radius:11px;font-size:0;line-height:0">&nbsp;</td></tr></table></td><td valign="top" style="padding-bottom:16px;{LETRA}font-size:16px;line-height:1.45;color:#565652">'
+            f'<a href="{url}" style="color:#111111;font-weight:700;text-decoration:underline">{t}</a><br>{x}</td></tr>')
+
+
+def sigue(s, d, cambios):
+    """Con qué llena cada quien «Lo que sigues»: lo hace el servicio (cuentas/envio), que sabe qué sigue cada persona.
+    tema, ley y diputado: {clave: [nombre, iniciativas de la semana]}. guardo: {clave: [título, estatus, día en que lo vimos]}."""
+    filas, temas, gente = {clave(f): f for f in d["filas"]}, {}, {}
+    for k, t, n in s.todos_temas:
+        temas[k] = [t, n]
+    autores = Counter(f["a"] for f in s.nuevas)
+    for p in d.get("gente", []):
+        if autores[p["n"]]:
+            gente[p["id"]] = [nombre_natural(p["n"], d["propios"]), autores[p["n"]]]
+    return {"tema": temas, "ley": {k: [n, x] for x, n, k in s.todas_leyes if x}, "diputado": gente,
+            "guardo": {k: [corta(filas[k]["td"], 120), filas[k]["s"], f] for k, f in cambios.items() if k in filas}}
 
 
 def asunto(s):
@@ -82,7 +89,8 @@ def asunto(s):
     return f"La semana en la Cámara, {rango(s.ini, s.fin)}"
 
 
-def html(s, d, sigue=(), guarda=()):
+def html(s, d, foto=None):
+    """foto: la dirección de la imagen de arriba; sin ella va adentro, para la muestra. [SIGUE] y [BAJA] los llena el servicio."""
     leyes = nombres(d)
     corto = lambda a: e(breve(a["t"], leyes))
     votos = lambda t: f'<b style="color:#111111">{t[0]}</b> a favor, <b style="color:#111111">{t[1]}</b> en contra'
@@ -97,7 +105,7 @@ def html(s, d, sigue=(), guarda=()):
         c += fila(f'{votos(v["t"])} y <b style="color:#111111">{sin_voto(v["t"])}</b> sin votar{" o en abstención" * bool(v["t"][2])}.{paso(a)}', 10, 17)
         c += (f'<tr><td class="m bt" style="padding:22px 40px 0"><a href="{e(RASTRO)}?voto={v["id"]}" style="display:inline-block;background:#111111;color:#ffffff;{LETRA}font-size:18px;font-weight:700;line-height:24px;'
               f'text-align:center;text-decoration:none;padding:15px 30px;border-radius:30px">Ver cómo votó tu diputación</a></td></tr>')
-    c += lo_tuyo(s, d, sigue, guarda)
+    c += "[SIGUE]"
     if s.asuntos[1:]:
         r = [f'{liga(corto(a), voto=a["v"][0]["id"])}<br>{votos(a["v"][0]["t"])}.{paso(a)}' for a in s.asuntos[1:5]]
         c += titulo("También se votó") + estaciones(r)
@@ -123,24 +131,40 @@ def html(s, d, sigue=(), guarda=()):
             f'<div style="display:none;max-height:0;overflow:hidden">{e(previo)}Y lo demás que se votó y se propuso.</div>'
             '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efefec"><tr><td align="center" style="padding:24px 12px">'
             '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden">'
-            f'<tr><td style="background:#111111;border-radius:20px 20px 0 0"><img src="{cabeza(s)}" width="560" alt="{e(alt)}" style="display:block;width:100%;height:auto;border:0;border-radius:20px 20px 0 0;color:#ffffff;{LETRA}font-size:24px;font-weight:700"></td></tr>'
+            f'<tr><td style="background:#111111;border-radius:20px 20px 0 0"><img src="{foto or imagen(*cabeza(s))}" width="560" alt="{e(alt)}" style="display:block;width:100%;height:auto;border:0;border-radius:20px 20px 0 0;color:#ffffff;{LETRA}font-size:24px;font-weight:700"></td></tr>'
             f'{c}<tr><td style="height:36px;line-height:36px;font-size:1px">&nbsp;</td></tr></table></td></tr></table></body></html>\n')
+
+
+def texto(s, d):
+    """La versión sin diseño, para los programas que solo leen texto."""
+    leyes = nombres(d)
+    r = [f"La semana en la Cámara, {rango(s.ini, s.fin)}", ""]
+    for a in s.asuntos[:5]:
+        t = a["v"][0]["t"]
+        r += [f"{breve(a['t'], leyes)}: {t[0]} a favor, {t[1]} en contra.{paso(a)}", ""]
+    return "\n".join(r + ["[SIGUE]" + cuantos(len(s.nuevas), "iniciativa registrada.", "iniciativas registradas."), "", f"La semana completa: {RASTRO}semana/{s.ini}.html", "",
+                          "Te llega porque lo pediste en RastroMX. Para dejar de recibirlo: [BAJA]", ""])
+
+
+def archivo(s, d, cambios):
+    """Lo que lee el servicio cada lunes: semana/correo.json."""
+    foto = f"{RASTRO}semana/{s.ini}-correo.png"
+    return {"semana": s.ini, "asunto": asunto(s), "foto": foto, "html": html(s, d, foto), "texto": texto(s, d),
+            "titulo": titulo("Lo que sigues"), "bloque": fila('<table role="presentation" width="100%" cellpadding="0" cellspacing="0">[FILAS]</table>', 16),
+            "fila": fila_sigue("[URL]", "[TITULO]", "[TEXTO]"), **sigue(s, d, cambios)}
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="recolector.correo_semana")
     p.add_argument("--sitio", default=".", type=Path)
     p.add_argument("--semana", required=True, help="el lunes, AAAA-MM-DD")
-    p.add_argument("--sigue", default="", help="claves de temas y leyes")
-    p.add_argument("--guarda", default="", help="claves de iniciativas")
     a = p.parse_args(argv)
     d = carga(lambda n: (a.sitio / n).read_text(encoding="utf-8"))
-    s, parte = Semana(d, a.semana), lambda x: [y for y in x.split(",") if y]
-    t = html(s, d, parte(a.sigue), parte(a.guarda))
+    s = Semana(d, a.semana)
     sale = a.sitio / "reportes" / f"correo_semana_{a.semana}.html"
     sale.parent.mkdir(exist_ok=True)
-    sale.write_text(t, encoding="utf-8")
-    print(f"{sale}\nAsunto: {asunto(s)}\nPesa {len(re.sub(r'data:[^\"]+', '', t).encode()) // 1024} KB sin la imagen")
+    sale.write_text(html(s, d).replace("[SIGUE]", ""), encoding="utf-8")
+    print(f"{sale}\nAsunto: {asunto(s)}")
 
 
 if __name__ == "__main__":

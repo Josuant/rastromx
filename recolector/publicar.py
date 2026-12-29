@@ -624,7 +624,9 @@ def archivos(datos, fotos=()):
     exhortos, textos = armar_exhortos(datos)
     salida["exhortos.json"] = js(exhortos) + "\n"
     from . import semanas          # aquí y no arriba: semanas.py usa boletin.py, que usa este archivo
-    paginas_semana, ediciones = semanas.armar(salida)
+    vistos = avisos.detectados(datos)
+    resueltas = {clave_sitio(r): max(f["sf"], vistos.get((r["clave"], f["s"]), "")) for f, r in zip(filas, registros) if f["s"] != "Pendiente" and f["sf"]}
+    paginas_semana, ediciones = semanas.armar(salida, resueltas)
     salida.update(paginas_semana)
     salida.update(armar_enlaces(datos, filas, votaciones, gente["p"], sinopsis, ediciones))
     for i, g in enumerate(textos):

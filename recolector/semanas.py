@@ -232,12 +232,18 @@ def nombres(d):
     return sorted((l["n"] for l in d["leyes"]), key=len, reverse=True)
 
 
-def armar(salida):
-    """({ruta: página}, [(ruta, fecha)] para el mapa). salida: los archivos del sitio que arma publicar.py."""
+def armar(salida, resueltas=None):
+    """({ruta: página}, [(ruta, fecha)] para el mapa). salida: los archivos del sitio que arma publicar.py.
+    resueltas: {iniciativa: día en que supimos que se resolvió}, para el resumen por correo."""
+    from . import correo_semana      # aquí y no arriba: usa este archivo
     d = carga(salida.__getitem__)
+    d["gente"] = json.loads(salida["diputados.json"])["p"]
     ss, leyes = ediciones(d), nombres(d)
     r = {f"semana/{s.ini}.html": pagina(s, [o for o in ss if o is not s][max(0, min(i - 1, len(ss) - 4)):][:3], leyes) for i, s in enumerate(ss)}
     r["semanas.html"] = lista(ss, leyes)
+    if ss:                                    # los cambios de semanas sin edición, como las de receso, van en la siguiente
+        desde = ss[1].fin if ss[1:] else ""
+        r["semana/correo.json"] = json.dumps(correo_semana.archivo(ss[0], d, {k: f for k, f in (resueltas or {}).items() if desde < f <= ss[0].fin}), ensure_ascii=False, separators=(",", ":")) + "\n"
     return r, [(f"semana/{s.ini}.html", s.fin) for s in ss]
 
 
@@ -278,5 +284,17 @@ def dibujar(sitio):
                     shutil.copy(sitio / "vista-previa.png", sale)
                 continue
         ahora[s.ini] = huella
+    from . import correo_semana
+    for s in ediciones(d)[:1]:                # la de arriba del correo; las anteriores se quedan, porque hay correos que las muestran
+        cuerpo, ancho, alto, css = correo_semana.cabeza(s)
+        k, huella = f"{s.ini}-correo", hashlib.sha256((css + cuerpo).encode()).hexdigest()[:16]
+        sale = sitio / "semana" / f"{k}.png"
+        if hechas.get(k) != huella or not sale.exists():
+            try:
+                sale.write_bytes(png(cuerpo, ancho, alto, css))
+            except (SystemExit, OSError, subprocess.SubprocessError) as x:      # sin imagen, el servicio espera
+                print(f"::warning::sin imagen del correo {s.ini}: {type(x).__name__}", file=sys.stderr)
+                continue
+        ahora[k] = huella
     if ahora or hechas:
         almacen._escribir(ruta, json.dumps(ahora, indent=0) + "\n")
