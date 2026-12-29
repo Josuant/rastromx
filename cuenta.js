@@ -58,9 +58,12 @@ const aGuardo = m => Object.values(m).map(v => { const [k, t, s, d, n, c] = JSON
 const lista = (v, bien) => Array.isArray(v) ? v.filter(bien) : [];
 let turno = Promise.resolve();
 
+/* correo.semana: recibe el resumen. correo.avisos: ya decidió sobre el correo; entonces seguir algo más no se lo vuelve a activar.
+   Con {semana} o {avisos} en correo decide la persona; sin él, lo activa haber seguido algo nuevo (Rastro.avisa) si no ha decidido. */
 export function sincroniza(correo) { return turno = turno.catch(() => {}).then(() => iguala(correo)); }
 async function iguala(correo) {
   await carga(); const u = auth.currentUser; if (!u) { marca(null); return null; }
+  const sigue = localStorage.getItem(R.PORSEGUIR);
   let base; try { base = JSON.parse(localStorage.getItem(BASE)); } catch { /* se arma de nuevo */ }
   if (!base || base.id !== u.uid) base = { id: u.uid, sigo: {}, guardo: {} };
   const ref = F.doc(bd, "personas", u.uid), aqui = { sigo: deSigo(R.sigo()), guardo: deGuardo(R.guardadas()) };
@@ -68,18 +71,20 @@ async function iguala(correo) {
     const d = await t.get(ref), v = d.exists() ? d.data() : {};
     const alla = { sigo: deSigo(lista(v.sigo, R.esSigo)), guardo: deGuardo(lista(v.guardo, R.esGuardada)) };
     const sigo = aSigo(R.une(base.sigo, aqui.sigo, alla.sigo)).slice(0, R.TOPE.sigo), guardo = aGuardo(R.une(base.guardo, aqui.guardo, alla.guardo)).slice(0, R.TOPE.guardo);
-    const c = { semana: false, avisos: false, ...v.correo, ...correo };
-    t.set(ref, { v: 1, sigo, guardo, correo: { semana: !!c.semana, avisos: !!c.avisos }, act: F.serverTimestamp() });
+    const antes = { semana: false, avisos: false, ...v.correo }, x = { ...antes, ...correo };
+    if ((sigue || correo?.sigue) && correo?.semana === undefined && !antes.avisos && !antes.semana && !correo?.avisos) x.semana = true;
+    const c = { semana: !!x.semana, avisos: !!(x.avisos || x.semana || correo?.semana === false) };
+    t.set(ref, { v: 1, sigo, guardo, correo: c, act: F.serverTimestamp() });
     return { sigo, guardo, correo: c };
   });
   // Mientras viajaba pudo cambiar algo aquí: se conserva y se manda en la siguiente vuelta
   const b = { id: u.uid, sigo: deSigo(fin.sigo), guardo: deGuardo(fin.guardo) }, ya = R.sigo();
   const s = aSigo(R.une(aqui.sigo, deSigo(ya), b.sigo)).map(x => ({ ...ya.find(y => y.t === x.t && y.k === x.k), ...x }));
   R.escribe(R.SIGO, s); R.escribe(R.GUARDO, aGuardo(R.une(aqui.guardo, deGuardo(R.guardadas()), b.guardo)));
-  localStorage.setItem(BASE, JSON.stringify(b));
+  localStorage.setItem(BASE, JSON.stringify(b)); localStorage.setItem(R.PORCORREO, fin.correo.semana ? "1" : "0"); if (sigue) localStorage.removeItem(R.PORSEGUIR);
   return fin.correo;
 }
-function limpia() { [R.SIGO, R.GUARDO, R.CUENTA, R.INICIAL, BASE, CORREO].forEach(k => localStorage.removeItem(k)); }
+function limpia() { [R.SIGO, R.GUARDO, R.CUENTA, R.INICIAL, R.PORSEGUIR, R.PORCORREO, BASE, CORREO].forEach(k => localStorage.removeItem(k)); }
 /* Al salir se quita todo de este aparato, por si es compartido; sigue en la cuenta. Si no se pudo mandar, no se sale. */
 export async function sal() { await sincroniza(); await F.signOut(auth); limpia(); }
 /* Borra los datos y la cuenta. Google pide haber entrado hace poco: si no, se avisa antes de tocar nada. */
