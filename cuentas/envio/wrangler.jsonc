@@ -3,7 +3,7 @@
   "name": "rastromx-envio",
   "main": "servicio.js",
   "compatibility_date": "2026-12-01",
-  "vars": { "ENVIO": "no" },
+  "vars": { "ENVIO": "si" },
   "durable_objects": { "bindings": [{ "name": "CONTADOR", "class_name": "Contador" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Contador"] }]
 }

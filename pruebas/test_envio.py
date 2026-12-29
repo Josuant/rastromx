@@ -11,9 +11,9 @@ def test_servicio():
     assert r.returncode == 0, r.stderr[-1500:]
 
 
-def test_apagado_en_el_repositorio():
-    """Se enciende en Cloudflare, no aquí; y el repositorio, que es público, no lleva claves."""
+def test_encendido_y_sin_claves():
+    """Volver a subirlo no lo apaga; y el repositorio, que es público, no lleva claves."""
     ajustes = (RAIZ / "cuentas/envio/wrangler.jsonc").read_text(encoding="utf-8")
-    assert re.search(r'"ENVIO": "no"', ajustes)
+    assert re.search(r'"ENVIO": "si"', ajustes)
     todo = "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "cuentas").rglob("*") if p.suffix in {".js", ".cjs", ".jsonc", ".json", ".md"})
     assert not re.search(r"BEGIN (RSA )?PRIVATE KEY|xkeysib-", todo)

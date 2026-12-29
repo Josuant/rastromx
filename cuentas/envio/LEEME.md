@@ -2,13 +2,13 @@
 
 Servicio para Cloudflare Workers. Recibe el correo desde `mi-rastro.html`, pide el enlace a Firebase y lo manda desde hola@rastromx.com con el diseño de `../correo`.
 
-**Está en ensayo:** con `ENVIO` distinto de `si` hace todo menos mandar. El sitio tampoco lo usa mientras `ENVIO`, en `rastro.js`, esté vacío: solo ofrece entrar con Google.
+**Encendido desde el 29 de diciembre de 2026.** Para apagarlo sin tocar el servicio, deja vacío `ENVIO` en `rastro.js`: el sitio vuelve a ofrecer solo Google. Con `ENVIO` distinto de `si` en `wrangler.jsonc` queda en ensayo: hace todo menos mandar.
 
 ## Ponerlo en marcha
 
 Las claves se escriben solo en Cloudflare. Nunca en el repositorio, que es público, ni en un chat.
 
-1. **Brevo:** crear la cuenta, verificar el dominio rastromx.com (pide registros DNS) y crear una clave de API. Apagar el seguimiento de clics en los correos transaccionales: si no, cambia el enlace por uno suyo.
+1. **Brevo:** crear la cuenta, verificar el dominio rastromx.com (pide registros DNS) y crear una clave de API. Brevo cambia los enlaces del correo por unos suyos para contar clics, y en el plan gratuito no se puede apagar: lo dice el aviso de privacidad.
 2. **Google Cloud, proyecto rastromx:** crear una cuenta de servicio solo para esto, que pueda leer usuarios de Firebase Authentication y crear enlaces por correo, sin acceso a Firestore. Bajar su clave JSON y pasarla a base64. Con ella se pueden crear enlaces para entrar a cualquier cuenta: se guarda en Cloudflare y se borra el archivo.
 3. **Cloudflare:** crear la cuenta y, desde esta carpeta:
    ```
@@ -18,7 +18,7 @@ Las claves se escriben solo en Cloudflare. Nunca en el repositorio, que es públ
    npx wrangler secret put BREVO_CLAVE
    npx wrangler secret put SAL                # un texto largo al azar
    ```
-4. **Encender:** `ENVIO` en `si` al publicar (`npx wrangler deploy --var ENVIO:si`) y, en `rastro.js`, `ENVIO` con la dirección que dio Cloudflare.
+4. **Encender:** `ENVIO` en `si` en `wrangler.jsonc` y, en `rastro.js`, `ENVIO` con la dirección que dio Cloudflare.
 
 ## Límites
 
