@@ -44,8 +44,9 @@ async function avanza(env, semana, de, a, suma) {
 /* Una sola, para verla llegar: PRUEBA es el correo de una cuenta. Para repetirla, agregar #2 */
 async function prueba(env, e) {
   const correo = env.PRUEBA.split('#')[0], k = 'prueba-' + e.semana + '-' + await huella(env, env.PRUEBA);
+  if (await avanza(env, k)) return 'la prueba ya salió';
+  const u = (await identidad(env, { email: [correo] })).users?.[0]; if (!u) return 'la prueba no tiene cuenta';                                                  // espera a que la tenga
   if (await avanza(env, k, '', 'fin', true) !== 'tuya') return 'la prueba ya salió';
-  const u = (await identidad(env, { email: [correo] })).users?.[0]; if (!u) return 'la prueba no tiene cuenta';
   const d = await firestore(env, 'GET', '/personas/' + u.localId);
   await manda(env, correo, await armaSemana(env, e, persona(d || { name: 'x/' + u.localId }))); return 'prueba mandada';
 }
