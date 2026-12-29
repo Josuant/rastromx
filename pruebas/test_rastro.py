@@ -20,7 +20,8 @@ RASTRO = Path(__file__).parent.parent / "rastro.js"
     ({"a": "1"}, {}, {"a": "2"}, {"a": "2"}),                              # quitado aquí y editado allá: se conserva
 ])
 def test_une(base, aqui, alla, queda):
-    codigo = RASTRO.read_text(encoding="utf-8") + f"\nconsole.log(JSON.stringify(Rastro.une({json.dumps(base)},{json.dumps(aqui)},{json.dumps(alla)})))"
+    # fuera del navegador no hay ventana; esta basta para cargar el archivo sin arrancar la medición
+    codigo = "var window={top:null};" + RASTRO.read_text(encoding="utf-8") + f"\nconsole.log(JSON.stringify(Rastro.une({json.dumps(base)},{json.dumps(aqui)},{json.dumps(alla)})))"
     assert json.loads(subprocess.run(["node", "-e", codigo], capture_output=True, text=True, check=True).stdout) == queda
 
 

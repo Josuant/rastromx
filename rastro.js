@@ -6,7 +6,7 @@
    Seguido: t tipo, k clave, n nombre, d día de la última visita, h avisos que había entonces; p y a, lo mismo de la visita anterior.
    Guardada: k clave de la iniciativa, t título, s estatus al guardarla, d día, n nota, c carpeta. */
 var Rastro=(function(){
-  var ENCENDIDAS=false, CONFIG={apiKey:'AIzaSyA4TuZEZPQTneATf12mtRWBwUMyrQYBMFo',authDomain:'rastromx.firebaseapp.com',projectId:'rastromx',
+  var ENCENDIDAS=true, CONFIG={apiKey:'AIzaSyA4TuZEZPQTneATf12mtRWBwUMyrQYBMFo',authDomain:'rastromx.firebaseapp.com',projectId:'rastromx',
     messagingSenderId:'489803060681',appId:'1:489803060681:web:77c14469fa24145a984418'}, MEDICION='G-4NYLZD5M4T', ENVIO='';   // ENVIO: dirección de cuentas/envio; vacía, solo se entra con Google
   var PEND='rastromx-pendiente', PROBAR='rastromx-probar', PRUEBA=false, probando=false;
   try{ PRUEBA=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rastromx-simulador')==='1'; if(PRUEBA)ENVIO=localStorage.getItem('rastromx-envio')||''; }catch(e){}
