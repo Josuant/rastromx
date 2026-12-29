@@ -14,13 +14,16 @@ function carga() {
     await auth.authStateReady();
   }).catch(e => { listo = null; throw e; });
 }
-const marca = u => u ? localStorage.setItem(R.CUENTA, "1") : localStorage.removeItem(R.CUENTA);
+const marca = u => {
+  if (!u) return [R.CUENTA, R.INICIAL].forEach(k => localStorage.removeItem(k));
+  localStorage.setItem(R.CUENTA, "1"); localStorage.setItem(R.INICIAL, [...(u.displayName || u.email || "")][0]?.toUpperCase() || "");
+};
 const quien = u => u && { id: u.uid, correo: u.email || "", nombre: u.displayName || "", nueva: u.metadata.creationTime === u.metadata.lastSignInTime };
 
 /* Quién está dentro, sin bajar nada si nunca entró */
 export async function sesion() {
   if (!HAY || (!localStorage.getItem(R.CUENTA) && !/[?&]oobCode=/.test(location.search))) return null;
-  await carga(); if (!auth.currentUser) marca(null);
+  await carga(); marca(auth.currentUser);
   return quien(auth.currentUser);
 }
 export const prepara = () => carga();          // antes del clic, para que el navegador no bloquee la ventana de Google
@@ -76,7 +79,7 @@ async function iguala(correo) {
   localStorage.setItem(BASE, JSON.stringify(b));
   return fin.correo;
 }
-function limpia() { [R.SIGO, R.GUARDO, R.CUENTA, BASE, CORREO].forEach(k => localStorage.removeItem(k)); }
+function limpia() { [R.SIGO, R.GUARDO, R.CUENTA, R.INICIAL, BASE, CORREO].forEach(k => localStorage.removeItem(k)); }
 /* Al salir se quita todo de este aparato, por si es compartido; sigue en la cuenta. Si no se pudo mandar, no se sale. */
 export async function sal() { await sincroniza(); await F.signOut(auth); limpia(); }
 /* Borra los datos y la cuenta. Google pide haber entrado hace poco: si no, se avisa antes de tocar nada. */

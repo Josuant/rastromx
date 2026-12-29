@@ -52,15 +52,18 @@ header.bar{position:sticky;top:0;z-index:50;background:var(--fondo)}
 .wrap input::placeholder{color:#6d6d68;font-weight:450;font-size:16px}
 .chips{display:flex;gap:6px;flex:none}
 .chips.abajo{display:none}
+.yo{order:1;flex:none;margin-left:auto;display:flex;align-items:center;gap:9px;height:46px;padding:0 18px 0 8px;border:3px solid var(--tinta);border-radius:23px;background:#fff;color:var(--tinta);font:700 16px/1 var(--rotulo);text-decoration:none;white-space:nowrap}
+.yo[hidden]{display:none}.yo:hover{background:var(--gris,#efefec)}.yo i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 15px/1 var(--rotulo)}
+.yo.si{background:var(--tinta);color:#fff}.yo.si:hover{background:#333}.yo.si i{background:#fff;color:var(--tinta)}
 .chip{border:0;background:var(--anden);border-radius:20px;padding:0 13px;height:34px;font-size:14px;font-weight:600;white-space:nowrap}
 .chip:hover{background:#deded9}
 .chip.act{background:var(--tinta);color:#fff}
 
 /* Al bajar, las secciones toman el lugar de las búsquedas de ejemplo; en celular, un renglón bajo el buscador */
-.vistas.fija .g1{position:fixed;z-index:51;top:17px;right:max(32px,calc((100vw - 1376px)/2 + 32px));height:50px;padding:0;gap:24px;align-items:center;background:var(--fondo)}
+.vistas.fija .g1{position:fixed;z-index:51;top:17px;right:calc(max(32px,(100vw - 1376px)/2 + 32px) + var(--yo,0px));height:50px;padding:0;gap:24px;align-items:center;background:var(--fondo)}
 .fija-g .chips{display:none}.g1 svg,.nv-cel{display:none}
 @media(min-width:1240px){.fija-g .wrap{margin-right:var(--nav,560px)}}
-@media(min-width:1024px){.vistas.fija .g1 button,.v-portada .g1 button{font-size:17px}.v-portada .vistas{height:0}.v-portada .vistas .g1{position:fixed;z-index:51;top:17px;right:max(32px,calc((100vw - 1376px)/2 + 32px));height:50px;padding:0;align-items:center}.v-portada .bar-in{min-height:76px}}
+@media(min-width:1024px){.vistas.fija .g1 button,.v-portada .g1 button{font-size:17px}.v-portada .vistas{height:0}.v-portada .vistas .g1{position:fixed;z-index:51;top:17px;right:calc(max(32px,(100vw - 1376px)/2 + 32px) + var(--yo,0px));height:50px;padding:0;align-items:center}.v-portada .bar-in{min-height:76px}}
 
 /* ----- filtros ----- */
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-top:2px;padding-bottom:14px}
@@ -587,6 +590,7 @@ button.fbtnlink:hover{background:var(--tinta)}
 @media(max-width:1239px){
   .bar-in{flex-wrap:wrap;gap:10px 20px}
   .chips{flex:1 0 100%}
+  .yo{order:0}.v-portada .vistas .g1{gap:18px}.v-portada .g1 button{font-size:16px}
   .vistas.fija .g1{top:74px;left:0;right:0;height:46px;padding:0 32px}
   .fgroup{gap:8px 16px}.res-head{scroll-margin-top:118px}
   .ffilter select{max-width:150px}
@@ -604,6 +608,7 @@ button.fbtnlink:hover{background:var(--tinta)}
   header.bar{top:-42px}
   .bar-in{gap:8px;padding-top:10px;padding-bottom:8px}
   .brand{width:100%;font-size:20px;height:26px}
+  .yo{position:absolute;right:16px;top:4px;height:36px;padding:0 13px 0 4px;gap:7px;font-size:14px;border-radius:18px}.yo i{width:24px;height:24px;font-size:13px}.yo::after{content:"";position:absolute;inset:-7px -8px}
   .wrap{flex:1 0 100%;height:46px;padding:0 14px}
   .wrap input{font-size:17px}
   .chips{display:none}
@@ -932,6 +937,7 @@ body:has(#previa) .g2{display:none}#previa .por-h{min-height:540px}.pre-c p{padd
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
       <input id="q" type="search" aria-label="Buscar iniciativas" placeholder="Busca un tema, ley o persona" autocomplete="off">
     </label>
+    <a class="yo" id="yo" href="mi-rastro.html" hidden></a>
     <div class="chips" id="chips" aria-label="Búsquedas de ejemplo">
       <button class="chip" type="button" data-q="IEPS">IEPS</button>
       <button class="chip" type="button" data-q="salud mental">salud mental</button>
@@ -4197,6 +4203,13 @@ function sinGuardar(l,tope){ return l.length>=tope?'Llegaste al máximo de '+top
 })();
 
 document.getElementById('irRastro').hidden=!Rastro.HAY;
+// arriba: «Entrar» en blanco o, con la sesión abierta, «Mi Rastro» en negro con la inicial
+function pintaYo(){
+  var a=document.getElementById('yo'), si=Rastro.dentro(), l=Rastro.inicial(); a.hidden=!Rastro.HAY; a.classList.toggle('si',si);
+  a.innerHTML='<i aria-hidden="true">'+(si&&l?esc(l):'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4.500 3.500-6.500 8-6.500s8 2 8 6.500"/></svg>')+'</i>'+(si?'Mi Rastro<span class="vh">, sesión iniciada</span>':'Entrar');
+  document.documentElement.style.setProperty('--yo',a.offsetWidth?a.offsetWidth+24+'px':'0px');
+}
+pintaYo(); addEventListener('pageshow',pintaYo); addEventListener('storage',pintaYo); addEventListener('resize',pintaYo); if(document.fonts)document.fonts.ready.then(pintaYo);
 function bordes(){ document.querySelectorAll('#vistas .g2:not([hidden])').forEach(function(v){ var m=v.scrollWidth-v.clientWidth; v.classList.toggle('hay-izq',v.scrollLeft>4); v.classList.toggle('hay-der',v.scrollLeft<m-4); }); }
 document.querySelectorAll('#vistas .g2').forEach(function(v){ v.addEventListener('scroll',bordes,{passive:true}); }); addEventListener('resize',bordes);
 /* events */

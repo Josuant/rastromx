@@ -12,7 +12,7 @@ var Rastro=(function(){
   try{ PRUEBA=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rastromx-simulador')==='1'; if(PRUEBA)ENVIO=localStorage.getItem('rastromx-envio')||''; }catch(e){}
   try{ var pr=/[?&]probar=(si|no)\b/.exec(location.search); if(pr)pr[1]==='si'?localStorage.setItem(PROBAR,'1'):localStorage.removeItem(PROBAR); probando=localStorage.getItem(PROBAR)==='1'; }catch(e){}
   var HAY=ENCENDIDAS||probando||PRUEBA;
-  var SIGO='rastromx-sigo', GUARDO='rastromx-guardadas', CUENTA='rastromx-cuenta', TIPOS={ley:1,tema:1,diputado:1}, TOPE={sigo:100,guardo:300}, espera;
+  var SIGO='rastromx-sigo', GUARDO='rastromx-guardadas', CUENTA='rastromx-cuenta', INICIAL='rastromx-inicial', TIPOS={ley:1,tema:1,diputado:1}, TOPE={sigo:100,guardo:300}, espera;
   function lee(k,bien){ try{ var l=JSON.parse(localStorage.getItem(k)); return Array.isArray(l)?l.filter(bien):[]; }catch(e){ return []; } }
   function escribe(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
   function esSigo(x){ return !!x&&TIPOS[x.t]===1&&/^[\w-]{1,80}$/.test(x.k)&&typeof x.n==='string'; }
@@ -21,6 +21,7 @@ var Rastro=(function(){
   function guardadas(){ return lee(GUARDO,esGuardada); }
   function hoy(){ var d=new Date(), z=function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
   function dentro(){ try{ return HAY&&localStorage.getItem(CUENTA)==='1'; }catch(e){ return false; } }
+  function inicial(){ try{ return dentro()&&localStorage.getItem(INICIAL)||''; }catch(e){ return ''; } }   // la letra del botón de arriba
   function puede(){ return !HAY||dentro(); }
   // Lo que alguien quiso seguir, guardar o bajar ({csv: página}) sin cuenta: se hace en cuanto entra, si es el mismo día
   function pendiente(x){ return escribe(PEND,{x:x,d:hoy()}); }
@@ -68,5 +69,5 @@ var Rastro=(function(){
     return r;
   }
   if(HAY&&window===window.top)import('./analitica.js').then(function(m){ m.arranca(MEDICION); }).catch(function(){});
-  return {CONFIG:CONFIG,ENVIO:ENVIO,CORREO:!!ENVIO||PRUEBA,PRUEBA:PRUEBA,HAY:HAY,dentro:dentro,puede:puede,pendiente:pendiente,quiso:quiso,pideCSV:pideCSV,cumple:cumple,SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
+  return {CONFIG:CONFIG,ENVIO:ENVIO,CORREO:!!ENVIO||PRUEBA,PRUEBA:PRUEBA,HAY:HAY,dentro:dentro,puede:puede,pendiente:pendiente,quiso:quiso,pideCSV:pideCSV,cumple:cumple,SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,INICIAL:INICIAL,inicial:inicial,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
 })();
