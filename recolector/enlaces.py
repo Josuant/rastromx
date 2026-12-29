@@ -27,14 +27,23 @@ UNA = re.compile(r"a cargo (?:del diputado|de la diputada)")
 
 def ajenas(datos):
     """Las claves de las iniciativas cuyo enlace del SITL abre otro documento."""
-    return _automaticas(datos) | set(a_mano(datos))
+    return _malas(datos) | set(a_mano(datos))
+
+
+def _revisados(datos):
+    ruta = datos / "correcciones.json"
+    c = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+    return {k: x["gaceta_url"] for k, x in c.items() if "gaceta_url" in x}
 
 
 def a_mano(datos):
     """{clave: enlace correcto}: los que alguien revisó y puso en correcciones.json."""
-    ruta = datos / "correcciones.json"
-    c = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
-    return {k: x["gaceta_url"] for k, x in c.items() if "gaceta_url" in x}
+    return {k: u for k, u in _revisados(datos).items() if u}
+
+
+def _malas(datos):
+    """Las que detecta el programa y las que alguien revisó y dejó sin enlace («gaceta_url»: "")."""
+    return _automaticas(datos) | {k for k, u in _revisados(datos).items() if not u}
 
 
 def _automaticas(datos):
@@ -44,7 +53,7 @@ def _automaticas(datos):
 
 def sin_ajenas(datos, iniciativas):
     """Las mismas iniciativas, sin los enlaces equivocados: se buscan como si el SITL no los diera."""
-    malas, mano = _automaticas(datos), a_mano(datos)
+    malas, mano = _malas(datos), a_mano(datos)
     iniciativas = [{**r, "gaceta_url": mano[r["clave"]]} if r["clave"] in mano else r for r in iniciativas]
     dia = lambda r: "-".join(re.fullmatch(r"(\d{4})(\d\d)(\d\d)", partes(r["gaceta_url"])[2]).groups())
     # El documento correcto suele estar el mismo día, junto al equivocado

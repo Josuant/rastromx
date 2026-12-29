@@ -338,3 +338,11 @@ fila. No cambia ninguna sección, cifra ni enlace: `?vista=…` funciona igual.
 - Nuevo: «En qué va», con el último paso registrado y solo las estaciones que constan. Las frases son fijas por estatus, iguales para todas.
 - Los documentos quedan en una lista: iniciativa, cuadro comparativo, dictamen, votación y Diario Oficial. Si falta uno, se dice.
 - Portada en celular: las tarjetas de «Compártelo» se estiraban hasta la altura de la de reelección. Ahora esa va sola arriba y las demás se deslizan con su propia altura.
+
+## 38. Autores comparados con la Gaceta (29/12/2026)
+
+- Se comparó el autor del SITL con el texto de la Gaceta en 7,927 iniciativas. Las otras 842 a nombre de una persona no tienen texto que se pueda comparar.
+- **Corrección**: en 20, el texto lo firma otra persona. En 7 de ellas el SITL ponía a quien es suplente (Noemí Anaya por Sandra Anaya, Antonio Mejía por Ulises Mejía). Se muestra a quien firma en la Gaceta.
+- **Corrección**: 4 enlaces del SITL abrían el documento de otra iniciativa. Una ya lleva al correcto; en las otras 3 se quitó.
+- No se tocó cuando el texto lo firma un grupo entero: no nombra a la persona del registro, pero tampoco la contradice.
+- Todo está en `datos/correcciones.json`; los datos originales no cambian. Ahí, `"gaceta_url": ""` quita un enlace equivocado.
