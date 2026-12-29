@@ -6,10 +6,10 @@
    Seguido: t tipo, k clave, n nombre, d día de la última visita, h avisos que había entonces; p y a, lo mismo de la visita anterior.
    Guardada: k clave de la iniciativa, t título, s estatus al guardarla, d día, n nota, c carpeta. */
 var Rastro=(function(){
-  var ENCENDIDAS=false, CONFIG={apiKey:'AIzaSyA4TuZEZPQTneATf12mtRWBwUMyrQYBMFo',authDomain:'rastromx.firebaseapp.com',projectId:'rastromx',
-    messagingSenderId:'489803060681',appId:'1:489803060681:web:77c14469fa24145a984418'}, MEDICION='G-4NYLZD5M4T';
+  var ENCENDIDAS=true, CONFIG={apiKey:'AIzaSyA4TuZEZPQTneATf12mtRWBwUMyrQYBMFo',authDomain:'rastromx.firebaseapp.com',projectId:'rastromx',
+    messagingSenderId:'489803060681',appId:'1:489803060681:web:77c14469fa24145a984418'}, MEDICION='G-4NYLZD5M4T', ENVIO='';   // ENVIO: dirección de cuentas/envio; vacía, solo se entra con Google
   var PEND='rastromx-pendiente', PROBAR='rastromx-probar', PRUEBA=false, probando=false;
-  try{ PRUEBA=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rastromx-simulador')==='1'; }catch(e){}
+  try{ PRUEBA=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rastromx-simulador')==='1'; if(PRUEBA)ENVIO=localStorage.getItem('rastromx-envio')||''; }catch(e){}
   try{ var pr=/[?&]probar=(si|no)\b/.exec(location.search); if(pr)pr[1]==='si'?localStorage.setItem(PROBAR,'1'):localStorage.removeItem(PROBAR); probando=localStorage.getItem(PROBAR)==='1'; }catch(e){}
   var HAY=ENCENDIDAS||probando||PRUEBA;
   var SIGO='rastromx-sigo', GUARDO='rastromx-guardadas', CUENTA='rastromx-cuenta', TIPOS={ley:1,tema:1,diputado:1}, TOPE={sigo:100,guardo:300}, espera;
@@ -68,5 +68,5 @@ var Rastro=(function(){
     return r;
   }
   if(HAY&&window===window.top)import('./analitica.js').then(function(m){ m.arranca(MEDICION); }).catch(function(){});
-  return {CONFIG:CONFIG,PRUEBA:PRUEBA,HAY:HAY,dentro:dentro,puede:puede,pendiente:pendiente,quiso:quiso,pideCSV:pideCSV,cumple:cumple,SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
+  return {CONFIG:CONFIG,ENVIO:ENVIO,CORREO:!!ENVIO||PRUEBA,PRUEBA:PRUEBA,HAY:HAY,dentro:dentro,puede:puede,pendiente:pendiente,quiso:quiso,pideCSV:pideCSV,cumple:cumple,SIGO:SIGO,GUARDO:GUARDO,CUENTA:CUENTA,TOPE:TOPE,sigo:sigo,guardadas:guardadas,escribe:escribe,esSigo:esSigo,esGuardada:esGuardada,hoy:hoy,avisa:avisa,guardada:guardada,cambiaGuardada:cambiaGuardada,anota:anota,visita:visita,avisosDe:avisosDe,une:une};
 })();
